@@ -1,0 +1,37 @@
+package domain
+
+import (
+	"errors"
+	"time"
+)
+
+var (
+	ErrInput       = errors.New("invalid input")
+	ErrCredentials = errors.New("invalid credentials")
+	ErrOTP         = errors.New("invalid or expired code")
+	ErrSession     = errors.New("invalid session")
+	ErrForbidden   = errors.New("permission denied")
+	ErrLimited     = errors.New("rate limited")
+)
+
+const (
+	Registration = "register"
+	Reset        = "reset"
+	AccessTTL    = 5 * time.Minute
+	SessionTTL   = 7 * 24 * time.Hour
+)
+
+type User struct{ ID, Email, DisplayName, Role string }
+
+// Listing private account data is a platform-wide permission, not a school or team permission.
+func (u User) CanListUsers() bool { return u.Role == "admin" }
+
+type Challenge struct {
+	Email, Purpose, DisplayName string
+	Digest, PasswordHash        []byte
+}
+
+type Session struct {
+	ID, UserID string
+	ExpiresAt  time.Time
+}

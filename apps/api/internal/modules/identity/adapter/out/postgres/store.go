@@ -1,0 +1,193 @@
+package postgres
+
+import (
+	"context"
+	"crypto/hmac"
+	"errors"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/domain"
+)
+
+type Store struct{ DB *pgxpool.Pool }
+
+func (s Store) Allow(ctx context.Context, key []byte, limit int) error {
+	var hits int
+	err := s.DB.QueryRow(ctx, `INSERT INTO identity_limits AS l (bucket,hits,until_at)
+		VALUES ($1,1,now()+interval '15 minutes') ON CONFLICT(bucket) DO UPDATE SET
+		hits=CASE WHEN l.until_at<=now() THEN 1 ELSE l.hits+1 END,
+		until_at=CASE WHEN l.until_at<=now() THEN excluded.until_at ELSE l.until_at END
+		RETURNING hits`, key).Scan(&hits)
+	if err != nil {
+		return err
+	}
+	if hits > limit {
+		return domain.ErrLimited
+	}
+	return nil
+}
+
+func (s Store) Issue(ctx context.Context, c domain.Challenge) (bool, error) {
+	// The same 202 response covers unknown reset recipients, existing accounts and cooldowns.
+	tag, err := s.DB.Exec(ctx, `INSERT INTO identity_challenges AS c (email,purpose,digest,display_name,password_hash)
+		SELECT $1::text,$2::text,$3::bytea,$4::text,$5::bytea
+		WHERE EXISTS (SELECT FROM identity_users WHERE email=$1) = ($2='reset')
+		ON CONFLICT(email,purpose) DO UPDATE SET digest=excluded.digest, display_name=excluded.display_name,
+		password_hash=excluded.password_hash, attempts=0, sent_at=now()
+		WHERE c.sent_at <= now()-interval '60 seconds'`, c.Email, c.Purpose, c.Digest, c.DisplayName, c.PasswordHash)
+	return tag.RowsAffected() == 1, err
+}
+
+// Count failures in the same row lock as consumption. A bad guess must commit its increment.
+func (s Store) consume(ctx context.Context, email, purpose string, digest []byte, apply func(pgx.Tx, string, []byte) error) error {
+	tx, err := s.DB.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	var name string
+	var hash, expected []byte
+	err = tx.QueryRow(ctx, `UPDATE identity_challenges SET attempts=attempts+1
+		WHERE email=$1 AND purpose=$2 AND attempts<5 AND sent_at>clock_timestamp()-interval '10 minutes'
+		RETURNING display_name,password_hash,digest`, email, purpose).Scan(&name, &hash, &expected)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.ErrOTP
+	}
+	if err != nil {
+		return err
+	}
+	if !hmac.Equal(expected, digest) {
+		if err = tx.Commit(ctx); err != nil {
+			return err
+		}
+		return domain.ErrOTP
+	}
+	if err = apply(tx, name, hash); err != nil {
+		return err
+	}
+	if _, err = tx.Exec(ctx, `DELETE FROM identity_challenges WHERE email=$1 AND purpose=$2`, email, purpose); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func (s Store) Verify(ctx context.Context, email string, digest []byte) (domain.User, []byte, error) {
+	var u domain.User
+	var password []byte
+	err := s.consume(ctx, email, domain.Registration, digest, func(tx pgx.Tx, name string, hash []byte) error {
+		password = hash
+		return tx.QueryRow(ctx, `INSERT INTO identity_users(email,display_name,password_hash) VALUES ($1,$2,$3)
+			RETURNING id,email,display_name,role`, email, name, hash).Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role)
+	})
+	return u, password, err
+}
+
+func (s Store) ResetPassword(ctx context.Context, email string, digest, hash []byte) error {
+	return s.consume(ctx, email, domain.Reset, digest, func(tx pgx.Tx, _ string, _ []byte) error {
+		var id string
+		if err := tx.QueryRow(ctx, `UPDATE identity_users SET password_hash=$2 WHERE email=$1 RETURNING id`, email, hash).Scan(&id); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `DELETE FROM identity_sessions WHERE user_id=$1`, id)
+		return err
+	})
+}
+
+func (s Store) Credentials(ctx context.Context, email string) (domain.User, []byte, error) {
+	var u domain.User
+	var hash []byte
+	err := s.DB.QueryRow(ctx, `SELECT id,email,display_name,role,password_hash FROM identity_users WHERE email=$1`, email).Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role, &hash)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = domain.ErrCredentials
+	}
+	return u, hash, err
+}
+
+func (s Store) Start(ctx context.Context, sess domain.Session, password, digest []byte) error {
+	// Lock against a concurrent reset: a verified but now stale password must not create a session.
+	tag, err := s.DB.Exec(ctx, `INSERT INTO identity_sessions(id,user_id,refresh_digest,expires_at)
+		SELECT $1::uuid,id,$3::bytea,$4::timestamptz FROM identity_users WHERE id=$2 AND password_hash=$5 FOR SHARE`,
+		sess.ID, sess.UserID, digest, sess.ExpiresAt, password)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return domain.ErrCredentials
+	}
+	return nil
+}
+
+func (s Store) Rotate(ctx context.Context, sess domain.Session, old, next []byte) (domain.User, error) {
+	tx, err := s.DB.Begin(ctx)
+	if err != nil {
+		return domain.User{}, err
+	}
+	defer tx.Rollback(ctx)
+	var u domain.User
+	var digest []byte
+	err = tx.QueryRow(ctx, `SELECT u.id,u.email,u.display_name,u.role,s.refresh_digest
+		FROM identity_sessions s JOIN identity_users u ON u.id=s.user_id
+		WHERE s.id=$1 AND s.user_id=$2 AND s.expires_at>now() FOR UPDATE OF s`, sess.ID, sess.UserID).
+		Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role, &digest)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.User{}, domain.ErrSession
+	}
+	if err != nil {
+		return domain.User{}, err
+	}
+	// A validly signed but superseded refresh token means the session may be compromised.
+	if !hmac.Equal(old, digest) {
+		if _, err = tx.Exec(ctx, `DELETE FROM identity_sessions WHERE id=$1`, sess.ID); err != nil {
+			return domain.User{}, err
+		}
+		if err = tx.Commit(ctx); err != nil {
+			return domain.User{}, err
+		}
+		return domain.User{}, domain.ErrSession
+	}
+	if _, err = tx.Exec(ctx, `UPDATE identity_sessions SET refresh_digest=$2 WHERE id=$1`, sess.ID, next); err != nil {
+		return domain.User{}, err
+	}
+	return u, tx.Commit(ctx)
+}
+
+func (s Store) Current(ctx context.Context, sess domain.Session) (domain.User, error) {
+	var u domain.User
+	err := s.DB.QueryRow(ctx, `SELECT u.id,u.email,u.display_name,u.role FROM identity_sessions s
+		JOIN identity_users u ON s.user_id=u.id WHERE s.id=$1 AND u.id=$2 AND s.expires_at>now()`, sess.ID, sess.UserID).
+		Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = domain.ErrSession
+	}
+	return u, err
+}
+
+func (s Store) Revoke(ctx context.Context, sess domain.Session) error {
+	_, err := s.DB.Exec(ctx, `DELETE FROM identity_sessions WHERE id=$1 AND user_id=$2`, sess.ID, sess.UserID)
+	return err
+}
+
+func (s Store) ListUsers(ctx context.Context) ([]domain.User, error) {
+	rows, err := s.DB.Query(ctx, `SELECT id,email,display_name,role FROM identity_users ORDER BY created_at DESC,id LIMIT 100`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var users []domain.User
+	for rows.Next() {
+		var u domain.User
+		if err := rows.Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role); err != nil {
+			return nil, err
+		}
+		users = append(users, u)
+	}
+	return users, rows.Err()
+}
+
+func (s Store) Prune(ctx context.Context) error {
+	_, err := s.DB.Exec(ctx, `DELETE FROM identity_limits WHERE until_at<=now();
+		DELETE FROM identity_challenges WHERE sent_at<=now()-interval '10 minutes';
+		DELETE FROM identity_sessions WHERE expires_at<=now()`)
+	return err
+}

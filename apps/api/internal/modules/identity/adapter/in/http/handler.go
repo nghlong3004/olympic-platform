@@ -1,0 +1,218 @@
+package httpadapter
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/domain"
+	inport "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/port/in"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/httpserver"
+)
+
+type Handler struct {
+	Service inport.Identity
+	Origin  string
+	Secure  bool
+}
+
+type userDTO struct {
+	ID          string `json:"id"`
+	Email       string `json:"email"`
+	DisplayName string `json:"displayName"`
+	Role        string `json:"role"`
+}
+
+func user(u domain.User) userDTO { return userDTO{u.ID, u.Email, u.DisplayName, u.Role} }
+
+func (h Handler) Mount(r *gin.Engine) {
+	v1 := r.Group("/api/v1", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		if c.Request.Method == http.MethodPost {
+			if c.GetHeader("Origin") != h.Origin || c.GetHeader("X-CSRF-Protection") != "1" {
+				fail(c, domain.ErrForbidden)
+				return
+			}
+			if c.ContentType() != "application/json" {
+				fail(c, domain.ErrInput)
+				return
+			}
+		}
+		c.Next()
+	})
+	a := v1.Group("/auth")
+	a.POST("/register", h.register)
+	a.POST("/verify-email", h.verify)
+	a.POST("/login", h.login)
+	a.POST("/forgot-password", h.forgot)
+	a.POST("/reset-password", h.reset)
+	a.POST("/refresh", h.refresh)
+	a.POST("/logout", h.logout)
+	a.GET("/me", h.me)
+	v1.GET("/admin/users", h.listUsers)
+}
+
+func decode(c *gin.Context, dst any) bool {
+	dec := json.NewDecoder(http.MaxBytesReader(c.Writer, c.Request.Body, 8<<10))
+	dec.DisallowUnknownFields()
+	if dec.Decode(dst) != nil || dec.Decode(new(any)) != io.EOF {
+		fail(c, domain.ErrInput)
+		return false
+	}
+	return true
+}
+
+func fail(c *gin.Context, err error) {
+	switch {
+	case errors.Is(err, domain.ErrInput):
+		httpserver.Problem(c, 422, "invalid_input")
+	case errors.Is(err, domain.ErrCredentials):
+		httpserver.Problem(c, 401, "invalid_credentials")
+	case errors.Is(err, domain.ErrSession):
+		httpserver.Problem(c, 401, "unauthenticated")
+	case errors.Is(err, domain.ErrOTP):
+		httpserver.Problem(c, 422, "invalid_otp")
+	case errors.Is(err, domain.ErrForbidden):
+		httpserver.Problem(c, 403, "forbidden")
+	case errors.Is(err, domain.ErrLimited):
+		httpserver.Problem(c, 429, "rate_limited")
+	default:
+		httpserver.Problem(c, 500, "internal_error")
+	}
+}
+
+func (h Handler) register(c *gin.Context) {
+	var req struct{ Email, Password, DisplayName string }
+	if !decode(c, &req) {
+		return
+	}
+	if err := h.Service.Register(c.Request.Context(), req.Email, req.Password, req.DisplayName, c.ClientIP()); err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(http.StatusAccepted, gin.H{})
+}
+func (h Handler) forgot(c *gin.Context) {
+	var req struct{ Email string }
+	if !decode(c, &req) {
+		return
+	}
+	if err := h.Service.Forgot(c.Request.Context(), req.Email, c.ClientIP()); err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(http.StatusAccepted, gin.H{})
+}
+func (h Handler) reset(c *gin.Context) {
+	var req struct{ Email, OTP, Password string }
+	if !decode(c, &req) {
+		return
+	}
+	if err := h.Service.Reset(c.Request.Context(), req.Email, req.OTP, req.Password, c.ClientIP()); err != nil {
+		fail(c, err)
+		return
+	}
+	h.clear(c)
+	c.Status(http.StatusNoContent)
+}
+
+func (h Handler) cookie() *http.Cookie {
+	cookie := &http.Cookie{Name: "refresh_token", Path: "/api/v1/auth", HttpOnly: true, Secure: h.Secure, SameSite: http.SameSiteStrictMode}
+	if h.Secure {
+		cookie.Name = "__Host-refresh_token"
+		cookie.Path = "/"
+	}
+	return cookie
+}
+func (h Handler) clear(c *gin.Context) {
+	cookie := h.cookie()
+	cookie.MaxAge = -1
+	cookie.Expires = time.Unix(1, 0)
+	http.SetCookie(c.Writer, cookie)
+}
+func (h Handler) send(c *gin.Context, sess inport.Login, err error) {
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	cookie := h.cookie()
+	cookie.Value = sess.Refresh
+	cookie.Expires = sess.ExpiresAt
+	cookie.MaxAge = int(sess.ExpiresAt.Unix() - time.Now().Unix())
+	if cookie.MaxAge <= 0 {
+		fail(c, domain.ErrSession)
+		return
+	}
+	http.SetCookie(c.Writer, cookie)
+	c.JSON(http.StatusOK, gin.H{"user": user(sess.User), "accessToken": sess.Access, "expiresIn": int(domain.AccessTTL.Seconds()), "tokenType": "Bearer"})
+}
+func (h Handler) verify(c *gin.Context) {
+	var req struct{ Email, OTP string }
+	if !decode(c, &req) {
+		return
+	}
+	sess, err := h.Service.Verify(c.Request.Context(), req.Email, req.OTP)
+	h.send(c, sess, err)
+}
+func (h Handler) login(c *gin.Context) {
+	var req struct{ Email, Password string }
+	if !decode(c, &req) {
+		return
+	}
+	sess, err := h.Service.Login(c.Request.Context(), req.Email, req.Password, c.ClientIP())
+	h.send(c, sess, err)
+}
+func (h Handler) refresh(c *gin.Context) {
+	if !decode(c, &struct{}{}) {
+		return
+	}
+	raw, _ := c.Cookie(h.cookie().Name)
+	sess, err := h.Service.Refresh(c.Request.Context(), raw)
+	if errors.Is(err, domain.ErrSession) && raw != "" {
+		h.clear(c)
+	}
+	h.send(c, sess, err)
+}
+func (h Handler) logout(c *gin.Context) {
+	if !decode(c, &struct{}{}) {
+		return
+	}
+	raw, _ := c.Cookie(h.cookie().Name)
+	if err := h.Service.Logout(c.Request.Context(), raw); err != nil {
+		fail(c, err)
+		return
+	}
+	h.clear(c)
+	c.Status(http.StatusNoContent)
+}
+func bearer(c *gin.Context) string {
+	scheme, value, ok := strings.Cut(c.GetHeader("Authorization"), " ")
+	if !ok || !strings.EqualFold(scheme, "Bearer") {
+		return ""
+	}
+	return value
+}
+func (h Handler) me(c *gin.Context) {
+	u, err := h.Service.Me(c.Request.Context(), bearer(c))
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, user(u))
+}
+func (h Handler) listUsers(c *gin.Context) {
+	users, err := h.Service.ListUsers(c.Request.Context(), bearer(c))
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	out := make([]userDTO, 0, len(users))
+	for _, u := range users {
+		out = append(out, user(u))
+	}
+	c.JSON(http.StatusOK, gin.H{"users": out})
+}
