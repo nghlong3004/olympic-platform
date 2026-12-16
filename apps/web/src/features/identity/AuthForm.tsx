@@ -18,7 +18,7 @@ type Fields = {
 	password: string
 	otp: string
 }
-type Challenge = { email: string; resend: () => Promise<void> }
+type Challenge = { email: string; resend: () => Promise<void>; verify: (otp: string) => Promise<void> }
 
 const titles = {
 	login: 'Đăng nhập',
@@ -130,7 +130,7 @@ function Verify({
 				await auth.reset({ email: challenge.email, password, otp })
 				onReset()
 			} else {
-				await auth.verify(challenge.email, otp)
+				await challenge.verify(otp)
 			}
 		} catch (err) {
 			setError(messageFor(err))
@@ -218,7 +218,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 					? () => auth.register({ email, password, displayName })
 					: () => auth.forgot(email)
 				await resend()
-				setChallenge({ email, resend })
+				setChallenge({ email, resend, verify: (otp) => auth.verify({ email, password, otp }) })
 			}
 		} catch (err) {
 			setError(messageFor(err))

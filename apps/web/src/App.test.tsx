@@ -88,7 +88,7 @@ it('registers with an email code, reads the account and logs out', async () => {
 	await screen.findByText(student.displayName)
 	expect(requests.post).toHaveBeenLastCalledWith(
 		'/auth/verify-email',
-		{ email: student.email, otp: '112233' },
+		{ email: student.email, password, otp: '112233' },
 		expect.anything(),
 	)
 	expect(screen.queryByRole('link', { name: 'Quản lý người dùng' })).toBeNull()

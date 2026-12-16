@@ -15,7 +15,7 @@ type Login struct {
 
 type Identity interface {
 	Register(ctx context.Context, email, password, name, ip string) error
-	Verify(ctx context.Context, email, otp string) (Login, error)
+	Verify(ctx context.Context, email, otp, password string) (Login, error)
 	Login(ctx context.Context, email, password, ip string) (Login, error)
 	Forgot(ctx context.Context, email, ip string) error
 	Reset(ctx context.Context, email, otp, password, ip string) error

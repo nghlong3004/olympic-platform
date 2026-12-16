@@ -131,7 +131,9 @@ func TestIdentityFlow(t *testing.T) {
 	const email = `{"email":"user@example.test"}`
 	const register = `{"email":"USER@example.test","password":"original-password","displayName":"An"}`
 	const login = `{"email":"user@example.test","password":"original-password"}`
-	verify := func(code string) string { return fmt.Sprintf(`{"email":"user@example.test","otp":%q}`, code) }
+	verify := func(code string) string {
+		return fmt.Sprintf(`{"email":"user@example.test","otp":%q,"password":"original-password"}`, code)
+	}
 	call(401, "auth/me", "", "", "")
 	call(202, "auth/forgot-password", email, "", "")
 	if mail.count != 0 {
@@ -152,6 +154,7 @@ func TestIdentityFlow(t *testing.T) {
 	update(`UPDATE identity_challenges SET sent_at=now()-interval '11 minutes'`)
 	call(422, "auth/verify-email", verify(mail.last), "", "")
 	call(202, "auth/register", register, "", "")
+	call(422, "auth/verify-email", strings.Replace(verify(mail.last), "original-password", "different-password", 1), "", "")
 	a, rt := pair(call(200, "auth/verify-email", verify(mail.last), "", ""))
 	call(422, "auth/verify-email", verify(mail.last), "", "")
 	call(202, "auth/register", register, "", "")

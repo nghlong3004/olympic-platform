@@ -167,11 +167,11 @@ func (h Handler) send(c *gin.Context, sess inport.Login, err error) {
 	c.JSON(http.StatusOK, gin.H{"user": user(sess.User), "accessToken": sess.Access, "expiresIn": int(domain.AccessTTL.Seconds()), "tokenType": "Bearer"})
 }
 func (h Handler) verify(c *gin.Context) {
-	var req struct{ Email, OTP string }
+	var req struct{ Email, OTP, Password string }
 	if !decode(c, &req) {
 		return
 	}
-	sess, err := h.Service.Verify(c.Request.Context(), req.Email, req.OTP)
+	sess, err := h.Service.Verify(c.Request.Context(), req.Email, req.OTP, req.Password)
 	h.send(c, sess, err)
 }
 func (h Handler) login(c *gin.Context) {

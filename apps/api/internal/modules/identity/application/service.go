@@ -75,7 +75,7 @@ func (s *Service) Register(ctx context.Context, raw, password, name, ip string) 
 	if err != nil {
 		return err
 	}
-	return s.issue(ctx, domain.Challenge{Email: email, Purpose: domain.Registration, DisplayName: name, PasswordHash: hash})
+	return s.issue(ctx, domain.Challenge{Email: email, Purpose: domain.Registration, DisplayName: name, PasswordHash: hash}, password)
 }
 
 func (s *Service) Forgot(ctx context.Context, raw, ip string) error {
@@ -86,16 +86,17 @@ func (s *Service) Forgot(ctx context.Context, raw, ip string) error {
 	if err = s.limit(ctx, domain.Reset, email, ip); err != nil {
 		return err
 	}
-	return s.issue(ctx, domain.Challenge{Email: email, Purpose: domain.Reset})
+	return s.issue(ctx, domain.Challenge{Email: email, Purpose: domain.Reset}, "")
 }
 
-func (s *Service) issue(ctx context.Context, c domain.Challenge) error {
+func (s *Service) issue(ctx context.Context, c domain.Challenge, password string) error {
 	n, err := rand.Int(rand.Reader, big.NewInt(1000000))
 	if err != nil {
 		return err
 	}
 	code := fmt.Sprintf("%06d", n)
-	c.Digest = s.digest("otp", c.Purpose, c.Email, code)
+	// Bind verification to the password chosen by this registrant, even during resend cooldown.
+	c.Digest = s.digest("otp", c.Purpose, c.Email, code, password)
 	send, err := s.store.Issue(ctx, c)
 	if err != nil || !send {
 		return err
@@ -103,12 +104,12 @@ func (s *Service) issue(ctx context.Context, c domain.Challenge) error {
 	return s.mail.SendCode(ctx, c.Email, c.Purpose, code)
 }
 
-func (s *Service) Verify(ctx context.Context, raw, otp string) (inport.Login, error) {
+func (s *Service) Verify(ctx context.Context, raw, otp, password string) (inport.Login, error) {
 	email, err := address(raw)
 	if err != nil || len(otp) != 6 {
 		return inport.Login{}, domain.ErrOTP
 	}
-	u, hash, err := s.store.Verify(ctx, email, s.digest("otp", domain.Registration, email, otp))
+	u, hash, err := s.store.Verify(ctx, email, s.digest("otp", domain.Registration, email, otp, password))
 	if err != nil {
 		return inport.Login{}, err
 	}
@@ -130,7 +131,7 @@ func (s *Service) Reset(ctx context.Context, raw, otp, password, ip string) erro
 	if err != nil {
 		return err
 	}
-	return s.store.ResetPassword(ctx, email, s.digest("otp", domain.Reset, email, otp), hash)
+	return s.store.ResetPassword(ctx, email, s.digest("otp", domain.Reset, email, otp, ""), hash)
 }
 
 func (s *Service) Login(ctx context.Context, raw, password, ip string) (inport.Login, error) {

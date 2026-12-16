@@ -198,8 +198,7 @@ export function createAuth(
 		login: (data: Credentials) => signIn('login', data),
 		register: (data: Credentials & { displayName: string }) =>
 			post('register', data),
-		verify: (email: string, otp: string) =>
-			signIn('verify-email', { email, otp }),
+		verify: (data: Credentials & { otp: string }) => signIn('verify-email', data),
 		forgot: (email: string) => post('forgot-password', { email }),
 		reset: (data: Credentials & { otp: string }) =>
 			endSession('reset-password', data),
