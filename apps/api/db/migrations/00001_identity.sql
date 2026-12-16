@@ -37,5 +37,15 @@ CREATE TABLE identity_limits (
 );
 CREATE INDEX identity_limits_expiry ON identity_limits(until_at);
 
+CREATE TABLE identity_role_changes (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    actor_id uuid NOT NULL REFERENCES identity_users(id),
+    user_id uuid NOT NULL REFERENCES identity_users(id),
+    previous_role text NOT NULL,
+    new_role text NOT NULL,
+    changed_at timestamptz NOT NULL DEFAULT now(),
+    CHECK (actor_id <> user_id)
+);
+
 -- +goose Down
-DROP TABLE identity_limits, identity_challenges, identity_sessions, identity_users;
+DROP TABLE identity_role_changes, identity_limits, identity_challenges, identity_sessions, identity_users;

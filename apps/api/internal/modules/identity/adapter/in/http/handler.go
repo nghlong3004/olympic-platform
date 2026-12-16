@@ -32,7 +32,7 @@ func user(u domain.User) userDTO { return userDTO{u.ID, u.Email, u.DisplayName, 
 func (h Handler) Mount(r *gin.Engine) {
 	v1 := r.Group("/api/v1", func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
-		if c.Request.Method == http.MethodPost {
+		if c.Request.Method != http.MethodGet {
 			if c.GetHeader("Origin") != h.Origin || c.GetHeader("X-CSRF-Protection") != "1" {
 				fail(c, domain.ErrForbidden)
 				return
@@ -54,6 +54,20 @@ func (h Handler) Mount(r *gin.Engine) {
 	a.POST("/logout", h.logout)
 	a.GET("/me", h.me)
 	v1.GET("/admin/users", h.listUsers)
+	v1.PATCH("/admin/users/:id/role", h.assignRole)
+}
+
+func (h Handler) assignRole(c *gin.Context) {
+	var req struct{ Role string }
+	if !decode(c, &req) {
+		return
+	}
+	u, err := h.Service.AssignRole(c.Request.Context(), bearer(c), c.Param("id"), req.Role)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, user(u))
 }
 
 func decode(c *gin.Context, dst any) bool {
@@ -78,6 +92,8 @@ func fail(c *gin.Context, err error) {
 		httpserver.Problem(c, 422, "invalid_otp")
 	case errors.Is(err, domain.ErrForbidden):
 		httpserver.Problem(c, 403, "forbidden")
+	case errors.Is(err, domain.ErrNotFound):
+		httpserver.Problem(c, 404, "not_found")
 	case errors.Is(err, domain.ErrLimited):
 		httpserver.Problem(c, 429, "rate_limited")
 	default:

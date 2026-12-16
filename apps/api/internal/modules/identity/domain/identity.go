@@ -11,6 +11,7 @@ var (
 	ErrOTP         = errors.New("invalid or expired code")
 	ErrSession     = errors.New("invalid session")
 	ErrForbidden   = errors.New("permission denied")
+	ErrNotFound    = errors.New("user not found")
 	ErrLimited     = errors.New("rate limited")
 )
 
@@ -25,6 +26,16 @@ type User struct{ ID, Email, DisplayName, Role string }
 
 // Listing private account data is a platform-wide permission, not a school or team permission.
 func (u User) CanListUsers() bool { return u.Role == "admin" }
+
+func (u User) CanAssignRole(target string) bool { return u.Role == "admin" && u.ID != target }
+
+func ValidRole(role string) bool {
+	switch role {
+	case "student", "team_leader", "lecturer", "school_representative", "admin":
+		return true
+	}
+	return false
+}
 
 type Challenge struct {
 	Email, Purpose, DisplayName string

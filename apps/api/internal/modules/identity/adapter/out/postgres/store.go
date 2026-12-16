@@ -185,6 +185,59 @@ func (s Store) ListUsers(ctx context.Context) ([]domain.User, error) {
 	return users, rows.Err()
 }
 
+func (s Store) AssignRole(ctx context.Context, sess domain.Session, target, role string) (domain.User, error) {
+	tx, err := s.DB.Begin(ctx)
+	if err != nil {
+		return domain.User{}, err
+	}
+	defer tx.Rollback(ctx)
+	// Consistent lock order also serializes two admins trying to demote each other.
+	rows, err := tx.Query(ctx, `SELECT id,email,display_name,role FROM identity_users
+		WHERE id IN ($1,$2) ORDER BY id FOR UPDATE`, sess.UserID, target)
+	if err != nil {
+		return domain.User{}, err
+	}
+	users, err := pgx.CollectRows(rows, pgx.RowToStructByPos[domain.User])
+	if err != nil {
+		return domain.User{}, err
+	}
+	var actor, user domain.User
+	for _, u := range users {
+		if u.ID == sess.UserID {
+			actor = u
+		} else {
+			user = u
+		}
+	}
+	var active bool
+	err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM identity_sessions WHERE id=$1 AND user_id=$2 AND expires_at>now())`, sess.ID, sess.UserID).Scan(&active)
+	if err != nil {
+		return domain.User{}, err
+	}
+	if !active {
+		return domain.User{}, domain.ErrSession
+	}
+	if !actor.CanAssignRole(target) {
+		return domain.User{}, domain.ErrForbidden
+	}
+	if user.ID == "" {
+		return domain.User{}, domain.ErrNotFound
+	}
+	if user.Role != role {
+		if _, err = tx.Exec(ctx, `UPDATE identity_users SET role=$2 WHERE id=$1`, target, role); err != nil {
+			return domain.User{}, err
+		}
+		if _, err = tx.Exec(ctx, `DELETE FROM identity_sessions WHERE user_id=$1`, target); err != nil {
+			return domain.User{}, err
+		}
+		if _, err = tx.Exec(ctx, `INSERT INTO identity_role_changes(actor_id,user_id,previous_role,new_role) VALUES($1,$2,$3,$4)`, actor.ID, target, user.Role, role); err != nil {
+			return domain.User{}, err
+		}
+		user.Role = role
+	}
+	return user, tx.Commit(ctx)
+}
+
 func (s Store) Prune(ctx context.Context) error {
 	_, err := s.DB.Exec(ctx, `DELETE FROM identity_limits WHERE until_at<=now();
 		DELETE FROM identity_challenges WHERE sent_at<=now()-interval '10 minutes';

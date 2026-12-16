@@ -89,6 +89,8 @@ func TestIdentityFlow(t *testing.T) {
 		method := "POST"
 		if body == "" {
 			method = "GET"
+		} else if strings.HasSuffix(path, "/role") {
+			method = "PATCH"
 		}
 		req := httptest.NewRequest(method, "/api/v1/"+path, strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
@@ -162,6 +164,28 @@ func TestIdentityFlow(t *testing.T) {
 	list := call(200, "admin/users", "", a, "")
 	if strings.Contains(list.Body.String(), "password") {
 		t.Fatal("private field in user list")
+	}
+	actor, err := service.Me(t.Context(), a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	call(403, "admin/users/"+actor.ID+"/role", `{"role":"student"}`, a, "")
+	call(202, "auth/register", strings.Replace(register, "USER@", "other@", 1), "", "")
+	otherAccess, otherCookie := pair(call(200, "auth/verify-email", strings.Replace(verify(mail.last), "user@", "other@", 1), "", ""))
+	target, err := service.Me(t.Context(), otherAccess)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "admin/users/" + target.ID + "/role"
+	call(403, "admin/users/"+actor.ID+"/role", `{"role":"admin"}`, otherAccess, "")
+	call(422, path, `{"role":"owner"}`, a, "")
+	call(404, "admin/users/"+uuid.NewString()+"/role", `{"role":"student"}`, a, "")
+	call(200, path, `{"role":"lecturer"}`, a, "")
+	call(401, "auth/me", "", otherAccess, "")
+	call(401, "auth/refresh", "{}", "", otherCookie)
+	var changes int
+	if err := db.QueryRow(t.Context(), `SELECT count(*) FROM identity_role_changes WHERE actor_id=$1 AND user_id=$2 AND new_role='lecturer'`, actor.ID, target.ID).Scan(&changes); err != nil || changes != 1 {
+		t.Fatalf("role audit: %d, %v", changes, err)
 	}
 	update(`UPDATE identity_users SET role='lecturer'`)
 	call(403, "admin/users", "", a, "")

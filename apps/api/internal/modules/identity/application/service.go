@@ -207,3 +207,16 @@ func (s *Service) ListUsers(ctx context.Context, access string) ([]domain.User, 
 	}
 	return s.store.ListUsers(ctx)
 }
+
+func (s *Service) AssignRole(ctx context.Context, access, target, role string) (domain.User, error) {
+	sess, err := s.tokens.ReadAccess(access)
+	if err != nil {
+		return domain.User{}, err
+	}
+	id, err := uuid.Parse(target)
+	if err != nil || !domain.ValidRole(role) {
+		return domain.User{}, domain.ErrInput
+	}
+	// Authorize against a locked account in the same transaction as the change.
+	return s.store.AssignRole(ctx, sess, id.String(), role)
+}
