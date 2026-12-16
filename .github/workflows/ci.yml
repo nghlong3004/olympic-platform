@@ -22,6 +22,9 @@ jobs:
         with:
           node-version-file: apps/web/package.json
       - run: corepack enable pnpm
+      - run: |
+          bash -n ../../scripts/ship.sh
+          python3 -I ../../scripts/test_ship.py
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm test

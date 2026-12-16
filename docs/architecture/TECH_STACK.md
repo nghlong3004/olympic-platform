@@ -12,7 +12,7 @@
 | Công thức và biểu đồ | KaTeX, MathLive, Recharts, Motion | Cài theo màn cần dùng |
 | API | Go 1.27.4, Gin, REST /api/v1, OpenAPI | Gin là HTTP adapter đi vào |
 | Lưu trữ | PostgreSQL 17, pgx/v5, sqlc, Goose | Viết migration và truy vấn khi có mô hình dữ liệu |
-| Xác thực | Session cookie, RBAC và quyền trên từng tài nguyên | Thiết kế trước khi mở dữ liệu thật |
+| Xác thực | JWT access 5 phút + refresh 7 ngày trong HttpOnly cookie, RBAC và quyền trên tài nguyên | Xem [hợp đồng và cấu hình](../api/API.md); quyền tài nguyên bổ sung theo feature |
 | Vận hành | slog, cấu hình từ môi trường, S3-compatible storage cho minh chứng | Thêm caarlos0/env hoặc SDK lưu trữ khi cần |
 | Chất lượng | Biome, Vitest, Playwright, Go testing, Testify, Testcontainers, golangci-lint | Theo phạm vi test, tránh chạy hai linter JS song song |
 | Hạ tầng | Docker Compose cho PostgreSQL, GitHub Actions, Nginx khi triển khai | Không cần dịch vụ Redis hoặc hàng đợi cho bước tạo khung |
