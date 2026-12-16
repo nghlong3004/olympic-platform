@@ -1,21 +1,44 @@
-# Olympic Plaform — hướng dẫn bắt buộc cho coding agent
+# Olympic Platform — mandatory instructions for coding agents
 
-## Trước khi thao tác
+## Before starting
 
-1. Xác định phạm vi của yêu cầu hiện tại. Nếu chủ dự án chỉ hỏi ý tưởng, lệnh, đánh giá hay thiết kế thì trả lời đúng phạm vi. Chỉ sinh mã nguồn, khởi tạo ứng dụng hoặc cài dependency khi có yêu cầu thực hiện.
-2. Đọc README.md, docs/architecture/TECH_STACK.md, docs/architecture/ARCHITECTURE.md và phần liên quan trong docs/product/PRD.md.
-3. Frontend đọc docs/design/DESIGN_SYSTEM.md và tham chiếu docs/design/prototype.html. API đọc docs/api/API.md và docs/database/DATABASE.md. Tách dữ liệu minh họa khỏi dữ liệu thật.
-4. Ưu tiên yêu cầu mới của chủ dự án. Không dùng lại hướng dẫn cũ về npm, React Router, starter Go net/http hoặc tạo toàn ứng dụng trong một file HTML. Ghi rõ giả định nếu có quy tắc mâu thuẫn.
+1. Identify the scope of the current request. If the project owner asks only for ideas, commands, an assessment, or a design, answer within that scope. Generate source code, scaffold applications, or install dependencies only when asked to implement the work.
+2. Read `README.md`, `docs/architecture/TECH_STACK.md`, `docs/architecture/ARCHITECTURE.md`, and the relevant sections of `docs/product/PRD.md`.
+3. For frontend work, read `docs/design/DESIGN_SYSTEM.md` and consult `docs/design/prototype.html`. For API work, read `docs/api/API.md` and `docs/database/DATABASE.md`. Keep illustrative data separate from real data.
+4. Prioritize the project owner's latest instructions. Disregard outdated guidance to use npm, React Router, a Go `net/http` starter, or a single HTML file for the entire application. State your assumptions when rules conflict.
 
-## Quy tắc kỹ thuật
+## Language conventions
 
-- Một Git repo. Web ở apps/web dùng pnpm và TanStack Router. API ở apps/api dùng Go Modules, Gin và Hexagonal Architecture. Không tự tạo workspace, dependency JS hoặc lockfile tại root.
-- Mỗi module API sở hữu domain, application, port/in, port/out, adapter/in/http và adapter/out/postgres theo nhu cầu. Các tên thư mục in/out là đường dẫn, có thể đặt tên package inport/outport. Không import Gin, pgx, sqlc hoặc HTTP DTO vào lõi.
-- Đặt interface ở phía lõi có nhu cầu sử dụng. Chỉ thêm port có hành vi cụ thể. Không dựng sẵn CRUD chung hoặc tạo sáu module rỗng rồi nhân bản các lớp.
-- Đặt việc khởi tạo và nối dependency tại cmd/api hoặc internal/bootstrap. Không gọi repository của module khác. Các thay đổi có ảnh hưởng điểm phải có quy tắc retry, idempotency và test giao dịch.
-- Không chuyển API request thành struct dữ liệu DB rồi trả về nguyên trạng. Tách DTO công khai, cấu trúc lưu trữ và dữ liệu nghiệp vụ. Backend xác định chủ tài khoản, quyền, giờ thi và điểm.
-- Không đưa cơ chế đổi vai, nhảy giờ hay toàn bộ dữ liệu đáp án từ prototype vào bản production. Không thay đổi prototype gốc nếu chưa được yêu cầu.
+- Communicate with the user in Vietnamese unless explicitly asked otherwise.
+- Write agent instructions, technical documentation, architecture decision records (ADRs), GitHub issues, and pull requests in English.
+- Write code identifiers and code comments in English.
+- Preserve Vietnamese in product requirements and user-facing content.
+- Use the canonical domain terminology defined in `GLOSSARY.md` when available.
+- Preserve the original language of existing documents unless explicitly asked to translate them.
 
-## Cách bàn giao
+## Engineering rules
 
-Ghi rõ phạm vi, file thay đổi, cách kiểm tra, kết quả thực tế và điều còn thiếu. Chỉ chạy những lệnh có trong dự án. Sau khi có source, kiểm tra frontend bằng scripts đã khai báo ở apps/web; kiểm tra API từ apps/api bằng go test ./... và go vet ./... . Nếu thay đổi hành vi thì thêm test tương ứng. Không báo pass cho lệnh chưa chạy. Không tự push hoặc deploy.
+- Keep one Git repository. The web app in `apps/web` uses pnpm and TanStack Router. The API in `apps/api` uses Go Modules, Gin, and Hexagonal Architecture. Do not create a workspace, install JavaScript dependencies, or add a lockfile at the repository root.
+- Each API module owns `domain`, `application`, `port/in`, `port/out`, `adapter/in/http`, and `adapter/out/postgres` as needed. The `in` and `out` directories may use the Go package names `inport` and `outport`. Keep Gin, pgx, sqlc, and HTTP DTOs out of the core.
+- Define interfaces in the part of the core that needs them. Add ports only for concrete behavior. Avoid generic CRUD scaffolding and duplicating empty layers across all six modules.
+- Initialize and wire dependencies in `cmd/api` or `internal/bootstrap`. Never call another module's repository. For changes that affect points or scores, define retry and idempotency rules and add transaction tests.
+- Keep public DTOs, persistence structures, and domain data separate. Never map an API request to a database struct and return it unchanged. The backend determines account ownership, permissions, exam timing, and scores.
+- Keep the prototype's role switching, time skipping, and full answer data out of production. Modify the original prototype only when explicitly requested.
+
+## Handoff and verification
+
+Report the scope, changed files, verification steps, actual results, and remaining gaps. Run only commands available in the project. Once source code exists, check the frontend using the scripts declared in `apps/web`; run `go test ./...` and `go vet ./...` from `apps/api` for the API. Add tests for behavior changes. Never report an unrun check as passing. Do not push or deploy on your own.
+
+## Agent skills
+
+### Issue tracker
+
+Track issues and specs in GitHub Issues. See `docs/agents/issue-tracker.md` when reading, publishing, or updating tickets.
+
+### Triage labels
+
+Use the five default triage labels. See `docs/agents/triage-labels.md` when classifying issues.
+
+### Domain docs
+
+Use a single-context layout with one shared glossary and ADR directory. Read `docs/agents/domain.md` before exploring the domain or proposing architectural changes.
