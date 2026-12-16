@@ -1,0 +1,112 @@
+/* Olympic Platform design reference. Source: docs/design/tokens.json. Set data-theme="dark" on html. Inter is loaded separately. */
+:root {
+  color-scheme: light;
+  --oh-font-sans: Inter, Arial, sans-serif;
+  --oh-font-size: 16px;
+  --oh-font-small: 0.875rem;
+  --oh-font-title: clamp(1.5rem, 2.52vw, 2.2rem);
+  --oh-weight-body: 400;
+  --oh-weight-heading: 700;
+  --oh-leading-body: 1.55;
+  --oh-leading-heading: 1.32;
+  --oh-space-1: 4px;
+  --oh-space-2: 8px;
+  --oh-space-3: 12px;
+  --oh-space-4: 16px;
+  --oh-space-5: 20px;
+  --oh-space-6: 24px;
+  --oh-space-8: 32px;
+  --oh-space-10: 40px;
+  --oh-space-12: 48px;
+  --oh-radius-chip: 8px;
+  --oh-radius-control: 10px;
+  --oh-radius-card: 17px;
+  --oh-radius-dialog: 18px;
+  --oh-radius-pill: 999px;
+  --oh-shadow-card: 0 2px 4px #18275203;
+  --oh-shadow-dialog: 0 20px 70px #17213f30;
+  --oh-duration: 150ms;
+  --oh-layout-width: 1152px;
+  --oh-layout-reading: 775px;
+  --oh-layout-gap: 22px;
+  --oh-header-height: 72px;
+  --oh-card-padding: 24px;
+  --oh-control-height: 44px;
+  --oh-focus-width: 3px;
+  --oh-focus-offset: 2px;
+  --oh-hero-start: #eeefff;
+  --oh-hero-end: #dce4ff;
+  --oh-hero-text: #172353;
+  --oh-hero-accent: #4840bc;
+  --oh-hero-reward: #fff5da;
+  --oh-hero-reward-text: #894d00;
+  --oh-bg: #f5f7fc;
+  --oh-surface: #ffffff;
+  --oh-text: #17213f;
+  --oh-muted: #56637d;
+  --oh-line: #e1e6ef;
+  --oh-input-border: #78849c;
+  --oh-brand: #4544d9;
+  --oh-brand-hover: #3534ba;
+  --oh-on-brand: #ffffff;
+  --oh-soft: #f0f0fc;
+  --oh-success: #087451;
+  --oh-warning: #92400e;
+  --oh-danger: #b42338;
+  --oh-rank-bronze: #904722;
+  --oh-rank-silver: #576579;
+  --oh-rank-gold: #915700;
+  --oh-rank-platinum: #086f60;
+  --oh-rank-diamond: #14629c;
+  --oh-rank-master: #ac3259;
+  --oh-rank-grandmaster: #7336ac;
+  --oh-rank-legend: #ab3a12;
+  --oh-button-bg: var(--oh-brand);
+  --oh-button-text: var(--oh-on-brand);
+  --oh-button-hover: var(--oh-brand-hover);
+  --oh-card-bg: var(--oh-surface);
+  --oh-card-border: var(--oh-line);
+  --oh-field-border: var(--oh-input-border);
+  --oh-xp-track: var(--oh-line);
+  --oh-xp-fill: var(--oh-brand);
+  --oh-rating-up: var(--oh-success);
+  --oh-rating-down: var(--oh-danger);
+  --oh-honor: var(--oh-rank-gold);
+  --oh-exam-time-low: var(--oh-danger);
+  --oh-selection-bg: var(--oh-soft);
+  --oh-focus: var(--oh-brand);
+}
+:root[data-theme="dark"], :root[data-dark] {
+  color-scheme: dark;
+  --oh-bg: #0e1424;
+  --oh-surface: #192136;
+  --oh-text: #eef1ff;
+  --oh-muted: #b2bfd8;
+  --oh-line: #323d55;
+  --oh-input-border: #899ab6;
+  --oh-brand: #9594e9;
+  --oh-brand-hover: #aeacf8;
+  --oh-on-brand: #101933;
+  --oh-soft: #252c48;
+  --oh-success: #5bd6ac;
+  --oh-warning: #ffca73;
+  --oh-danger: #ff9398;
+  --oh-rank-bronze: #efb188;
+  --oh-rank-silver: #bbcbdf;
+  --oh-rank-gold: #ffca73;
+  --oh-rank-platinum: #5bd6ac;
+  --oh-rank-diamond: #83ccff;
+  --oh-rank-master: #ff8fae;
+  --oh-rank-grandmaster: #dea6ff;
+  --oh-rank-legend: #ffac82;
+}
+@media (max-width: 767px) {
+  :root {
+  --oh-header-height: 61px;
+  --oh-card-padding: 17px;
+  --oh-layout-gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --oh-duration: 0ms; }
+}
