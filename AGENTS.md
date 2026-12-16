@@ -27,7 +27,17 @@
 
 ## Handoff and verification
 
-Report the scope, changed files, verification steps, actual results, and remaining gaps. Run only commands available in the project. Once source code exists, check the frontend using the scripts declared in `apps/web`; run `go test ./...` and `go vet ./...` from `apps/api` for the API. Add tests for behavior changes. Never report an unrun check as passing. Do not push or deploy on your own.
+Report the scope, changed files, verification steps, actual results, and remaining gaps. Run only commands available in the project. Once source code exists, check the frontend using the scripts declared in `apps/web`; run `go test ./...` and `go vet ./...` from `apps/api` for the API. Add tests for behavior changes. Never report an unrun check as passing. Deployment requires explicit approval.
+
+## Git and pull requests
+
+For requested implementation or documentation changes in this repository, the project owner authorizes the following workflow without further confirmation unless the current request limits it:
+
+1. Check the working tree and remote. For new work, start from clean `main`, run `git pull --ff-only origin main`, and create a descriptive task branch. Preserve unrelated work; stop if switching or syncing would overwrite it.
+2. Commit only task-related files on the task branch, push that branch to `origin`, and use `gh` to open a PR against `main`. Include the scope and actual verification results. Never push directly to `main` or force-push.
+3. Review the final diff and merge the agent's own PR through GitHub once applicable local checks pass, required CI and reviews are satisfied, and no conflicts or unresolved review feedback remain. Verify the PR head still matches the reviewed commit. Never bypass branch protections. If blocked, report the blocker.
+4. After confirming the PR merged into `main`, switch back to `main` and pull with `--ff-only`. Delete only local and remote task branches the agent created for merged PRs, after verifying each tip still matches the merged PR's head and no worktree uses the branch. Keep protected, unmerged, or uncertain branches.
+5. Report the PR URL, merge status, and any branches cleaned up. If GitHub access is unavailable, report what remains pending.
 
 ## Agent skills
 
