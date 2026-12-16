@@ -1,35 +1,16 @@
-# React + TypeScript + Vite
+# Olympic Platform — Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+This directory contains the React + TypeScript starter. Vite serves the app with the React Compiler enabled. The product prototype in `docs/design/` is a separate reference, not the running application.
 
-Currently, two official plugins are available:
+Use Node.js 24 with Corepack. Run `corepack enable pnpm` once, then run these commands from `apps/web`:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Command | Purpose |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Install dependencies using the package manager version in `package.json`. |
+| `pnpm dev` | Start Vite locally. |
+| `pnpm lint` | Run Biome, treating warnings as errors. |
+| `pnpm test` | Run Vitest once. Use the `jsdom` environment for DOM tests. |
+| `pnpm build` | Type-check with TypeScript and build the production bundle in `dist/`. |
+| `pnpm preview` | Serve an existing production build locally. |
 
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+See the [repository README](../../README.md) for API, database, and CI instructions.

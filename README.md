@@ -1,19 +1,63 @@
 # Olympic Platform
 
-Bộ hồ sơ khởi tạo cho một repo Git, một frontend React và một API Go. Hai thư mục ứng dụng để trống có chủ đích. Chưa có mã nguồn web hay API mới. Bản HTML đã có từ trước nằm trong tài liệu thiết kế.
+Nền tảng ôn luyện và thi Olympic cho sinh viên. Repo hiện có khung React + Vite chạy được và Go module đã khai báo dependency. API chưa có máy chủ, endpoint hay migration. Bản tương tác trong [prototype.html](docs/design/prototype.html) dùng dữ liệu giả lập, độc lập với ứng dụng web.
 
-**Bắt đầu** — [Quy tắc cho agent](AGENTS.md)
+## Chạy web
 
-| Vị trí | Dùng để làm gì |
+Dùng Node.js 24 có Corepack. Chạy từ thư mục gốc của repo:
+
+```sh
+cd apps/web
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Mở địa chỉ Vite in ra trong terminal. Web hiện chưa cần API hoặc PostgreSQL. Corepack chọn phiên bản pnpm từ `apps/web/package.json`. Chỉ chạy pnpm trong `apps/web`; repo không dùng workspace ở root.
+
+Kiểm tra từ `apps/web`:
+
+```sh
+pnpm lint
+pnpm test
+pnpm build
+```
+
+## Kiểm tra API
+
+Dùng Go 1.27.4 theo `apps/api/go.mod`. Chạy từ thư mục gốc:
+
+```sh
+cd apps/api
+go mod download
+go mod verify
+```
+
+Khi đã có package Go, chạy thêm `go test ./...` và `go vet ./...` trong `apps/api`. Hiện hai lệnh này trả về `no packages` vì chưa có mã nguồn Go.
+
+## PostgreSQL cục bộ (tùy chọn)
+
+Từ thư mục gốc, đặt biến môi trường `POSTGRES_PASSWORD` trong terminal trước khi chạy Docker Compose. Không lưu mật khẩu vào Git.
+
+```sh
+docker compose up -d --wait db
+docker compose ps
+```
+
+PostgreSQL 17 lắng nghe tại `127.0.0.1:5432`, tên database và người dùng đều là `olymp`. Dùng `docker compose down` để dừng dịch vụ và giữ dữ liệu trong volume.
+
+## CI
+
+[GitHub Actions](.github/workflows/ci.yml) chạy trên pull request vào `main` và khi push lên `main`. Web kiểm tra lockfile, lint, test và build. API xác minh module và kiểm tra thay đổi ở `go.mod`, `go.sum`; bước test và vet tự bật khi có file `.go`.
+
+## Tài liệu
+
+| Tài liệu | Nội dung |
 |---|---|
-| [docs/product/PRD.md](docs/product/PRD.md) | 22 màn, luồng người dùng, dữ liệu mẫu và AT01–AT10 |
-| [docs/architecture/TECH_STACK.md](docs/architecture/TECH_STACK.md) | Công nghệ được chọn và thời điểm thêm dependency |
-| [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) | Hexagonal Architecture trong từng module API và cách tổ chức frontend |
-| [docs/api/API.md](docs/api/API.md) | Hợp đồng HTTP dự kiến và phạm vi OpenAPI |
-| [docs/database/DATABASE.md](docs/database/DATABASE.md) | Phân quyền sở hữu bảng, gợi ý ERD và khóa chống trùng |
-| [docs/design/DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md) | Kiểu chữ, theme, token và quy tắc responsive |
-| [docs/design/prototype.html](docs/design/prototype.html) | Bản HTML tương tác cũ, mở trực tiếp bằng trình duyệt |
-| apps/web/ | Nơi chạy create-vite. Chỉ thư mục này dùng pnpm |
-| apps/api/ | Nơi chạy go mod init. Chỉ thư mục này dùng Go Modules |
-| compose.yaml | Cấu hình PostgreSQL 17 cục bộ tùy chọn. Chưa khởi tạo bảng |
-| infra/docker/, infra/nginx/, .github/workflows/ | Để trống đến lúc cần Dockerfile, reverse proxy và CI |
+| [Quy tắc cho agent](AGENTS.md) | Phạm vi, ngôn ngữ, kiểm tra và quy trình Git |
+| [PRD](docs/product/PRD.md) | 22 màn hình, luồng người dùng và tiêu chí nghiệm thu |
+| [Công nghệ](docs/architecture/TECH_STACK.md) | Phiên bản và lựa chọn công cụ |
+| [Kiến trúc](docs/architecture/ARCHITECTURE.md) | Hexagonal Architecture cho API, tổ chức web theo tính năng |
+| [API](docs/api/API.md) | Hợp đồng HTTP dự kiến |
+| [Database](docs/database/DATABASE.md) | Ranh giới dữ liệu và ràng buộc nghiệp vụ |
+| [Design system](docs/design/DESIGN_SYSTEM.md) | Token, theme và responsive |
