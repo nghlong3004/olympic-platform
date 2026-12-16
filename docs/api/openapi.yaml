@@ -1,0 +1,302 @@
+openapi: 3.1.0
+info:
+  title: Olympic Platform API
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Check process liveness without contacting PostgreSQL
+      responses:
+        '200':
+          description: The API is serving HTTP.
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+  /ready:
+    get:
+      operationId: getReadiness
+      summary: Check PostgreSQL connectivity with a two-second deadline
+      responses:
+        '200':
+          description: PostgreSQL responded to the probe.
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ready }
+        '503':
+          description: PostgreSQL is unavailable.
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                code: database_unavailable
+                message: Service Unavailable
+                requestId: 4cf716cc-5526-4633-b6e3-67a68225f46e
+  /api/v1/auth/register:
+    post:
+      operationId: register
+      summary: Request registration code (student accounts only)
+      parameters: &writeHeaders
+        - { $ref: '#/components/parameters/Origin' }
+        - { $ref: '#/components/parameters/CSRF' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password, displayName]
+              properties:
+                email: { $ref: '#/components/schemas/Email' }
+                password: { $ref: '#/components/schemas/Password' }
+                displayName: { type: string, minLength: 1, maxLength: 100 }
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/v1/auth/verify-email:
+    post:
+      operationId: verifyEmail
+      parameters: *writeHeaders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, otp, password]
+              properties:
+                password: { $ref: '#/components/schemas/Password' }
+                email: { $ref: '#/components/schemas/Email' }
+                otp: { $ref: '#/components/schemas/OTP' }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      parameters: *writeHeaders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              additionalProperties: false
+              properties:
+                email: { $ref: '#/components/schemas/Email' }
+                password: { $ref: '#/components/schemas/Password' }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/v1/auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      parameters: *writeHeaders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              additionalProperties: false
+              properties:
+                email: { $ref: '#/components/schemas/Email' }
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/v1/auth/reset-password:
+    post:
+      operationId: resetPassword
+      parameters: *writeHeaders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp, password]
+              additionalProperties: false
+              properties:
+                email: { $ref: '#/components/schemas/Email' }
+                otp: { $ref: '#/components/schemas/OTP' }
+                password: { $ref: '#/components/schemas/Password' }
+      responses:
+        '204': { description: Password changed and all sessions revoked. }
+        default: { $ref: '#/components/responses/Error' }
+  /api/v1/auth/refresh:
+    post:
+      operationId: refreshSession
+      parameters: *writeHeaders
+      security: [{ refreshCookie: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Empty' }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      parameters: *writeHeaders
+      security: [{ refreshCookie: [] }, {}]
+      requestBody: { $ref: '#/components/requestBodies/Empty' }
+      responses:
+        '204': { description: Session revoked if present and cookie cleared. }
+        default: { $ref: '#/components/responses/Error' }
+  /api/v1/auth/me:
+    get:
+      operationId: getCurrentUser
+      security: [{ bearer: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/v1/admin/users:
+    get:
+      operationId: listUsers
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Latest 100 users for administrators.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users]
+                properties:
+                  users:
+                    type: array
+                    items: { $ref: '#/components/schemas/User' }
+        default: { $ref: '#/components/responses/Error' }
+  /api/v1/admin/users/{id}/role:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: assignRole
+      summary: Change another user's role and revoke their sessions (admin only)
+      security: [{ bearer: [] }]
+      parameters: *writeHeaders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              additionalProperties: false
+              properties:
+                role: { $ref: '#/components/schemas/Role' }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-refresh_token
+      description: HttpOnly, SameSite=Strict, Secure on HTTPS. Local HTTP uses refresh_token.
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      schema: { type: string, format: uri }
+    CSRF:
+      name: X-CSRF-Protection
+      in: header
+      required: true
+      schema: { type: string, const: '1' }
+  requestBodies:
+    Empty:
+      required: true
+      content:
+        application/json:
+          schema: { type: object, additionalProperties: false }
+  responses:
+    Error:
+      description: Invalid input/OTP (422), unauthenticated (401), forbidden (403), not found (404), rate limited (429) or server error (500).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Accepted:
+      description: Request accepted regardless of whether the account exists.
+      content:
+        application/json:
+          schema: { type: object, additionalProperties: false }
+    User:
+      description: Current user information.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/User' }
+    Session:
+      description: Access JWT and public user profile. Refresh JWT is only in the cookie.
+      headers:
+        Set-Cookie:
+          description: Rotating HttpOnly refresh token with a fixed seven-day session limit.
+          schema: { type: string }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [accessToken, tokenType, expiresIn, user]
+            properties:
+              accessToken: { type: string }
+              tokenType: { type: string, const: Bearer }
+              expiresIn: { type: integer, const: 300 }
+              user: { $ref: '#/components/schemas/User' }
+  headers:
+    RequestId:
+      description: Server-generated request ID for log correlation.
+      schema: { type: string, format: uuid }
+  schemas:
+    Email: { type: string, format: email, maxLength: 254 }
+    OTP: { type: string, pattern: '^[0-9]{6}$' }
+    Password:
+      type: string
+      format: password
+      minLength: 12
+      description: At most 72 UTF-8 bytes.
+    Role:
+      type: string
+      enum: [student, team_leader, lecturer, school_representative, admin]
+    User:
+      type: object
+      required: [id, email, displayName, role]
+      properties:
+        id: { type: string, format: uuid }
+        email: { $ref: '#/components/schemas/Email' }
+        displayName: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+    Problem:
+      type: object
+      required: [type, title, status, code, message, requestId]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string, format: uuid }

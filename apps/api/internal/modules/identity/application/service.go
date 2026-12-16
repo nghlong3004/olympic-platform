@@ -1,0 +1,223 @@
+package application
+
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"math/big"
+	"net/mail"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/domain"
+	inport "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/port/in"
+	outport "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/port/out"
+)
+
+type Service struct {
+	store      outport.Store
+	tokens     outport.Tokens
+	mail       outport.Mailer
+	key, dummy []byte
+}
+
+func New(store outport.Store, tokens outport.Tokens, mailer outport.Mailer, key []byte) (*Service, error) {
+	// Unknown accounts still incur one password comparison.
+	dummy, err := bcrypt.GenerateFromPassword([]byte(uuid.NewString()), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, err
+	}
+	return &Service{store: store, tokens: tokens, mail: mailer, key: key, dummy: dummy}, nil
+}
+
+func address(raw string) (string, error) {
+	email := strings.ToLower(strings.TrimSpace(raw))
+	a, err := mail.ParseAddress(email)
+	if err != nil || a.Address != email || len(email) > 254 || len(email) != utf8.RuneCountInString(email) || strings.ContainsAny(email, "\r\n\x00") {
+		return "", domain.ErrInput
+	}
+	return email, nil
+}
+
+func validPassword(p string) bool {
+	return len(p) <= 72 && utf8.RuneCountInString(p) >= 12 && strings.TrimSpace(p) != ""
+}
+
+func (s *Service) digest(parts ...string) []byte {
+	m := hmac.New(sha256.New, s.key)
+	m.Write([]byte(strings.Join(parts, "\x00")))
+	return m.Sum(nil)
+}
+
+func (s *Service) limit(ctx context.Context, action, email, ip string) error {
+	if err := s.store.Allow(ctx, s.digest("ip", action, ip), 60); err != nil {
+		return err
+	}
+	return s.store.Allow(ctx, s.digest("email", action, email), 10)
+}
+
+func (s *Service) Register(ctx context.Context, raw, password, name, ip string) error {
+	email, err := address(raw)
+	name = strings.TrimSpace(name)
+	if err != nil || !validPassword(password) || name == "" || utf8.RuneCountInString(name) > 100 || strings.ContainsRune(name, 0) {
+		return domain.ErrInput
+	}
+	if err = s.limit(ctx, domain.Registration, email, ip); err != nil {
+		return err
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	return s.issue(ctx, domain.Challenge{Email: email, Purpose: domain.Registration, DisplayName: name, PasswordHash: hash}, password)
+}
+
+func (s *Service) Forgot(ctx context.Context, raw, ip string) error {
+	email, err := address(raw)
+	if err != nil {
+		return err
+	}
+	if err = s.limit(ctx, domain.Reset, email, ip); err != nil {
+		return err
+	}
+	return s.issue(ctx, domain.Challenge{Email: email, Purpose: domain.Reset}, "")
+}
+
+func (s *Service) issue(ctx context.Context, c domain.Challenge, password string) error {
+	n, err := rand.Int(rand.Reader, big.NewInt(1000000))
+	if err != nil {
+		return err
+	}
+	code := fmt.Sprintf("%06d", n)
+	// Bind verification to the password chosen by this registrant, even during resend cooldown.
+	c.Digest = s.digest("otp", c.Purpose, c.Email, code, password)
+	send, err := s.store.Issue(ctx, c)
+	if err != nil || !send {
+		return err
+	}
+	return s.mail.SendCode(ctx, c.Email, c.Purpose, code)
+}
+
+func (s *Service) Verify(ctx context.Context, raw, otp, password string) (inport.Login, error) {
+	email, err := address(raw)
+	if err != nil || len(otp) != 6 {
+		return inport.Login{}, domain.ErrOTP
+	}
+	u, hash, err := s.store.Verify(ctx, email, s.digest("otp", domain.Registration, email, otp, password))
+	if err != nil {
+		return inport.Login{}, err
+	}
+	return s.start(ctx, u, hash)
+}
+
+func (s *Service) Reset(ctx context.Context, raw, otp, password, ip string) error {
+	email, err := address(raw)
+	if err != nil || !validPassword(password) {
+		return domain.ErrInput
+	}
+	if len(otp) != 6 {
+		return domain.ErrOTP
+	}
+	if err = s.limit(ctx, "set-password", email, ip); err != nil {
+		return err
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	return s.store.ResetPassword(ctx, email, s.digest("otp", domain.Reset, email, otp, ""), hash)
+}
+
+func (s *Service) Login(ctx context.Context, raw, password, ip string) (inport.Login, error) {
+	email, err := address(raw)
+	if err != nil || len(password) > 72 {
+		return inport.Login{}, domain.ErrCredentials
+	}
+	if err = s.limit(ctx, "login", email, ip); err != nil {
+		return inport.Login{}, err
+	}
+	u, hash, err := s.store.Credentials(ctx, email)
+	if errors.Is(err, domain.ErrCredentials) {
+		hash = s.dummy
+	} else if err != nil {
+		return inport.Login{}, err
+	}
+	if bcrypt.CompareHashAndPassword(hash, []byte(password)) != nil || err != nil {
+		return inport.Login{}, domain.ErrCredentials
+	}
+	return s.start(ctx, u, hash)
+}
+
+func (s *Service) start(ctx context.Context, u domain.User, hash []byte) (inport.Login, error) {
+	sess := domain.Session{ID: uuid.NewString(), UserID: u.ID, ExpiresAt: time.Now().UTC().Truncate(time.Second).Add(domain.SessionTTL)}
+	a, r, err := s.tokens.Sign(sess)
+	if err != nil {
+		return inport.Login{}, err
+	}
+	if err = s.store.Start(ctx, sess, hash, s.digest("refresh", r)); err != nil {
+		return inport.Login{}, err
+	}
+	return inport.Login{User: u, Access: a, Refresh: r, ExpiresAt: sess.ExpiresAt}, nil
+}
+
+func (s *Service) Refresh(ctx context.Context, raw string) (inport.Login, error) {
+	sess, err := s.tokens.ReadRefresh(raw)
+	if err != nil {
+		return inport.Login{}, err
+	}
+	a, r, err := s.tokens.Sign(sess)
+	if err != nil {
+		return inport.Login{}, err
+	}
+	u, err := s.store.Rotate(ctx, sess, s.digest("refresh", raw), s.digest("refresh", r))
+	if err != nil {
+		return inport.Login{}, err
+	}
+	return inport.Login{User: u, Access: a, Refresh: r, ExpiresAt: sess.ExpiresAt}, nil
+}
+
+func (s *Service) Logout(ctx context.Context, raw string) error {
+	sess, err := s.tokens.ReadRefresh(raw)
+	if err != nil {
+		return nil
+	}
+	return s.store.Revoke(ctx, sess)
+}
+
+func (s *Service) Me(ctx context.Context, access string) (domain.User, error) {
+	sess, err := s.tokens.ReadAccess(access)
+	if err != nil {
+		return domain.User{}, err
+	}
+	return s.store.Current(ctx, sess)
+}
+
+func (s *Service) ListUsers(ctx context.Context, access string) ([]domain.User, error) {
+	u, err := s.Me(ctx, access)
+	if err != nil {
+		return nil, err
+	}
+	if !u.CanListUsers() {
+		return nil, domain.ErrForbidden
+	}
+	return s.store.ListUsers(ctx)
+}
+
+func (s *Service) AssignRole(ctx context.Context, access, target, role string) (domain.User, error) {
+	sess, err := s.tokens.ReadAccess(access)
+	if err != nil {
+		return domain.User{}, err
+	}
+	id, err := uuid.Parse(target)
+	if err != nil || !domain.ValidRole(role) {
+		return domain.User{}, domain.ErrInput
+	}
+	// Authorize against a locked account in the same transaction as the change.
+	return s.store.AssignRole(ctx, sess, id.String(), role)
+}

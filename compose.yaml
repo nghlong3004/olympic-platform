@@ -14,5 +14,11 @@ services:
       interval: 3s
       retries: 15
       timeout: 2s
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    profiles: [dev]
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 volumes:
   olymp-data:

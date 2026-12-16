@@ -22,6 +22,9 @@ jobs:
         with:
           node-version-file: apps/web/package.json
       - run: corepack enable pnpm
+      - run: |
+          bash -n ../../scripts/ship.sh
+          python3 -I ../../scripts/test_ship.py
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm test
@@ -30,6 +33,24 @@ jobs:
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      mailpit:
+        image: axllent/mailpit:v1.27.8
+        ports:
+          - 1025:1025
+          - 8025:8025
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: identity_test
+          POSTGRES_PASSWORD: test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d identity_test"
+          --health-interval 3s --health-timeout 3s --health-retries 12
+    env:
+      TEST_DATABASE_URL: postgres://postgres:test-only@127.0.0.1:5432/identity_test?sslmode=disable
     defaults:
       run:
         working-directory: apps/api
@@ -41,10 +62,23 @@ jobs:
           cache-dependency-path: apps/api/go.sum
       - run: go mod download
       - run: go mod verify
-      - name: Test and vet Go packages
-        if: hashFiles('apps/api/**/*.go') != ''
+      - name: Test Go packages with PostgreSQL and run vet
         run: |
-          go test ./...
+          go test -count=1 ./...
           go vet ./...
       - name: Check for uncommitted module changes
         run: git diff --exit-code -- go.mod go.sum
+      - name: Apply migrations to the ephemeral database
+        run: |
+          go run -tags='no_mysql no_sqlite3 no_mssql no_clickhouse no_vertica no_ydb no_libsql' github.com/pressly/goose/v3/cmd/goose@v3.30.2 -dir db/migrations postgres "$TEST_DATABASE_URL" up
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: apps/web/package.json
+      - name: Test browser authentication with Gin, PostgreSQL and Mailpit
+        working-directory: apps/web
+        run: |
+          corepack enable pnpm
+          pnpm install --frozen-lockfile
+          export DATABASE_URL="$TEST_DATABASE_URL"
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          pnpm test:e2e

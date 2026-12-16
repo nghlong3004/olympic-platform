@@ -1,6 +1,24 @@
 # Olympic Platform
 
-Nền tảng ôn luyện và thi Olympic cho sinh viên. Repo hiện có khung React + Vite chạy được và Go module đã khai báo dependency. API chưa có máy chủ, endpoint hay migration. Bản tương tác trong [prototype.html](docs/design/prototype.html) dùng dữ liệu giả lập, độc lập với ứng dụng web.
+Nền tảng ôn luyện và thi Olympic cho sinh viên. Web và API hiện hỗ trợ đăng ký qua OTP email, đăng nhập, khôi phục mật khẩu, quản lý phiên và phân quyền. [Prototype](docs/design/prototype.html) là bản tham khảo riêng, không phải ứng dụng thật.
+
+## Khởi động API và hộp thư thử nghiệm
+
+Cần Go 1.27.4, Docker Compose, OpenSSL và [Goose](https://github.com/pressly/goose) v3.30.2. Từ thư mục gốc, chạy trong cùng một terminal. Dùng mật khẩu PostgreSQL đã đặt nếu volume `olymp-data` đã tồn tại. Ví dụ tạo mật khẩu ngẫu nhiên dưới đây dành cho volume mới; lưu lại ở nơi an toàn trước khi đóng terminal.
+
+```sh
+export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+export DATABASE_URL="postgres://olymp:${POSTGRES_PASSWORD}@127.0.0.1:5432/olymp?sslmode=disable"
+export JWT_SECRET="$(openssl rand -hex 32)"
+export WEB_ORIGIN=http://localhost:5173
+docker compose --profile dev up -d --wait db mailpit
+cd apps/api
+go mod download
+goose -dir db/migrations postgres "$DATABASE_URL" up
+go run ./cmd/api
+```
+
+Nếu Goose đã cài qua `go install` nhưng không có trong `PATH`, dùng `$(go env GOPATH)/bin/goose`. Không commit mật khẩu, khóa JWT hay đường dẫn DB thật. Dùng lại cùng khóa JWT giữa các lần khởi động để giữ phiên còn hiệu lực. `/health` kiểm tra tiến trình; `/ready` kiểm tra kết nối PostgreSQL, không kiểm tra migration.
 
 ## Chạy web
 
@@ -13,7 +31,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Mở địa chỉ Vite in ra trong terminal. Web hiện chưa cần API hoặc PostgreSQL. Corepack chọn phiên bản pnpm từ `apps/web/package.json`. Chỉ chạy pnpm trong `apps/web`; repo không dùng workspace ở root.
+Mở `http://localhost:5173` trong trình duyệt và đăng ký. Đọc OTP ở [Mailpit](http://127.0.0.1:8025); hộp thư này chỉ dùng cho dev. Vite chuyển tiếp `/api` tới `127.0.0.1:8080`. Phải dùng đúng origin đã khai báo, kể cả cổng. Chỉ chạy pnpm trong `apps/web`; repo không dùng workspace ở root.
 
 Kiểm tra từ `apps/web`:
 
@@ -25,30 +43,36 @@ pnpm build
 
 ## Kiểm tra API
 
-Dùng Go 1.27.4 theo `apps/api/go.mod`. Chạy từ thư mục gốc:
-
 ```sh
 cd apps/api
-go mod download
 go mod verify
+go test ./...
+go vet ./...
 ```
 
-Khi đã có package Go, chạy thêm `go test ./...` và `go vet ./...` trong `apps/api`. Hiện hai lệnh này trả về `no packages` vì chưa có mã nguồn Go.
+`TestIdentityFlow` cần `TEST_DATABASE_URL` trỏ tới PostgreSQL thử nghiệm có quyền tạo schema. Nếu thiếu, test này được bỏ qua. Test tạo và dọn schema riêng. Để chạy test trình duyệt dùng DB thử nghiệm đã migrate và Mailpit cục bộ, dừng web/API chạy thủ công, giữ các biến môi trường API, rồi chạy `pnpm exec playwright install chromium` và `pnpm test:e2e` trong `apps/web`. Test tạo tài khoản mới trong DB đã chỉ định bằng `DATABASE_URL`.
 
-## PostgreSQL cục bộ (tùy chọn)
+## Quản trị và vận hành
 
-Từ thư mục gốc, đặt biến môi trường `POSTGRES_PASSWORD` trong terminal trước khi chạy Docker Compose. Không lưu mật khẩu vào Git.
-
-```sh
-docker compose up -d --wait db
-docker compose ps
-```
-
-PostgreSQL 17 lắng nghe tại `127.0.0.1:5432`, tên database và người dùng đều là `olymp`. Dùng `docker compose down` để dừng dịch vụ và giữ dữ liệu trong volume.
+- Mọi tài khoản mới đều là sinh viên. Không có mật khẩu admin mặc định. Xem [hướng dẫn cấp quyền lần đầu](docs/database/DATABASE.md) và [cấu hình SMTP, cookie, log](docs/api/API.md).
+- Từ thư mục gốc, `docker compose --profile dev down` dừng dịch vụ cục bộ và giữ dữ liệu PostgreSQL.
 
 ## CI
 
-[GitHub Actions](.github/workflows/ci.yml) chạy trên pull request vào `main` và khi push lên `main`. Web kiểm tra lockfile, lint, test và build. API xác minh module và kiểm tra thay đổi ở `go.mod`, `go.sum`; bước test và vet tự bật khi có file `.go`.
+[GitHub Actions](.github/workflows/ci.yml) chạy khi có PR vào `main` hoặc push lên `main`. Web kiểm tra lockfile, lint, test và build. API kiểm tra module, test, vet, migration Goose và luồng xác thực trên Chrome với PostgreSQL 17 và Mailpit.
+
+## Tạo PR và dọn nhánh
+
+Stage đúng file cần bàn giao, từ `main` đã cập nhật hoặc nhánh công việc đã đồng bộ `origin/main`:
+
+```sh
+git add <files>
+bash scripts/ship.sh "feat(identity): update account behavior"
+```
+
+Script kiểm tra web/API, commit những file đã stage, push nhánh, mở PR, chờ CI và merge đúng commit nếu GitHub cho phép. Chỉ sau khi xác minh merge mới cập nhật `main` và xóa nhánh công việc không bị bảo vệ. Script dừng nếu có file chưa stage, file chưa theo dõi, thiếu review bắt buộc, CI lỗi hoặc nhánh không khớp. Không tự stage toàn repo, không dùng quyền admin để bỏ qua bảo vệ. Quyền của công cụ chạy script vẫn áp dụng; script không đi vòng hạn chế merge của coding agent.
+
+Chạy lại cùng lệnh trên cùng nhánh không đổi để tiếp tục sau khi review xong. Nếu muốn thêm commit vào nhánh đã push, dùng quy trình Git thông thường thay vì helper này. Test guard offline: `python3 -I scripts/test_ship.py`; chưa mô phỏng mọi lỗi mạng hay race của GitHub.
 
 ## Tài liệu
 

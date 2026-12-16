@@ -1,6 +1,34 @@
 # Đề cương dữ liệu PostgreSQL
 
-Chưa có schema, migration hoặc ERD thực thi. File này đặt ranh giới để agent thiết kế ERD. Lưu sơ đồ sau khi duyệt tại docs/database/ERD.md, migration Goose ở apps/api/db/migrations. Câu SQL và mã do sqlc sinh nằm trong adapter/out/postgres của module sở hữu.
+Migration [00001_identity.sql](../../apps/api/db/migrations/00001_identity.sql) tạo schema cho xác thực và RBAC. Các thực thể nghiệp vụ còn lại bên dưới là đề xuất, chưa phải schema đã triển khai.
+
+## Xác thực và phân quyền
+
+- `identity_users` chỉ chứa người đã xác minh email, mật khẩu băm bcrypt, một vai trò hiện tại cho mỗi tài khoản. `identity_role_changes` lưu người thao tác, người được đổi quyền, quyền cũ/mới và thời gian; API chỉ cho admin đổi quyền người khác. Đổi vai trò, ghi lịch sử và thu hồi các phiên của người được đổi nằm trong cùng giao dịch.
+- `identity_sessions` lưu mã phiên, người dùng, hạn tuyệt đối và HMAC của refresh token hiện tại. Khi làm mới, khóa dòng phiên và thay digest. Dùng lại token cũ đã ký hợp lệ sẽ thu hồi cả phiên đó. JWT truy cập chỉ hợp lệ nếu phiên còn tồn tại.
+- `identity_challenges` có khóa `(email,purpose)`, không lưu OTP thô. Thao tác tiêu thụ khóa dòng, tính cả lần sai, xóa mã thành công trong cùng giao dịch với tạo tài khoản hoặc đặt lại mật khẩu. `identity_limits` giới hạn theo HMAC của IP và email. Tiến trình API dọn các dòng hết hạn mỗi 15 phút.
+
+### Cấp quyền quản trị đầu tiên
+
+Người quản trị DB phải kiểm tra danh tính ngoài hệ thống trước khi cấp quyền. Sau khi đăng ký, xác minh email và đối chiếu UUID, dùng `psql` trên đúng DB, thay hai giá trị mẫu. Chỉ dùng quy trình này khi chưa có admin; các thay đổi sau thực hiện qua giao diện quản trị.
+
+```sql
+BEGIN;
+LOCK TABLE identity_users IN SHARE ROW EXCLUSIVE MODE;
+WITH promoted AS (
+  UPDATE identity_users SET role = 'admin'
+  WHERE id = '<verified-uuid>' AND email = 'verified@example.test'
+    AND NOT EXISTS (SELECT FROM identity_users WHERE role = 'admin')
+  RETURNING id
+)
+DELETE FROM identity_sessions WHERE user_id IN (SELECT id FROM promoted);
+SELECT id, email FROM identity_users WHERE role = 'admin';
+-- Chỉ COMMIT khi đúng tài khoản; nếu không, ROLLBACK.
+```
+
+Đăng nhập lại sau khi cấp quyền. Không tạo sẵn tài khoản hoặc mật khẩu quản trị. Ghi nhận thao tác khởi tạo vào nhật ký vận hành. `goose down` của migration này xóa toàn bộ dữ liệu identity; sao lưu trước khi rollback.
+
+## Ranh giới dữ liệu dự kiến
 
 | Miền | Các thực thể cần xem xét | Ràng buộc quan trọng |
 |---|---|---|
