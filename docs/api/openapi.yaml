@@ -1,0 +1,67 @@
+openapi: 3.1.0
+info:
+  title: Olympic Platform API
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Check process liveness without contacting PostgreSQL
+      responses:
+        '200':
+          description: The API is serving HTTP.
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+  /ready:
+    get:
+      operationId: getReadiness
+      summary: Check PostgreSQL connectivity with a two-second deadline
+      responses:
+        '200':
+          description: PostgreSQL responded to the probe.
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ready }
+        '503':
+          description: PostgreSQL is unavailable.
+          headers:
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                code: database_unavailable
+                message: Service Unavailable
+                requestId: 4cf716cc-5526-4633-b6e3-67a68225f46e
+components:
+  headers:
+    RequestId:
+      description: Server-generated request ID for log correlation.
+      schema: { type: string, format: uuid }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code, message, requestId]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string, format: uuid }

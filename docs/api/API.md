@@ -1,12 +1,19 @@
 # Hợp đồng API dự kiến
 
-Đây là brief thiết kế, chưa có endpoint chạy thật. Khi bắt đầu duyệt hợp đồng, lưu OpenAPI ở docs/api/openapi.yaml. Nhóm HTTP adapter nằm trong apps/api/internal/modules/<module>/adapter/in/http. Đường dẫn nghiệp vụ dùng tiền tố /api/v1.
+Các endpoint kiểm tra dịch vụ đã chạy được, xem [OpenAPI](openapi.yaml). Các endpoint nghiệp vụ bên dưới vẫn là đề xuất. HTTP adapter của từng module nằm trong `apps/api/internal/modules/<module>/adapter/in/http`. Đường dẫn nghiệp vụ dùng tiền tố `/api/v1`.
+
+## Kiểm tra dịch vụ
+
+Từ `apps/api`, đặt biến môi trường `DATABASE_URL` (chuỗi kết nối PostgreSQL) và chạy `go run ./cmd/api`. Biến `HTTP_ADDR` mặc định là `127.0.0.1:8080`. Với PostgreSQL cục bộ trong `compose.yaml`, dùng `postgres://olymp:<password>@127.0.0.1:5432/olymp?sslmode=disable`, mã hóa các ký tự đặc biệt của mật khẩu theo URL. Không ghi chuỗi kết nối thật vào Git.
+
+- `GET /health` không truy cập DB, trả `200 {"status":"ok"}` khi tiến trình phục vụ được HTTP.
+- `GET /ready` kiểm tra PostgreSQL với thời hạn 2 giây. Thành công trả `200 {"status":"ready"}`. Nếu không kết nối được, trả `503` với mã `database_unavailable`.
+- Hai endpoint không cần đăng nhập. Phản hồi có `X-Request-ID`. Lỗi dùng `application/problem+json` theo RFC 9457, có `requestId` khớp với header. Không trả chi tiết kết nối.
 
 ## Hợp đồng đầu tiên nên chốt
 
 | HTTP | Đường dẫn | Phản hồi hoặc quy định |
 |---|---|---|
-| GET | /health | Trạng thái tiến trình. Không trả secret hoặc chi tiết kết nối |
 | GET | /api/v1/sets?subject=ALG | Danh sách tóm tắt, câu đếm và thông tin phân trang |
 | GET | /api/v1/sets/{setId} | Nội dung bộ đề luyện, không trả đáp án |
 | POST | /api/v1/practice/{questionId}/check | Một đáp án luyện tập. Kết quả đúng/sai và lời giải sau khi kiểm tra |
