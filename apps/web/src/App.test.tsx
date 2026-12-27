@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from './App'
-import { auth } from './feature/identity'
+import { refreshSession } from './features/identity'
 
 const requests = vi.hoisted(() => ({
 	post: vi.fn(),
@@ -39,7 +39,7 @@ function click(name: string, role = 'button') {
 beforeEach(async () => {
 	vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
 	requests.post.mockRejectedValueOnce({ response: { status: 401 } })
-	await auth.refresh()
+	await refreshSession()
 })
 
 afterEach(() => {
