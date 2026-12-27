@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, LogOut, Users } from 'lucide-react'
 import { useState } from 'react'
-import { auth, messageFor, roleNames, type User } from './api'
+import { auth, messageFor, roleNames, type User } from '../api/auth'
 
 function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 	const client = useQueryClient()

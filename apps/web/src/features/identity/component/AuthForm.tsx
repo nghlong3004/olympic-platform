@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm, useFormContext } from 'react-hook-form'
-import { auth, messageFor } from './api'
+import { auth, messageFor } from '../api/auth'
 
 type Mode = 'login' | 'register' | 'forgot'
 type Fields = {

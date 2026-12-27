@@ -9,10 +9,14 @@ import {
 	RouterProvider,
 } from '@tanstack/react-router'
 import { Moon, Sun } from 'lucide-react'
-import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Account } from './features/identity/Account'
-import { auth } from './features/identity/api'
-import { AuthForm } from './features/identity/AuthForm'
+import { useEffect, useState } from 'react'
+import {
+	Account,
+	AuthForm,
+	refreshSession,
+	useSession,
+	useSessionStartup,
+} from './features/identity'
 import './App.css'
 
 const queries = new QueryClient({
@@ -23,8 +27,8 @@ function Layout() {
 	const [dark, setDark] = useState(
 		() => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false,
 	)
-	const user = useSyncExternalStore(auth.subscribe, auth.currentUser)
-	useEffect(auth.start, [])
+	const user = useSession()
+	useSessionStartup()
 	useEffect(() => {
 		document.documentElement.dataset.theme = dark ? 'dark' : 'light'
 	}, [dark])
@@ -58,7 +62,7 @@ function Layout() {
 						<button
 							type="button"
 							className="primary"
-							onClick={() => auth.refresh()}
+							onClick={() => refreshSession()}
 						>
 							Thử lại
 						</button>
@@ -74,7 +78,7 @@ function Layout() {
 type Screen = 'login' | 'register' | 'forgot' | 'account' | 'admin'
 
 function Page({ screen }: { screen: Screen }) {
-	const user = useSyncExternalStore(auth.subscribe, auth.currentUser)
+	const user = useSession()
 	if (user === undefined || user === 'offline') return null
 	if (screen === 'account' || screen === 'admin') {
 		if (!user) return <Navigate to="/login" replace />

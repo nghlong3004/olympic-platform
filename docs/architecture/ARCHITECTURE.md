@@ -93,4 +93,4 @@ apps/web/src/
 └── assets/              Font và hình ảnh
 ~~~
 
-Mỗi feature đặt api, components, hooks, schemas và pages cạnh nhau khi phát sinh. Route giữ bộ lọc có thể chia sẻ. Query quản lý server state. React Hook Form giữ state biểu mẫu. Dữ liệu tạm trong component ưu tiên useState. Zustand dành cho trạng thái giao diện thực sự cần chia sẻ.
+Mỗi tính năng nằm trong `src/features/<name>/`. Mã bên ngoài chỉ import qua `index.ts` của tính năng. Mỗi feature đặt api, component, hook, schema và page cạnh nhau khi phát sinh. Route giữ bộ lọc có thể chia sẻ. Query quản lý server state. React Hook Form giữ state biểu mẫu. Dữ liệu tạm trong component ưu tiên useState. Zustand dành cho trạng thái giao diện thực sự cần chia sẻ.
