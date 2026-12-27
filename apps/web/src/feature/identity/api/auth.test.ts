@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import axios from 'axios'
 import { afterEach, expect, it, vi } from 'vitest'
-import { createAuth } from './api'
+import { createAuth } from './auth'
 
 function setup() {
 	const http = axios.create()

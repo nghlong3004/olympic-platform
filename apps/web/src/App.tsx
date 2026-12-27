@@ -10,9 +10,7 @@ import {
 } from '@tanstack/react-router'
 import { Moon, Sun } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Account } from './features/identity/Account'
-import { auth } from './features/identity/api'
-import { AuthForm } from './features/identity/AuthForm'
+import { Account, auth, AuthForm } from './feature/identity'
 import './App.css'
 
 const queries = new QueryClient({

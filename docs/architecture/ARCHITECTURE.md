@@ -84,7 +84,7 @@ Trong MVP ưu tiên gọi đồng bộ trong cùng tiến trình. Nếu một us
 apps/web/src/
 ├── app/                 Providers, layouts, router
 ├── routes/              Khai báo đường dẫn nếu dùng file-based routing
-├── features/            identity, learning, competition, community,
+├── feature/             identity, learning, competition, community,
 │                        achievement, gamification
 ├── components/ui/       Thành phần nền tảng
 ├── components/shared/   Thành phần dùng chung có ý nghĩa nghiệp vụ
@@ -93,4 +93,4 @@ apps/web/src/
 └── assets/              Font và hình ảnh
 ~~~
 
-Mỗi feature đặt api, components, hooks, schemas và pages cạnh nhau khi phát sinh. Route giữ bộ lọc có thể chia sẻ. Query quản lý server state. React Hook Form giữ state biểu mẫu. Dữ liệu tạm trong component ưu tiên useState. Zustand dành cho trạng thái giao diện thực sự cần chia sẻ.
+Mỗi tính năng nằm trong `src/feature/<name>/`. Mã bên ngoài chỉ import qua `index.ts` của tính năng. Mỗi feature đặt api, components, hooks, schemas và pages cạnh nhau khi phát sinh. Route giữ bộ lọc có thể chia sẻ. Query quản lý server state. React Hook Form giữ state biểu mẫu. Dữ liệu tạm trong component ưu tiên useState. Zustand dành cho trạng thái giao diện thực sự cần chia sẻ.

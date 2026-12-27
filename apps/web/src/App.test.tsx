@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from './App'
-import { auth } from './features/identity/api'
+import { auth } from './feature/identity'
 
 const requests = vi.hoisted(() => ({
 	post: vi.fn(),
