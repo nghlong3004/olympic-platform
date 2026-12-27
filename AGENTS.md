@@ -3,9 +3,9 @@
 ## Before starting
 
 1. Identify the scope of the current request. If the project owner asks only for ideas, commands, an assessment, or a design, answer within that scope. Generate source code, scaffold applications, or install dependencies only when asked to implement the work.
-2. Read `README.md`, `docs/architecture/TECH_STACK.md`, `docs/architecture/ARCHITECTURE.md`, and the relevant sections of `docs/product/PRD.md`.
-3. For frontend work, read `docs/design/DESIGN_SYSTEM.md` and consult `docs/design/prototype.html`. For API work, read `docs/api/API.md` and `docs/database/DATABASE.md`. Keep illustrative data separate from real data.
-4. Prioritize the project owner's latest instructions. Disregard outdated guidance to use npm, React Router, a Go `net/http` starter, or a single HTML file for the entire application. State your assumptions when rules conflict.
+2. Read the relevant sections of `README.md`, `docs/architecture/TECH_STACK.md`, `docs/architecture/ARCHITECTURE.md`, and `docs/product/PRD.md`.
+3. Load only the applicable app instructions. Read [web guidance](apps/web/AGENTS.md) for frontend work and [API guidance](apps/api/AGENTS.md) for backend work. Read both for shared HTTP contract changes. Paths in all instructions are repository-relative.
+4. Prioritize the project owner's latest instructions. State assumptions when rules conflict.
 
 ## Language conventions
 
@@ -18,19 +18,13 @@
 
 ## Engineering rules
 
-- Group web code under `apps/web/src/features/<feature>/`. Use `index.ts` for public exports and import through it from outside the feature. Add `api/`, `component/`, `hook/`, `page/`, `schema/`, and `store/` as needed. Keep tests next to the code they cover.
+- Keep one Git repository. Do not create a workspace, install JavaScript dependencies, or add a lockfile at the repository root.
+- Keep illustrative data separate from real data. Modify the original prototype only when explicitly requested.
 - Follow contract-first development for new or changed HTTP operations, regardless of which app starts first. Update `docs/api/openapi.yaml` first. Generate the TypeScript client and Go HTTP types and handler interfaces from that same contract. Use contract-based mocks when the API is unavailable. See `docs/api/API.md` for the workflow and tooling status.
-
-- Keep one Git repository. The web app in `apps/web` uses pnpm and TanStack Router. The API in `apps/api` uses Go Modules, Gin, and Hexagonal Architecture. Do not create a workspace, install JavaScript dependencies, or add a lockfile at the repository root.
-- Each API module owns `domain`, `application`, `port/in`, `port/out`, `adapter/in/http`, and `adapter/out/postgres` as needed. The `in` and `out` directories may use the Go package names `inport` and `outport`. Keep Gin, pgx, sqlc, and HTTP DTOs out of the core.
-- Define interfaces in the part of the core that needs them. Add ports only for concrete behavior. Avoid generic CRUD scaffolding and duplicating empty layers across all six modules.
-- Initialize and wire dependencies in `cmd/api` or `internal/bootstrap`. Never call another module's repository. For changes that affect points or scores, define retry and idempotency rules and add transaction tests.
-- Keep public DTOs, persistence structures, and domain data separate. Never map an API request to a database struct and return it unchanged. The backend determines account ownership, permissions, exam timing, and scores.
-- Keep the prototype's role switching, time skipping, and full answer data out of production. Modify the original prototype only when explicitly requested.
 
 ## Handoff and verification
 
-Report the scope, changed files, verification steps, actual results, and remaining gaps. Run only commands available in the project. Once source code exists, check the frontend using the scripts declared in `apps/web`; run `go test ./...` and `go vet ./...` from `apps/api` for the API. Add tests for behavior changes. Never report an unrun check as passing. Deployment requires explicit approval.
+Report the scope, changed files, verification steps, actual results, and remaining gaps. Run only commands available in the project. Follow the verification steps for each affected app. Add tests for behavior changes. Never report an unrun check as passing. Deployment requires explicit approval.
 
 ## Git and pull requests
 
