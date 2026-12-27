@@ -2,6 +2,15 @@
 
 Các endpoint kiểm tra dịch vụ và xác thực đã triển khai, xem [OpenAPI](openapi.yaml). Các endpoint ôn luyện, cuộc thi và thành tích bên dưới vẫn là đề xuất. HTTP adapter của từng module nằm trong `apps/api/internal/modules/<module>/adapter/in/http`. Đường dẫn nghiệp vụ dùng tiền tố `/api/v1`.
 
+## Quy trình contract-first
+
+1. Trước khi thay đổi web hoặc API, cập nhật [OpenAPI](openapi.yaml) với `operationId`, đường dẫn, tham số, xác thực, quyền, dữ liệu gửi lên, phản hồi thành công và lỗi. Kiểm tra tương thích với client hiện có.
+2. Dùng cùng phiên bản hợp đồng để sinh client và kiểu TypeScript cho web, DTO và interface handler Go cho HTTP adapter. Giữ logic nghiệp vụ trong lõi và ánh xạ DTO tại adapter. Khi hợp đồng thay đổi, sinh lại mã ở cả hai phía. Không sửa tay mã đã sinh.
+3. Nếu web đi trước, dùng client đã sinh với mock HTTP bám theo schema và ví dụ trong hợp đồng. Chỉ bật mock trong môi trường phát triển hoặc kiểm thử. Nếu API đi trước, triển khai interface đã sinh và kiểm tra phản hồi thực tế theo hợp đồng.
+4. Khi tích hợp, chạy kiểm thử web với API thật. Kiểm tra trong CI để phát hiện hợp đồng không hợp lệ hoặc mã sinh chưa đồng bộ.
+
+Hiện trạng ban đầu của module identity là client Axios và HTTP adapter Go viết tay. Repo đã có OpenAPI 3.1, chưa cấu hình sinh mã, MSW hoặc kiểm tra đồng bộ hợp đồng trong CI.
+
 ## Kiểm tra dịch vụ
 
 Từ `apps/api`, đặt biến môi trường `DATABASE_URL` (chuỗi kết nối PostgreSQL) và chạy `go run ./cmd/api`. Biến `HTTP_ADDR` mặc định là `127.0.0.1:8080`. Với PostgreSQL cục bộ trong `compose.yaml`, dùng `postgres://olymp:<password>@127.0.0.1:5432/olymp?sslmode=disable`, mã hóa các ký tự đặc biệt của mật khẩu theo URL. Không ghi chuỗi kết nối thật vào Git.

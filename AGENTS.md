@@ -18,6 +18,9 @@
 
 ## Engineering rules
 
+- Group web code under `apps/web/src/features/<feature>/`. Use `index.ts` for public exports and import through it from outside the feature. Add `api/`, `component/`, `hook/`, `page/`, `schema/`, and `store/` as needed. Keep tests next to the code they cover.
+- Follow contract-first development for new or changed HTTP operations, regardless of which app starts first. Update `docs/api/openapi.yaml` first. Generate the TypeScript client and Go HTTP types and handler interfaces from that same contract. Use contract-based mocks when the API is unavailable. See `docs/api/API.md` for the workflow and tooling status.
+
 - Keep one Git repository. The web app in `apps/web` uses pnpm and TanStack Router. The API in `apps/api` uses Go Modules, Gin, and Hexagonal Architecture. Do not create a workspace, install JavaScript dependencies, or add a lockfile at the repository root.
 - Each API module owns `domain`, `application`, `port/in`, `port/out`, `adapter/in/http`, and `adapter/out/postgres` as needed. The `in` and `out` directories may use the Go package names `inport` and `outport`. Keep Gin, pgx, sqlc, and HTTP DTOs out of the core.
 - Define interfaces in the part of the core that needs them. Add ports only for concrete behavior. Avoid generic CRUD scaffolding and duplicating empty layers across all six modules.
