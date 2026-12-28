@@ -195,6 +195,10 @@
 	--oh-rank-legend: #ab3a12;
 
 	/* Public landing page */
+	--oh-rise: 760ms cubic-bezier(0.18, 0.8, 0.24, 1);
+	--oh-follow: 600ms cubic-bezier(0.2, 0.75, 0.25, 1);
+	--oh-voyage: 2.4s ease-in-out 400ms;
+	--oh-drift: 5s ease-in-out infinite alternate;
 	--oh-landing-title: clamp(2rem, 4.25vw, 3.625rem);
 	--oh-landing-heading: clamp(1.5rem, 2.5vw, 2rem);
 	--oh-landing-intro: clamp(1rem, 1.35vw, 1.125rem);
@@ -224,7 +228,11 @@
 		var(--oh-surface) 55%,
 		color-mix(in srgb, var(--oh-orange) 4%, var(--oh-surface))
 	);
-	--oh-nav-active-bg: color-mix(in srgb, var(--oh-brand) 10%, var(--oh-surface));
+	--oh-nav-active-bg: color-mix(
+		in srgb,
+		var(--oh-brand) 10%,
+		var(--oh-surface)
+	);
 	--oh-community-bg: color-mix(in srgb, var(--oh-blue) 4%, var(--oh-surface));
 	--oh-header-border: var(--oh-line);
 
@@ -289,10 +297,5 @@
 		--oh-header-mark-size: 1.5rem;
 		--oh-card-padding: 17px;
 		--oh-layout-gap: var(--oh-space-4);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	:root {
-		--oh-duration: 0ms;
 	}
 }
