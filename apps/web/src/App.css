@@ -285,8 +285,8 @@ dd + dt {
 	gap: var(--oh-header-gap);
 }
 .tools .avatar {
-	background: var(--oh-brand);
-	color: var(--oh-on-brand);
+	background: var(--oh-button-bg);
+	color: var(--oh-button-text);
 	border-radius: var(--oh-radius-circle);
 	width: var(--oh-control-height);
 	font-size: var(--oh-font-subheading);
@@ -294,8 +294,8 @@ dd + dt {
 .sign-in {
 	padding: var(--oh-space-2) var(--oh-space-4);
 	border-radius: var(--oh-radius-control);
-	background: var(--oh-brand);
-	color: var(--oh-on-brand);
+	background: var(--oh-button-bg);
+	color: var(--oh-button-text);
 	font-size: var(--oh-font-size);
 }
 .notice-link {
@@ -531,8 +531,9 @@ dd + dt {
 	text-decoration: none;
 }
 
+.tools .avatar:hover,
 .tools .sign-in:hover {
-	background: var(--oh-brand-hover);
-	color: var(--oh-on-brand);
+	background: var(--oh-button-hover);
+	color: var(--oh-button-text);
 	text-decoration: none;
 }

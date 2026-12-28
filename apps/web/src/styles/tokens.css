@@ -20,8 +20,8 @@
 	--shadow-xs: var(--oh-shadow-card);
 	--default-transition-duration: var(--oh-duration);
 	--color-destructive-foreground: var(--oh-surface);
-	--color-primary: var(--oh-brand);
-	--color-primary-foreground: var(--oh-on-brand);
+	--color-primary: var(--oh-button-bg);
+	--color-primary-foreground: var(--oh-button-text);
 	--color-background: var(--oh-bg);
 	--color-foreground: var(--oh-text);
 	--color-accent: var(--oh-soft);
@@ -82,8 +82,8 @@
 	--oh-radius-inset: 12px;
 	--oh-radius-chip: 8px;
 	--oh-radius-control: 10px;
-	--oh-radius-card: 17px;
-	--oh-radius-dialog: 18px;
+	--oh-radius-card: var(--oh-radius-control);
+	--oh-radius-dialog: var(--oh-radius-inset);
 	--oh-radius-pill: 999px;
 	--oh-shadow-tab: inset 0 -3px;
 	--oh-shadow-panel: var(--oh-shadow-card), 0 12px 44px #17213f08;
@@ -133,22 +133,31 @@
 	--oh-layer-menu: 40;
 	--oh-opacity-disabled: 0.62;
 
+	/* Shared palette */
+	--oh-navy: #0a2d67;
+	--oh-ocean: #235188;
+	--oh-blue: #246bc1;
+	--oh-blue-deep: #1a4e9a;
+	--oh-ice: #f1faff;
+	--oh-orange: #e36319;
+	--oh-peach: #ffc6ab;
+
 	/* Illustrations and backgrounds */
 	--oh-hero-padding: clamp(var(--oh-space-5), 3vw, 34px);
 	--oh-hero-art-width: 82px;
 	--oh-hero-art-top: 34px;
-	--oh-hero-art-top-face: #8275f2;
-	--oh-hero-art-left-face: #4741bd;
-	--oh-hero-art-right-face: #6256df;
+	--oh-hero-art-top-face: #8dc8f3;
+	--oh-hero-art-left-face: var(--oh-ocean);
+	--oh-hero-art-right-face: var(--oh-blue);
 	--oh-hero-art-stroke: #fff;
-	--oh-hero-art-star: #f6aa32;
-	--oh-backdrop: #08112a90;
-	--oh-hero-start: #eeefff;
-	--oh-hero-end: #dce4ff;
-	--oh-hero-text: #172353;
-	--oh-hero-accent: #4840bc;
-	--oh-hero-reward: #fff5da;
-	--oh-hero-reward-text: #894d00;
+	--oh-hero-art-star: var(--oh-orange);
+	--oh-backdrop: #07192e90;
+	--oh-hero-start: var(--oh-ice);
+	--oh-hero-end: #d6efff;
+	--oh-hero-text: var(--oh-navy);
+	--oh-hero-accent: var(--oh-ocean);
+	--oh-hero-reward: #ffe9db;
+	--oh-hero-reward-text: #853900;
 	--oh-hero-gradient: linear-gradient(
 		115deg,
 		var(--oh-hero-start),
@@ -160,19 +169,19 @@
 			transparent 0 22px,
 			#ffffff40 23px 24px
 		),
-		linear-gradient(114deg, #282769, #5252c6 60%, #85a3e5);
+		linear-gradient(114deg, var(--oh-navy), var(--oh-blue) 60%, #8dc8f3);
 
 	/* Light palette */
-	--oh-bg: #f5f7fc;
+	--oh-bg: var(--oh-ice);
 	--oh-surface: #ffffff;
-	--oh-text: #17213f;
-	--oh-muted: #56637d;
-	--oh-line: #e1e6ef;
-	--oh-input-border: #78849c;
-	--oh-brand: #4544d9;
-	--oh-brand-hover: #3534ba;
+	--oh-text: var(--oh-navy);
+	--oh-muted: #48627a;
+	--oh-line: #d6dcdf;
+	--oh-input-border: #72899e;
+	--oh-brand: var(--oh-ocean);
+	--oh-brand-hover: #085bc2;
 	--oh-on-brand: #ffffff;
-	--oh-soft: #f0f0fc;
+	--oh-soft: #dfedfc;
 	--oh-success: #087451;
 	--oh-warning: #92400e;
 	--oh-danger: #b42338;
@@ -184,6 +193,21 @@
 	--oh-rank-master: #ac3259;
 	--oh-rank-grandmaster: #7336ac;
 	--oh-rank-legend: #ab3a12;
+
+	/* Public landing page */
+	--oh-landing-title: clamp(2rem, 4.25vw, 3.625rem);
+	--oh-landing-heading: clamp(1.5rem, 2.5vw, 2rem);
+	--oh-landing-intro: clamp(1rem, 1.35vw, 1.125rem);
+	--oh-landing-leading: 1.21;
+	--oh-landing-section: clamp(var(--oh-space-10), 5vw, var(--oh-space-16));
+	--oh-landing-copy: 48ch;
+	--oh-landing-art: 36rem;
+	--oh-landing-glow: #c7edff;
+	--oh-landing-ink: var(--oh-ocean);
+	--oh-landing-accent: #ab4409;
+	--oh-landing-secondary: var(--oh-peach);
+	--oh-landing-secondary-hover: #ffb58f;
+	--oh-landing-secondary-text: #71300c;
 
 	/* Header sizes include the bottom border. Controls retain their touch targets. */
 	--oh-header-height: 3.5rem;
@@ -199,9 +223,9 @@
 
 	/* Component colors */
 	--oh-alert-bg: color-mix(in srgb, var(--oh-danger) 7%, transparent);
-	--oh-button-bg: var(--oh-brand);
-	--oh-button-text: var(--oh-on-brand);
-	--oh-button-hover: var(--oh-brand-hover);
+	--oh-button-bg: var(--oh-blue);
+	--oh-button-text: #fff;
+	--oh-button-hover: var(--oh-blue-deep);
 	--oh-card-bg: var(--oh-surface);
 	--oh-card-border: var(--oh-line);
 	--oh-field-border: var(--oh-input-border);
@@ -217,16 +241,28 @@
 :root[data-theme="dark"],
 :root[data-dark] {
 	color-scheme: dark;
-	--oh-bg: #0e1424;
-	--oh-surface: #192136;
-	--oh-text: #eef1ff;
-	--oh-muted: #b2bfd8;
-	--oh-line: #323d55;
-	--oh-input-border: #899ab6;
-	--oh-brand: #9594e9;
-	--oh-brand-hover: #aeacf8;
-	--oh-on-brand: #101933;
-	--oh-soft: #252c48;
+	--oh-landing-glow: #123555;
+	--oh-landing-ink: var(--oh-ice);
+	--oh-landing-accent: #ff995f;
+	--oh-landing-secondary: #512d1b;
+	--oh-landing-secondary-hover: #723716;
+	--oh-landing-secondary-text: var(--oh-peach);
+	--oh-hero-start: #152637;
+	--oh-hero-end: #153b5d;
+	--oh-hero-text: var(--oh-ice);
+	--oh-hero-accent: #a6d8ff;
+	--oh-hero-reward: #512d1b;
+	--oh-hero-reward-text: var(--oh-peach);
+	--oh-bg: #111111;
+	--oh-surface: #222222;
+	--oh-text: #ededed;
+	--oh-muted: #9c9c9c;
+	--oh-line: #333333;
+	--oh-input-border: #858e99;
+	--oh-brand: #90caff;
+	--oh-brand-hover: #c1e3ff;
+	--oh-on-brand: #111111;
+	--oh-soft: #18354f;
 	--oh-success: #5bd6ac;
 	--oh-warning: #ffca73;
 	--oh-danger: #ff9398;
