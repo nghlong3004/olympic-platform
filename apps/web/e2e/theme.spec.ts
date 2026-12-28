@@ -52,3 +52,25 @@ test('shared typography and controls respond to viewport and theme changes', asy
 	await expect(email).toHaveCSS('border-radius', '11px')
 	await expect(email).toHaveCSS('font-size', '16px')
 })
+
+test('guest pages share the palette and keep the selected theme', async ({
+	page,
+}) => {
+	await page.emulateMedia({ colorScheme: 'light' })
+	await page.goto('/login')
+	const body = page.locator('body')
+	const submit = page.getByRole('button', { name: 'Đăng nhập', exact: true })
+	await expect(body).toHaveCSS('background-color', 'rgb(241, 250, 255)')
+	await expect(submit).toHaveCSS('background-color', 'rgb(36, 107, 193)')
+	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
+	await expect(body).toHaveCSS('background-color', 'rgb(17, 17, 17)')
+	await expect(page.locator('.panel')).toHaveCSS(
+		'background-color',
+		'rgb(34, 34, 34)',
+	)
+	await page.goto('/home')
+	await expect(body).toHaveCSS('color', 'rgb(237, 237, 237)')
+	await expect(
+		page.getByRole('button', { name: 'Dùng giao diện sáng' }),
+	).toBeVisible()
+})

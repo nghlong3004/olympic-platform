@@ -56,6 +56,8 @@ test('verify registration, restore a session, log out and recover by email', asy
 	await input('Mật khẩu').fill(replacement)
 	await click('Đăng nhập')
 	await expect(page.locator('dd').filter({ hasText: email })).toBeVisible()
+	await page.goto('/')
+	await expect(page).toHaveURL(/\/home$/)
 	await page.goto('/admin/users')
 	await expect(page.getByText('Bạn không có quyền xem nội dung này.')).toBeVisible()
 })

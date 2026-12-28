@@ -154,7 +154,7 @@ export function Navigation({ user }: { user: User | null }) {
 	return (
 		<header className="site-header">
 			<div className="bar">
-				<Link to="/home" className="brand">
+				<Link to={user ? '/home' : '/'} className="brand">
 					<img src="/mark.svg" className="brand-mark" alt="" />
 					Olympic<span>Platform</span>
 				</Link>
@@ -179,7 +179,11 @@ export function Navigation({ user }: { user: User | null }) {
 						aria-label={dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
 						onClick={toggle}
 					>
-						{dark ? <Sun className="icon-nav" /> : <Moon className="icon-nav" />}
+						{dark ? (
+							<Sun className="icon-nav" />
+						) : (
+							<Moon className="icon-nav" />
+						)}
 					</button>
 					{user ? (
 						<>

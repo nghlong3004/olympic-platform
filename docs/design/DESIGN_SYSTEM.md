@@ -15,3 +15,9 @@ Nhóm `--oh-header-*` điều khiển thanh đầu trang. `--oh-header-height` t
 Ưu tiên token ngữ nghĩa như --oh-text, --oh-card-bg, --oh-button-bg và --oh-exam-time-low. Không đặt mức Rating hoặc quy tắc nhận huy hiệu trong CSS. Hiển thị chữ bên cạnh màu để phân biệt trạng thái.
 
 Kiểm tra sáng/tối ở 390 px và 1.440 px. Với mỗi màn có dữ liệu, mô tả loading, empty, error và success. Các điều khiển Mô phỏng và Giao diện thuộc prototype, không phải tính năng người dùng thật.
+
+## Trang giới thiệu và màu sắc
+
+Khách truy cập `/` thấy trang giới thiệu. Logo dẫn về đây, còn mục Trang chủ dẫn đến bảng tin `/home`. Người có phiên đăng nhập vào `/` được chuyển thẳng tới bảng tin.
+
+Bố cục tham khảo [National Finance Olympiad](https://nationalfinanceolympiad.com/) với nền xanh nhạt, điểm nhấn cam, phần giới thiệu có minh họa và các mục đánh số. Dùng `--oh-brand` cho chữ liên kết, `--oh-button-bg` cho nền nút và `--oh-landing-*` cho phần giới thiệu. Chế độ tối dùng liên kết xanh sáng để giữ độ tương phản trên nền xám đậm. Không dùng số liệu hay logo của đơn vị khác làm dữ liệu của nền tảng.

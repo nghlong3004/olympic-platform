@@ -21,6 +21,7 @@ import {
 	useSession,
 	useSessionStartup,
 } from './features/identity'
+import { LandingPage } from './features/landing'
 import './App.css'
 
 function Layout() {
@@ -47,11 +48,13 @@ function Layout() {
 			/>
 			<main
 				className={
-					standalone
-						? 'standalone'
-						: pathname.startsWith('/exam/')
-							? 'workspace exam-view'
-							: 'workspace'
+					pathname === '/' && user === null
+						? 'welcome'
+						: standalone
+							? 'standalone'
+							: pathname.startsWith('/exam/')
+								? 'workspace exam-view'
+								: 'workspace'
 				}
 			>
 				{user === undefined ? (
@@ -89,6 +92,11 @@ function SessionQueries({ children }: { children: React.ReactNode }) {
 			}),
 	)
 	return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+}
+
+function StartPage() {
+	const user = useSession()
+	return user ? <Navigate to="/home" replace /> : <LandingPage />
 }
 
 function Product() {
@@ -153,7 +161,7 @@ const routeTree = root.addChildren([
 	createRoute({
 		getParentRoute: () => root,
 		path: '/',
-		component: () => <Navigate to="/home" replace />,
+		component: StartPage,
 	}),
 	createRoute({
 		getParentRoute: () => root,
