@@ -1,0 +1,392 @@
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import type {
+	ExamAppeals,
+	ExamBoard,
+	ExamGrade,
+	ExamReview,
+	SubmissionAppeal,
+} from '@/generated/model'
+import { Load, Select } from '../component/controls'
+import { format, useCommand, useLoad, useNow, type Viewer } from '../lib/shared'
+
+export function Results({
+	id,
+	user,
+	manage = false,
+}: {
+	id: string
+	user: Viewer
+	manage?: boolean
+}) {
+	const url = manage ? `/manage/contests/${id}/grade` : `/results/${id}`
+	const query = useLoad<ExamBoard>(url, user)
+	return (
+		<Load query={query}>
+			{(b) => (
+				<div className="stack">
+					<a
+						href={
+							manage
+								? '/manage/contests'
+								: id.startsWith('mock-')
+									? `/sets/${id.slice(5)}`
+									: `/contests/${id}`
+						}
+					>
+						← Quay lại
+					</a>
+					<h1>{b.name}</h1>
+					{manage ? (
+						<Grading board={b} id={id} />
+					) : (
+						<Result board={b} id={id} />
+					)}
+				</div>
+			)}
+		</Load>
+	)
+}
+function Result({ board: b, id }: { board: ExamBoard; id: string }) {
+	const v = b.mine
+	const mock = id.startsWith('mock-')
+	if (!b.published)
+		return (
+			<section className="surface stack">
+				<h2>{v?.pending ? 'Chờ chấm tự luận' : 'Đã nhận bài'}</h2>
+				{v && (
+					<>
+						<strong>Mã bài {v.attempt}</strong>
+						<p>
+							Nộp lúc {format(v.submitted)} · Đã trả lời {v.answered} câu
+						</p>
+					</>
+				)}
+			</section>
+		)
+	return (
+		<>
+			{v && (
+				<section className="surface stack">
+					<h2>
+						{v.score}/{b.total} điểm
+					</h2>
+					{mock ? (
+						<p>Thi thử · Không tính điểm tự luận và Rating.</p>
+					) : (
+						<>
+							<p>
+								Hạng {v.rank}/{b.entries.length}{' '}
+								{v.prize && `· Giải ${v.prize}`}
+							</p>
+							<strong>
+								Rating {v.before} → {v.after}
+							</strong>
+							<p>
+								{!b.rated
+									? 'Cuộc thi không tính Rating'
+									: b.entries.length < 2
+										? 'Cần ít nhất hai bài hợp lệ để tính Rating'
+										: 'Rating được tính từ điểm thi so với từng đối thủ và Rating trước thi.'}
+							</p>
+						</>
+					)}
+					<a className="primary" href="/practice/run/mistakes">
+						Luyện lại câu sai
+					</a>
+				</section>
+			)}
+			{!mock && (
+				<section className="surface stack">
+					<h2>Bảng kết quả</h2>
+					{!b.entries.length && <p>Không có bài nộp.</p>}
+					{b.entries.map((entry) => (
+						<div key={entry.userId} className="cluster">
+							<strong>#{entry.rank}</strong>
+							<a href={`/users/${entry.userId}`}>{entry.name}</a>
+							{entry.score} điểm {entry.prize && `· Giải ${entry.prize}`}
+						</div>
+					))}
+				</section>
+			)}
+			{v && (
+				<>
+					<Review board={b} entry={v} />
+					{!mock && <AppealForm board={b} id={id} />}
+				</>
+			)}
+		</>
+	)
+}
+function Review({ board, entry }: { board: ExamBoard; entry: ExamReview }) {
+	return board.questions.map((q, i) => {
+		const mark = entry.marks?.find((m) => m.id === q.id)
+		const answer = entry.answers?.find((a) => a.id === q.id)?.value
+		return (
+			<article className="surface stack" key={q.id}>
+				<strong>
+					Câu {i + 1} ·{' '}
+					{mark?.score == null ? 'Tự luận' : `${mark.score}/${q.points} điểm`}
+				</strong>
+				<h3>{q.text}</h3>
+				{q.options.map((o) => (
+					<p key={o.code}>
+						{o.code}. {o.text}
+					</p>
+				))}
+				<p className="study-text">Bài làm · {answer || 'Trống'}</p>
+				<p>{q.kind === 'essay' ? q.rubric : `Đáp án · ${q.answer}`}</p>
+				<p className="study-text">{q.solution}</p>
+				{mark?.comment && <p>Nhận xét · {mark.comment}</p>}
+			</article>
+		)
+	})
+}
+function AppealForm({ board, id }: { board: ExamBoard; id: string }) {
+	const command = useCommand()
+	const { register, handleSubmit, reset } = useForm<SubmissionAppeal>()
+	return (
+		<form
+			className="surface stack"
+			onSubmit={handleSubmit((body) =>
+				command.mutate(
+					{ url: `/results/${id}/appeals`, body },
+					{ onSuccess: () => reset() },
+				),
+			)}
+		>
+			<h2>Gửi khiếu nại</h2>
+			<select aria-label="Câu khiếu nại" {...register('question')}>
+				{board.questions.map((q, i) => (
+					<option value={q.id} key={q.id}>
+						Câu {i + 1}
+					</option>
+				))}
+			</select>
+			<label>
+				Lý do
+				<textarea required maxLength={3000} {...register('reason')} />
+			</label>
+			<button type="submit" disabled={command.isPending} className="secondary">
+				Gửi khiếu nại
+			</button>
+			{command.isSuccess && (
+				<a href="/notifications">Theo dõi phản hồi trong thông báo</a>
+			)}
+		</form>
+	)
+}
+export function Appeals({ admin }: { admin: boolean }) {
+	const query = useLoad<ExamAppeals>('/manage/appeals')
+	const command = useCommand()
+	return (
+		<div className="stack">
+			<h1>Khiếu nại bài thi</h1>
+			<Load query={query}>
+				{({ appeals }) =>
+					appeals.length ? (
+						appeals.map((a) => (
+							<article key={a.id} className="surface stack">
+								<h2>{a.name}</h2>
+								<p>
+									{a.student} · Mã bài {a.attempt}
+								</p>
+								<p>{a.question}</p>
+								<p>Bài làm của sinh viên — {a.answer || 'Bỏ trống'}</p>
+								<p>Nhận xét — {a.comment || 'Chưa có'}</p>
+								<p>Lý do khiếu nại — {a.reason}</p>
+								{a.referral ? (
+									<p>Ghi chú quản trị — {a.referral}</p>
+								) : (
+									admin && (
+										<button
+											type="button"
+											disabled={command.isPending}
+											onClick={() => {
+												const message = prompt(
+													'Lý do chuyển cho giảng viên phụ trách kỳ thi',
+												)
+												if (message?.trim())
+													command.mutate({
+														url: `/manage/appeals/${a.id}`,
+														body: { message, refer: true },
+													})
+											}}
+										>
+											Chuyển giảng viên xem lại
+										</button>
+									)
+								)}
+								<button
+									type="button"
+									className="primary"
+									disabled={command.isPending}
+									onClick={() => {
+										const message = prompt('Phản hồi cho sinh viên')
+										if (message?.trim())
+											command.mutate({
+												url: `/manage/appeals/${a.id}`,
+												body: { message },
+											})
+									}}
+								>
+									Phản hồi
+								</button>
+							</article>
+						))
+					) : (
+						<p>Không có khiếu nại chờ xử lý.</p>
+					)
+				}
+			</Load>
+		</div>
+	)
+}
+function Grading({ board: b, id }: { board: ExamBoard; id: string }) {
+	const [filter, change] = useState('')
+	const [selected, choose] = useState('')
+	const now = useNow(b.now)
+	const command = useCommand()
+	const list = b.entries.filter(
+		(v) => !filter || (filter === 'Chờ chấm') === v.pending,
+	)
+	const entry = list.find((v) => v.attempt === selected) ?? list[0]
+	const next = list[list.indexOf(entry) + 1]
+	const pending = b.entries.filter((v) => v.pending).length
+	const blocked = now < Date.parse(b.close) || !!pending || b.published
+	return (
+		<>
+			<section className="surface stack">
+				<h2>
+					{b.entries.length} bài · {pending} chờ chấm
+				</h2>
+				<p>Đóng đề lúc {format(b.close)}</p>
+				<button
+					className="primary"
+					type="button"
+					disabled={blocked || command.isPending}
+					onClick={() => {
+						if (confirm(`Công bố kết quả và cập nhật ${b.entries.length} bài?`))
+							command.mutate({
+								url: `/manage/contests/${id}/publish`,
+								body: { count: b.entries.length },
+								key: `publish-${id}`,
+							})
+					}}
+				>
+					{b.published ? 'Đã công bố' : 'Công bố kết quả'}
+				</button>
+				<div className="cluster">
+					<Select
+						label="Trạng thái"
+						options={['Chờ chấm', 'Đã chấm']}
+						all="Tất cả"
+						value={filter}
+						change={change}
+					/>
+					{entry && (
+						<select
+							aria-label="Chọn bài"
+							value={entry.attempt}
+							onChange={(e) => choose(e.target.value)}
+						>
+							{list.map((v) => (
+								<option key={v.attempt} value={v.attempt}>
+									{v.name} · {v.attempt}
+								</option>
+							))}
+						</select>
+					)}
+				</div>
+			</section>
+			{entry ? (
+				<>
+					<Review board={b} entry={entry} />
+					{!b.published && (
+						<GradeForm
+							key={entry.attempt}
+							entry={entry}
+							b={b}
+							id={id}
+							next={() => choose(next?.attempt ?? '')}
+						/>
+					)}
+				</>
+			) : (
+				<p>Không có bài phù hợp.</p>
+			)}
+		</>
+	)
+}
+function GradeForm({
+	b,
+	id,
+	entry,
+	next,
+}: {
+	b: ExamBoard
+	id: string
+	entry: ExamReview
+	next: () => void
+}) {
+	const command = useCommand()
+	const essays = b.questions.filter((q) => q.kind === 'essay')
+	const { register, handleSubmit, watch } = useForm<ExamGrade>({
+		defaultValues: {
+			attempt: entry.attempt,
+			prize: entry.prize || '',
+			marks: essays.map(
+				(q) =>
+					entry.marks?.find((m) => m.id === q.id) ?? { id: q.id, comment: '' },
+			),
+		},
+	})
+	return (
+		<form
+			className="surface stack"
+			onSubmit={handleSubmit((body) =>
+				command.mutate(
+					{ url: `/manage/contests/${id}/grade`, body },
+					{ onSuccess: next },
+				),
+			)}
+		>
+			<h2>Chấm bài · {entry.name}</h2>
+			{essays.map((q, i) => (
+				<section key={q.id} className="stack">
+					<label>
+						Điểm câu {b.questions.indexOf(q) + 1} (tối đa {q.points})
+						<input
+							type="number"
+							required
+							step=".01"
+							min={0}
+							max={q.points}
+							{...register(`marks.${i}.score`, { valueAsNumber: true })}
+						/>
+					</label>
+					<label>
+						Nhận xét khi trừ điểm
+						<textarea
+							maxLength={5000}
+							required={(watch(`marks.${i}.score`) ?? 0) < (q.points ?? 0)}
+							{...register(`marks.${i}.comment`)}
+						/>
+					</label>
+				</section>
+			))}
+			<label>
+				Giải chính thức
+				<select {...register('prize')}>
+					<option value="">Không trao giải</option>
+					{['Nhất', 'Nhì', 'Ba', 'Khuyến khích'].map((s) => (
+						<option key={s}>{s}</option>
+					))}
+				</select>
+			</label>
+			<button className="primary" type="submit" disabled={command.isPending}>
+				Lưu và chuyển bài kế
+			</button>
+		</form>
+	)
+}

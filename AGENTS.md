@@ -20,7 +20,7 @@
 
 - Keep one Git repository. Do not create a workspace, install JavaScript dependencies, or add a lockfile at the repository root.
 - Keep illustrative data separate from real data. Modify the original prototype only when explicitly requested.
-- Follow contract-first development for new or changed HTTP operations, regardless of which app starts first. Update `docs/api/openapi.yaml` first. Generate the TypeScript client and Go HTTP types and handler interfaces from that same contract. Use contract-based mocks when the API is unavailable. See `docs/api/API.md` for the workflow and tooling status.
+- Follow contract-first development for new or changed HTTP operations, regardless of which app starts first. Update the relevant source in `docs/api/modules/*.yaml` first. Run `pnpm contract` from `apps/web` to assemble `docs/api/openapi.yaml` and regenerate both apps. Generate the TypeScript client and Go HTTP types and handler interfaces from that same contract. Use contract-based mocks when the API is unavailable. See `docs/api/API.md` for the workflow and tooling status.
 
 ## Handoff and verification
 

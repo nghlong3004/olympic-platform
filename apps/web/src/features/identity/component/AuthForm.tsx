@@ -1,3 +1,4 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
 import {
 	ArrowLeft,
@@ -9,16 +10,18 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm, useFormContext } from 'react-hook-form'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { auth, messageFor } from '../api/auth'
+import { authSchema, defaults, type Mode } from '../schema/auth'
 
-type Mode = 'login' | 'register' | 'forgot'
-type Fields = {
-	displayName: string
+type Fields = typeof defaults
+type Challenge = {
 	email: string
-	password: string
-	otp: string
+	resend: () => Promise<void>
+	verify: (otp: string) => Promise<void>
 }
-type Challenge = { email: string; resend: () => Promise<void>; verify: (otp: string) => Promise<void> }
 
 const titles = {
 	login: 'Đăng nhập',
@@ -36,24 +39,14 @@ function Password({ creating }: { creating: boolean }) {
 		<div>
 			<label htmlFor="password">{creating ? 'Mật khẩu mới' : 'Mật khẩu'}</label>
 			<div className="password">
-				<input
+				<Input
 					id="password"
 					type={visible ? 'text' : 'password'}
 					autoComplete={creating ? 'new-password' : 'current-password'}
 					aria-invalid={!!errors.password}
 					aria-describedby="password-help"
 					required
-					{...register('password', {
-						required: 'Nhập mật khẩu.',
-						validate: (value) => {
-							if (creating && [...value].length < 12)
-								return 'Mật khẩu cần ít nhất 12 ký tự.'
-							return (
-								new TextEncoder().encode(value).length <= 72 ||
-								'Mật khẩu vượt quá 72 byte. Hãy dùng ít ký tự hơn.'
-							)
-						},
-					})}
+					{...register('password')}
 				/>
 				<button
 					className="icon-button"
@@ -83,7 +76,10 @@ function Verify({
 	onBack: () => void
 	onReset: () => void
 }) {
-	const form = useForm<Fields>()
+	const form = useForm<Fields>({
+		defaultValues: defaults,
+		resolver: zodResolver(authSchema(mode, true)),
+	})
 	const {
 		register,
 		handleSubmit,
@@ -115,8 +111,10 @@ function Verify({
 			form.resetField('otp')
 			setWaiting(60)
 			setResent(true)
+			toast.success('Đã yêu cầu gửi lại mã.')
 		} catch (err) {
 			setError(messageFor(err))
+			toast.error('Yêu cầu chưa thành công. Kiểm tra thông tin bên dưới.')
 		} finally {
 			setSending(false)
 		}
@@ -128,12 +126,15 @@ function Verify({
 		try {
 			if (reset) {
 				await auth.reset({ email: challenge.email, password, otp })
+				toast.success('Mật khẩu đã được cập nhật.')
 				onReset()
 			} else {
 				await challenge.verify(otp)
+				toast.success('Đã xác thực tài khoản.')
 			}
 		} catch (err) {
 			setError(messageFor(err))
+			toast.error('Yêu cầu chưa thành công. Kiểm tra thông tin bên dưới.')
 		}
 	})
 
@@ -149,7 +150,7 @@ function Verify({
 				<fieldset disabled={busy}>
 					<div>
 						<label htmlFor="otp">Mã xác thực</label>
-						<input
+						<Input
 							id="otp"
 							inputMode="numeric"
 							autoComplete="one-time-code"
@@ -157,10 +158,7 @@ function Verify({
 							required
 							aria-invalid={!!errors.otp}
 							aria-describedby="otp-error"
-							{...register('otp', {
-								required: 'Nhập mã xác thực.',
-								pattern: { value: /^\d{6}$/, message: 'Mã gồm 6 chữ số.' },
-							})}
+							{...register('otp')}
 						/>
 						<small id="otp-error" className="error">
 							{errors.otp?.message}
@@ -171,13 +169,13 @@ function Verify({
 						<p role="status">Đã gửi lại yêu cầu. Hãy kiểm tra hộp thư.</p>
 					)}
 					{error && <p role="alert">{error}</p>}
-					<button className="primary" type="submit">
+					<Button className="primary" type="submit">
 						{isSubmitting
 							? 'Đang xác thực…'
 							: reset
 								? 'Lưu mật khẩu mới'
 								: 'Xác thực và đăng nhập'}
-					</button>
+					</Button>
 					<div className="actions">
 						<button type="button" onClick={onBack}>
 							<ArrowLeft size={17} /> Đổi email
@@ -197,7 +195,10 @@ function Verify({
 }
 
 export function AuthForm({ mode }: { mode: Mode }) {
-	const form = useForm<Fields>()
+	const form = useForm<Fields>({
+		defaultValues: defaults,
+		resolver: zodResolver(authSchema(mode)),
+	})
 	const {
 		register,
 		handleSubmit,
@@ -213,15 +214,22 @@ export function AuthForm({ mode }: { mode: Mode }) {
 		try {
 			if (login) {
 				await auth.login({ email, password })
+				toast.success('Đăng nhập thành công.')
 			} else {
 				const resend = signup
 					? () => auth.register({ email, password, displayName })
 					: () => auth.forgot(email)
 				await resend()
-				setChallenge({ email, resend, verify: (otp) => auth.verify({ email, password, otp }) })
+				toast.success('Vui lòng kiểm tra email để nhận mã.')
+				setChallenge({
+					email,
+					resend,
+					verify: (otp) => auth.verify({ email, password, otp }),
+				})
 			}
 		} catch (err) {
 			setError(messageFor(err))
+			toast.error('Yêu cầu chưa thành công. Kiểm tra thông tin bên dưới.')
 		}
 	})
 
@@ -266,19 +274,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
 					{signup && (
 						<div>
 							<label htmlFor="displayName">Tên hiển thị</label>
-							<input
+							<Input
 								id="displayName"
 								autoComplete="name"
 								required
 								aria-invalid={!!errors.displayName}
 								aria-describedby="name-error"
-								{...register('displayName', {
-									setValueAs: (value: string) => value.trim(),
-									required: 'Nhập tên hiển thị.',
-									validate: (value) =>
-										[...value].length <= 100 ||
-										'Tên hiển thị tối đa 100 ký tự.',
-								})}
+								{...register('displayName')}
 							/>
 							<small id="name-error" className="error">
 								{errors.displayName?.message}
@@ -287,7 +289,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 					)}
 					<div>
 						<label htmlFor="email">Email</label>
-						<input
+						<Input
 							type="email"
 							id="email"
 							autoComplete={login ? 'username' : 'email'}
@@ -297,14 +299,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 							maxLength={254}
 							aria-invalid={!!errors.email}
 							aria-describedby="email-error"
-							{...register('email', {
-								setValueAs: (value: string) => value.trim(),
-								required: 'Nhập email.',
-								pattern: {
-									value: /^(?=[!-~]+$)[^@]+@[^@]+\.[^@]+$/,
-									message: 'Nhập địa chỉ email hợp lệ.',
-								},
-							})}
+							{...register('email')}
 						/>
 						<small id="email-error" className="error">
 							{errors.email?.message}
@@ -317,14 +312,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
 						</Link>
 					)}
 					{error && <p role="alert">{error}</p>}
-					<button type="submit" className="primary">
+					<Button type="submit" className="primary">
 						{isSubmitting
 							? 'Đang xử lý…'
 							: login
 								? 'Đăng nhập'
 								: 'Gửi mã xác thực'}{' '}
 						<ArrowRight size={19} />
-					</button>
+					</Button>
 				</fieldset>
 			</form>
 			<div className="switch">

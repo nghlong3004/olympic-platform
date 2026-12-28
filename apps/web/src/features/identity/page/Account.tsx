@@ -2,16 +2,30 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, LogOut, Users } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { auth, messageFor, roleNames, type User } from '../api/auth'
 
 function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 	const client = useQueryClient()
 	const [next, setNext] = useState(user.role)
+	const [school, setSchool] = useState(user.school ?? '')
+	const [reason, setReason] = useState('')
+	const changedSchool = school.trim() !== (user.school ?? '')
 	const update = useMutation({
-		mutationFn: (role: User['role']) => auth.changeRole(user.id, role),
+		mutationFn: (role: User['role']) =>
+			auth.changeRole(user.id, {
+				role,
+				...(changedSchool ? { school: school.trim() } : {}),
+				reason: reason.trim(),
+			}),
+		onError(error) {
+			toast.error(error.message)
+		},
 		onSuccess(changed) {
-			client.setQueryData<{ users: User[] }>(
-				['users', viewerId],
+			setReason('')
+			toast.success('Đã cập nhật vai trò.')
+			client.setQueriesData<{ users: User[] }>(
+				{ queryKey: ['users', viewerId] },
 				(old) =>
 					old && {
 						users: old.users.map((entry) =>
@@ -28,7 +42,7 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 				: ''
 		if (
 			window.confirm(
-				`Đổi vai trò của ${user.email} từ ${roleNames[user.role]} sang ${roleNames[next]}?\n${warning}Tất cả phiên đăng nhập của tài khoản này sẽ bị thu hồi.`,
+				`Xác nhận quyền của ${user.email} từ ${roleNames[user.role]} sang ${roleNames[next]}. Trường đã xác minh: ${school.trim() || 'Chưa có'}.\n${warning}Tất cả phiên đăng nhập của tài khoản này sẽ bị thu hồi.`,
 			)
 		)
 			update.mutate(next)
@@ -50,10 +64,32 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 					</option>
 				))}
 			</select>
+			<input
+				aria-label={`Trường của ${user.email}`}
+				maxLength={120}
+				placeholder="Trường đã xác minh"
+				value={school}
+				disabled={update.isPending}
+				onChange={(e) => setSchool(e.target.value)}
+			/>
+			{(changedSchool || next !== user.role) && (
+				<input
+					aria-label="Lý do cập nhật"
+					maxLength={500}
+					placeholder="Lý do cập nhật"
+					value={reason}
+					onChange={(e) => setReason(e.target.value)}
+				/>
+			)}
 			<button
 				type="button"
 				onClick={confirmChange}
-				disabled={next === user.role || update.isPending}
+				disabled={
+					!reason.trim() ||
+					(!changedSchool && next === user.role) ||
+					update.isPending ||
+					(next === 'school_representative' && !school.trim())
+				}
 			>
 				{update.isPending ? 'Đang lưu…' : 'Lưu vai trò'}
 			</button>
@@ -63,14 +99,37 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 }
 
 function UserList({ id }: { id: string }) {
-	const list = useQuery({ queryKey: ['users', id], queryFn: auth.users })
+	const [term, setTerm] = useState('')
+	const list = useQuery({
+		queryKey: ['users', id, term],
+		queryFn: () => auth.users(term),
+	})
 	return (
 		<>
 			<Link to="/account">
 				<ArrowLeft size={18} /> Tài khoản
 			</Link>
 			<h1>Quản lý người dùng</h1>
-			<p className="intro">Tối đa 100 tài khoản mới nhất.</p>
+			<p className="intro">
+				Tối đa 100 tài khoản mới nhất. Chỉ cập nhật trường sau khi kiểm tra
+				thông tin chính thức.
+			</p>
+			<form
+				className="directory-search"
+				onSubmit={(e) => {
+					e.preventDefault()
+					setTerm(String(new FormData(e.currentTarget).get('q')).trim())
+				}}
+			>
+				<input
+					name="q"
+					type="search"
+					aria-label="Tìm người dùng"
+					maxLength={100}
+					placeholder="Tên, email hoặc trường"
+				/>
+				<button type="submit">Tìm kiếm</button>
+			</form>
 			{list.isPending ? (
 				<p role="status">Đang tải danh sách…</p>
 			) : list.isError ? (
@@ -95,7 +154,11 @@ function UserList({ id }: { id: string }) {
 								</span>
 							</div>
 							{user.id !== id && (
-								<RoleEditor key={user.role} user={user} viewerId={id} />
+								<RoleEditor
+									key={user.role + user.school}
+									user={user}
+									viewerId={id}
+								/>
 							)}
 						</li>
 					))}
@@ -114,8 +177,10 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 		setError('')
 		try {
 			await auth.logout()
+			toast.success('Đã đăng xuất.')
 		} catch (err) {
 			setError(messageFor(err))
+			toast.error(messageFor(err))
 			setBusy(false)
 		}
 	}
@@ -147,6 +212,7 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 				</>
 			) : (
 				<>
+					<a href={`/users/${session.id}`}>Xem hồ sơ</a>
 					<dl>
 						<dt>Tên hiển thị</dt>
 						<dd>{profile.data.displayName}</dd>

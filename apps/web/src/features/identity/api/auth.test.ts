@@ -16,7 +16,7 @@ const user = {
 	displayName: 'User',
 	role: 'student',
 }
-const session = { accessToken: 'test-token', expiresIn: 300, user }
+const session = { accessToken: 'test-token', expiresIn: 900, user }
 const unauthorized = { isAxiosError: true, response: { status: 401 } }
 
 afterEach(() => {
@@ -76,7 +76,7 @@ it('refreshes an expired credential before sending a new request', async () => {
 	vi.useFakeTimers()
 	const { client, post, get } = setup()
 	await client.refresh()
-	vi.advanceTimersByTime(300000)
+	vi.advanceTimersByTime(900000)
 	post.mockResolvedValueOnce({ data: { ...session, accessToken: 'renewed' } })
 	await client.me()
 	expect(get).toHaveBeenCalledTimes(1)

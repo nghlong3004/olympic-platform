@@ -2,7 +2,7 @@
 
 ## Phạm vi hệ thống
 
-Web và API cùng một Git repository. API triển khai dưới dạng một tiến trình Go, chia thành sáu module theo nghiệp vụ. Mỗi module áp dụng **Hexagonal Architecture (Ports & Adapters)**. Modular monolith mô tả cách chia và triển khai hệ thống. Hexagonal mô tả cách tổ chức phụ thuộc giữa lõi và công cụ bên ngoài.
+Web và API cùng một Git repository. API triển khai dưới dạng một tiến trình Go, phục vụ sáu miền nghiệp vụ trong bảng dưới đây. Mỗi module áp dụng **Hexagonal Architecture (Ports & Adapters)**. Modular monolith mô tả cách chia và triển khai hệ thống. Hexagonal mô tả cách tổ chức phụ thuộc giữa lõi và công cụ bên ngoài.
 
 | Module | Sở hữu | Ví dụ cổng vào |
 |---|---|---|
@@ -12,6 +12,12 @@ Web và API cùng một Git repository. API triển khai dưới dạng một ti
 | community | Bài đăng, bình luận, tương tác, báo cáo | CreatePost, AddComment |
 | achievement | Giải, minh chứng, xét duyệt, gắn thẻ | VerifyAward, RevokeAward |
 | gamification | XP, Rating, Honor, danh hiệu, bảng hạng | ApplyAwardPoints, RateContest |
+
+## Ánh xạ triển khai
+
+API có năm module. `honors` gộp achievement và gamification để cùng ghi giải và sổ điểm trong một giao dịch. `community` quản lý hồ sơ và đội tuyển. `learning` dùng chung HTTP adapter với `competition`, gọi dịch vụ thi với danh tính từ phiên. Các interface nhỏ đặt tại application khi chỉ có một nơi sử dụng. `cmd/api` kết nối dịch vụ, worker và callback cập nhật danh hiệu khi đổi quyền.
+
+Web dùng bốn nhóm `features/{identity,community,learning,honors}`. Mỗi nhóm xuất giao diện qua `index.ts`. Các thư mục page, component, hook, schema, api và lib được tạo theo nhu cầu. Trạng thái phiên nằm trong bộ nhớ. Zustand quản lý giao diện sáng/tối. TanStack Query tách cache theo người dùng.
 
 ## Cấu trúc đích của apps/api
 

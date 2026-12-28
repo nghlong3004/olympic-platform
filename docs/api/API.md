@@ -1,15 +1,13 @@
-# Hợp đồng API dự kiến
+# Hợp đồng API
 
-Các endpoint kiểm tra dịch vụ và xác thực đã triển khai, xem [OpenAPI](openapi.yaml). Các endpoint ôn luyện, cuộc thi và thành tích bên dưới vẫn là đề xuất. HTTP adapter của từng module nằm trong `apps/api/internal/modules/<module>/adapter/in/http`. Đường dẫn nghiệp vụ dùng tiền tố `/api/v1`.
+[OpenAPI 3.1](openapi.yaml) mô tả các route của Gin. Các đường dẫn nghiệp vụ dùng tiền tố `/api/v1`. Kiểm tra dịch vụ dùng `/health` và `/ready`.
 
 ## Quy trình contract-first
 
-1. Trước khi thay đổi web hoặc API, cập nhật [OpenAPI](openapi.yaml) với `operationId`, đường dẫn, tham số, xác thực, quyền, dữ liệu gửi lên, phản hồi thành công và lỗi. Kiểm tra tương thích với client hiện có.
-2. Dùng cùng phiên bản hợp đồng để sinh client và kiểu TypeScript cho web, DTO và interface handler Go cho HTTP adapter. Giữ logic nghiệp vụ trong lõi và ánh xạ DTO tại adapter. Khi hợp đồng thay đổi, sinh lại mã ở cả hai phía. Không sửa tay mã đã sinh.
-3. Nếu web đi trước, dùng client đã sinh với mock HTTP bám theo schema và ví dụ trong hợp đồng. Chỉ bật mock trong môi trường phát triển hoặc kiểm thử. Nếu API đi trước, triển khai interface đã sinh và kiểm tra phản hồi thực tế theo hợp đồng.
-4. Khi tích hợp, chạy kiểm thử web với API thật. Kiểm tra trong CI để phát hiện hợp đồng không hợp lệ hoặc mã sinh chưa đồng bộ.
-
-Hiện trạng ban đầu của module identity là client Axios và HTTP adapter Go viết tay. Repo đã có OpenAPI 3.1, chưa cấu hình sinh mã, MSW hoặc kiểm tra đồng bộ hợp đồng trong CI.
+1. Dù web hay API làm trước, sửa [hợp đồng theo module](modules/) trước khi triển khai. Khai báo tham số, schema, quyền và lỗi. Khai báo rõ quyền đọc công khai trong `scripts/contract.mjs` của web nếu cần.
+2. Trong `apps/web`, chạy `pnpm contract` với Go trên PATH. Lệnh ghép YAML, kiểm tra bằng Redocly, chạy Orval sinh model, client TanStack Query và MSW, rồi chạy oapi-codegen sinh DTO cùng interface Gin. Commit các đầu ra cùng thay đổi nguồn. CI kiểm tra chênh lệch.
+3. Khi API chưa có, dùng handler trong `src/generated/olympic.msw.ts` với dữ liệu kiểm thử riêng. Xem `src/lib/api.test.ts`. Web dùng Axios và model sinh tự động. Quản lý phiên tách khỏi cache Query. Các lệnh thay đổi dữ liệu hiển thị toast, tự lưu bài thi dùng trạng thái trong phòng thi.
+4. Khi tích hợp, chạy kiểm thử trên PostgreSQL và Playwright. `TestContractRoutes` đối chiếu phương thức và đường dẫn Gin với interface sinh từ hợp đồng. Kiểm thử nghiệp vụ chịu trách nhiệm xác nhận nội dung và quyền truy cập.
 
 ## Kiểm tra dịch vụ
 
@@ -32,13 +30,13 @@ Từ `apps/api`, đặt biến môi trường `DATABASE_URL` (chuỗi kết nố
 | POST | `/auth/logout` | `{}` + refresh cookie → `204`, thu hồi phiên và xóa cookie |
 | GET | `/auth/me` | Bearer access token → `{id,email,displayName,role}` |
 | GET | `/admin/users` | Chỉ `admin`, 100 tài khoản mới nhất → `{users:[...]}` |
-| PATCH | `/admin/users/{id}/role` | Chỉ `admin`, `{role}` → thông tin người được đổi; không cho tự đổi quyền |
+| PATCH | `/admin/users/{id}/role` | Chỉ `admin`, `{role,reason,school?}` → thông tin người được đổi; không cho tự đổi quyền |
 
 - Mật khẩu tối thiểu 12 ký tự, tối đa 72 byte UTF-8; email ASCII được chuẩn hóa chữ thường, tối đa 254 ký tự. OTP gồm 6 chữ số, hạn 10 phút, tối đa 5 lần thử, gửi lại sau ít nhất 60 giây. Mỗi nhóm thao tác đăng ký, đăng nhập và khôi phục được giới hạn 10 lần/email và 60 lần/IP trong 15 phút. Hạn chế ở reverse proxy vẫn cần thiết khi mở dịch vụ ra Internet.
-- Phiên trả `{accessToken,tokenType:"Bearer",expiresIn:300,user}`. Access JWT chỉ nằm trong bộ nhớ web; gửi qua `Authorization: Bearer ...`. Refresh JWT gửi riêng qua `Set-Cookie`, `HttpOnly`, `SameSite=Strict`, hạn tuyệt đối 7 ngày. HTTPS dùng `__Host-refresh_token; Secure; Path=/`; HTTP loopback dùng `refresh_token; Path=/api/v1/auth`. Refresh JWT không có trong JSON.
+- Phiên trả `{accessToken,tokenType:"Bearer",expiresIn:900,user}`. Access JWT chỉ nằm trong bộ nhớ web; gửi qua `Authorization: Bearer ...`. Refresh JWT gửi riêng qua `Set-Cookie`, `HttpOnly`, `SameSite=Strict`, hạn tuyệt đối 7 ngày. HTTPS dùng `__Host-refresh_token; Secure; Path=/`; HTTP loopback dùng `refresh_token; Path=/api/v1/auth`. Refresh JWT không có trong JSON.
 - Token đổi sau mỗi lần refresh. Gửi lại refresh token cũ thu hồi phiên; không tự retry refresh khi kết quả mạng không rõ ràng. Web tuần tự hóa thao tác cookie giữa các tab qua Web Locks nếu trình duyệt hỗ trợ. Đổi mật khẩu và đổi vai trò thu hồi phiên phía server ngay lập tức.
-- Vai trò: `student`, `team_leader`, `lecturer`, `school_representative`, `admin`. Chỉ `admin` được quản lý tài khoản toàn nền tảng. Đây chưa phải quyền trên tài nguyên của trường/đội; bổ sung kiểm tra sở hữu trong từng feature. API không nhận vai trò trong đăng ký. Đổi quyền người khác cần xác nhận ở web, ghi lịch sử và thu hồi phiên trong cùng giao dịch.
-- Mọi `POST`/`PATCH` yêu cầu JSON, `Origin` khớp chính xác `WEB_ORIGIN` và `X-CSRF-Protection: 1`. Web/API cùng origin qua proxy; không bật CORS. API không tin `X-Forwarded-For` từ client. Khi dùng `curl`, phải thêm các header này.
+- Vai trò: `student`, `team_leader`, `lecturer`, `school_representative`, `admin`. Chỉ `admin` được quản lý tài khoản toàn nền tảng. Từng feature kiểm tra thêm phạm vi trường, đội và chủ sở hữu. API không nhận vai trò trong đăng ký. Đổi quyền người khác cần xác nhận ở web, ghi lịch sử và thu hồi phiên trong cùng giao dịch.
+- Mọi yêu cầu ghi yêu cầu JSON, `Origin` khớp chính xác `WEB_ORIGIN` và `X-CSRF-Protection: 1`. Web/API cùng origin qua proxy; không bật CORS. API không tin `X-Forwarded-For` từ client. Khi dùng `curl`, phải thêm các header này.
 
 ### Cấu hình và vận hành
 
@@ -58,23 +56,13 @@ SMTP ngoài loopback bắt buộc STARTTLS với chứng chỉ hợp lệ. Mã �
 
 Middleware ghi đúng một bản ghi JSON kết thúc cho mỗi request qua Gin, kể cả `404`, `405`, panic và lỗi xác thực. Trường: `requestId`, `method`, mẫu route (không phải URL có dữ liệu người dùng), `status`, `durationUs`, `panic`, `errorCode`. Header `X-Request-ID` khớp log; lỗi RFC 9457 cũng trả cùng ID. Không ghi body, query, email, OTP, mật khẩu, `Cookie` hoặc `Authorization`. Log khởi động, tắt máy và bảo trì là sự kiện tiến trình riêng, không phải log request.
 
-## Hợp đồng đầu tiên nên chốt
+## Giao dịch và quyền truy cập
 
-| HTTP | Đường dẫn | Phản hồi hoặc quy định |
-|---|---|---|
-| GET | /api/v1/sets?subject=ALG | Danh sách tóm tắt, câu đếm và thông tin phân trang |
-| GET | /api/v1/sets/{setId} | Nội dung bộ đề luyện, không trả đáp án |
-| POST | /api/v1/practice/{questionId}/check | Một đáp án luyện tập. Kết quả đúng/sai và lời giải sau khi kiểm tra |
-| POST | /api/v1/contests/{contestId}/submissions | Biên nhận, không trả đáp án hoặc điểm trước công bố |
-| POST | /api/v1/claims/{claimId}/approve | Xác nhận quyền và phạm vi trường, trả mã giải chuẩn hóa |
-| GET | /api/v1/leaderboards?metric=rating&subject=ALG | Rating tách theo môn. Cho lọc trường |
+- Các lệnh ôn luyện và thi nhận `Idempotency-Key` tối đa 128 byte. Khi gửi lại, giữ cùng người, phương thức, đường dẫn, khóa và byte nội dung để lấy kết quả đã lưu. Thay nội dung với cùng khóa trả 409. Bản lưu tự động dùng revision. Máy chủ quyết định thời hạn và tự nộp bài quá giờ.
+- Mỗi nguồn XP, Rating và Honor có ràng buộc chống cộng trùng. Duyệt giải kiểm tra phiên bản và trường. Thu hồi ghi giao dịch bù. Mức tạm tính cho giải Ba liên trường là 100 Honor. Khiếu nại chỉ chuyển cho giảng viên phụ trách và không sửa điểm đã công bố.
+- Đổi quyền hoặc trường phải có lý do. Phân quyền, thu hồi phiên và cập nhật danh hiệu theo vai trò dùng chung giao dịch. Tên đăng ký và đổi tên dài 3–30 ký tự sau chuẩn hóa.
+- Các thao tác ghi yêu cầu kiểm tra Origin và header CSRF. Người dùng chỉ được xem minh chứng của mình hoặc hồ sơ thuộc phạm vi xét duyệt.
 
-## Quy ước
+## Lưu minh chứng
 
-- ID công khai là chuỗi. Đáp án lựa chọn dùng mã option theo PRD, ví dụ C. Không dựa vào vị trí hiển thị. Đáp án số nhận đầu vào chuẩn hóa và sai số được định nghĩa khi tạo đề.
-- Thời điểm dùng RFC 3339, lưu UTC và hiển thị Asia/Ho_Chi_Minh. Server kiểm tra hạn.
-- Trả lỗi nhất quán với code, message, requestId và fieldErrors nếu có. Dự kiến 400 cho cú pháp, 401 cho thiếu phiên, 403 cho thiếu quyền, 404 cho tài nguyên không có, 409 cho xung đột và 422 cho dữ liệu sai nghiệp vụ.
-- Các lệnh có thể gửi lại như nộp bài, công bố và duyệt giải nhận Idempotency-Key. Cùng người, cùng thao tác, cùng khóa và payload thì trả kết quả cũ. Cùng khóa nhưng nội dung khác thì trả 409. Dùng thêm ràng buộc nghiệp vụ trong DB cho hai khóa khác nhau.
-- Khi dùng session cookie, thiết kế bảo vệ CSRF, kiểm tra quyền theo trường và chủ dữ liệu trước thao tác. Tệp minh chứng chỉ được truy xuất sau kiểm tra quyền. Frontend ẩn nút chỉ là hỗ trợ giao diện.
-- Trước mỗi feature, khóa ví dụ request/response, quyền, trường hợp lỗi, trạng thái chờ và tiêu chí test. Không xem các endpoint gợi ý là phần đã hoàn thành.
-- Error trả về theo format RFC 9457
+Mặc định API lưu minh chứng riêng trong PostgreSQL. Để lưu tệp trên S3, tạo bucket riêng tư trước và đặt `HONORS_S3_ENDPOINT` (host:port), `HONORS_S3_BUCKET`, `HONORS_S3_ACCESS_KEY`, `HONORS_S3_SECRET_KEY`. Mặc định `HONORS_S3_REGION=us-east-1` và `HONORS_S3_SECURE=true`. Chỉ tắt TLS khi thử cục bộ. Giới hạn quyền dịch vụ ở thao tác đọc, ghi và xóa đối tượng cần thiết. Giữ phiên bản minh chứng cũ để đối chiếu. Đơn vị vận hành cần đặt thời hạn lưu và đối soát tệp còn dư khi xóa lỗi hoặc không xác định được kết quả commit.

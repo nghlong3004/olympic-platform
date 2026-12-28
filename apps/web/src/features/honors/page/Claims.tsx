@@ -1,0 +1,509 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import type { User } from '@/features/identity'
+import type {
+	HonorClaim,
+	HonorClaimInput,
+	HonorEvidence,
+	HonorRecord,
+	HonorReview,
+	HonorTeam,
+} from '@/generated/model'
+import { api } from '@/lib/api'
+import { Resource } from '../component/common'
+import { date, subjects } from '../lib/format'
+
+const status: Record<string, string> = {
+	pending: 'Chờ duyệt',
+	verified: 'Đã xác thực',
+	rejected: 'Từ chối',
+	revoked: 'Thu hồi',
+}
+function Evidence({ value }: { value: string }) {
+	if (value.startsWith('data:'))
+		return (
+			<a
+				download={
+					'minh-chung.' +
+					(value.startsWith('data:image/png')
+						? 'png'
+						: value.startsWith('data:image/jpeg')
+							? 'jpg'
+							: 'pdf')
+				}
+				href={value}
+			>
+				Tải minh chứng để đối chiếu
+			</a>
+		)
+	return <p>Minh chứng · {value}</p>
+}
+function Review({ claim: c, user }: { claim: HonorClaim; user: User }) {
+	const cache = useQueryClient()
+	const { register, getValues } = useForm<
+		Pick<HonorReview, 'reason' | 'memberIds'>
+	>({ defaultValues: { memberIds: [], reason: '' } })
+	const [read, setRead] = useState(false)
+	const mutation = useMutation({
+		mutationFn: (body: HonorReview) =>
+			api.post('/claims/' + c.id + '/review', body),
+		onSuccess: () => cache.invalidateQueries(),
+	})
+	function act(decision: string) {
+		const { reason, memberIds } = getValues()
+		if (decision !== 'verified' && !reason.trim())
+			return toast.error('Vui lòng nêu lý do.')
+		if (decision === 'verified' && !memberIds.length)
+			return toast.error('Chọn ít nhất một người có trong minh chứng.')
+		if (
+			decision === 'revoked' &&
+			!window.confirm('Thu hồi giải và hoàn lại Honor của tất cả người nhận?')
+		)
+			return
+		mutation.mutate({ decision, reason, memberIds, revision: c.revision })
+	}
+	return (
+		<>
+			{c.duplicates.length > 0 && (
+				<div>
+					Hồ sơ trùng ·{' '}
+					{c.duplicates.map((id) => (
+						<a key={id} href={'#' + id}>
+							{id}{' '}
+						</a>
+					))}
+				</div>
+			)}
+			{c.status === 'pending' && (
+				<>
+					<Resource<HonorEvidence>
+						url={'/claims/' + c.id + '/evidence'}
+						user={user}
+					>
+						{(data) => (
+							<>
+								<Evidence value={data.evidence} />
+								<label>
+									<input
+										type="checkbox"
+										checked={read}
+										onChange={(e) => setRead(e.target.checked)}
+									/>{' '}
+									Tôi đã đối chiếu minh chứng
+								</label>
+							</>
+						)}
+					</Resource>
+					<h3>Chỉ chọn người có trong minh chứng</h3>
+					{c.members.map((m) => (
+						<label key={m.id}>
+							<input type="checkbox" value={m.id} {...register('memberIds')} />{' '}
+							{m.name} · +{c.points} Honor
+						</label>
+					))}
+				</>
+			)}
+			{(c.status === 'pending' ||
+				(c.status === 'verified' && user.role === 'admin')) && (
+				<>
+					<label>
+						Lý do
+						<textarea maxLength={900} {...register('reason')} />
+					</label>
+					<div className="cluster">
+						{c.status === 'pending' ? (
+							<>
+								<button
+									className="primary"
+									disabled={!read || mutation.isPending}
+									type="button"
+									onClick={() => act('verified')}
+								>
+									Chấp thuận
+								</button>
+								<button
+									className="danger"
+									disabled={mutation.isPending}
+									type="button"
+									onClick={() => act('rejected')}
+								>
+									Từ chối
+								</button>
+							</>
+						) : (
+							<button
+								className="danger"
+								type="button"
+								disabled={mutation.isPending}
+								onClick={() => act('revoked')}
+							>
+								Thu hồi
+							</button>
+						)}
+					</div>
+				</>
+			)}
+		</>
+	)
+}
+function RecordRow({
+	claim: c,
+	manage,
+	user,
+	active,
+}: {
+	claim: HonorClaim
+	manage: boolean
+	user: User
+	active: boolean
+}) {
+	const [expanded, set] = useState(active)
+	return (
+		<details
+			id={c.id}
+			open={expanded}
+			onToggle={(e) => set(e.currentTarget.open)}
+			className="surface"
+		>
+			<summary>
+				<span className="badge">{status[c.status]}</span> {c.event} {c.year} ·
+				Giải {c.prize} · {c.author} · {c.school} · {date(c.submitted)}
+			</summary>
+			{expanded && (
+				<div className="stack">
+					<p>
+						{c.organizer} · {c.level} · {subjects[c.subject]} · {c.category}
+					</p>
+					<p>
+						{c.recipient} · {c.members.map((m) => m.name).join(', ')}
+					</p>
+					{c.reviewer && (
+						<p>
+							{c.reviewer} · {date(c.reviewed)} · {c.reason}
+						</p>
+					)}
+					{c.status === 'verified' && (
+						<a href={'/honors/' + c.awardId}>Xem thành tích</a>
+					)}
+					{manage ? (
+						<Review key={c.revision} claim={c} user={user} />
+					) : (
+						c.status === 'rejected' && (
+							<a href={'/claims?edit=' + c.id}>Sửa và gửi lại</a>
+						)
+					)}
+					{c.history.map((line) => (
+						<small key={line}>
+							{line.replace(/^\w+/, (k) => status[k] ?? k)}
+						</small>
+					))}
+				</div>
+			)}
+		</details>
+	)
+}
+function readFile(file: File): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader()
+		reader.onload = () => resolve(String(reader.result))
+		reader.onerror = () => reject(reader.error)
+		reader.readAsDataURL(file)
+	})
+}
+type FormInput = HonorClaimInput & { file?: FileList }
+function Form({
+	user,
+	teams,
+	initial,
+	teamId,
+}: {
+	user: User
+	teams: HonorTeam[]
+	initial?: HonorClaim
+	teamId: string
+}) {
+	const joined = teams.filter((t) => t.joined || t.captain.id === user.id)
+	const defaultTeam = joined.find((t) => t.id === (initial?.teamId ?? teamId))
+	const [preview, set] = useState<HonorClaimInput>()
+	const { register, handleSubmit, watch, setValue, formState } =
+		useForm<FormInput>({
+			defaultValues: {
+				teamId: defaultTeam?.id ?? '',
+				recipient: initial?.recipient ?? defaultTeam?.name ?? user.displayName,
+				event: initial?.event,
+				subject: initial?.subject ?? defaultTeam?.subject ?? 'ALG',
+				year: initial?.year ?? new Date().getFullYear(),
+				level: initial?.level ?? 'Trường',
+				category: initial?.category ?? (defaultTeam ? 'Đồng đội' : 'Cá nhân'),
+				organizer: initial?.organizer,
+				prize: initial?.prize,
+				memberIds: initial?.members.map((m) => m.id) ?? [],
+				evidence: '',
+			},
+		})
+	const team = joined.find((t) => t.id === watch('teamId'))
+	const mutation = useMutation({
+		mutationFn: (input: HonorClaimInput) =>
+			api.post<HonorRecord>('/claims', input),
+		onSuccess: ({ id }) => location.assign('/claims?sent=' + id),
+	})
+	async function prepare({ file, ...input }: FormInput) {
+		if (team && team.captain.id !== user.id) input.memberIds = [user.id]
+		if (!team) input.memberIds = [user.id]
+		if (!input.memberIds.length) {
+			toast.error('Chọn ít nhất một thành viên.')
+			return
+		}
+		const attachment = file?.[0]
+		if (attachment) {
+			if (
+				attachment.size > 5 * 1024 * 1024 ||
+				!['application/pdf', 'image/jpeg', 'image/png'].includes(
+					attachment.type,
+				)
+			) {
+				toast.error('Chỉ nhận PDF, JPG hoặc PNG tối đa 5 MB.')
+				return
+			}
+			try {
+				input.evidence = await readFile(attachment)
+			} catch {
+				toast.error('Không thể đọc tệp.')
+				return
+			}
+		} else if (!input.evidence.startsWith('https://')) {
+			toast.error('Cần tệp minh chứng hoặc liên kết HTTPS.')
+			return
+		}
+		set({
+			...input,
+			id: initial?.id ?? '',
+			subject: team?.subject ?? input.subject,
+		})
+	}
+	return (
+		<>
+			<form
+				className="surface stack"
+				hidden={!!preview}
+				onSubmit={handleSubmit(prepare)}
+			>
+				<label>
+					Đối tượng
+					<select
+						{...register('teamId', {
+							onChange: (e) => {
+								const t = joined.find((t) => t.id === e.target.value)
+								setValue('memberIds', [])
+								setValue('recipient', t?.name ?? user.displayName)
+								setValue('category', t ? 'Đồng đội' : 'Cá nhân')
+								if (t) setValue('subject', t.subject)
+							},
+						})}
+					>
+						<option value="">Cá nhân</option>
+						{joined.map((t) => (
+							<option key={t.id} value={t.id}>
+								{t.name}
+							</option>
+						))}
+					</select>
+				</label>
+				<div className="grid-list">
+					{(
+						[
+							['event', 'Tên kỳ thi'],
+							['organizer', 'Đơn vị tổ chức'],
+							['category', 'Nội dung thi'],
+							['recipient', 'Tên người nhận hoặc đội'],
+						] as const
+					).map(([k, label]) => (
+						<label key={k}>
+							{label}
+							<input required maxLength={160} {...register(k)} />
+						</label>
+					))}
+					<label>
+						Năm
+						<input
+							type="number"
+							required
+							min={1900}
+							max={new Date().getFullYear()}
+							{...register('year', { valueAsNumber: true })}
+						/>
+					</label>
+					<label>
+						Cấp thi
+						<select {...register('level')}>
+							{['Khoa', 'Trường', 'Liên trường', 'Toàn quốc', 'Quốc tế'].map(
+								(v) => (
+									<option key={v}>{v}</option>
+								),
+							)}
+						</select>
+					</label>
+					<label>
+						Môn
+						<select {...register('subject')} disabled={!!team}>
+							{Object.entries(subjects).map(([k, v]) => (
+								<option value={k} key={k}>
+									{v}
+								</option>
+							))}
+						</select>
+					</label>
+					<label>
+						Giải
+						<select {...register('prize')}>
+							{['Nhất', 'Nhì', 'Ba', 'Khuyến khích'].map((v) => (
+								<option key={v}>{v}</option>
+							))}
+						</select>
+					</label>
+				</div>
+				{team &&
+					(team.captain.id === user.id ? (
+						<>
+							<h3>Thành viên có trong kết quả</h3>
+							{team.members.map((m) => (
+								<label key={m.id}>
+									<input
+										type="checkbox"
+										value={m.id}
+										{...register('memberIds')}
+									/>{' '}
+									{m.name}
+								</label>
+							))}
+						</>
+					) : (
+						<p>Bạn đang yêu cầu xác nhận phần của mình trong đội.</p>
+					))}
+				<label>
+					Tệp minh chứng (PDF, JPG, PNG tối đa 5 MB)
+					<input
+						type="file"
+						accept="application/pdf,image/jpeg,image/png"
+						{...register('file')}
+					/>
+				</label>
+				<label>
+					Hoặc liên kết HTTPS
+					<input type="url" placeholder="https://" {...register('evidence')} />
+				</label>
+				<button
+					className="primary"
+					type="submit"
+					disabled={formState.isSubmitting}
+				>
+					Xem lại
+				</button>
+			</form>
+			{preview && (
+				<article className="surface stack">
+					<h2>
+						{preview.event} {preview.year} · Giải {preview.prize}
+					</h2>
+					<p>
+						{preview.organizer} · {preview.level} · {subjects[preview.subject]}{' '}
+						· {preview.category}
+					</p>
+					<strong>{preview.recipient}</strong>
+					{team?.members
+						.filter((m) => preview.memberIds.includes(m.id))
+						.map((m) => (
+							<p key={m.id}>{m.name}</p>
+						))}
+					<Evidence value={preview.evidence} />
+					<div className="cluster">
+						<button
+							className="primary"
+							type="button"
+							disabled={mutation.isPending}
+							onClick={() => mutation.mutate(preview)}
+						>
+							Gửi xét duyệt
+						</button>
+						<button
+							className="secondary"
+							type="button"
+							onClick={() => set(undefined)}
+						>
+							Sửa
+						</button>
+					</div>
+				</article>
+			)}
+		</>
+	)
+}
+export function Claims({ user, manage }: { user: User; manage: boolean }) {
+	const params = new URLSearchParams(location.search),
+		sent = params.get('sent')
+	if (manage && !['admin', 'school_representative'].includes(user.role))
+		return (
+			<>
+				<p>Bạn không có quyền xem nội dung này</p>
+				<a href="/">Trang chủ</a>
+			</>
+		)
+	return (
+		<div className="honor-form stack">
+			<h1>{manage ? 'Duyệt thành tích' : 'Hồ sơ thành tích'}</h1>
+			{!manage && (
+				<div className="cluster">
+					<a className={sent ? 'secondary' : 'primary'} href="/claims">
+						Khai báo
+					</a>
+					<a className={sent ? 'primary' : 'secondary'} href="/claims?sent=all">
+						Đã gửi
+					</a>
+				</div>
+			)}
+			<Resource<HonorClaim[]>
+				url={manage ? '/manage/claims' : '/claims'}
+				user={user}
+			>
+				{(claims) =>
+					manage || sent ? (
+						<>
+							{!manage && (
+								<a href="/claims">Yêu cầu xác nhận phần của mình trong đội</a>
+							)}
+							{claims.length ? (
+								claims.map((c) => (
+									<RecordRow
+										key={c.id}
+										active={c.id === sent}
+										claim={c}
+										user={user}
+										manage={manage}
+									/>
+								))
+							) : (
+								<p>Chưa có hồ sơ.</p>
+							)}
+						</>
+					) : (
+						<Resource<HonorTeam[]> url="/teams?roster=true" user={user}>
+							{(teams) => (
+								<Form
+									user={user}
+									teams={teams}
+									initial={claims.find(
+										(c) =>
+											c.id === params.get('edit') && c.status === 'rejected',
+									)}
+									teamId={params.get('team') ?? ''}
+								/>
+							)}
+						</Resource>
+					)
+				}
+			</Resource>
+		</div>
+	)
+}

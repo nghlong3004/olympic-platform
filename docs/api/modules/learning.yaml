@@ -1,0 +1,1096 @@
+paths:
+  /api/v1/sets:
+    get:
+      operationId: listSets
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createPracticeSet
+      description: Lecturers can publish approved questions outside unpublished contests.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PracticeSetDraft'
+      responses:
+        '200':
+          description: Published practice set ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/sets/{id}:
+    post:
+      operationId: saveSet
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SavePracticeSet'
+  /api/v1/practice/{id}/check:
+    post:
+      operationId: checkAnswer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PracticeFeedback'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PracticeInput'
+  /api/v1/questions:
+    get:
+      operationId: reviewQuestions
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createQuestion
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionDraft'
+  /api/v1/questions/{id}/review:
+    post:
+      operationId: reviewContribution
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionReview'
+  /api/v1/contests:
+    get:
+      operationId: listContests
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContestList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/manage/contests:
+    get:
+      operationId: ownedContests
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContestList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createContest
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContestDraft'
+  /api/v1/manage/contests/{id}/open:
+    post:
+      operationId: openRegistration
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+  /api/v1/contests/{id}/registration:
+    post:
+      operationId: enrollContest
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContestEnrollment'
+  /api/v1/exams/{id}/start:
+    post:
+      operationId: startExam
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+  /api/v1/exams/{id}:
+    get:
+      operationId: examRoom
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamRoom'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: saveExam
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamDraft'
+  /api/v1/exams/{id}/submit:
+    post:
+      operationId: submitExam
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamDraft'
+  /api/v1/results/{id}:
+    get:
+      operationId: examResults
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamBoard'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+  /api/v1/results/{id}/appeals:
+    post:
+      operationId: appealExam
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmissionAppeal'
+  /api/v1/manage/contests/{id}/grade:
+    get:
+      operationId: examPapers
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamBoard'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: gradeExam
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamGrade'
+  /api/v1/manage/contests/{id}/publish:
+    post:
+      operationId: publishExam
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamPublication'
+  /api/v1/manage/appeals:
+    get:
+      operationId: listExamAppeals
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExamAppeals'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/manage/appeals/{id}:
+    post:
+      operationId: resolveExamAppeal
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamResponse'
+components:
+  schemas:
+    LearningQuestion:
+      type: object
+      required:
+      - id
+      - subject
+      - topic
+      - kind
+      - text
+      - options
+      properties:
+        reserved:
+          type: boolean
+        id:
+          type: string
+        subject:
+          type: string
+        topic:
+          type: string
+        kind:
+          type: string
+        text:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionOption'
+        hint:
+          type: string
+        state:
+          type: string
+        answer:
+          type: string
+        solution:
+          type: string
+        tolerance:
+          type: number
+          format: double
+        rubric:
+          type: string
+        pending:
+          type: boolean
+        points:
+          type: number
+          format: double
+    QuestionOption:
+      type: object
+      required:
+      - code
+      - text
+      properties:
+        code:
+          type: string
+        text:
+          type: string
+    QuestionDraft:
+      type: object
+      required:
+      - subject
+      - topic
+      - kind
+      - text
+      - options
+      - hint
+      - answer
+      - solution
+      - tolerance
+      - rubric
+      properties:
+        subject:
+          type: string
+        topic:
+          type: string
+        kind:
+          type: string
+        text:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionOption'
+        hint:
+          type: string
+        answer:
+          type: string
+        solution:
+          type: string
+        tolerance:
+          type: number
+          format: double
+        rubric:
+          type: string
+    PracticeSetDraft:
+      type: object
+      required: [name, subject, topic, goal, minutes, questions]
+      properties:
+        name:
+          type: string
+        subject:
+          type: string
+        topic:
+          type: string
+        goal:
+          type: string
+        minutes:
+          type: integer
+        questions:
+          type: array
+          items:
+            type: string
+    PracticeSet:
+      type: object
+      required:
+      - id
+      - name
+      - subject
+      - topic
+      - source
+      - goal
+      - minutes
+      - questions
+      - saved
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        subject:
+          type: string
+        topic:
+          type: string
+        source:
+          type: string
+        goal:
+          type: string
+        minutes:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningQuestion'
+        saved:
+          type: boolean
+    SetList:
+      type: object
+      required:
+      - sets
+      - mistakes
+      - completed
+      properties:
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeSet'
+        mistakes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningQuestion'
+        daily:
+          $ref: '#/components/schemas/LearningQuestion'
+        completed:
+          type: boolean
+    PracticeInput:
+      type: object
+      required:
+      - answer
+      - daily
+      properties:
+        answer:
+          type: string
+        daily:
+          type: boolean
+    PracticeFeedback:
+      type: object
+      required:
+      - correct
+      - solution
+      - xp
+      - rewards
+      properties:
+        correct:
+          type: boolean
+        solution:
+          type: string
+        xp:
+          type: integer
+        rewards:
+          type: array
+          items:
+            type: string
+    LearningReceipt:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+    QuestionReview:
+      type: object
+      required:
+      - approve
+      - reason
+      properties:
+        approve:
+          type: boolean
+        reason:
+          type: string
+    QuestionList:
+      type: object
+      required:
+      - questions
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningQuestion'
+    ExamSpec:
+      type: object
+      required:
+      - name
+      - organizer
+      - subject
+      - school
+      - level
+      - rules
+      - rated
+      - deadline
+      - open
+      - close
+      - minutes
+      properties:
+        name:
+          type: string
+        organizer:
+          type: string
+        subject:
+          type: string
+        school:
+          type: string
+        level:
+          type: string
+        rules:
+          type: string
+        rated:
+          type: boolean
+        deadline:
+          type: string
+        open:
+          type: string
+        close:
+          type: string
+        minutes:
+          type: integer
+    ContestInfo:
+      type: object
+      required:
+      - id
+      - spec
+      - registered
+      - count
+      - total
+      - choice
+      - number
+      - essay
+      - published
+      - draft
+      - pending
+      - eligible
+      properties:
+        id:
+          type: string
+        spec:
+          $ref: '#/components/schemas/ExamSpec'
+        registered:
+          type: boolean
+        count:
+          type: integer
+        total:
+          type: number
+          format: double
+        choice:
+          type: integer
+        number:
+          type: integer
+        essay:
+          type: integer
+        published:
+          type: boolean
+        draft:
+          type: boolean
+        pending:
+          type: integer
+        eligible:
+          type: boolean
+        attempt:
+          type: string
+        expires:
+          type: string
+        submitted:
+          type: string
+    ContestList:
+      type: object
+      required:
+      - contests
+      - now
+      properties:
+        contests:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContestInfo'
+        now:
+          type: string
+    PaperItem:
+      type: object
+      required:
+      - id
+      - points
+      properties:
+        id:
+          type: string
+        points:
+          type: number
+          format: double
+    ContestDraft:
+      type: object
+      required:
+      - spec
+      - paper
+      - draft
+      properties:
+        spec:
+          $ref: '#/components/schemas/ExamSpec'
+        paper:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaperItem'
+        draft:
+          type: boolean
+    ExamAnswer:
+      type: object
+      required:
+      - id
+      - value
+      - flagged
+      properties:
+        id:
+          type: string
+        value:
+          type: string
+        flagged:
+          type: boolean
+    ExamDraft:
+      type: object
+      required:
+      - attempt
+      - revision
+      - answers
+      properties:
+        attempt:
+          type: string
+        revision:
+          type: integer
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamAnswer'
+    ExamRoom:
+      type: object
+      required:
+      - attempt
+      - name
+      - expires
+      - now
+      - revision
+      - questions
+      - answers
+      properties:
+        attempt:
+          type: string
+        name:
+          type: string
+        expires:
+          type: string
+        now:
+          type: string
+        revision:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningQuestion'
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamAnswer'
+        submitted:
+          type: string
+    ExamMark:
+      type: object
+      required:
+      - id
+      - comment
+      properties:
+        id:
+          type: string
+        score:
+          type: number
+          format: double
+        comment:
+          type: string
+    ExamGrade:
+      type: object
+      required:
+      - attempt
+      - marks
+      - prize
+      properties:
+        attempt:
+          type: string
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamMark'
+        prize:
+          type: string
+    ExamReview:
+      type: object
+      required:
+      - attempt
+      - submitted
+      - answered
+      - pending
+      properties:
+        attempt:
+          type: string
+        submitted:
+          type: string
+        answered:
+          type: integer
+        pending:
+          type: boolean
+        userId:
+          type: string
+        name:
+          type: string
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamAnswer'
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamMark'
+        score:
+          type: number
+          format: double
+        rank:
+          type: integer
+        before:
+          type: integer
+        after:
+          type: integer
+        prize:
+          type: string
+    ExamBoard:
+      type: object
+      required:
+      - name
+      - now
+      - close
+      - total
+      - published
+      - rated
+      - questions
+      - entries
+      properties:
+        name:
+          type: string
+        now:
+          type: string
+        close:
+          type: string
+        total:
+          type: number
+          format: double
+        published:
+          type: boolean
+        rated:
+          type: boolean
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningQuestion'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamReview'
+        mine:
+          $ref: '#/components/schemas/ExamReview'
+    SubmissionAppeal:
+      type: object
+      required:
+      - question
+      - reason
+      properties:
+        question:
+          type: string
+        reason:
+          type: string
+    SavePracticeSet:
+      type: object
+      required:
+      - saved
+      properties:
+        saved:
+          type: boolean
+    ContestEnrollment:
+      type: object
+      required:
+      - registered
+      properties:
+        registered:
+          type: boolean
+    ExamPublication:
+      type: object
+      required:
+      - count
+      properties:
+        count:
+          type: integer
+    ExamAppeal:
+      type: object
+      required:
+      - id
+      - name
+      - attempt
+      - question
+      - reason
+      - referral
+      - student
+      - answer
+      - comment
+      properties:
+        referral:
+          type: string
+          description: Administrator's note for the owning lecturer, empty until referred.
+        student:
+          type: string
+        answer:
+          type: string
+        comment:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        attempt:
+          type: string
+        question:
+          type: string
+        reason:
+          type: string
+    ExamAppeals:
+      type: object
+      required:
+      - appeals
+      properties:
+        appeals:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamAppeal'
+    ExamResponse:
+      type: object
+      required:
+      - message
+      properties:
+        refer:
+          type: boolean
+          description: Forward to the contest owner for review (admin only).
+        message:
+          type: string

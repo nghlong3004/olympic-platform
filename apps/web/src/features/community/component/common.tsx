@@ -1,0 +1,119 @@
+import type { PostAuthor, PublicProfile } from '@/generated/model'
+import { avatars, filter, rank, subjects } from '../hook/shared'
+
+export function Status({
+	query,
+}: {
+	query: { error: Error | null; refetch: () => unknown }
+}) {
+	return query.error ? (
+		<div className="surface stack">
+			<p role="alert">{query.error.message}</p>
+			<div className="cluster">
+				<button
+					type="button"
+					className="secondary"
+					onClick={() => query.refetch()}
+				>
+					Thử lại
+				</button>
+				<a href="/home">Về trang chủ</a>
+			</div>
+		</div>
+	) : (
+		<p role="status">Đang tải…</p>
+	)
+}
+export function Person({ person: p }: { person: PostAuthor }) {
+	const tier = rank(p.rating)
+	return (
+		<a href={`/users/${p.id}`} className="cm-person">
+			<span
+				className="cm-avatar"
+				data-scholar={p.frame === 'Học giả'}
+				title={p.frame}
+				aria-hidden="true"
+			>
+				{avatars[p.avatar] || Array.from(p.name)[0]}
+			</span>
+			<span>
+				<strong style={{ color: `var(--oh-rank-${tier.toLowerCase()})` }}>
+					{p.name}
+				</strong>
+				<small>{[p.title, p.school, tier].filter(Boolean).join(' · ')}</small>
+			</span>
+		</a>
+	)
+}
+export function Subjects() {
+	return Object.entries(subjects).map(([id, name]) => (
+		<option key={id} value={id}>
+			{name}
+		</option>
+	))
+}
+export function Progress({
+	profile: p,
+	subject,
+}: {
+	profile: PublicProfile
+	subject: string
+}) {
+	const rating = p.ratings.find((r) => r.subject === subject)?.value ?? 1200
+	return (
+		<section className="surface stack">
+			<h2>Năng lực</h2>
+			<select
+				aria-label="Môn đang xem"
+				value={subject}
+				onChange={(e) => location.assign(filter({ subject: e.target.value }))}
+			>
+				<Subjects />
+			</select>
+			<div className="cm-between">
+				<span>
+					<small>Rating · {rank(rating)}</small>
+					<strong className="cm-value">{rating}</strong>
+				</span>
+				<span>
+					<small>Honor</small>
+					<strong className="cm-value">{p.honor}</strong>
+				</span>
+			</div>
+			<div>
+				<div className="cm-between">
+					<b>Cấp {Math.floor(p.xp / 100) + 1}</b>
+					<small>{p.xp % 100}/100 XP</small>
+				</div>
+				<progress
+					value={p.xp % 100}
+					max={100}
+					aria-label="XP đến cấp tiếp theo"
+				/>
+			</div>
+		</section>
+	)
+}
+export function Tabs({
+	name,
+	active,
+	tabs,
+}: {
+	name: string
+	active: string
+	tabs: Record<string, string>
+}) {
+	return (
+		<div className="cm-tabs">
+			{Object.entries(tabs).map(([key, text]) => (
+				<a
+					key={key}
+					aria-current={active === key ? 'page' : undefined}
+					href={filter({ [name]: key, page: '' })}
+				>
+					{text}
+				</a>
+			))}
+		</div>
+	)
+}

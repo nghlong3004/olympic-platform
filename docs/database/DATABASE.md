@@ -1,6 +1,15 @@
 # Đề cương dữ liệu PostgreSQL
 
-Migration [00001_identity.sql](../../apps/api/db/migrations/00001_identity.sql) tạo schema cho xác thực và RBAC. Các thực thể nghiệp vụ còn lại bên dưới là đề xuất, chưa phải schema đã triển khai.
+[Các migration Goose](../../apps/api/db/migrations) là nguồn schema triển khai. 00001 tạo tài khoản và phiên. 00002–00004 thêm ôn luyện, thi, cộng đồng, giải và sổ điểm. 00005–00008 bổ sung nhật ký phân quyền, lưu minh chứng, quản lý đội và chuyển khiếu nại. Bảng miền bên dưới mô tả mô hình khái niệm.
+
+Trước khi nâng cấp từ 00001, kiểm tra tên trùng bằng truy vấn sau. Nếu có kết quả, xử lý với chủ tài khoản trước khi chạy 00003. Ràng buộc duy nhất sẽ dừng migration để bảo vệ dữ liệu.
+
+```sql
+SELECT lower(trim(regexp_replace(normalize(display_name,NFKC),'[[:space:]]+',' ','g'))) AS alias_key, count(*)
+FROM identity_users GROUP BY 1 HAVING count(*) > 1;
+```
+
+Trong `apps/api`, dùng `sqlc generate` (v1.31.1) sau khi sửa truy vấn danh bạ. Các adapter còn lại dùng pgx. Dữ liệu minh họa nằm riêng trong `db/seeds`. Xem [README](../../README.md) để khởi tạo DB thử nghiệm.
 
 ## Xác thực và phân quyền
 

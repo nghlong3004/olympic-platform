@@ -1,0 +1,280 @@
+import { Flag, Timer } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ExamAnswer, ExamRoom } from '@/generated/model'
+import { api } from '@/lib/api'
+import { Answer, Load } from '../component/controls'
+import {
+	countdown,
+	useLoad,
+	useNow,
+	type Viewer,
+	validNumber,
+} from '../lib/shared'
+
+export function Exam({ id, user }: { id: string; user: Viewer }) {
+	const query = useLoad<ExamRoom>(`/exams/${id}`, user)
+	return (
+		<Load query={query}>
+			{(v) => <Room key={v.attempt} id={id} initial={v} />}
+		</Load>
+	)
+}
+function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
+	const [i, setIndex] = useState(0)
+	const [answers, setAnswers] = useState(v.answers)
+	const [saved, setSaved] = useState(v.answers)
+	const [failed, fail] = useState(false)
+	const [sending, send] = useState(false)
+	const [drawer, toggle] = useState(false)
+	const now = useNow(v.now)
+	const remaining = Date.parse(v.expires) - now
+	const revision = useRef(v.revision)
+	const queue = useRef(Promise.resolve())
+	const busy = useRef(false)
+	const result = `/results/${id}`
+	const expired = remaining <= 0
+	const invalid = answers.some(
+		(a) =>
+			a.value &&
+			v.questions.find((q) => q.id === a.id)?.kind === 'number' &&
+			!validNumber(a.value),
+	)
+	const dirty = answers !== saved
+	const save = useCallback(
+		(list: ExamAnswer[]) => {
+			queue.current = queue.current.then(async () => {
+				if (busy.current) return
+				try {
+					await api.put(`/exams/${id}`, {
+						revision: revision.current,
+						attempt: v.attempt,
+						answers: list,
+					})
+					revision.current++
+					setSaved(list)
+					fail(false)
+				} catch {
+					fail(true)
+				}
+			})
+		},
+		[id, v.attempt],
+	)
+	useEffect(() => {
+		if (!dirty || invalid || expired || sending) return
+		const latest = answers.at(-1)
+		const immediate = v.questions.some(
+			(item) => item.id === latest?.id && item.kind === 'choice',
+		)
+		const timer = setTimeout(() => save(answers), immediate ? 0 : 180)
+		return () => clearTimeout(timer)
+	}, [answers, dirty, save, expired, sending, invalid, v.questions])
+	useEffect(() => {
+		if (!dirty || expired || sending) return
+		const warn = (event: BeforeUnloadEvent) => {
+			event.preventDefault()
+			event.returnValue = true
+		}
+		window.addEventListener('beforeunload', warn)
+		return () => window.removeEventListener('beforeunload', warn)
+	}, [dirty, expired, sending])
+	useEffect(() => {
+		if (v.submitted) {
+			location.replace(result)
+			return
+		}
+		if (!expired) return
+		// The server atomically finalizes the last persisted revision at expiry.
+		const timer = setTimeout(() => location.replace(result), 500)
+		return () => clearTimeout(timer)
+	}, [expired, result, v.submitted])
+	const q = v.questions[i]
+	if (!q || v.submitted || expired)
+		return <p role="status">Đang nhận biên nhận…</p>
+	const current = answers.find((a) => a.id === q.id) ?? {
+		id: q.id,
+		value: '',
+		flagged: false,
+	}
+	const patch = (item: ExamAnswer) =>
+		setAnswers([...answers.filter((a) => a.id !== item.id), item])
+	const count = answers.filter((a) => a.value.trim()).length
+	const flagged = answers.filter((a) => a.flagged).length
+	const navigate = (index: number) => {
+		setIndex(index)
+		toggle(false)
+	}
+	async function submit() {
+		if (
+			busy.current ||
+			!confirm(
+				'Còn ' +
+					(v.questions.length - count) +
+					' câu trống và ' +
+					flagged +
+					' câu đánh dấu. Nộp bài ngay?',
+			)
+		)
+			return
+		busy.current = true
+		send(true)
+		await queue.current
+		try {
+			await api.post(
+				`/exams/${id}/submit`,
+				{ attempt: v.attempt, answers, revision: revision.current },
+				`${v.attempt}-${revision.current}`,
+			)
+			location.replace(result)
+		} catch {
+			busy.current = false
+			send(false)
+			fail(true)
+		}
+	}
+	return (
+		<div className="stack study-room">
+			<div className="surface cluster study-clock">
+				<strong>{v.name}</strong>
+				<span>
+					{count}/{v.questions.length} câu
+				</span>
+				<span role="status">
+					{failed ? 'Lỗi lưu bài' : dirty ? 'Chưa lưu' : 'Đã lưu'}
+				</span>
+				<strong className={remaining <= 60000 ? 'cluster error' : 'cluster'}>
+					<Timer size={18} />
+					{countdown(remaining)}
+				</strong>
+			</div>
+			{remaining <= 60000 && (
+				<strong role="alert">
+					Còn tối đa 60 giây. Bài sẽ tự nộp khi hết giờ.
+				</strong>
+			)}
+			{failed && (
+				<div role="alert" className="cluster">
+					Kiểm tra kết nối. Nếu đang mở nhiều thẻ, hãy tải lại bài đã lưu.
+					<button
+						className="secondary"
+						type="button"
+						disabled={invalid || sending}
+						onClick={() => save(answers)}
+					>
+						Thử lưu lại
+					</button>
+				</div>
+			)}
+			<div className="split">
+				<section className="surface stack">
+					<div className="cluster">
+						<strong>
+							Câu {i + 1} · {q.points} điểm
+						</strong>
+						<button
+							className="secondary cluster"
+							type="button"
+							disabled={sending}
+							aria-pressed={current.flagged}
+							onClick={() => patch({ ...current, flagged: !current.flagged })}
+						>
+							<Flag
+								size={17}
+								fill={current.flagged ? 'currentColor' : 'none'}
+							/>
+							{current.flagged ? 'Bỏ đánh dấu' : 'Đánh dấu'}
+						</button>
+					</div>
+					<Answer
+						q={q}
+						value={current.value}
+						change={(value) => patch({ ...current, value })}
+						disabled={sending}
+					/>
+					<div className="cluster">
+						<button
+							className="secondary"
+							disabled={i === 0 || invalid}
+							type="button"
+							onClick={() => navigate(i - 1)}
+						>
+							Trước
+						</button>
+						<button
+							className="primary"
+							disabled={i === v.questions.length - 1 || invalid}
+							type="button"
+							onClick={() => navigate(i + 1)}
+						>
+							Sau
+						</button>
+						{current.value && (
+							<button
+								type="button"
+								className="secondary"
+								disabled={sending}
+								onClick={() => patch({ ...current, value: '' })}
+							>
+								Xóa đáp án
+							</button>
+						)}
+					</div>
+				</section>
+				<aside className="surface stack">
+					<button
+						type="button"
+						className="secondary study-toggle"
+						aria-expanded={drawer}
+						onClick={() => toggle(!drawer)}
+					>
+						Danh sách câu hỏi
+					</button>
+					<div className={`study-grid${drawer ? ' open' : ''}`}>
+						{v.questions.map((item, n) => {
+							const a = answers.find((ans) => ans.id === item.id)
+							return (
+								<button
+									key={item.id}
+									type="button"
+									aria-current={i === n ? 'step' : undefined}
+									aria-label={
+										'Câu ' +
+										(n + 1) +
+										(a?.value ? ' đã làm' : ' chưa làm') +
+										(a?.flagged ? ' đánh dấu' : '')
+									}
+									className={a?.value ? 'primary' : 'secondary'}
+									disabled={invalid}
+									onClick={() => navigate(n)}
+								>
+									{n + 1}
+									{a?.flagged ? ' ⚑' : ''}
+								</button>
+							)
+						})}
+					</div>
+					<small>
+						{flagged} đánh dấu · {v.questions.length - count} câu trống
+					</small>
+					<button
+						type="button"
+						className="primary"
+						disabled={sending || invalid}
+						onClick={submit}
+					>
+						{sending ? 'Đang nộp…' : 'Nộp bài'}
+					</button>
+					<a
+						href={
+							id.startsWith('mock-')
+								? `/sets/${id.slice(5)}`
+								: `/contests/${id}`
+						}
+					>
+						Rời phòng thi
+					</a>
+				</aside>
+			</div>
+		</div>
+	)
+}

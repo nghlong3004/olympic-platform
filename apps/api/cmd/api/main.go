@@ -15,11 +15,16 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	community "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/adapter/in/http"
+	evidence "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors"
+	honors "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors/adapter/in/http"
+	awards "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors/adapter/out/postgres"
 	httpadapter "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/in/http"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/postgres"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/smtp"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/token"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/application"
+	learning "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/learning/adapter/in/http"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/httpserver"
 )
 
@@ -81,7 +86,7 @@ func run(ctx context.Context, log *slog.Logger) error {
 	if err = mailer.Validate(); err != nil {
 		return err
 	}
-	store := postgres.Store{DB: pool}
+	store := postgres.Store{DB: pool, RoleChanged: awards.ReconcileLeader}
 	key := []byte(cfg.JWTSecret)
 	service, err := application.New(store, token.New(key), mailer, key)
 	if err != nil {
@@ -89,16 +94,29 @@ func run(ctx context.Context, log *slog.Logger) error {
 	}
 	gin.SetMode(gin.ReleaseMode)
 	router := httpserver.New(log, pool.Ping)
-	httpadapter.Handler{Service: service, Origin: cfg.Origin, Secure: secure}.Mount(router)
+	objects, err := evidence.NewEvidenceStoreFromEnv()
+	if err != nil {
+		return err
+	}
+	mount(router, pool, httpadapter.Handler{Service: service, Origin: cfg.Origin, Secure: secure}, objects)
 	maintenance, stopMaintenance := context.WithCancel(ctx)
 	defer stopMaintenance()
 	go func() {
 		ticker := time.NewTicker(15 * time.Minute)
 		defer ticker.Stop()
+		examTicker := time.NewTicker(10 * time.Second)
+		defer examTicker.Stop()
 		for {
 			select {
 			case <-maintenance.Done():
 				return
+			case <-examTicker.C:
+				ctx, cancel := context.WithTimeout(maintenance, 9*time.Second)
+				err := learning.Expire(ctx, pool)
+				cancel()
+				if err != nil && maintenance.Err() == nil {
+					log.Error("exam expiration failed")
+				}
 			case <-ticker.C:
 				if err := store.Prune(maintenance); err != nil && maintenance.Err() == nil {
 					log.Error("identity cleanup failed")
@@ -131,4 +149,12 @@ func run(ctx context.Context, log *slog.Logger) error {
 		}
 		return nil
 	}
+}
+
+func mount(router *gin.Engine, pool *pgxpool.Pool, identity httpadapter.Handler, objects evidence.EvidenceStore) {
+	identity.Mount(router)
+	features := identity.Features(router)
+	community.Mount(features, pool)
+	learning.Mount(features, pool)
+	honors.Mount(features, pool, objects)
 }

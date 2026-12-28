@@ -13,9 +13,11 @@
     "lint": "biome lint --error-on-warnings .",
     "test": "vitest run src",
     "test:e2e": "playwright test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "contract": "node scripts/contract.mjs && redocly lint --extends=minimal ../../docs/api/openapi.yaml && orval && node scripts/normalize-generated.mjs && cd ../api && go generate ./internal/platform/contract"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
     "@hookform/resolvers": "^7.0.20",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.171.0",
@@ -27,6 +29,7 @@
     "lucide-react": "^1.92.0",
     "mathlive": "^0.111.4",
     "motion": "^15.0.3",
+    "radix-ui": "^1.10.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
@@ -39,7 +42,9 @@
   "devDependencies": {
     "@babel/core": "^7.29.19",
     "@biomejs/biome": "^2.6.11",
+    "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.66.0",
+    "@redocly/cli": "^2.99.0",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query-devtools": "^5.108.7",
@@ -57,9 +62,12 @@
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "jsdom": "^31.3.0",
+    "msw": "^3.0.13",
+    "orval": "8.56.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

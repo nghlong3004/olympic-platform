@@ -27,13 +27,13 @@ func TestTokenSeparationAndExpiry(t *testing.T) {
 	if _, err = New([]byte(uuid.NewString())).ReadAccess(a); err == nil {
 		t.Fatal("wrong key accepted")
 	}
-	now = start.Add(299 * time.Second)
+	now = start.Add(899 * time.Second)
 	if access, err := j.ReadAccess(a); err != nil || access.UserID != s.UserID || access.ID != s.ID {
 		t.Fatalf("access: %v", err)
 	}
-	now = start.Add(300 * time.Second)
+	now = start.Add(900 * time.Second)
 	if _, err = j.ReadAccess(a); err == nil {
-		t.Fatal("access survived 5 minutes")
+		t.Fatal("access survived 15 minutes")
 	}
 	sess, err := j.ReadRefresh(r)
 	if err != nil {

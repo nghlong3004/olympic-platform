@@ -1,0 +1,62 @@
+import { useQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
+import type { User } from '@/features/identity'
+import { api } from '@/lib/api'
+import { subjects } from '../lib/format'
+export type Props = { path: string; user: User | null }
+export function Resource<T>({
+	url,
+	user,
+	children,
+}: {
+	url: string
+	user: User | null
+	children: (data: T) => ReactNode
+}) {
+	const query = useQuery({
+		queryKey: ['honors', url, user?.id, user?.role],
+		queryFn: () => api.get<T>(url),
+		retry: false,
+	})
+	if (query.isError)
+		return (
+			<section className="surface stack">
+				<p role="alert">{query.error.message}</p>
+				<div className="cluster">
+					<button type="button" onClick={() => query.refetch()}>
+						Thử lại
+					</button>
+					<a href="/">Trang chủ</a>
+				</div>
+			</section>
+		)
+	if (query.isPending) return <p role="status">Đang tải…</p>
+	return children(query.data)
+}
+export function Choice({
+	label,
+	values,
+	value,
+	onChange,
+	all = false,
+}: {
+	label: string
+	values: string[]
+	value: string
+	onChange: (next: string) => void
+	all?: boolean
+}) {
+	return (
+		<label>
+			{label}
+			<select value={value} onChange={(e) => onChange(e.target.value)}>
+				{all && <option value="">Tất cả</option>}
+				{values.map((v) => (
+					<option key={v} value={v}>
+						{subjects[v] ?? v}
+					</option>
+				))}
+			</select>
+		</label>
+	)
+}

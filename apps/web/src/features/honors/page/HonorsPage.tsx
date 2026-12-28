@@ -1,0 +1,426 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Medal, Trophy, Users } from 'lucide-react'
+import type {
+	HonorAward,
+	HonorCollection,
+	HonorPerson,
+	HonorRanking,
+	HonorTeam,
+	HonorTransaction,
+} from '@/generated/model'
+import { api } from '@/lib/api'
+import { Choice, type Props, Resource } from '../component/common'
+import { useFilters } from '../hook/useFilters'
+import { date, signed, subjects } from '../lib/format'
+import { Claims } from './Claims'
+import { Collection } from './Collection'
+import '../honors.css'
+
+function Members({ people }: { people: HonorPerson[] }) {
+	return (
+		<div className="cluster">
+			{people.map((m) => (
+				<a key={m.id} href={'/users/' + m.id}>
+					{m.name}
+				</a>
+			))}
+		</div>
+	)
+}
+function Awards({ items }: { items: HonorAward[] }) {
+	if (!items.length)
+		return <p className="surface">Chưa có thành tích phù hợp.</p>
+	return (
+		<div className="grid-list">
+			{items.map((a) => (
+				<a
+					key={a.id}
+					className="surface stack honor-card"
+					href={'/honors/' + a.id}
+				>
+					<span className="cluster">
+						<Medal aria-hidden="true" />
+						Giải {a.prize} · {a.level}
+					</span>
+					<h3>{a.ownerName}</h3>
+					<div>
+						{a.event} {a.year}
+					</div>
+					<small className="muted">
+						{a.school} · {subjects[a.subject]}
+					</small>
+				</a>
+			))}
+		</div>
+	)
+}
+function Gallery({ items }: { items: HonorAward[] }) {
+	const { value, set, reset } = useFilters()
+	const school = value('school'),
+		subject = value('subject'),
+		year = value('year'),
+		type = value('type')
+	const filtered = items.filter(
+		(a) =>
+			(!school || a.school === school) &&
+			(!year || String(a.year) === year) &&
+			(!subject || subject === a.subject) &&
+			(!type || (a.teamId ? 'Tập thể' : 'Cá nhân') === type),
+	)
+	return (
+		<>
+			<div className="cluster">
+				<a className="primary" href="/claims">
+					Khai báo thành tích
+				</a>
+				<a href="/claims?sent=all">Hồ sơ đã gửi</a>
+			</div>
+			<div className="surface cluster honor-filters">
+				<Choice
+					label="Trường"
+					all
+					values={[...new Set(items.map((a) => a.school).filter(Boolean))]}
+					value={school}
+					onChange={set('school')}
+				/>
+				<Choice
+					label="Môn"
+					all
+					values={Object.keys(subjects)}
+					value={subject}
+					onChange={set('subject')}
+				/>
+				<Choice
+					label="Năm"
+					all
+					values={[...new Set(items.map((a) => String(a.year)))]
+						.sort()
+						.reverse()}
+					value={year}
+					onChange={set('year')}
+				/>
+				<Choice
+					label="Loại giải"
+					all
+					values={['Cá nhân', 'Tập thể']}
+					value={type}
+					onChange={set('type')}
+				/>
+				<button type="button" className="secondary" onClick={reset}>
+					Xóa lọc
+				</button>
+			</div>
+			<Awards items={filtered} />
+		</>
+	)
+}
+function Share({
+	award: a,
+	user,
+}: Pick<Props, 'user'> & { award: HonorAward }) {
+	if (a.postId)
+		return <a href={'/posts/' + a.postId}>Xem bài viết · {a.event}</a>
+	return (
+		user?.id === a.ownerId && (
+			<a className="primary" href={'/posts/new?award=' + a.id}>
+				{a.teamId ? 'Tạo bài chung' : 'Chia sẻ thành tích'}
+			</a>
+		)
+	)
+}
+function Detail({
+	award: a,
+	user,
+}: Pick<Props, 'user'> & { award: HonorAward }) {
+	const cache = useQueryClient()
+	const tag = useMutation({
+		mutationFn: (accept: boolean) =>
+			api.post('/honors/' + a.id + '/tag', { accept }),
+		onSuccess: () => cache.invalidateQueries(),
+	})
+	return (
+		<article className="surface stack">
+			<div className="cluster">
+				<Trophy aria-hidden="true" />
+				Giải {a.prize} · {a.level} · {a.year}
+			</div>
+			<h2>{a.event}</h2>
+			<a href={a.teamId ? '/teams/' + a.teamId : '/users/' + a.ownerId}>
+				{a.ownerName} · {a.school}
+			</a>
+			<p>
+				{subjects[a.subject]} · {a.category} · Đơn vị tổ chức {a.organizer}
+			</p>
+			{a.teamId && a.members.length > 0 && (
+				<>
+					<h3>Thành viên công khai</h3>
+					<Members people={a.members} />
+				</>
+			)}
+			{user && a.consent === 'pending' && (
+				<>
+					<p>Bạn đã nhận Honor. Bạn có muốn công khai thành tích trên hồ sơ?</p>
+					<div className="cluster">
+						<button
+							type="button"
+							disabled={tag.isPending}
+							onClick={() => tag.mutate(true)}
+						>
+							Hiện trên hồ sơ
+						</button>
+						<button
+							type="button"
+							disabled={tag.isPending}
+							className="secondary"
+							onClick={() => tag.mutate(false)}
+						>
+							Từ chối gắn thẻ
+						</button>
+					</div>
+				</>
+			)}
+			<div className="cluster">
+				<Share award={a} user={user} />
+			</div>
+		</article>
+	)
+}
+function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
+	if (path === '/teams')
+		return items.length ? (
+			<div className="grid-list">
+				{items.map((t) => (
+					<a className="surface stack" key={t.id} href={'/teams/' + t.id}>
+						<Users aria-hidden="true" />
+						<h2>{t.name}</h2>
+						{t.school} · {subjects[t.subject]}
+					</a>
+				))}
+			</div>
+		) : (
+			<p>Chưa có đội tuyển.</p>
+		)
+	const t = items.find((t) => '/teams/' + t.id === path)
+	if (!t) return <p>Nội dung không còn tồn tại.</p>
+	return (
+		<>
+			<section className="surface stack">
+				<h2>{t.name}</h2>
+				<p>
+					{t.school} · {subjects[t.subject]}
+				</p>
+				<p>
+					Đội trưởng <a href={'/users/' + t.captain.id}>{t.captain.name}</a>
+				</p>
+				<h3>Thành viên</h3>
+				<Members people={t.members} />
+				{user?.id === t.captain.id && (
+					<a href={'/claims?team=' + t.id}>Khai báo giải tập thể</a>
+				)}
+				<div className="cluster">
+					{t.setIds.map((id) => (
+						<a key={id} href={'/sets/' + id}>
+							Bộ đề {id}
+						</a>
+					))}
+				</div>
+			</section>
+			<Resource<HonorAward[]> user={user} url="/honors">
+				{(awards) => {
+					const list = awards.filter((a) => a.teamId === t.id)
+					return (
+						<>
+							<Awards items={list} />
+							{list.map((a) => (
+								<Share key={a.id} award={a} user={user} />
+							))}
+						</>
+					)
+				}}
+			</Resource>
+		</>
+	)
+}
+function Ranking({
+	items,
+	user,
+}: {
+	items: HonorRanking[]
+	user: Props['user']
+}) {
+	const { value, set } = useFilters()
+	const school = value('school'),
+		subject = value('subject', 'ALG'),
+		metric = value('metric', 'Rating')
+	const rows = items.filter(
+		(r) =>
+			r.metric === metric &&
+			(!school || r.school === school) &&
+			(metric !== 'Rating' || r.subject === subject),
+	)
+	const mine = rows.findIndex((r) => r.id === user?.id)
+	const above =
+		mine < 0 ? -1 : rows.findIndex((r) => r.score === rows[mine].score) - 1
+	let rank = 0
+	return (
+		<>
+			<div className="surface cluster honor-filters">
+				<Choice
+					label="Điểm"
+					values={['Rating', 'Honor', 'XP']}
+					value={metric}
+					onChange={set('metric')}
+				/>
+				{metric === 'Rating' && (
+					<Choice
+						label="Môn"
+						values={Object.keys(subjects)}
+						value={subject}
+						onChange={set('subject')}
+					/>
+				)}
+				<Choice
+					label="Trường"
+					values={[...new Set(items.map((i) => i.school).filter(Boolean))]}
+					value={school}
+					onChange={set('school')}
+					all
+				/>
+			</div>
+			{mine >= 0 && (
+				<div className="surface cluster honor-pin">
+					<strong>
+						#{above + 2} · {rows[mine].name} · {rows[mine].score} {metric}
+					</strong>
+					{rows[mine].score === rows[0].score
+						? 'Bạn đang dẫn đầu'
+						: 'Cách người ngay trên ' +
+							(rows[above].score - rows[mine].score) +
+							' điểm'}
+				</div>
+			)}
+			{!rows.length && <p>Chưa có dữ liệu xếp hạng.</p>}
+			<div className="surface stack">
+				<div className="honor-row muted">
+					<small>Hạng</small>
+					<small>Thành viên · Trường</small>
+					<small>Điểm</small>
+					<small>+/−</small>
+				</div>
+				{rows.map((r, i) => {
+					if (i === 0 || rows[i - 1].score !== r.score) rank = i + 1
+					return (
+						<div className="honor-row" key={r.id}>
+							<b>#{rank}</b>
+							<div>
+								<a href={'/users/' + r.id}>{r.name}</a> {r.title}
+								<div className="muted">{r.school}</div>
+							</div>
+							<strong>{r.score}</strong>
+							<span className="badge">{signed(r.delta)}</span>
+						</div>
+					)
+				})}
+			</div>
+		</>
+	)
+}
+function Points({ items }: { items: HonorTransaction[] }) {
+	const { value, set } = useFilters()
+	const metric = value('metric')
+	const rows = items.filter((r) => !metric || r.metric === metric)
+	return (
+		<>
+			<h1>Lịch sử điểm</h1>
+			<Choice
+				label="Loại điểm"
+				all
+				value={metric}
+				values={['Rating', 'Honor', 'XP']}
+				onChange={set('metric')}
+			/>
+			{!rows.length && <p>Hoạt động đầu tiên của bạn sẽ xuất hiện ở đây</p>}
+			{rows.map((r) => (
+				<section key={r.date + r.source + r.after} className="surface stack">
+					<strong>
+						{r.source} {subjects[r.subject]}
+					</strong>
+					<small>{date(r.date)}</small>
+					<div className="cluster">
+						{r.before}
+						<span className="badge">{signed(r.delta)}</span>→ {r.after}{' '}
+						{r.metric}
+					</div>
+				</section>
+			))}
+		</>
+	)
+}
+export function HonorsPage({ path, user }: Props) {
+	if (
+		!user &&
+		['/points', '/collection', '/claims', '/manage/claims'].includes(path)
+	)
+		return (
+			<a href={'/login?returnTo=' + encodeURIComponent(path + location.search)}>
+				Đăng nhập để tiếp tục
+			</a>
+		)
+	if (path === '/points')
+		return (
+			<Resource<HonorTransaction[]> url="/points" user={user}>
+				{(items) => <Points items={items} />}
+			</Resource>
+		)
+	if (path === '/collection' && user)
+		return (
+			<Resource<HonorCollection> user={user} url="/collection">
+				{(data) => <Collection data={data} user={user} />}
+			</Resource>
+		)
+	if (path.endsWith('/claims') && user)
+		return <Claims user={user} manage={path === '/manage/claims'} />
+	const teams = path.startsWith('/teams'),
+		ranking = path === '/honors/ranking'
+	return (
+		<div className="stack">
+			<h1>Vinh danh</h1>
+			<nav aria-label="Vinh danh" className="cluster">
+				{[
+					['/honors', 'Thành tích'],
+					['/teams', 'Đội tuyển'],
+					['/honors/ranking', 'Bảng xếp hạng'],
+				].map(([url, name]) => (
+					<a
+						href={url}
+						key={url}
+						className={
+							(teams ? '/teams' : ranking ? path : '/honors') === url
+								? 'primary'
+								: 'secondary'
+						}
+					>
+						{name}
+					</a>
+				))}
+			</nav>
+			{teams ? (
+				<Resource<HonorTeam[]> url="/teams" user={user}>
+					{(items) => <Teams items={items} path={path} user={user} />}
+				</Resource>
+			) : ranking ? (
+				<Resource<HonorRanking[]> url="/rankings" user={user}>
+					{(items) => <Ranking items={items} user={user} />}
+				</Resource>
+			) : path === '/honors' ? (
+				<Resource<HonorAward[]> url={path} user={user}>
+					{(items) => <Gallery items={items} />}
+				</Resource>
+			) : (
+				<Resource<HonorAward> url={path} user={user}>
+					{(award) => <Detail user={user} award={award} />}
+				</Resource>
+			)}
+		</div>
+	)
+}

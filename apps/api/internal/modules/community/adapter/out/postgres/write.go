@@ -1,0 +1,125 @@
+package postgres
+
+import (
+	"context"
+	"errors"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/domain"
+)
+
+func (r Repository) Publish(ctx context.Context, user string, d domain.Draft) (id string, err error) {
+	err = pgx.BeginFunc(ctx, r.DB, func(tx pgx.Tx) error {
+		var team string
+		if d.AwardID != "" {
+			err := tx.QueryRow(ctx, `select coalesce(a.team_id,'') from honors_awards a
+ left join community_teams t on a.team_id=t.id
+ where a.id=$1 and not a.revoked and ((a.team_id is null and a.owner_id=$2) or t.captain_id=$2) for update of a`, d.AwardID, user).Scan(&team)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return domain.Forbidden
+			}
+			if err != nil {
+				return err
+			}
+			// Locking the award serializes duplicate submissions and concurrent revocation.
+			if team != "" {
+				err = tx.QueryRow(ctx, "select id from community_posts where award_id=$1 and team_id=$2", d.AwardID, team).Scan(&id)
+				if !errors.Is(err, pgx.ErrNoRows) {
+					return err
+				}
+			}
+		}
+		return tx.QueryRow(ctx, `insert into community_posts(author_id,title,body,kind,subject,set_id,award_id,team_id)
+ select $1,$2,$3,$4,$5,nullif($6,''),nullif($7,''),nullif($8,'') where $6='' or exists(select from learning_sets where id=$6)
+ returning id`, user, d.Title, d.Body, d.Kind, d.Subject, d.SetID, d.AwardID, team).Scan(&id)
+	})
+	return
+}
+
+func (r Repository) Comment(ctx context.Context, user, post, body string) (string, error) {
+	var id string
+	err := r.DB.QueryRow(ctx, `insert into community_comments(post_id,author_id,body)
+ select id,$1,$2 from community_posts where id=$3 and not hidden returning id`, user, body, post).Scan(&id)
+	return id, err
+}
+
+func (r Repository) Delete(ctx context.Context, user, id string) (string, error) {
+	err := r.DB.QueryRow(ctx, `update community_comments set deleted=true where id=$1 and author_id=$2 returning id`, id, user).Scan(&id)
+	return id, err
+}
+
+func (r Repository) React(ctx context.Context, user, post, kind string, active bool) (string, error) {
+	sql := `delete from community_reactions where user_id=$1 and post_id=$2 and kind=$3`
+	if active {
+		sql = `insert into community_reactions(user_id,post_id,kind) select $1,id,$3 from community_posts
+ where id=$2 and not hidden on conflict(post_id,user_id,kind) do update set kind=excluded.kind returning post_id`
+		err := r.DB.QueryRow(ctx, sql, user, post, kind).Scan(&post)
+		return post, err
+	}
+	_, err := r.DB.Exec(ctx, sql, user, post, kind)
+	return post, err
+}
+
+func (r Repository) Report(ctx context.Context, user, post, comment, reason string) (string, error) {
+	var id string
+	err := r.DB.QueryRow(ctx, `insert into community_reports(post_id,comment_id,sender_id,reason)
+ select p.id,c.id,$1,$4 from community_posts p
+ left join community_comments c on c.id=$3 and c.post_id=p.id and not c.hidden and not c.deleted
+ where p.id=$2 and not p.hidden and (($3='' and p.author_id<>$1) or c.author_id<>$1)
+ returning id`, user, post, comment, reason).Scan(&id)
+	return id, err
+}
+
+func (r Repository) Resolve(ctx context.Context, user, id, reason string, hide bool) (string, error) {
+	err := pgx.BeginFunc(ctx, r.DB, func(tx pgx.Tx) error {
+		var post, comment string
+		err := tx.QueryRow(ctx, `update community_reports set actor_id=$1,resolved_at=now(),decision=$2,hidden=$3
+ where id=$4 and actor_id is null returning post_id,coalesce(comment_id,'')`, user, reason, hide, id).Scan(&post, &comment)
+		if err != nil {
+			return err
+		}
+		if comment != "" {
+			_, err = tx.Exec(ctx, "update community_comments set hidden=$1 where id=$2", hide, comment)
+		} else {
+			_, err = tx.Exec(ctx, "update community_posts set hidden=$1 where id=$2", hide, post)
+		}
+		return err
+	})
+	return id, err
+}
+
+func (r Repository) Seen(ctx context.Context, user, id string) (string, error) {
+	err := r.DB.QueryRow(ctx, `update community_notifications set seen=true where id::text=$1 and user_id=$2 returning id::text`, id, user).Scan(&id)
+	return id, err
+}
+
+func (r Repository) Edit(ctx context.Context, user string, e domain.Edit) (string, error) {
+	err := pgx.BeginFunc(ctx, r.DB, func(tx pgx.Tx) error {
+		var current string
+		var locked bool
+		err := tx.QueryRow(ctx, `select display_name,coalesce(renamed_at+interval '30 days'>now(),false) from identity_users where id=$1 for update`, user).Scan(&current, &locked)
+		if err != nil {
+			return err
+		}
+		if err = e.Validate(current); err != nil {
+			return err
+		}
+		if e.Name != current {
+			if locked {
+				return domain.Locked
+			}
+			_, err = tx.Exec(ctx, `update identity_users set display_name=$2,renamed_at=now() where id=$1`, user, e.Name)
+			var pgErr *pgconn.PgError
+			if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+				return domain.Taken
+			}
+			if err != nil {
+				return err
+			}
+		}
+		_, err = tx.Exec(ctx, "update identity_users set subject=$2,bio=$3,avatar=$4 where id=$1", user, e.Subject, e.Bio, e.Avatar)
+		return err
+	})
+	return user, err
+}

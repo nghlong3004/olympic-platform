@@ -1,0 +1,110 @@
+.study-hero {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	background: linear-gradient(115deg, var(--oh-hero-start), var(--oh-hero-end));
+	color: var(--oh-hero-text);
+	border-radius: var(--oh-radius-card);
+	padding: clamp(20px, 3vw, 34px);
+	padding-right: 32%;
+}
+.study-hero > svg {
+	position: absolute;
+	z-index: -1;
+	width: 34%;
+	right: 1%;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--oh-hero-accent);
+}
+.study-hero > strong {
+	color: var(--oh-hero-accent);
+}
+.study-hero div strong {
+	font-size: 0.9rem;
+	color: var(--oh-hero-reward-text);
+	background: var(--oh-hero-reward);
+	padding: 6px 10px;
+	border-radius: 12px;
+}
+.study-hero h2 {
+	margin-top: 6px;
+	line-height: 1.4;
+}
+.study-options {
+	display: grid;
+	gap: 12px;
+}
+.study-options label {
+	cursor: pointer;
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	border: 1px solid var(--oh-line);
+	padding: 14px;
+	border-radius: 12px;
+}
+.study-options input {
+	flex-shrink: 0;
+}
+.study-options label:has(:checked) {
+	border-color: var(--oh-brand);
+	background: var(--oh-soft);
+}
+.study-text {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.study-room .study-clock {
+	position: sticky;
+	top: 0;
+	z-index: 4;
+	justify-content: space-between;
+	box-shadow: var(--oh-shadow-card);
+}
+.study-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+	gap: 9px;
+}
+.study-grid button[aria-current] {
+	outline: 2px solid var(--oh-brand);
+	outline-offset: 2px;
+}
+.workspace .study-grid button {
+	width: 100%;
+	padding: 8px;
+}
+.workspace .study-toggle {
+	display: none;
+}
+.workspace progress {
+	width: 100%;
+	height: 10px;
+	accent-color: var(--oh-brand);
+}
+@media (max-width: 767px) {
+	.study-hero {
+		padding-right: 20px;
+	}
+	.study-hero > svg {
+		width: 82px;
+		top: 34px;
+		right: 3px;
+	}
+	.study-hero small {
+		display: block;
+		max-width: 80%;
+	}
+	.workspace .study-toggle {
+		display: inline-flex;
+	}
+	.study-grid:not(.open) {
+		display: none;
+	}
+	.study-grid.open {
+		max-height: 40dvh;
+		overflow: auto;
+		padding: 6px;
+	}
+}

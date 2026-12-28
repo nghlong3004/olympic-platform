@@ -1,4 +1,12 @@
-import axios from 'axios'
+import axios, { type AxiosRequestConfig } from 'axios'
+import type {
+	AssignRoleBody,
+	Credentials,
+	BrowserSession as Session,
+	User,
+} from '@/generated/model'
+
+export type { User } from '@/generated/model'
 
 export const roleNames = {
 	student: 'Sinh viên',
@@ -8,21 +16,18 @@ export const roleNames = {
 	admin: 'Quản trị viên',
 }
 
-export type User = {
-	id: string
-	email: string
-	displayName: string
-	role: keyof typeof roleNames
-}
-
-type Session = {
-	user: User
-	accessToken: string
-	expiresIn: number
-}
-
-type Credentials = { email: string; password: string }
 const messages: Record<string, string> = {
+	award_revoked: 'Thành tích đã bị thu hồi.',
+	duplicate_award: 'Thành tích này đã được ghi nhận.',
+	invalid_learning_input: 'Kiểm tra lại thông tin đề bài.',
+	learning_conflict: 'Trạng thái bài đã thay đổi. Vui lòng tải lại.',
+	team_conflict:
+		'Tên đội đã tồn tại hoặc danh sách đã thay đổi. Vui lòng kiểm tra lại.',
+	team_membership_role:
+		'Hãy chuyển quyền đội trưởng hoặc gỡ thành viên khỏi đội trước khi đổi trường hay quyền.',
+	name_taken: 'Tên hiển thị đã được sử dụng.',
+	rename_locked: 'Bạn chưa thể đổi tên lần nữa.',
+	already_reported: 'Bạn đã báo cáo nội dung này.',
 	invalid_input: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.',
 	invalid_credentials: 'Email hoặc mật khẩu không đúng.',
 	invalid_otp: 'Mã xác thực không đúng hoặc đã hết hạn.',
@@ -35,9 +40,13 @@ export function messageFor(error: unknown) {
 	if (axios.isAxiosError(error)) {
 		if (!error.response)
 			return 'Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.'
-		if (error.response.status === 404) return 'Không tìm thấy người dùng.'
 		const code = error.response.data?.code
 		if (Object.hasOwn(messages, code)) return messages[code]
+		if (error.response.status === 404) return 'Nội dung không còn tồn tại.'
+		if (error.response.status === 409)
+			return 'Dữ liệu đã thay đổi. Vui lòng tải lại trước khi tiếp tục.'
+		if (error.response.status === 413)
+			return 'Tệp hoặc nội dung vượt quá giới hạn cho phép.'
 	}
 	return 'Chưa thể xử lý yêu cầu. Vui lòng thử lại.'
 }
@@ -118,7 +127,27 @@ export function createAuth(
 		})
 	}
 
-	async function authorized<T>(path: string, patch?: { role: User['role'] }) {
+	async function authorized<T>(path: string, options: AxiosRequestConfig = {}) {
+		const method = options.method?.toUpperCase() ?? 'GET'
+		const target = new URL(`/api/v1${path}`, window.location.origin)
+		if (
+			!/^\/(?![/\\])/.test(path) ||
+			!target.pathname.startsWith('/api/v1/') ||
+			(target.pathname.startsWith('/api/v1/auth/') && path !== '/auth/me')
+		)
+			throw new Error('Đường dẫn API không hợp lệ.')
+		if (method === 'GET' && user === null) {
+			try {
+				return (
+					await http.get<T>(path, {
+						params: options.params,
+						signal: options.signal,
+					})
+				).data
+			} catch (error) {
+				throw new Error(messageFor(error))
+			}
+		}
 		const start = generation
 		const expectedUser = user && user !== 'offline' ? user.id : null
 		if (token && Date.now() >= expiresAt) await refresh()
@@ -134,16 +163,28 @@ export function createAuth(
 				break
 			try {
 				const headers = { Authorization: `Bearer ${access}` }
-				const result = patch
-					? await http.patch<T>(path, patch, {
-							headers: {
-								...headers,
-								'X-CSRF-Protection': '1',
-								'Content-Type': 'application/json',
-							},
-						})
-					: await http.get<T>(path, { headers })
-				if (start !== generation) break
+				const key = options.headers?.['Idempotency-Key']
+				const result =
+					method === 'GET'
+						? await http.get<T>(path, {
+								headers,
+								params: options.params,
+								signal: options.signal,
+							})
+						: await http.request<T>({
+								url: path,
+								method,
+								data: options.data ?? {},
+								params: options.params,
+								signal: options.signal,
+								headers: {
+									...headers,
+									'X-CSRF-Protection': '1',
+									'Content-Type': 'application/json',
+									...(key ? { 'Idempotency-Key': String(key) } : {}),
+								},
+							})
+				if (start !== generation || user?.id !== expectedUser) break
 				return result.data
 			} catch (error) {
 				// Never cache an AxiosError containing the Authorization header in React Query.
@@ -187,6 +228,7 @@ export function createAuth(
 	}
 
 	return {
+		authorized,
 		start,
 		subscribe(listener: () => void) {
 			listeners.add(listener)
@@ -198,14 +240,22 @@ export function createAuth(
 		login: (data: Credentials) => signIn('login', data),
 		register: (data: Credentials & { displayName: string }) =>
 			post('register', data),
-		verify: (data: Credentials & { otp: string }) => signIn('verify-email', data),
+		verify: (data: Credentials & { otp: string }) =>
+			signIn('verify-email', data),
 		forgot: (email: string) => post('forgot-password', { email }),
 		reset: (data: Credentials & { otp: string }) =>
 			endSession('reset-password', data),
 		me: () => authorized<User>('/auth/me'),
-		users: () => authorized<{ users: User[] }>('/admin/users'),
-		changeRole: (id: string, role: User['role']) =>
-			authorized<User>(`/admin/users/${encodeURIComponent(id)}/role`, { role }),
+		users: (term = '') =>
+			authorized<{ users: User[] }>(
+				'/admin/users',
+				term ? { params: { q: term } } : {},
+			),
+		changeRole: (id: string, data: AssignRoleBody) =>
+			authorized<User>(`/admin/users/${encodeURIComponent(id)}/role`, {
+				method: 'PATCH',
+				data,
+			}),
 	}
 }
 

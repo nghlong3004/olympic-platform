@@ -15,6 +15,7 @@ import (
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
+	"golang.org/x/text/unicode/norm"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/domain"
 	inport "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/port/in"
 	outport "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/port/out"
@@ -64,8 +65,8 @@ func (s *Service) limit(ctx context.Context, action, email, ip string) error {
 
 func (s *Service) Register(ctx context.Context, raw, password, name, ip string) error {
 	email, err := address(raw)
-	name = strings.TrimSpace(name)
-	if err != nil || !validPassword(password) || name == "" || utf8.RuneCountInString(name) > 100 || strings.ContainsRune(name, 0) {
+	name = strings.Join(strings.Fields(norm.NFKC.String(name)), " ")
+	if err != nil || !validPassword(password) || utf8.RuneCountInString(name) < 3 || utf8.RuneCountInString(name) > 30 || strings.ContainsRune(name, 0) {
 		return domain.ErrInput
 	}
 	if err = s.limit(ctx, domain.Registration, email, ip); err != nil {
@@ -198,7 +199,7 @@ func (s *Service) Me(ctx context.Context, access string) (domain.User, error) {
 	return s.store.Current(ctx, sess)
 }
 
-func (s *Service) ListUsers(ctx context.Context, access string) ([]domain.User, error) {
+func (s *Service) ListUsers(ctx context.Context, access, term string) ([]domain.User, error) {
 	u, err := s.Me(ctx, access)
 	if err != nil {
 		return nil, err
@@ -206,10 +207,14 @@ func (s *Service) ListUsers(ctx context.Context, access string) ([]domain.User, 
 	if !u.CanListUsers() {
 		return nil, domain.ErrForbidden
 	}
-	return s.store.ListUsers(ctx)
+	term = strings.TrimSpace(term)
+	if utf8.RuneCountInString(term) > 100 || strings.ContainsRune(term, 0) {
+		return nil, domain.ErrInput
+	}
+	return s.store.ListUsers(ctx, term)
 }
 
-func (s *Service) AssignRole(ctx context.Context, access, target, role string) (domain.User, error) {
+func (s *Service) AssignRole(ctx context.Context, access, target, role string, school *string, reason string) (domain.User, error) {
 	sess, err := s.tokens.ReadAccess(access)
 	if err != nil {
 		return domain.User{}, err
@@ -219,5 +224,16 @@ func (s *Service) AssignRole(ctx context.Context, access, target, role string) (
 		return domain.User{}, domain.ErrInput
 	}
 	// Authorize against a locked account in the same transaction as the change.
-	return s.store.AssignRole(ctx, sess, id.String(), role)
+	reason = strings.TrimSpace(reason)
+	if reason == "" || utf8.RuneCountInString(reason) > 500 || strings.ContainsRune(reason, 0) {
+		return domain.User{}, domain.ErrInput
+	}
+	if school != nil {
+		name := strings.TrimSpace(*school)
+		if utf8.RuneCountInString(name) > 120 || strings.ContainsRune(name, 0) {
+			return domain.User{}, domain.ErrInput
+		}
+		school = &name
+	}
+	return s.store.AssignRole(ctx, sess, id.String(), role, school, reason)
 }

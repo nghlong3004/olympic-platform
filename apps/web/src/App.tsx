@@ -7,9 +7,13 @@ import {
 	Navigate,
 	Outlet,
 	RouterProvider,
+	useLocation,
 } from '@tanstack/react-router'
-import { Moon, Sun } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { Toaster } from 'sonner'
+import { Navigation } from './app/Navigation'
+import { routes } from './app/routes'
+import { Workspace } from './app/Workspace'
 import {
 	Account,
 	AuthForm,
@@ -19,38 +23,37 @@ import {
 } from './features/identity'
 import './App.css'
 
-const queries = new QueryClient({
-	defaultOptions: { queries: { retry: false, gcTime: 0 } },
-})
-
 function Layout() {
-	const [dark, setDark] = useState(
-		() => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false,
-	)
 	const user = useSession()
 	useSessionStartup()
-	useEffect(() => {
-		document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-	}, [dark])
+	const { pathname } = useLocation()
+	const standalone = [
+		'/login',
+		'/register',
+		'/forgot-password',
+		'/account',
+		'/admin/users',
+	].includes(pathname)
 	return (
-		<>
-			<header>
-				<div className="bar">
-					<Link to="/" className="brand">
-						<img src="/mark.svg" width="34" height="34" alt="" />
-						Olympic Platform
-					</Link>
-					<button
-						type="button"
-						className="icon-button"
-						aria-label={dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
-						onClick={() => setDark(!dark)}
-					>
-						{dark ? <Sun size={21} /> : <Moon size={21} />}
-					</button>
-				</div>
-			</header>
-			<main>
+		<SessionQueries key={user && user !== 'offline' ? user.id : 'guest'}>
+			<Navigation user={user === 'offline' ? null : (user ?? null)} />
+			<Toaster
+				containerAriaLabel="Thông báo hệ thống"
+				position="top-center"
+				richColors
+				closeButton
+				duration={3200}
+				toastOptions={{ className: 'app-toast' }}
+			/>
+			<main
+				className={
+					standalone
+						? 'standalone'
+						: pathname.startsWith('/exam/')
+							? 'workspace exam-view'
+							: 'workspace'
+				}
+			>
 				{user === undefined ? (
 					<p role="status">Đang kiểm tra phiên đăng nhập…</p>
 				) : user === 'offline' ? (
@@ -71,7 +74,27 @@ function Layout() {
 					<Outlet />
 				)}
 			</main>
-		</>
+		</SessionQueries>
+	)
+}
+
+function SessionQueries({ children }: { children: React.ReactNode }) {
+	const [client] = useState(
+		() =>
+			new QueryClient({
+				defaultOptions: {
+					queries: { retry: false, gcTime: 0 },
+					mutations: { retry: false, gcTime: 0 },
+				},
+			}),
+	)
+	return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+}
+
+function Product() {
+	const user = useSession()
+	return user === undefined || user === 'offline' ? null : (
+		<Workspace user={user} />
 	)
 }
 
@@ -88,7 +111,25 @@ function Page({ screen }: { screen: Screen }) {
 			</div>
 		)
 	}
-	if (user) return <Navigate to="/account" replace />
+	if (user) {
+		const next = new URLSearchParams(window.location.search).get('returnTo')
+		if (
+			next &&
+			/^\/(?:home|posts|practice|sets|contests|exam|results|users|honors|teams|claims|notifications|collection|points|manage)(?:\/[a-zA-Z0-9_-]+)*(?:\?[a-zA-Z0-9_&=%+.-]+)?$/.test(
+				next,
+			)
+		) {
+			const url = new URL(next, window.location.origin)
+			return (
+				<Navigate
+					to={url.pathname}
+					search={Object.fromEntries(url.searchParams)}
+					replace
+				/>
+			)
+		}
+		return <Navigate to="/account" replace />
+	}
 	return (
 		<div className="panel">
 			<AuthForm key={screen} mode={screen} />
@@ -106,10 +147,13 @@ const root = createRootRoute({
 	),
 })
 const routeTree = root.addChildren([
+	...routes.map((path) =>
+		createRoute({ getParentRoute: () => root, path, component: Product }),
+	),
 	createRoute({
 		getParentRoute: () => root,
 		path: '/',
-		component: () => <Navigate to="/login" replace />,
+		component: () => <Navigate to="/home" replace />,
 	}),
 	createRoute({
 		getParentRoute: () => root,
@@ -146,11 +190,7 @@ declare module '@tanstack/react-router' {
 }
 
 function App() {
-	return (
-		<QueryClientProvider client={queries}>
-			<RouterProvider router={router} />
-		</QueryClientProvider>
-	)
+	return <RouterProvider router={router} />
 }
 
 export default App

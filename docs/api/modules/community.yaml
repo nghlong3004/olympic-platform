@@ -1,0 +1,823 @@
+paths:
+  /api/v1/posts:
+    get:
+      operationId: listPosts
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeedPost'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: feed
+        required: false
+        schema:
+          type: string
+        in: query
+      - name: author
+        required: false
+        schema:
+          type: string
+        in: query
+      - name: team
+        required: false
+        schema:
+          type: string
+        in: query
+      - name: page
+        required: false
+        schema:
+          type: string
+        in: query
+    post:
+      operationId: publishPost
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostDraft'
+  /api/v1/posts/{id}:
+    get:
+      operationId: readPost
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedPost'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+  /api/v1/post-options:
+    get:
+      operationId: postOptions
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostOptions'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/posts/{id}/reactions:
+    post:
+      operationId: setReaction
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostReaction'
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+  /api/v1/posts/{id}/comments:
+    post:
+      operationId: addComment
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewComment'
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+  /api/v1/comments/{id}:
+    delete:
+      operationId: deleteComment
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+  /api/v1/posts/{id}/reports:
+    post:
+      operationId: reportPost
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewReport'
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+  /api/v1/reports:
+    get:
+      operationId: listReports
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostReport'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/reports/{id}:
+    post:
+      operationId: resolveReport
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportDecision'
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+  /api/v1/notifications:
+    get:
+      operationId: communityNotices
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommunityNotice'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/notifications/{id}/seen:
+    post:
+      operationId: markNoticeSeen
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+  /api/v1/profiles/{id}:
+    get:
+      operationId: readProfile
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProfile'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+  /api/v1/profile:
+    patch:
+      operationId: editProfile
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileEdit'
+  /api/v1/community-sidebar:
+    get:
+      operationId: communitySidebar
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunitySidebar'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: subject
+        required: false
+        schema:
+          type: string
+        in: query
+  /api/v1/manage/teams:
+    get:
+      operationId: manageTeams
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamDirectory'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: saveTeam
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamChange'
+  /api/v1/memberships:
+    get:
+      operationId: myMemberships
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnMembership'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/memberships/{id}:
+    patch:
+      operationId: showMembership
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RosterVisibility'
+      parameters:
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+components:
+  schemas:
+    CommunityRef:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    PostAuthor:
+      type: object
+      required:
+      - id
+      - name
+      - school
+      - title
+      - frame
+      - avatar
+      - rating
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        school:
+          type: string
+        title:
+          type: string
+        frame:
+          type: string
+        avatar:
+          type: string
+        rating:
+          type: integer
+    PostComment:
+      type: object
+      required:
+      - id
+      - author
+      - body
+      - createdAt
+      - hidden
+      properties:
+        id:
+          type: string
+        author:
+          $ref: '#/components/schemas/PostAuthor'
+        body:
+          type: string
+        createdAt:
+          type: string
+        hidden:
+          type: boolean
+    FeedPost:
+      type: object
+      required:
+      - id
+      - author
+      - team
+      - award
+      - set
+      - members
+      - subject
+      - kind
+      - title
+      - body
+      - createdAt
+      - likes
+      - commentCount
+      - liked
+      - saved
+      - hidden
+      - comments
+      properties:
+        id:
+          type: string
+        author:
+          $ref: '#/components/schemas/PostAuthor'
+        team:
+          $ref: '#/components/schemas/CommunityRef'
+        award:
+          $ref: '#/components/schemas/CommunityRef'
+        set:
+          $ref: '#/components/schemas/CommunityRef'
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunityRef'
+        subject:
+          type: string
+        kind:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+        likes:
+          type: integer
+        commentCount:
+          type: integer
+        liked:
+          type: boolean
+        saved:
+          type: boolean
+        hidden:
+          type: boolean
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostComment'
+    PostDraft:
+      type: object
+      required:
+      - title
+      - body
+      - kind
+      - subject
+      - awardId
+      - setId
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        kind:
+          type: string
+        subject:
+          type: string
+        awardId:
+          type: string
+        setId:
+          type: string
+    PostReceipt:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+    PostOptions:
+      type: object
+      required:
+      - sets
+      - awards
+      properties:
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunityRef'
+        awards:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunityRef'
+    PostReaction:
+      type: object
+      required:
+      - kind
+      - active
+      properties:
+        kind:
+          type: string
+        active:
+          type: boolean
+    NewComment:
+      type: object
+      required:
+      - body
+      properties:
+        body:
+          type: string
+    NewReport:
+      type: object
+      required:
+      - reason
+      - commentId
+      properties:
+        reason:
+          type: string
+        commentId:
+          type: string
+    ReportDecision:
+      type: object
+      required:
+      - reason
+      - hide
+      properties:
+        reason:
+          type: string
+        hide:
+          type: boolean
+    PostReport:
+      type: object
+      required:
+      - id
+      - sender
+      - title
+      - postId
+      - commentId
+      - reason
+      - createdAt
+      - decision
+      - actor
+      - resolvedAt
+      - hidden
+      properties:
+        id:
+          type: string
+        sender:
+          type: string
+        title:
+          type: string
+        postId:
+          type: string
+        commentId:
+          type: string
+        reason:
+          type: string
+        createdAt:
+          type: string
+        decision:
+          type: string
+        actor:
+          type: string
+        resolvedAt:
+          type: string
+        hidden:
+          type: boolean
+    CommunityNotice:
+      type: object
+      required:
+      - id
+      - message
+      - route
+      - seen
+      - createdAt
+      properties:
+        id:
+          type: string
+        message:
+          type: string
+        route:
+          type: string
+        seen:
+          type: boolean
+        createdAt:
+          type: string
+    ProfileEdit:
+      type: object
+      required:
+      - name
+      - avatar
+      - bio
+      - subject
+      properties:
+        name:
+          type: string
+        avatar:
+          type: string
+        bio:
+          type: string
+        subject:
+          type: string
+    ProfileResult:
+      type: object
+      required:
+      - id
+      - name
+      - score
+      - rank
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        score:
+          type: number
+        rank:
+          type: integer
+    ProfileRating:
+      type: object
+      required:
+      - subject
+      - value
+      properties:
+        subject:
+          type: string
+        value:
+          type: integer
+    PublicProfile:
+      type: object
+      required:
+      - person
+      - faculty
+      - bio
+      - subject
+      - badges
+      - honor
+      - xp
+      - ratings
+      - awards
+      - results
+      - legalName
+      - renameAfter
+      properties:
+        person:
+          $ref: '#/components/schemas/PostAuthor'
+        faculty:
+          type: string
+        bio:
+          type: string
+        subject:
+          type: string
+        badges:
+          type: array
+          items:
+            type: string
+        honor:
+          type: integer
+        xp:
+          type: integer
+        ratings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileRating'
+        awards:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunityRef'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileResult'
+        legalName:
+          type: string
+        renameAfter:
+          type: string
+    CommunitySidebar:
+      type: object
+      required:
+      - contest
+      - opensAt
+      - leaders
+      properties:
+        contest:
+          $ref: '#/components/schemas/CommunityRef'
+        opensAt:
+          type: string
+        leaders:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostAuthor'
+    TeamRoster:
+      type: object
+      required:
+      - id
+      - name
+      - school
+      - subject
+      - captainId
+      - memberIds
+      - setIds
+      - revision
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        school:
+          type: string
+        subject:
+          type: string
+        captainId:
+          type: string
+        memberIds:
+          type: array
+          items:
+            type: string
+        setIds:
+          type: array
+          items:
+            type: string
+        revision:
+          type: integer
+    TeamCandidate:
+      type: object
+      required:
+      - id
+      - name
+      - school
+      - captain
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        school:
+          type: string
+        captain:
+          type: boolean
+    TeamDirectory:
+      type: object
+      required:
+      - teams
+      - people
+      - sets
+      properties:
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamRoster'
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamCandidate'
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunityRef'
+    TeamChange:
+      type: object
+      required:
+      - team
+      - reason
+      properties:
+        team:
+          $ref: '#/components/schemas/TeamRoster'
+        reason:
+          type: string
+    OwnMembership:
+      type: object
+      required:
+      - id
+      - name
+      - school
+      - visible
+      - captain
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        school:
+          type: string
+        visible:
+          type: boolean
+        captain:
+          type: boolean
+    RosterVisibility:
+      type: object
+      required:
+      - visible
+      properties:
+        visible:
+          type: boolean

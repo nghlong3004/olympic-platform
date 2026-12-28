@@ -13,3 +13,7 @@ Apply the shared rules in [the root guide](../../AGENTS.md). Read [the design sy
 ## Verification
 
 From `apps/web`, run `pnpm lint`, `pnpm test` and `pnpm build`. For browser flows, see the root README for `pnpm test:e2e` prerequisites and test data isolation.
+
+## Contract changes
+
+Edit the relevant fragment under `docs/api/modules/` before changing HTTP behavior. Run `pnpm contract` in `apps/web` with Go on PATH and commit the assembled specification, Go contract, TypeScript client, models and MSW handlers together. Do not edit generated code. The CI browser suite uses an isolated, freshly migrated and seeded local database.
