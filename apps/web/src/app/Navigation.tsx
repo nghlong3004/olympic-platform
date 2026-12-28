@@ -152,7 +152,11 @@ export function Navigation({ user }: { user: User | null }) {
 		pathname,
 	)
 	return (
-		<header className="site-header">
+		<header
+			className={
+				pathname === '/' ? 'site-header landing-header' : 'site-header'
+			}
+		>
 			<div className="bar">
 				<Link to={user ? '/home' : '/'} className="brand">
 					<img src="/mark.svg" className="brand-mark" alt="" />
@@ -192,9 +196,16 @@ export function Navigation({ user }: { user: User | null }) {
 						</>
 					) : (
 						!authPage && (
-							<Link className="sign-in" to="/login">
-								Đăng nhập
-							</Link>
+							<>
+								<Link className="sign-in" to="/login">
+									Đăng nhập
+								</Link>
+								{pathname === '/' && (
+									<Link className="join" to="/register">
+										Tạo tài khoản
+									</Link>
+								)}
+							</>
 						)
 					)}
 				</div>
