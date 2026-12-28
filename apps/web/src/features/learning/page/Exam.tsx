@@ -143,7 +143,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 					{failed ? 'Lỗi lưu bài' : dirty ? 'Chưa lưu' : 'Đã lưu'}
 				</span>
 				<strong className={remaining <= 60000 ? 'cluster error' : 'cluster'}>
-					<Timer size={18} />
+					<Timer className="icon-default" />
 					{countdown(remaining)}
 				</strong>
 			</div>
@@ -179,7 +179,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 							onClick={() => patch({ ...current, flagged: !current.flagged })}
 						>
 							<Flag
-								size={17}
+								className="icon-default"
 								fill={current.flagged ? 'currentColor' : 'none'}
 							/>
 							{current.flagged ? 'Bỏ đánh dấu' : 'Đánh dấu'}

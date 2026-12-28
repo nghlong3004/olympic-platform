@@ -135,7 +135,7 @@ function Notices() {
 			href="/notifications"
 			aria-label={count ? `Thông báo, ${count} chưa đọc` : 'Thông báo'}
 		>
-			<Bell size={20} />
+			<Bell className="icon-nav" />
 			{count > 0 && <span>{count > 99 ? '99+' : count}</span>}
 		</a>
 	)
@@ -155,7 +155,7 @@ export function Navigation({ user }: { user: User | null }) {
 		<header className="site-header">
 			<div className="bar">
 				<Link to="/home" className="brand">
-					<img src="/mark.svg" width="34" height="34" alt="" />
+					<img src="/mark.svg" className="brand-mark" alt="" />
 					Olympic<span>Platform</span>
 				</Link>
 				{!exam && (
@@ -166,7 +166,7 @@ export function Navigation({ user }: { user: User | null }) {
 								to={to}
 								aria-current={match.test(pathname) ? 'page' : undefined}
 							>
-								<Icon size={19} />
+								<Icon className="icon-nav" />
 								{label}
 							</Link>
 						))}
@@ -179,7 +179,7 @@ export function Navigation({ user }: { user: User | null }) {
 						aria-label={dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
 						onClick={toggle}
 					>
-						{dark ? <Sun size={20} /> : <Moon size={20} />}
+						{dark ? <Sun className="icon-nav" /> : <Moon className="icon-nav" />}
 					</button>
 					{user ? (
 						<>

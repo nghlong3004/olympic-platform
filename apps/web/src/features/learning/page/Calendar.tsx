@@ -123,9 +123,9 @@ function Schedule({
 						{subjects[c.spec.subject]} · {c.spec.organizer} · {c.spec.level}
 					</p>
 					<div className="cluster">
-						<CalendarDays size={18} />
+						<CalendarDays className="icon-default" />
 						{format(c.spec.open)} – {format(c.spec.close)} · {c.spec.minutes}{' '}
-						phút <Users size={18} />
+						phút <Users className="icon-default" />
 						{c.count} đăng ký
 					</div>
 					{id ? (

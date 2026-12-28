@@ -54,7 +54,7 @@ function Password({ creating }: { creating: boolean }) {
 					aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
 					onClick={() => setVisible(!visible)}
 				>
-					{visible ? <EyeOff size={20} /> : <Eye size={20} />}
+					{visible ? <EyeOff className="icon-nav" /> : <Eye className="icon-nav" />}
 				</button>
 			</div>
 			<small id="password-help" className={errors.password ? 'error' : ''}>
@@ -178,7 +178,7 @@ function Verify({
 					</Button>
 					<div className="actions">
 						<button type="button" onClick={onBack}>
-							<ArrowLeft size={17} /> Đổi email
+							<ArrowLeft className="icon-default" /> Đổi email
 						</button>
 						<button type="button" disabled={waiting > 0} onClick={resend}>
 							{sending
@@ -318,7 +318,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 							: login
 								? 'Đăng nhập'
 								: 'Gửi mã xác thực'}{' '}
-						<ArrowRight size={19} />
+						<ArrowRight className="icon-nav" />
 					</Button>
 				</fieldset>
 			</form>
@@ -329,7 +329,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 					</>
 				) : (
 					<Link to="/login">
-						<ArrowLeft size={17} /> Quay lại đăng nhập
+						<ArrowLeft className="icon-default" /> Quay lại đăng nhập
 					</Link>
 				)}
 			</div>

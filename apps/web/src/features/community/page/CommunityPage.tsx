@@ -85,7 +85,7 @@ function Home({ user }: Viewer) {
 								className="primary"
 								href={user ? '/posts/new' : login('/posts/new')}
 							>
-								<PenLine size={17} />
+								<PenLine className="icon-default" />
 								Chia sẻ kinh nghiệm
 							</a>
 						)}
@@ -124,7 +124,7 @@ function Home({ user }: Viewer) {
 					{data ? (
 						<section className="surface stack">
 							<h2 className="cluster">
-								<CalendarDays size={21} />
+								<CalendarDays className="icon-large" />
 								Kỳ thi sắp tới
 							</h2>
 							{data.contest.id ? (
@@ -146,7 +146,7 @@ function Home({ user }: Viewer) {
 				{data && (
 					<aside className="cm-leaders surface stack">
 						<h2 className="cluster">
-							<Medal size={22} />
+							<Medal className="icon-large" />
 							Dẫn đầu môn
 						</h2>
 						<p>{subjects[subject]}</p>

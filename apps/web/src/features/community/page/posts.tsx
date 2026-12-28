@@ -129,7 +129,7 @@ function Article({
 			{p.award.id && (
 				<div className="cluster">
 					<a className="cluster" href={`/honors/${p.award.id}`}>
-						<BadgeCheck size={20} />
+						<BadgeCheck className="icon-nav" />
 						{p.award.name} · Đã xác thực
 					</a>
 					{p.team.id &&
@@ -151,7 +151,7 @@ function Article({
 
 						{p.set.name}
 					</span>
-					<ArrowUpRight style={{ marginLeft: 'auto' }} />
+					<ArrowUpRight className="ml-auto" />
 				</a>
 			)}
 			<div className="cm-actions">
@@ -163,7 +163,7 @@ function Article({
 							disabled={react.isPending}
 							onClick={() => toggle('like')}
 						>
-							<Heart size={18} />
+							<Heart className="icon-default" />
 							Chúc mừng · {p.likes}
 						</button>
 						<button
@@ -172,7 +172,7 @@ function Article({
 							disabled={react.isPending}
 							onClick={() => toggle('save')}
 						>
-							<Bookmark size={18} />
+							<Bookmark className="icon-default" />
 							{p.saved ? 'Đã lưu' : 'Lưu'}
 						</button>
 					</>
@@ -186,11 +186,11 @@ function Article({
 							: `${path}?comment=1#comment`
 					}
 				>
-					<MessageCircle size={18} />
+					<MessageCircle className="icon-default" />
 					Bình luận · {p.commentCount}
 				</a>
 				<button type="button" onClick={share}>
-					<Share2 size={18} />
+					<Share2 className="icon-default" />
 					Chia sẻ
 				</button>
 				{detail && user && user.id !== p.author.id && !p.hidden && (
@@ -334,7 +334,7 @@ function Report({
 				disabled={send.isSuccess}
 				onClick={() => dialog.current?.showModal()}
 			>
-				<Flag size={16} />
+				<Flag className="icon-small" />
 				{send.isSuccess ? 'Đã báo cáo' : 'Báo cáo'}
 			</button>
 			<dialog ref={dialog} className="cm-dialog" aria-label="Báo cáo nội dung">
