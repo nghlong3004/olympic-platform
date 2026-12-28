@@ -1,3 +1,8 @@
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+
 /* Shared values for CSS, Tailwind utilities and component themes. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @theme {
@@ -33,7 +38,7 @@
 	color-scheme: light;
 
 	/* Typography */
-	--oh-font-sans: "Inter Variable", Inter, Arial, sans-serif;
+	--oh-font-sans: "Be Vietnam Pro", Arial, sans-serif;
 	--oh-font-size: 0.875rem;
 	--oh-font-small: 0.8125rem;
 	--oh-font-caption: 0.75rem;
@@ -90,7 +95,6 @@
 	--oh-layout-width: 1152px;
 	--oh-layout-reading: 775px;
 	--oh-layout-gap: 22px;
-	--oh-header-height: 72px;
 	--oh-card-padding: var(--oh-space-6);
 	--oh-control-height: 44px;
 	--oh-border-accent: 3px;
@@ -102,7 +106,6 @@
 	--oh-icon: 18px;
 	--oh-icon-nav: 20px;
 	--oh-icon-large: 22px;
-	--oh-mark-size: 34px;
 	--oh-control-large: 48px;
 	--oh-check-size: 18px;
 	--oh-textarea-height: 105px;
@@ -182,6 +185,18 @@
 	--oh-rank-grandmaster: #7336ac;
 	--oh-rank-legend: #ab3a12;
 
+	/* Header sizes include the bottom border. Controls retain their touch targets. */
+	--oh-header-height: 3.5rem;
+	--oh-header-mark-size: 1.75rem;
+	--oh-header-brand-size: var(--oh-font-subheading);
+	--oh-header-brand-weight: var(--oh-weight-action);
+	--oh-header-link-weight: var(--oh-weight-medium);
+	--oh-header-icon-size: var(--oh-icon);
+	--oh-header-gap: var(--oh-space-1);
+	--oh-header-link-padding: var(--oh-space-2-5);
+	--oh-header-bg: var(--oh-surface);
+	--oh-header-border: var(--oh-line);
+
 	/* Component colors */
 	--oh-alert-bg: color-mix(in srgb, var(--oh-danger) 7%, transparent);
 	--oh-button-bg: var(--oh-brand);
@@ -227,7 +242,8 @@
 @variant max-md {
 	:root {
 		--oh-font-field: max(1rem, var(--oh-font-size));
-		--oh-header-height: 61px;
+		--oh-header-height: 3rem;
+		--oh-header-mark-size: 1.5rem;
 		--oh-card-padding: 17px;
 		--oh-layout-gap: var(--oh-space-4);
 	}
