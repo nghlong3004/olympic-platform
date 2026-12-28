@@ -146,7 +146,7 @@ function Edit({ profile: p }: { profile: PublicProfile }) {
 					dialog.current?.showModal()
 				}}
 			>
-				<Pencil size={16} />
+				<Pencil className="icon-small" />
 				Sửa hồ sơ
 			</button>
 			<dialog className="cm-dialog" ref={dialog} aria-label="Sửa hồ sơ">

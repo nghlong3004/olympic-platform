@@ -25,7 +25,7 @@ export function Memberships({ user }: { user: User }) {
 	return (
 		<section className="surface stack">
 			<h2 className="cluster">
-				<Users size={20} />
+				<Users className="icon-nav" />
 				Đội tuyển của tôi
 			</h2>
 			<p>
@@ -86,7 +86,7 @@ export function Teams({ user }: { user: User }) {
 					type="button"
 					onClick={() => setEditing(empty)}
 				>
-					<Plus size={18} />
+					<Plus className="icon-default" />
 					Tạo đội tuyển
 				</button>
 			</div>
@@ -112,7 +112,7 @@ export function Teams({ user }: { user: User }) {
 						className="secondary"
 						onClick={() => setEditing(team)}
 					>
-						<Pencil size={16} />
+						<Pencil className="icon-small" />
 						Chỉnh sửa
 					</button>
 				</article>

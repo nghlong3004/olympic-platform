@@ -54,24 +54,24 @@ export function DailyChallenge({ user }: { user: Viewer }) {
 							/>
 							<circle cx="120" cy="105" r="75" strokeDasharray="4 8" />
 						</g>
-						<path fill="#8275f2" d="M120 33 181 68 120 103 59 68Z" />
-						<path fill="#4741bd" d="M59 68 120 103 120 176 59 141Z" />
-						<path fill="#6256df" d="M120 103 181 68 181 141 120 176Z" />
+						<path fill="var(--oh-hero-art-top-face)" d="M120 33 181 68 120 103 59 68Z" />
+						<path fill="var(--oh-hero-art-left-face)" d="M59 68 120 103 120 176 59 141Z" />
+						<path fill="var(--oh-hero-art-right-face)" d="M120 103 181 68 181 141 120 176Z" />
 						<path
 							fill="none"
-							stroke="#fff"
+							stroke="var(--oh-hero-art-stroke)"
 							strokeWidth="2"
 							opacity=".74"
 							d="M79 80v73m21-62v73m40 0V91m21 62V80M59 92l61 35 61-35M59 116l61 35 61-35M79 57l61 34m-40-46 61 35m0-23-61 34m40-46L79 80"
 						/>
-						<g fill="#f6aa32">
+						<g fill="var(--oh-hero-art-star)">
 							<circle cx="39" cy="159" r="9" />
 							<circle cx="196" cy="47" r="6" />
 							<path d="m55 18 4 10 10 4-10 4-4 10-4-10-10-4 10-4z" />
 						</g>
 					</svg>
 					<strong className="cluster">
-						<Zap size={18} fill="currentColor" />
+						<Zap className="icon-default" fill="currentColor" />
 						Thử thách hôm nay
 					</strong>
 					{q ? (
@@ -89,7 +89,7 @@ export function DailyChallenge({ user }: { user: Viewer }) {
 										user ? '/practice/run/daily' : login('/practice/run/daily')
 									}
 								>
-									{completed ? 'Xem lại' : 'Giải ngay'} <ArrowRight size={17} />
+									{completed ? 'Xem lại' : 'Giải ngay'} <ArrowRight className="icon-default" />
 								</a>
 								<strong>
 									{completed ? 'Đã hoàn thành' : '+20 XP thưởng ngày'}
@@ -251,9 +251,9 @@ function Library({ data, user }: { data: SetList; user: Viewer }) {
 						return (
 							<article key={s.id} className="surface stack">
 								<div className="cluster">
-									<BookOpen size={22} />
+									<BookOpen className="icon-large" />
 									{s.topic}
-									{s.saved && <Bookmark size={18} fill="currentColor" />}
+									{s.saved && <Bookmark className="icon-default" fill="currentColor" />}
 								</div>
 								<h2>{s.name}</h2>
 								<p>{s.goal}</p>
@@ -263,7 +263,7 @@ function Library({ data, user }: { data: SetList; user: Viewer }) {
 									aria-label="Tiến độ"
 								/>
 								<div className="cluster">
-									Đúng {count}/{s.questions.length} câu <Clock size={16} />
+									Đúng {count}/{s.questions.length} câu <Clock className="icon-small" />
 									{s.minutes} phút
 								</div>
 								<a href={`/sets/${s.id}`} className="primary">
@@ -493,7 +493,7 @@ function Exercise({
 						className="secondary cluster"
 						onClick={() => toggle(!hint)}
 					>
-						<Lightbulb size={18} />
+						<Lightbulb className="icon-default" />
 						{hint ? 'Ẩn' : 'Xem'} gợi ý
 					</button>
 				)}

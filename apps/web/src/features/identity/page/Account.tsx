@@ -107,7 +107,7 @@ function UserList({ id }: { id: string }) {
 	return (
 		<>
 			<Link to="/account">
-				<ArrowLeft size={18} /> Tài khoản
+				<ArrowLeft className="icon-default" /> Tài khoản
 			</Link>
 			<h1>Quản lý người dùng</h1>
 			<p className="intro">
@@ -223,7 +223,7 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 					</dl>
 					{isAdmin && (
 						<Link className="primary" to="/admin/users">
-							<Users size={18} /> Quản lý người dùng
+							<Users className="icon-default" /> Quản lý người dùng
 						</Link>
 					)}
 				</>
@@ -235,7 +235,7 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 				disabled={busy}
 				onClick={signOut}
 			>
-				<LogOut size={18} /> {busy ? 'Đang đăng xuất…' : 'Đăng xuất'}
+				<LogOut className="icon-default" /> {busy ? 'Đang đăng xuất…' : 'Đăng xuất'}
 			</button>
 		</>
 	)
