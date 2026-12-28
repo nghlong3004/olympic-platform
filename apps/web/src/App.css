@@ -42,6 +42,9 @@
 	width: var(--oh-header-icon-size);
 	height: var(--oh-header-icon-size);
 }
+.brand span {
+	color: var(--oh-brand);
+}
 .brand {
 	gap: var(--oh-header-gap);
 	white-space: nowrap;
@@ -479,7 +482,7 @@ dd + dt {
 		padding: var(--oh-space-1) var(--oh-space-1)
 			calc(var(--oh-space-1) + env(safe-area-inset-bottom));
 		border-top: var(--oh-border-width) solid var(--oh-line);
-		background: var(--oh-surface);
+		background: var(--oh-header-bg);
 		gap: var(--oh-space-px);
 	}
 	.bar nav a {
@@ -527,7 +530,7 @@ dd + dt {
 
 :is(.bar nav, .section-tabs) a:is([aria-current], :hover) {
 	color: var(--oh-brand);
-	background: var(--oh-soft);
+	background: var(--oh-nav-active-bg);
 	text-decoration: none;
 }
 
