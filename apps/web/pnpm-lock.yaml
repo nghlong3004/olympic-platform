@@ -166,9 +166,9 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/inter':
-        specifier: ^6.0.0
-        version: 6.0.0
+      '@fontsource/be-vietnam-pro':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@hookform/resolvers':
         specifier: ^7.0.20
         version: 7.0.20(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
@@ -770,8 +770,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/inter@6.0.0':
-    resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
+  '@fontsource/be-vietnam-pro@6.0.1':
+    resolution: {integrity: sha512-zczhIthSqXH4LzhvlMn4V+VqVTTfGJlkiaJlGZWFzyPTV7RI43gHRzK6gPiI6Vvie93Veh6d6fx5bewI+gQ3Vg==}
 
   '@hookform/resolvers@7.0.20':
     resolution: {integrity: sha512-G2Kq9VE5prf/d+Djo3Y+bHboieQtGYXRM+hKveegG3y5ZaOi54zvFxoNl+qKlLM/ikjU9x+oTgg09s7ydURwCg==}
@@ -4453,7 +4453,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/inter@6.0.0': {}
+  '@fontsource/be-vietnam-pro@6.0.1': {}
 
   '@hookform/resolvers@7.0.20(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
     dependencies:

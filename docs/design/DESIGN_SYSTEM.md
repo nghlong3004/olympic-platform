@@ -2,11 +2,15 @@
 
 - prototype.html là bản tham chiếu tương tác cũ, có thể mở trực tiếp. Bốn mục điều hướng là Trang chủ, Ôn luyện, Cuộc thi và Vinh danh. Trên màn hình nhỏ chuyển thanh điều hướng xuống đáy, phòng thi ưu tiên đồng hồ và thao tác chuyển câu.
 - [tokens.css](../../apps/web/src/styles/tokens.css) là nguồn duy nhất cho giá trị giao diện Web. Sửa biến ở đây để cập nhật CSS và tiện ích Tailwind. CSS của từng màn hình giữ bố cục và tham chiếu biến chung.
-- Phạm vi màu dùng tiền tố --oh-. Bật chế độ tối bằng data-theme="dark" ở phần tử html. Inter là font đề xuất, cần nạp riêng hoặc dùng fallback Arial. Kèm giấy phép nếu phân phối font.
+- Phạm vi màu dùng tiền tố --oh-. Bật chế độ tối bằng data-theme="dark" ở phần tử html. Web dùng Be Vietnam Pro từ Fontsource, đóng gói cùng [giấy phép OFL](../../apps/web/public/licenses/be-vietnam-pro.txt). Các mức 400, 500, 600 và 700 được nạp trong `tokens.css`.
 
 Dùng `--oh-font-size` cho nội dung và điều khiển, `--oh-font-small` cho chú thích, `--oh-font-title`, `--oh-font-section` và `--oh-font-subheading` cho ba cấp tiêu đề. Trên điện thoại, giữ chữ trong ô nhập ít nhất 16 px để tránh trình duyệt tự phóng to. Vùng chạm của điều khiển chính tối thiểu 44 px.
 
 Dùng `@variant max-md` cho bố cục điện thoại và `@variant max-lg` cho màn hình hẹp. CSS tải riêng có thể dùng `@reference` tới `src/index.css` để nhận cấu hình Tailwind mà không đóng gói lại CSS chung.
+
+Theo cách phân nhóm của [Adobe Spectrum](https://spectrum.adobe.com/page/design-tokens/), dùng giá trị cơ sở cho thang đo, biến ngữ nghĩa cho mục đích sử dụng và biến riêng khi một thành phần cần điều chỉnh độc lập. Ví dụ, `--oh-weight-medium` cấp giá trị cho `--oh-header-link-weight`. Khi ánh xạ biến CSS sang tiện ích Tailwind, dùng [`@theme inline`](https://tailwindcss.com/docs/theme#referencing-other-variables).
+
+Nhóm `--oh-header-*` điều khiển thanh đầu trang. `--oh-header-height` tính cả viền dưới. Thanh có thể cao thêm khi người dùng tăng cỡ chữ. Kích thước được chọn cho Olympic Platform có tham khảo [IBM Carbon](https://carbondesignsystem.com/components/UI-shell-header/style/) và [MUI Toolbar](https://github.com/mui/material-ui/blob/master/packages/mui-material/src/styles/createMixins.js).
 
 Ưu tiên token ngữ nghĩa như --oh-text, --oh-card-bg, --oh-button-bg và --oh-exam-time-low. Không đặt mức Rating hoặc quy tắc nhận huy hiệu trong CSS. Hiển thị chữ bên cạnh màu để phân biệt trạng thái.
 

@@ -1,5 +1,4 @@
 @import "tailwindcss" source(none);
-@import "@fontsource-variable/inter";
 @import "./styles/tokens.css";
 @source "./";
 @source not "./generated";
@@ -149,8 +148,4 @@ dl {
 .icon-large {
 	width: var(--oh-icon-large);
 	height: var(--oh-icon-large);
-}
-.brand-mark {
-	width: var(--oh-mark-size);
-	height: var(--oh-mark-size);
 }

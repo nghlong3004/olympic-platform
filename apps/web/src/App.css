@@ -10,8 +10,10 @@
 	max-width: 100%;
 }
 .site-header {
-	border-bottom: var(--oh-border-width) solid var(--oh-line);
-	background: var(--oh-surface);
+	position: relative;
+	z-index: var(--oh-layer-header);
+	border-bottom: var(--oh-border-width) solid var(--oh-header-border);
+	background: var(--oh-header-bg);
 }
 
 .bar,
@@ -26,16 +28,26 @@
 
 .bar {
 	max-width: var(--oh-layout-width);
-	min-height: var(--oh-header-height);
+	min-height: calc(var(--oh-header-height) - var(--oh-border-width));
+	flex-wrap: nowrap;
 	margin-inline: auto;
 	padding-inline: var(--oh-card-padding);
 }
 
+.brand-mark {
+	width: var(--oh-header-mark-size);
+	height: var(--oh-header-mark-size);
+}
+.site-header .icon-nav {
+	width: var(--oh-header-icon-size);
+	height: var(--oh-header-icon-size);
+}
 .brand {
-	font-size: var(--oh-font-section);
-	letter-spacing: var(--oh-tracking-heading);
+	gap: var(--oh-header-gap);
+	white-space: nowrap;
+	font-size: var(--oh-header-brand-size);
 	color: var(--oh-text);
-	font-weight: var(--oh-weight-heading);
+	font-weight: var(--oh-header-brand-weight);
 }
 
 .icon-button {
@@ -45,7 +57,7 @@
 }
 
 main.standalone {
-	min-height: calc(100svh - var(--oh-header-height) - var(--oh-border-width));
+	min-height: calc(100svh - var(--oh-header-height));
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	place-items: center;
@@ -250,11 +262,6 @@ dd + dt {
 	}
 }
 
-.site-header {
-	position: relative;
-	z-index: var(--oh-layer-header);
-}
-.bar,
 .tools,
 .bar nav,
 .cluster,
@@ -262,28 +269,20 @@ dd + dt {
 	display: flex;
 	align-items: center;
 }
-.bar {
-	flex-wrap: nowrap;
-}
-.bar .brand {
-	font-size: var(--oh-font-section);
-	gap: var(--oh-space-2);
-	white-space: nowrap;
-}
-.brand span {
-	margin-left: calc(-1 * var(--oh-space-1));
-}
-.tools {
-	gap: var(--oh-space-1);
-}
+.tools,
 .bar nav {
-	gap: var(--oh-space-1-5);
+	gap: var(--oh-header-gap);
 }
 :is(.bar nav, .section-tabs) a {
 	color: var(--oh-muted);
 	font-size: var(--oh-font-size);
 	padding: var(--oh-space-2) var(--oh-space-3);
 	border-radius: var(--oh-radius-control);
+}
+.bar nav a {
+	font-weight: var(--oh-header-link-weight);
+	padding-inline: var(--oh-header-link-padding);
+	gap: var(--oh-header-gap);
 }
 .tools .avatar {
 	background: var(--oh-brand);
@@ -471,7 +470,6 @@ dd + dt {
 	.bar nav a {
 		font-size: var(--oh-font-small);
 		padding: var(--oh-space-2);
-		gap: var(--oh-space-1);
 	}
 }
 @variant max-md {
@@ -501,9 +499,6 @@ dd + dt {
 	}
 	.tools {
 		gap: 0;
-	}
-	.bar .brand {
-		font-size: var(--oh-font-subheading);
 	}
 	.bar {
 		gap: var(--oh-space-1);
