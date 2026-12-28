@@ -514,14 +514,6 @@ dd + dt {
 		padding-inline: var(--oh-space-2-5);
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
-		transition: none;
-		scroll-behavior: auto;
-	}
-}
 .directory-search {
 	display: flex;
 	align-items: center;

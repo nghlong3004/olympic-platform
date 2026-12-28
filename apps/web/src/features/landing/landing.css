@@ -41,7 +41,7 @@
 	line-height: var(--oh-leading-reading);
 	max-width: var(--oh-landing-copy);
 }
-.landing-campus {
+.terrain {
 	width: 106%;
 	max-width: none;
 }
@@ -52,6 +52,13 @@
 }
 .landing-copy .landing-actions {
 	margin-top: var(--oh-space-8);
+}
+.landing-actions a,
+.landing-options svg,
+.landing-actions svg {
+	transition:
+		transform var(--oh-duration) ease-out,
+		background-color var(--oh-duration) ease-out;
 }
 .landing-actions a {
 	min-height: var(--oh-control-large);
@@ -151,7 +158,7 @@
 		padding-bottom: var(--oh-space-2);
 		gap: var(--oh-space-6);
 	}
-	.landing-campus {
+	.terrain {
 		margin-inline: auto;
 		width: 100%;
 		max-width: var(--oh-landing-art);
@@ -181,4 +188,82 @@
 .landing-options a:hover h3 {
 	text-decoration: underline;
 	text-underline-offset: var(--oh-space-1);
+}
+
+.landing h1 span {
+	color: var(--oh-brand-hover);
+}
+.terrain-sky,
+.terrain-land,
+.terrain-gems {
+	transition: transform var(--oh-follow);
+	transform: translate(
+		calc(var(--x, 0) * var(--depth)),
+		calc(var(--y, 0) * var(--depth))
+	);
+}
+.terrain-sky {
+	--depth: -24px;
+}
+.terrain-land {
+	--depth: 18px;
+}
+.terrain-gems {
+	--depth: 52px;
+}
+.terrain-drift {
+	animation: drift var(--oh-drift);
+}
+.terrain-route {
+	stroke-dasharray: 1;
+	animation: ascend var(--oh-voyage) backwards;
+}
+.terrain-rise,
+.landing-copy > * {
+	animation: arrive var(--oh-rise) backwards;
+}
+.landing-copy h1 {
+	animation-delay: 70ms;
+}
+.landing-intro {
+	animation-delay: 140ms;
+}
+.landing-copy .landing-actions {
+	animation-delay: 210ms;
+}
+.landing-actions a:active {
+	transform: scale(0.97);
+}
+.landing-start:hover svg {
+	transform: translateX(var(--oh-space-1));
+}
+.landing-options a:hover svg {
+	transform: translate(3px, -3px);
+}
+@supports (animation-timeline: view()) {
+	.landing-options a,
+	.landing-community .landing-inner {
+		animation: arrive linear backwards;
+		animation-timeline: view();
+		animation-range: entry 0% entry 80%;
+	}
+}
+@keyframes drift {
+	to {
+		transform: translateY(-16px);
+	}
+}
+@keyframes ascend {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
 }

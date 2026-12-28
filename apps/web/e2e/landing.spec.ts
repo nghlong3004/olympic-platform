@@ -13,15 +13,13 @@ test('guests can explore the platform and return from the feed', async ({
 	await expect(
 		page.getByRole('link', { name: /Trường Đại học Mỏ/ }),
 	).toHaveAttribute('href', 'https://humg.edu.vn/')
-	await expect(page.locator('.landing-campus')).toHaveJSProperty(
-		'complete',
-		true,
+	const terrain = page.locator('.terrain')
+	await expect(terrain).toBeVisible()
+	await terrain.hover({ position: { x: 40, y: 40 } })
+	await expect(page.locator('.terrain-land')).not.toHaveCSS(
+		'transform',
+		'matrix(1, 0, 0, 1, 0, 0)',
 	)
-	expect(
-		await page
-			.locator('.landing-campus')
-			.evaluate((img: HTMLImageElement) => img.naturalWidth),
-	).toBeGreaterThan(0)
 	for (const width of [320, 390, 768, 1440]) {
 		await page.setViewportSize({ width, height: 844 })
 		expect(

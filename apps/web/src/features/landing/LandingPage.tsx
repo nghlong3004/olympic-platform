@@ -5,7 +5,7 @@ import {
 	CalendarDays,
 	GraduationCap,
 } from 'lucide-react'
-import campus from './campus.svg'
+import { Terrain } from './Terrain'
 import './landing.css'
 
 const paths = [
@@ -41,7 +41,7 @@ export function LandingPage() {
 						<h1>
 							Chinh phục kỳ thi
 							<br />
-							Olympic sinh viên
+							<span>Olympic sinh viên</span>
 						</h1>
 						<p className="landing-intro">
 							Ôn Đại số, Giải tích và Tiếng Anh cùng sinh viên HUMG. Luyện theo
@@ -58,12 +58,7 @@ export function LandingPage() {
 							</Link>
 						</div>
 					</div>
-					<img
-						src={campus}
-						alt=""
-						fetchPriority="high"
-						className="landing-campus"
-					/>
+					<Terrain />
 				</div>
 			</section>
 			<section className="landing-inner landing-paths">
