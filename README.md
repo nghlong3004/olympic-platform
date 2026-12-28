@@ -2,6 +2,24 @@
 
 Nền tảng ôn luyện và thi Olympic cho sinh viên. Web và API hỗ trợ tài khoản và phân quyền, cộng đồng, đội tuyển, ôn luyện, thi thử và thi chính thức, chấm bài, khiếu nại, xét duyệt thành tích và bảng xếp hạng. [Prototype](docs/design/prototype.html) là bản tham khảo riêng, không phải ứng dụng thật.
 
+## Chạy bằng Docker trên máy cá nhân
+
+Cần Docker Compose v2.24.4 trở lên. Từ thư mục gốc, tạo `.env` một lần nếu dùng **volume PostgreSQL mới**. Nếu đã có volume, đặt `POSTGRES_PASSWORD` trong `.env` theo mật khẩu hiện tại và giữ lại `JWT_SECRET` nếu đã có. Biến trong shell được ưu tiên hơn `.env`.
+
+```sh
+(umask 077; set -C; printf 'POSTGRES_PASSWORD=%s\nJWT_SECRET=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env)
+```
+
+| Chạy từ thư mục gốc | Dịch vụ |
+| --- | --- |
+| `./scripts/local.sh api` | PostgreSQL, Mailpit và [API](http://127.0.0.1:8080/ready). Goose tự chạy migration trước khi mở API. |
+| `./scripts/local.sh web` | [Web](http://localhost:5173) qua Nginx. Nếu chưa bật API, chỉ có giao diện tĩnh, các thao tác cần dữ liệu sẽ báo lỗi. |
+| `./scripts/local.sh all` | Cả hệ thống. Mở http://localhost:5173 và lấy OTP ở [Mailpit](http://127.0.0.1:8025). |
+
+Lệnh khởi động build lại khi mã nguồn thay đổi và giữ các dịch vụ đang chạy. Dùng `./scripts/local.sh ps` để xem trạng thái, `./scripts/local.sh logs` để đọc log và `./scripts/local.sh down` để dừng trước khi chuyển chế độ. Lệnh dừng giữ volume DB và xóa thư thử nghiệm trong Mailpit. Không tự nạp dữ liệu mẫu.
+
+`compose.apps.yaml` bổ sung hai ứng dụng vào `compose.yaml`. API dùng chung mạng với Mailpit để gửi OTP qua loopback, nên Docker hiển thị cổng 8080 trên Mailpit. Nginx chuyển tiếp `/api/` đến API trong Compose. Dừng các tiến trình chạy trực tiếp trên cùng cổng trước khi bật Docker. Dùng `./scripts/test-docker.sh` để kiểm tra ba chế độ và gửi OTP trên project tạm với cổng và volume riêng (cần OpenSSL và curl).
+
 ## Khởi động API và hộp thư thử nghiệm
 
 Cần Go 1.27.4, Docker Compose, OpenSSL và [Goose](https://github.com/pressly/goose) v3.30.2. Từ thư mục gốc, chạy trong cùng một terminal. Dùng mật khẩu PostgreSQL đã đặt nếu volume `olymp-data` đã tồn tại. Ví dụ tạo mật khẩu ngẫu nhiên dưới đây dành cho volume mới; lưu lại ở nơi an toàn trước khi đóng terminal.
