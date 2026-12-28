@@ -264,7 +264,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 			<h1>{titles[mode]}</h1>
 			<p className="intro">
 				{login
-					? 'Tiếp tục ôn luyện cùng Olympic Platform.'
+					? 'Tiếp tục ôn luyện cùng HUMG Olympic.'
 					: signup
 						? 'Dùng email của bạn để nhận mã xác thực.'
 						: 'Nhập email đã đăng ký để nhận mã đặt lại mật khẩu.'}

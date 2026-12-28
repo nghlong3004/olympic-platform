@@ -218,7 +218,14 @@
 	--oh-header-icon-size: var(--oh-icon);
 	--oh-header-gap: var(--oh-space-1);
 	--oh-header-link-padding: var(--oh-space-2-5);
-	--oh-header-bg: var(--oh-surface);
+	--oh-header-bg: linear-gradient(
+		105deg,
+		color-mix(in srgb, var(--oh-blue) 6%, var(--oh-surface)),
+		var(--oh-surface) 55%,
+		color-mix(in srgb, var(--oh-orange) 4%, var(--oh-surface))
+	);
+	--oh-nav-active-bg: color-mix(in srgb, var(--oh-brand) 10%, var(--oh-surface));
+	--oh-community-bg: color-mix(in srgb, var(--oh-blue) 4%, var(--oh-surface));
 	--oh-header-border: var(--oh-line);
 
 	/* Component colors */

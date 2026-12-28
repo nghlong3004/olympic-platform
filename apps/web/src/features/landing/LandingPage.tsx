@@ -36,8 +36,7 @@ export function LandingPage() {
 				<div className="landing-inner">
 					<div className="landing-copy">
 						<p className="landing-kicker">
-							<GraduationCap aria-hidden="true" /> Đại số · Giải tích · Tiếng
-							Anh
+							<GraduationCap aria-hidden="true" /> Trường Đại học Mỏ – Địa chất
 						</p>
 						<h1>
 							Chinh phục kỳ thi
@@ -45,8 +44,8 @@ export function LandingPage() {
 							Olympic sinh viên
 						</h1>
 						<p className="landing-intro">
-							Luyện theo chuyên đề, thi thử có tính giờ và cùng đội tuyển tìm
-							thêm cách giải cho những câu hỏi khó.
+							Ôn Đại số, Giải tích và Tiếng Anh cùng sinh viên HUMG. Luyện theo
+							chuyên đề, thi thử có tính giờ và trao đổi lời giải.
 						</p>
 						<div className="landing-actions">
 							<Link to="/practice" className="landing-start">
@@ -84,7 +83,7 @@ export function LandingPage() {
 			<section className="landing-community">
 				<div className="landing-inner">
 					<div>
-						<h2>Học cùng cộng đồng Olympic</h2>
+						<h2>Học cùng cộng đồng HUMG</h2>
 						<p>
 							Đọc bài của các đội tuyển, trao đổi lời giải và lưu bộ đề để luyện
 							tiếp.
@@ -99,6 +98,13 @@ export function LandingPage() {
 					</div>
 				</div>
 			</section>
+			<footer className="landing-inner landing-footer">
+				<a href="https://humg.edu.vn/">
+					Trường Đại học Mỏ – Địa chất{' '}
+					<ArrowUpRight aria-hidden="true" className="icon-nav" />
+				</a>
+				<span>18 Phố Viên, Đông Ngạc, Hà Nội</span>
+			</footer>
 		</div>
 	)
 }

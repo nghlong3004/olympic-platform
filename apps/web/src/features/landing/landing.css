@@ -100,7 +100,23 @@
 	line-height: var(--oh-leading-reading);
 }
 .landing-community {
-	background: var(--oh-surface);
+	background: var(--oh-community-bg);
+}
+.landing-footer {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--oh-space-2);
+	padding-block: var(--oh-space-5);
+	font-size: var(--oh-font-small);
+	color: var(--oh-muted);
+}
+.landing-footer a {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--oh-space-1);
+	color: var(--oh-brand);
 }
 .landing-community .landing-inner {
 	display: flex;

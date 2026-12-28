@@ -156,7 +156,7 @@ export function Navigation({ user }: { user: User | null }) {
 			<div className="bar">
 				<Link to={user ? '/home' : '/'} className="brand">
 					<img src="/mark.svg" className="brand-mark" alt="" />
-					Olympic<span>Platform</span>
+					HUMG<span>Olympic</span>
 				</Link>
 				{!exam && (
 					<nav aria-label="Điều hướng chính">
