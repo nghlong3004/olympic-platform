@@ -13,7 +13,7 @@ import { refreshSession } from './features/identity'
 const requests = vi.hoisted(() => ({
 	post: vi.fn(),
 	get: vi.fn(),
-	patch: vi.fn(),
+	request: vi.fn(),
 }))
 vi.mock('axios', () => ({
 	default: { create: () => requests, isAxiosError: () => true },
@@ -26,7 +26,7 @@ const student = {
 	role: 'student',
 }
 const password = 'test password 01'
-const session = { user: student, accessToken: 'test-access', expiresIn: 300 }
+const session = { user: student, accessToken: 'test-access', expiresIn: 900 }
 
 function input(label: string, value: string) {
 	fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -40,6 +40,7 @@ beforeEach(async () => {
 	vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
 	requests.post.mockRejectedValueOnce({ response: { status: 401 } })
 	await refreshSession()
+	window.history.replaceState(null, '', '/login')
 })
 
 afterEach(() => {
@@ -47,7 +48,7 @@ afterEach(() => {
 	vi.restoreAllMocks()
 	requests.post.mockReset()
 	requests.get.mockReset()
-	requests.patch.mockReset()
+	requests.request.mockReset()
 })
 
 it('registers with an email code, reads the account and logs out', async () => {
@@ -58,7 +59,9 @@ it('registers with an email code, reads the account and logs out', async () => {
 		})
 		.mockResolvedValueOnce({ data: session })
 		.mockResolvedValueOnce({})
-	requests.get.mockResolvedValueOnce({ data: student })
+	requests.get.mockImplementation(async (path) => ({
+		data: path === '/notifications' ? [] : student,
+	}))
 	render(<App />)
 	fireEvent.click(await screen.findByRole('link', { name: 'Đăng ký' }))
 	await screen.findByLabelText('Tên hiển thị')
@@ -117,7 +120,12 @@ it('resets a password using an OTP, logs in and shows the admin list', async () 
 		.mockResolvedValueOnce({ data: { ...session, user: admin } })
 		.mockResolvedValueOnce({})
 	requests.get.mockImplementation(async (path) => ({
-		data: path === '/auth/me' ? admin : { users: [student, admin] },
+		data:
+			path === '/notifications'
+				? []
+				: path === '/auth/me'
+					? admin
+					: { users: [student, admin] },
 	}))
 	render(<App />)
 	fireEvent.click(await screen.findByRole('link', { name: 'Quên mật khẩu?' }))
@@ -159,26 +167,28 @@ it('resets a password using an OTP, logs in and shows the admin list', async () 
 		.spyOn(window, 'confirm')
 		.mockReturnValueOnce(false)
 		.mockReturnValueOnce(true)
-	requests.patch.mockResolvedValueOnce({ data: { ...student, role: 'admin' } })
+	requests.request.mockResolvedValueOnce({
+		data: { ...student, role: 'admin' },
+	})
 	input(`Vai trò của ${student.email}`, 'admin')
+	input('Lý do cập nhật', 'Phụ trách hệ thống')
 	click('Lưu vai trò')
 	expect(confirm).toHaveBeenCalledWith(
 		expect.stringContaining('quyền quản trị'),
 	)
-	expect(requests.patch).not.toHaveBeenCalled()
+	expect(requests.request).not.toHaveBeenCalled()
 	click('Lưu vai trò')
 	await waitFor(() =>
-		expect(requests.patch).toHaveBeenCalledWith(
-			'/admin/users/1/role',
-			{ role: 'admin' },
-			{
-				headers: {
-					Authorization: 'Bearer test-access',
-					'Content-Type': 'application/json',
-					'X-CSRF-Protection': '1',
-				},
+		expect(requests.request).toHaveBeenCalledWith({
+			url: '/admin/users/1/role',
+			method: 'PATCH',
+			data: { role: 'admin', reason: 'Phụ trách hệ thống' },
+			headers: {
+				Authorization: 'Bearer test-access',
+				'Content-Type': 'application/json',
+				'X-CSRF-Protection': '1',
 			},
-		),
+		}),
 	)
 	await waitFor(() =>
 		expect(screen.queryByText('Sinh viên', { selector: 'span' })).toBeNull(),

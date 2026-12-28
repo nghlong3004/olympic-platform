@@ -1,4 +1,8 @@
+@import "tailwindcss" source(none);
+@import "@fontsource-variable/inter";
 @import "./styles/tokens.css";
+@source "./";
+@source not "./generated";
 
 * {
 	box-sizing: border-box;
@@ -8,6 +12,7 @@ body {
 	margin: 0;
 	font:
 		var(--oh-weight-body) var(--oh-font-size) / var(--oh-leading-body)
+		"Inter Variable",
 		var(--oh-font-sans);
 	color: var(--oh-text);
 	background: var(--oh-bg);
@@ -77,4 +82,70 @@ dt {
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
+}
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@theme inline {
+	--color-primary: var(--oh-brand);
+	--color-primary-foreground: var(--oh-on-brand);
+	--color-background: var(--oh-bg);
+	--color-foreground: var(--oh-text);
+	--color-accent: var(--oh-soft);
+	--color-accent-foreground: var(--oh-brand);
+	--color-secondary: var(--oh-soft);
+	--color-secondary-foreground: var(--oh-text);
+	--color-destructive: var(--oh-danger);
+	--color-ring: var(--oh-focus);
+	--color-input: var(--oh-input-border);
+	--color-muted-foreground: var(--oh-muted);
+}
+h1,
+h2,
+h3,
+h4,
+strong {
+	font-weight: 700;
+}
+h2,
+h3,
+h4 {
+	line-height: 1.35;
+	letter-spacing: -0.02em;
+}
+h2 {
+	font-size: 1.25rem;
+}
+h3 {
+	font-size: 1.075rem;
+}
+dt,
+dd,
+li {
+	min-width: 0;
+}
+dl {
+	margin-block: 1rem;
+}
+[hidden] {
+	display: none;
+}
+.workspace label > select {
+	display: block;
+	max-width: 100%;
+	margin-top: 0.35rem;
+}
+.workspace progress {
+	appearance: none;
+	border: 0;
+	border-radius: 1rem;
+	overflow: hidden;
+	background: var(--oh-xp-track);
+}
+.workspace progress::-webkit-progress-bar {
+	background: var(--oh-xp-track);
+}
+.workspace progress::-webkit-progress-value {
+	background: var(--oh-xp-fill);
+}
+.workspace progress::-moz-progress-bar {
+	background: var(--oh-xp-fill);
 }

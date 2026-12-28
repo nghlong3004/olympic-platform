@@ -11,6 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/domain"
 	inport "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/port/in"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/contract"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/httpserver"
 )
 
@@ -25,25 +26,33 @@ type userDTO struct {
 	Email       string `json:"email"`
 	DisplayName string `json:"displayName"`
 	Role        string `json:"role"`
+	School      string `json:"school,omitempty"`
 }
 
-func user(u domain.User) userDTO { return userDTO{u.ID, u.Email, u.DisplayName, u.Role} }
+func user(u domain.User) userDTO { return userDTO{u.ID, u.Email, u.DisplayName, u.Role, u.School} }
+
+func (h Handler) boundary(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	if c.Request.Method != http.MethodGet {
+		if c.GetHeader("Origin") != h.Origin || c.GetHeader("X-CSRF-Protection") != "1" {
+			fail(c, domain.ErrForbidden)
+			return
+		}
+		if c.ContentType() != "application/json" {
+			fail(c, domain.ErrInput)
+			return
+		}
+		limit := int64(1 << 20)
+		if c.FullPath() == "/api/v1/claims" {
+			limit = 7 << 20
+		}
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
+	}
+	c.Next()
+}
 
 func (h Handler) Mount(r *gin.Engine) {
-	v1 := r.Group("/api/v1", func(c *gin.Context) {
-		c.Header("Cache-Control", "no-store")
-		if c.Request.Method != http.MethodGet {
-			if c.GetHeader("Origin") != h.Origin || c.GetHeader("X-CSRF-Protection") != "1" {
-				fail(c, domain.ErrForbidden)
-				return
-			}
-			if c.ContentType() != "application/json" {
-				fail(c, domain.ErrInput)
-				return
-			}
-		}
-		c.Next()
-	})
+	v1 := r.Group("/api/v1", h.boundary)
 	a := v1.Group("/auth")
 	a.POST("/register", h.register)
 	a.POST("/verify-email", h.verify)
@@ -58,11 +67,11 @@ func (h Handler) Mount(r *gin.Engine) {
 }
 
 func (h Handler) assignRole(c *gin.Context) {
-	var req struct{ Role string }
+	var req contract.AssignRoleJSONRequestBody
 	if !decode(c, &req) {
 		return
 	}
-	u, err := h.Service.AssignRole(c.Request.Context(), bearer(c), c.Param("id"), req.Role)
+	u, err := h.Service.AssignRole(c.Request.Context(), bearer(c), c.Param("id"), string(req.Role), req.School, req.Reason)
 	if err != nil {
 		fail(c, err)
 		return
@@ -82,6 +91,10 @@ func decode(c *gin.Context, dst any) bool {
 
 func fail(c *gin.Context, err error) {
 	switch {
+	case errors.Is(err, domain.ErrNameTaken):
+		httpserver.Problem(c, 409, "name_taken")
+	case errors.Is(err, domain.ErrMembership):
+		httpserver.Problem(c, 409, "team_membership_role")
 	case errors.Is(err, domain.ErrInput):
 		httpserver.Problem(c, 422, "invalid_input")
 	case errors.Is(err, domain.ErrCredentials):
@@ -221,7 +234,7 @@ func (h Handler) me(c *gin.Context) {
 	c.JSON(http.StatusOK, user(u))
 }
 func (h Handler) listUsers(c *gin.Context) {
-	users, err := h.Service.ListUsers(c.Request.Context(), bearer(c))
+	users, err := h.Service.ListUsers(c.Request.Context(), bearer(c), c.Query("q"))
 	if err != nil {
 		fail(c, err)
 		return
@@ -231,4 +244,28 @@ func (h Handler) listUsers(c *gin.Context) {
 		out = append(out, user(u))
 	}
 	c.JSON(http.StatusOK, gin.H{"users": out})
+}
+
+// Features resolves identity from a live session, including on personalized public reads.
+// Unknown endpoints are private by default.
+func (h Handler) Features(r *gin.Engine) *gin.RouterGroup {
+	return r.Group("/api/v1", h.boundary, func(c *gin.Context) {
+		read := c.Request.Method == http.MethodGet
+		if read && c.GetHeader("Authorization") == "" && contract.PublicRead[c.FullPath()] {
+			c.Next()
+			return
+		}
+		if bearer(c) == "" {
+			fail(c, domain.ErrSession)
+			return
+		}
+		u, err := h.Service.Me(c.Request.Context(), bearer(c))
+		if err != nil {
+			fail(c, err)
+			return
+		}
+		c.Set("userID", u.ID)
+		c.Set("role", u.Role)
+		c.Next()
+	})
 }

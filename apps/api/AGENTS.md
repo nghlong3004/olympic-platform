@@ -15,3 +15,7 @@ Apply the shared rules in [the root guide](../../AGENTS.md). Read [the HTTP cont
 - Use the shared `httpserver.Problem` helper for RFC 9457 errors. Keep the HTTP status, machine-readable code and request ID consistent with the contract.
 - Preserve refresh token rotation and absolute session expiry. Keep refresh tokens in HttpOnly cookies and out of JSON and logs.
 - From `apps/api`, run `go test ./...` and `go vet ./...`. Report skipped database coverage if `TEST_DATABASE_URL` is unset. See the root README for isolated integration tests.
+
+## Contract changes
+
+Edit the relevant fragment under `docs/api/modules/` before changing HTTP behavior. Run `pnpm contract` in `apps/web` with Go on PATH and commit the assembled specification, Go contract, TypeScript client, models and MSW handlers together. Do not edit generated code. The CI browser suite uses an isolated, freshly migrated and seeded local database.

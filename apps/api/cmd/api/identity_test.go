@@ -47,16 +47,18 @@ func testDB(t *testing.T) *pgxpool.Pool {
 			t.Error(err)
 		}
 	})
-	sql, err := os.ReadFile("../../db/migrations/00001_identity.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	up, _, ok := strings.Cut(string(sql), "-- +goose Down")
-	if !ok {
-		t.Fatal("missing down migration")
-	}
-	if _, err = db.Exec(t.Context(), up); err != nil {
-		t.Fatal(err)
+	for _, name := range []string{"00001_identity", "00003_community", "00005_role_audit"} {
+		sql, err := os.ReadFile("../../db/migrations/" + name + ".sql")
+		if err != nil {
+			t.Fatal(err)
+		}
+		up, _, ok := strings.Cut(string(sql), "-- +goose Down")
+		if !ok {
+			t.Fatal("missing down migration")
+		}
+		if _, err = db.Exec(t.Context(), up); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return db
 }
@@ -129,7 +131,7 @@ func TestIdentityFlow(t *testing.T) {
 		}
 	}
 	const email = `{"email":"user@example.test"}`
-	const register = `{"email":"USER@example.test","password":"original-password","displayName":"An"}`
+	const register = `{"email":"USER@example.test","password":"original-password","displayName":"An An"}`
 	const login = `{"email":"user@example.test","password":"original-password"}`
 	verify := func(code string) string {
 		return fmt.Sprintf(`{"email":"user@example.test","otp":%q,"password":"original-password"}`, code)
@@ -172,22 +174,30 @@ func TestIdentityFlow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	call(403, "admin/users/"+actor.ID+"/role", `{"role":"student"}`, a, "")
-	call(202, "auth/register", strings.Replace(register, "USER@", "other@", 1), "", "")
+	call(403, "admin/users/"+actor.ID+"/role", `{"role":"student","reason":"test"}`, a, "")
+	call(202, "auth/register", strings.NewReplacer("USER@", "duplicate@", "An An", "AN   an").Replace(register), "", "")
+	call(409, "auth/verify-email", strings.Replace(verify(mail.last), "user@", "duplicate@", 1), "", "")
+	call(202, "auth/register", strings.NewReplacer("USER@", "other@", "An An", "Anh").Replace(register), "", "")
 	otherAccess, otherCookie := pair(call(200, "auth/verify-email", strings.Replace(verify(mail.last), "user@", "other@", 1), "", ""))
 	target, err := service.Me(t.Context(), otherAccess)
 	if err != nil {
 		t.Fatal(err)
 	}
 	path := "admin/users/" + target.ID + "/role"
-	call(403, "admin/users/"+actor.ID+"/role", `{"role":"admin"}`, otherAccess, "")
+	call(403, "admin/users/"+actor.ID+"/role", `{"role":"admin","reason":"test"}`, otherAccess, "")
+	call(422, path, `{"role":"lecturer"}`, a, "")
 	call(422, path, `{"role":"owner"}`, a, "")
-	call(404, "admin/users/"+uuid.NewString()+"/role", `{"role":"student"}`, a, "")
-	call(200, path, `{"role":"lecturer"}`, a, "")
+	call(404, "admin/users/"+uuid.NewString()+"/role", `{"role":"student","reason":"test"}`, a, "")
+	call(422, path, `{"role":"school_representative","reason":"test"}`, a, "")
+	call(200, path, `{"role":"lecturer","school":"PTIT","reason":"Verified"}`, a, "")
+	filtered := call(200, "admin/users?q=pti", "", a, "")
+	if !strings.Contains(filtered.Body.String(), target.ID) || strings.Contains(filtered.Body.String(), actor.ID) {
+		t.Fatal("school search failed")
+	}
 	call(401, "auth/me", "", otherAccess, "")
 	call(401, "auth/refresh", "{}", "", otherCookie)
 	var changes int
-	if err := db.QueryRow(t.Context(), `SELECT count(*) FROM identity_role_changes WHERE actor_id=$1 AND user_id=$2 AND new_role='lecturer'`, actor.ID, target.ID).Scan(&changes); err != nil || changes != 1 {
+	if err := db.QueryRow(t.Context(), `SELECT count(*) FROM identity_role_changes WHERE actor_id=$1 AND user_id=$2 AND new_role='lecturer' AND reason='Verified' AND new_school='PTIT'`, actor.ID, target.ID).Scan(&changes); err != nil || changes != 1 {
 		t.Fatalf("role audit: %d, %v", changes, err)
 	}
 	update(`UPDATE identity_users SET role='lecturer'`)

@@ -15,8 +15,8 @@ type Store interface {
 	Rotate(context.Context, domain.Session, []byte, []byte) (domain.User, error)
 	Current(context.Context, domain.Session) (domain.User, error)
 	Revoke(context.Context, domain.Session) error
-	ListUsers(context.Context) ([]domain.User, error)
-	AssignRole(ctx context.Context, actor domain.Session, target, role string) (domain.User, error)
+	ListUsers(context.Context, string) ([]domain.User, error)
+	AssignRole(ctx context.Context, actor domain.Session, target, role string, school *string, reason string) (domain.User, error)
 }
 
 type Mailer interface {

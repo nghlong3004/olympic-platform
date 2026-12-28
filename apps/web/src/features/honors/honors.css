@@ -1,0 +1,85 @@
+.honor-card {
+	border-top: 3px solid #ca9236;
+	color: inherit;
+	text-decoration: none;
+}
+.honor-card svg {
+	color: #c2821d;
+}
+.honor-row {
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 0.6rem;
+}
+.honor-pin {
+	position: sticky;
+	top: 5rem;
+	z-index: 1;
+}
+.honor-frame {
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	width: 3rem;
+	height: 3rem;
+	background: #4544d9;
+	color: white;
+	font-weight: bold;
+}
+.honor-frame[data-frame="Học giả"] {
+	outline: 3px double #c2821d;
+	outline-offset: 3px;
+}
+.honor-form input[type="checkbox"] {
+	width: auto;
+}
+.honor-form summary {
+	cursor: pointer;
+}
+.honor-form [type="file"] {
+	max-width: 100%;
+}
+.honor-form progress {
+	max-width: 100%;
+	accent-color: #4544d9;
+}
+.honor-form [hidden] {
+	display: none;
+}
+.honor-filters.cluster {
+	align-items: flex-end;
+}
+.honor-filters label {
+	flex: 1 1 125px;
+}
+.honor-filters label,
+.honor-form label:not(:has(input[type="checkbox"])) {
+	display: grid;
+	min-width: 0;
+	gap: 6px;
+	font-size: 0.92rem;
+	font-weight: 600;
+}
+.honor-form label :is(input, textarea, select),
+.honor-filters select {
+	min-width: 0;
+	font-weight: 400;
+}
+.honor-form details[open] summary {
+	margin-bottom: 16px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--oh-card-border);
+}
+.honor-form details {
+	scroll-margin-top: 6rem;
+}
+.honor-form details:target {
+	border-color: var(--oh-brand);
+}
+.honor-card:hover {
+	border-color: var(--oh-brand);
+}
+.honor-form form.surface {
+	justify-items: stretch;
+}

@@ -1,6 +1,6 @@
 # Olympic Platform
 
-Nền tảng ôn luyện và thi Olympic cho sinh viên. Web và API hiện hỗ trợ đăng ký qua OTP email, đăng nhập, khôi phục mật khẩu, quản lý phiên và phân quyền. [Prototype](docs/design/prototype.html) là bản tham khảo riêng, không phải ứng dụng thật.
+Nền tảng ôn luyện và thi Olympic cho sinh viên. Web và API hỗ trợ tài khoản và phân quyền, cộng đồng, đội tuyển, ôn luyện, thi thử và thi chính thức, chấm bài, khiếu nại, xét duyệt thành tích và bảng xếp hạng. [Prototype](docs/design/prototype.html) là bản tham khảo riêng, không phải ứng dụng thật.
 
 ## Khởi động API và hộp thư thử nghiệm
 
@@ -20,6 +20,17 @@ go run ./cmd/api
 
 Nếu Goose đã cài qua `go install` nhưng không có trong `PATH`, dùng `$(go env GOPATH)/bin/goose`. Không commit mật khẩu, khóa JWT hay đường dẫn DB thật. Dùng lại cùng khóa JWT giữa các lần khởi động để giữ phiên còn hiệu lực. `/health` kiểm tra tiến trình; `/ready` kiểm tra kết nối PostgreSQL, không kiểm tra migration.
 
+## Dữ liệu minh họa tùy chọn
+
+Chỉ trên cơ sở dữ liệu **thử nghiệm mới**, sau bước migrate và trước khi chạy API, từ `apps/api` chạy:
+
+```sh
+export SEED_PASSWORD="$(openssl rand -hex 20)"
+go run ./cmd/seed
+```
+
+Lệnh yêu cầu PostgreSQL ở `127.0.0.1`, `sslmode=disable` và bảng tài khoản rỗng. Dùng mật khẩu tạm trong `SEED_PASSWORD` với các địa chỉ `dragon@example.test` (sinh viên), `an@example.test` (đội trưởng), `mai@example.test` (giảng viên), `ptit@example.test` (đại diện trường) hoặc `admin@example.test`. Dữ liệu mẫu chỉ được nạp bằng lệnh riêng này. Không dùng DB đã seed để vận hành thật.
+
 ## Chạy web
 
 Dùng Node.js 24 có Corepack. Chạy từ thư mục gốc của repo:
@@ -36,6 +47,7 @@ Mở `http://localhost:5173` trong trình duyệt và đăng ký. Đọc OTP ở
 Kiểm tra từ `apps/web`:
 
 ```sh
+pnpm contract  # khi thay đổi API, cần Go trong PATH
 pnpm lint
 pnpm test
 pnpm build
@@ -50,7 +62,7 @@ go test ./...
 go vet ./...
 ```
 
-`TestIdentityFlow` cần `TEST_DATABASE_URL` trỏ tới PostgreSQL thử nghiệm có quyền tạo schema. Nếu thiếu, test này được bỏ qua. Test tạo và dọn schema riêng. Để chạy test trình duyệt dùng DB thử nghiệm đã migrate và Mailpit cục bộ, dừng web/API chạy thủ công, giữ các biến môi trường API, rồi chạy `pnpm exec playwright install chromium` và `pnpm test:e2e` trong `apps/web`. Test tạo tài khoản mới trong DB đã chỉ định bằng `DATABASE_URL`.
+Các bài kiểm thử tích hợp cần `TEST_DATABASE_URL` trỏ tới PostgreSQL thử nghiệm có quyền tạo schema. Nếu thiếu, phần kiểm thử tích hợp sẽ được bỏ qua. Test tạo và dọn schema riêng. Để chạy test trình duyệt dùng DB thử nghiệm đã migrate và Mailpit cục bộ, dừng web/API chạy thủ công, giữ các biến môi trường API, rồi chạy `pnpm exec playwright install chromium` và `pnpm test:e2e` trong `apps/web`. Test tạo tài khoản mới trong DB đã chỉ định bằng `DATABASE_URL`. Dùng DB đã seed và truyền cùng `SEED_PASSWORD` cho Playwright để chạy thêm các luồng nghiệp vụ. Nếu bỏ qua seed, hãy bỏ đặt biến này.
 
 ## Quản trị và vận hành
 
@@ -59,7 +71,7 @@ go vet ./...
 
 ## CI
 
-[GitHub Actions](.github/workflows/ci.yml) chạy khi có PR vào `main` hoặc push lên `main`. Web kiểm tra lockfile, lint, test và build. API kiểm tra module, test, vet, migration Goose và luồng xác thực trên Chrome với PostgreSQL 17 và Mailpit.
+[GitHub Actions](.github/workflows/ci.yml) chạy khi có PR vào `main` hoặc push lên `main`. Web kiểm tra lockfile, lint, test và build. API kiểm tra module, test, vet, migration Goose, đồng bộ mã sinh từ OpenAPI và các luồng người dùng trên Chrome với PostgreSQL 17 và Mailpit.
 
 ## Tạo PR và dọn nhánh
 

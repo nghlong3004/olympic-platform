@@ -1,0 +1,32 @@
+-- Development fixtures only. Time windows are relative to the first seed run.
+INSERT INTO learning_questions(id,author,status,content) VALUES
+('Q1','00000000-0000-4000-8000-000000000002','approved','{"subject": "ALG", "topic": "Ma trận", "text": "Cho A là ma trận vuông cấp 3 với det(A) = 2. Tính det(2A).", "options": [{"code": "A", "text": "4"}, {"code": "B", "text": "8"}, {"code": "C", "text": "16"}, {"code": "D", "text": "32"}], "answer": "C", "hint": "Mỗi hàng của A được nhân với 2.", "solution": "Nhân cả 3 hàng với 2 làm định thức tăng 2³ lần. Kết quả bằng 8 × 2 = 16.", "kind": "choice"}'),
+('Q2','00000000-0000-4000-8000-000000000002','approved','{"subject": "ALG", "topic": "Ma trận", "text": "Tính định thức của ma trận có hai hàng (3, 1) và (2, 4).", "answer": "10", "tolerance": 0, "hint": "Dùng công thức ad − bc.", "solution": "3 × 4 − 1 × 2 = 10.", "kind": "number", "options": []}'),
+('Q3','00000000-0000-4000-8000-000000000002','approved','{"subject": "ALG", "topic": "Ma trận", "text": "Điều kiện cần và đủ để ma trận vuông A khả nghịch là gì?", "options": [{"code": "A", "text": "A khác ma trận không"}, {"code": "B", "text": "det(A) ≠ 0"}, {"code": "C", "text": "A đối xứng"}, {"code": "D", "text": "A có một hàng khác 0"}], "answer": "B", "hint": "Xét định thức.", "solution": "Ma trận vuông khả nghịch khi và chỉ khi định thức của nó khác 0.", "kind": "choice"}'),
+('Q4','00000000-0000-4000-8000-000000000002','approved','{"subject": "CAL", "topic": "Giới hạn", "text": "Tính giới hạn sin(3x)/x khi x tiến tới 0, với x tính bằng radian.", "answer": "3", "tolerance": 0.001, "hint": "Đưa về sin(u)/u.", "solution": "Viết thành 3 × sin(3x)/(3x), giới hạn bằng 3.", "kind": "number", "options": []}'),
+('Q5','00000000-0000-4000-8000-000000000002','approved','{"subject": "CAL", "topic": "Tích phân", "text": "Tính tích phân của x từ 0 đến 1.", "answer": "0.5", "tolerance": 0.001, "hint": "Tìm nguyên hàm của x.", "solution": "Thay hai cận vào x²/2 được 1/2.", "kind": "number", "options": []}'),
+('Q6','00000000-0000-4000-8000-000000000002','approved','{"subject": "ENG", "topic": "Ngữ pháp", "text": "If I ___ more time, I would join the team.", "options": [{"code": "A", "text": "have"}, {"code": "B", "text": "had"}, {"code": "C", "text": "will have"}, {"code": "D", "text": "having"}], "answer": "B", "hint": "Đây là câu điều kiện loại hai.", "solution": "Mệnh đề if dùng thì quá khứ đơn, do đó chọn had.", "kind": "choice"}'),
+('Q7','00000000-0000-4000-8000-000000000002','approved','{"subject": "ENG", "topic": "Ngữ pháp", "text": "She is interested ___ mathematics.", "options": [{"code": "A", "text": "on"}, {"code": "B", "text": "at"}, {"code": "C", "text": "in"}, {"code": "D", "text": "for"}], "answer": "C", "hint": "Nhớ cụm tính từ đi kèm giới từ.", "solution": "Cụm đúng là interested in.", "kind": "choice"}'),
+('Q8','00000000-0000-4000-8000-000000000002','approved','{"subject": "ALG", "topic": "Ma trận", "text": "A là ma trận vuông cấp 2, det(A) = −3. Tính det(A²).", "options": [{"code": "A", "text": "−6"}, {"code": "B", "text": "6"}, {"code": "C", "text": "−9"}, {"code": "D", "text": "9"}], "answer": "D", "solution": "det(A²) = det(A)² = 9.", "kind": "choice"}'),
+('Q9','00000000-0000-4000-8000-000000000002','approved','{"subject": "ALG", "topic": "Ma trận", "text": "Tìm x để ma trận có hai hàng (x, 2) và (3, 1) suy biến.", "answer": "6", "tolerance": 0, "solution": "Định thức bằng x − 6. Đặt bằng 0 thu được x = 6.", "kind": "number", "options": []}'),
+('Q10','00000000-0000-4000-8000-000000000002','approved','{"subject": "ALG", "topic": "Ma trận", "text": "Cho A và B cùng cấp với det(A) = 5, det(B) = 2. Tính det(AB⁻¹).", "answer": "2.5", "tolerance": 0.001, "solution": "det(AB⁻¹) = det(A)/det(B) = 5/2.", "kind": "number", "options": []}'),
+('Q11','00000000-0000-4000-8000-000000000002','approved','{"subject": "CAL", "topic": "Tích phân", "text": "Cho f liên tục trên [0,1]. Chứng minh tích phân của f(x) và f(1−x) trên [0,1] bằng nhau.", "solution": "Đặt u = 1−x, dx = −du, đổi hai cận 1 và 0 rồi đảo cận.", "rubric": "Đặt biến đúng 2 điểm, đổi cận và vi phân đúng 2 điểm, kết luận 1 điểm.", "kind": "essay", "answer": "", "options": []}') ON CONFLICT DO NOTHING;
+INSERT INTO learning_sets(id,name,subject,topic,source,goal,minutes,questions) VALUES
+('S1','Ma trận và định thức','ALG','Ma trận','Đội Giải tích PTIT','Tính định thức và nhận biết điều kiện khả nghịch.','10','{Q1,Q2,Q3}'),
+('S2','Giới hạn và tích phân','CAL','Giải tích một biến','Cô Mai','Chọn phép biến đổi phù hợp cho giới hạn và tích phân.','12','{Q4,Q5}'),
+('S3','English in context','ENG','Ngữ pháp','OlympHub','Nhận biết dạng động từ và giới từ trong câu.','5','{Q6,Q7}') ON CONFLICT DO NOTHING;
+
+INSERT INTO practice_daily(day,question_id) VALUES((now() at time zone 'Asia/Ho_Chi_Minh')::date,'Q1') ON CONFLICT DO NOTHING;
+INSERT INTO contests(id,owner_id,name,subject,organizer,school,level,rules,rated,deadline,opens_at,closes_at,minutes,draft) VALUES
+('C1','00000000-0000-4000-8000-000000000002','Thi tuần 07 — Ma trận','ALG','OlympHub','','Liên trường','Mỗi thí sinh thi một lượt. Không dùng tài liệu.',true,now()+interval '1 day',now()+interval '25 hours',now()+interval '26 hours',15,false),
+('C2','00000000-0000-4000-8000-000000000002','Vòng tuyển Giải tích PTIT','CAL','PTIT','PTIT','Trường','Trình bày đầy đủ lập luận.',false,now()-interval '2 days',now()-interval '25 hours',now()-interval '24 hours',30,false)
+ON CONFLICT DO NOTHING;
+INSERT INTO contest_questions(contest_id,question_id,position,points) VALUES
+('C1','Q8',1,3),('C1','Q9',2,3),('C1','Q10',3,4),('C2','Q4',1,5),('C2','Q11',2,5) ON CONFLICT DO NOTHING;
+INSERT INTO contest_registrations(contest_id,user_id) VALUES
+('C1','00000000-0000-4000-8000-000000000005'),('C1','00000000-0000-4000-8000-000000000006'),('C2','00000000-0000-4000-8000-000000000001')
+ON CONFLICT DO NOTHING;
+INSERT INTO exam_attempts(id,user_id,contest_id,started_at,expires_at,submitted_at,answers,marks,pending,score) VALUES
+('N1','00000000-0000-4000-8000-000000000001','C2',now()-interval '25 hours',now()-interval '1470 minutes',now()-interval '1475 minutes',
+'[{"id": "Q4", "value": "3", "flagged": false}, {"id": "Q11", "value": "Đặt u = 1−x, dx = −du. Khi x từ 0 đến 1 thì u từ 1 đến 0. Đảo cận khử dấu trừ, thu được tích phân ban đầu.", "flagged": false}]','[{"id":"Q4","score":5,"comment":""},{"id":"Q11","comment":""}]',true,5)
+ON CONFLICT DO NOTHING;

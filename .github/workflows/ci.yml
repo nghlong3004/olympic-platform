@@ -74,11 +74,15 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: apps/web/package.json
-      - name: Test browser authentication with Gin, PostgreSQL and Mailpit
+      - name: Check API generation and run browser workflows with Gin, PostgreSQL and Mailpit
         working-directory: apps/web
         run: |
           corepack enable pnpm
           pnpm install --frozen-lockfile
           export DATABASE_URL="$TEST_DATABASE_URL"
           export JWT_SECRET="$(openssl rand -hex 32)"
+          pnpm contract
+          test -z "$(git status --porcelain -- src/generated ../api/internal/platform/contract ../../docs/api/openapi.yaml)"
+          export SEED_PASSWORD="$(openssl rand -hex 20)"
+          (cd ../api && go run ./cmd/seed)
           pnpm test:e2e

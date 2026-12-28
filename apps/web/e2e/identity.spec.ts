@@ -27,7 +27,7 @@ test('verify registration, restore a session, log out and recover by email', asy
 	const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
 	const input = (name: string) => page.getByLabel(name, { exact: true })
 	await page.goto('/register')
-	await input('Tên hiển thị').fill('Sinh viên thử nghiệm')
+	await input('Tên hiển thị').fill(`Sinh viên ${email.slice(0, 10)}`)
 	await input('Email').fill(email)
 	await input('Mật khẩu mới').fill(password)
 	await click('Gửi mã xác thực')

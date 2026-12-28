@@ -1,0 +1,219 @@
+.cm-home {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+
+	align-items: start;
+	gap: var(--oh-layout-gap);
+}
+.cm-person,
+.cm-between,
+.cm-tabs,
+.cm-actions,
+.cm-attachment {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.cm-between,
+.cm-actions {
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+.cm-person {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.cm-person small,
+.cm-value {
+	display: block;
+}
+.cm-value {
+	font-size: 1.5rem;
+}
+.cm-avatar {
+	display: grid;
+	place-items: center;
+	flex: none;
+	background: var(--oh-soft);
+	color: var(--oh-brand);
+	font-weight: bold;
+	border: 2px solid var(--oh-line);
+	border-radius: 50%;
+	width: 44px;
+	height: 44px;
+}
+.cm-avatar[data-scholar="true"] {
+	border-color: var(--oh-honor);
+	outline: 2px dashed var(--oh-honor);
+	outline-offset: 2px;
+}
+.cm-tabs {
+	border-bottom: 1px solid var(--oh-line);
+	gap: 20px;
+	flex-wrap: wrap;
+}
+.cm-tabs a {
+	color: var(--oh-muted);
+	padding: 12px 0;
+	font-weight: 600;
+}
+.cm-tabs [aria-current] {
+	color: var(--oh-brand);
+	box-shadow: inset 0 -3px;
+}
+.cm-home progress,
+.cm-reading progress,
+.cm-profile progress {
+	width: 100%;
+	accent-color: var(--oh-brand);
+	height: 12px;
+}
+.cm-reading {
+	width: 100%;
+	max-width: 760px;
+	margin: auto;
+}
+.cm-text {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var(--oh-text);
+	line-height: 1.7;
+}
+.cm-attachment {
+	padding: 14px;
+	background: var(--oh-soft);
+	border-radius: 12px;
+}
+.cm-attachment svg {
+	flex-shrink: 0;
+}
+.cm-actions {
+	border-top: 1px solid var(--oh-line);
+	gap: 8px;
+	padding-top: 8px;
+	justify-content: flex-start;
+}
+.cm-actions button,
+.cm-actions a,
+.cm-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 6px;
+	color: var(--oh-muted);
+	background: none;
+	font-weight: 500;
+}
+.cm-actions [aria-pressed="true"],
+.cm-actions button:hover,
+.cm-link:hover {
+	color: var(--oh-brand);
+	background: var(--oh-soft);
+}
+.cm-actions [aria-pressed="true"] svg {
+	fill: currentColor;
+}
+.cm-cover {
+	background:
+		repeating-radial-gradient(
+			ellipse at 76% 200%,
+			transparent 0 22px,
+			#ffffff40 23px 24px
+		),
+		linear-gradient(114deg, #282769, #5252c6 60%, #85a3e5);
+	border-radius: 14px;
+	min-height: 124px;
+}
+.cm-dialog {
+	margin: auto;
+	max-width: min(92vw, 520px);
+	width: 100%;
+	background: var(--oh-surface);
+	color: var(--oh-text);
+	padding: 24px;
+	border: 0;
+	border-radius: 18px;
+}
+.cm-dialog::backdrop {
+	background: #08112a90;
+}
+.cm-note {
+	text-align: left;
+	display: grid;
+	gap: 6px;
+}
+.cm-title a {
+	color: inherit;
+}
+.cm-reading label select,
+.cm-dialog label select {
+	display: block;
+	width: 100%;
+	margin-top: 6px;
+}
+.cm-actions .cm-dialog button.primary {
+	background: var(--oh-button-bg);
+	color: var(--oh-button-text);
+}
+.cm-home h2.cluster,
+.cm-note,
+.cm-attachment,
+.cm-person {
+	justify-content: flex-start;
+}
+.cm-note {
+	width: 100%;
+	grid-template-columns: minmax(0, 1fr);
+}
+.cm-feed .cm-title a {
+	min-height: 0;
+	font-weight: 700;
+}
+.cm-person small {
+	font-weight: 400;
+}
+@media (max-width: 1023px) {
+	.cm-main,
+	.cm-side {
+		display: contents;
+	}
+	.cm-daily {
+		order: -2;
+	}
+	.cm-upcoming {
+		order: -1;
+	}
+	.cm-home {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+	}
+	.cm-tabs {
+		gap: 14px;
+		font-size: 0.94rem;
+	}
+}
+.cm-comment {
+	border-top: 1px solid var(--oh-line);
+	padding-top: 16px;
+	gap: 10px;
+}
+.cm-comment:target {
+	border-radius: 12px;
+	background: var(--oh-soft);
+	padding: 16px;
+}
+.cm-roster {
+	gap: 8px;
+	max-height: 360px;
+	overflow-y: auto;
+}
+.cm-roster legend {
+	font-weight: 700;
+	margin-bottom: 8px;
+}
+.cm-roster label {
+	min-height: 40px;
+}

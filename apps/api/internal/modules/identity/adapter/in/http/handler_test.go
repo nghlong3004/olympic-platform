@@ -67,7 +67,7 @@ func TestLoginBoundary(t *testing.T) {
 		if !c.HttpOnly || !c.Secure || c.SameSite != http.SameSiteStrictMode || c.MaxAge < 604799 || c.MaxAge > 604800 || c.Value != "refresh-secret" || c.Path != "/" || c.Domain != "" || c.Name != "__Host-refresh_token" {
 			t.Fatal("unexpected refresh cookie properties")
 		}
-		if strings.Contains(w.Body.String(), "refresh-secret") || !strings.Contains(w.Body.String(), `"expiresIn":300`) {
+		if strings.Contains(w.Body.String(), "refresh-secret") || !strings.Contains(w.Body.String(), `"expiresIn":900`) {
 			t.Fatal("unexpected response tokens")
 		}
 	}

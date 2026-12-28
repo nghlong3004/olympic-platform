@@ -7,6 +7,8 @@ import (
 
 var (
 	ErrInput       = errors.New("invalid input")
+	ErrNameTaken   = errors.New("name_taken")
+	ErrMembership  = errors.New("team_membership_role")
 	ErrCredentials = errors.New("invalid credentials")
 	ErrOTP         = errors.New("invalid or expired code")
 	ErrSession     = errors.New("invalid session")
@@ -18,11 +20,11 @@ var (
 const (
 	Registration = "register"
 	Reset        = "reset"
-	AccessTTL    = 5 * time.Minute
+	AccessTTL    = 15 * time.Minute
 	SessionTTL   = 7 * 24 * time.Hour
 )
 
-type User struct{ ID, Email, DisplayName, Role string }
+type User struct{ ID, Email, DisplayName, Role, School string }
 
 // Listing private account data is a platform-wide permission, not a school or team permission.
 func (u User) CanListUsers() bool { return u.Role == "admin" }

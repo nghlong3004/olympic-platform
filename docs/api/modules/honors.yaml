@@ -1,0 +1,589 @@
+paths:
+  /api/v1/honors:
+    get:
+      operationId: listHonors
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HonorAward'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/honors/{id}:
+    get:
+      operationId: getHonor
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorAward'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/honors/{id}/tag:
+    post:
+      operationId: respondHonorTag
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorRecord'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HonorTag'
+  /api/v1/teams:
+    get:
+      operationId: listHonorTeams
+      parameters:
+      - name: roster
+        in: query
+        description: Include private team members for a captain preparing a claim. Other members can see only their own private record.
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HonorTeam'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/claims:
+    get:
+      operationId: listHonorClaims
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HonorClaim'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: submitHonorClaim
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorRecord'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HonorClaimInput'
+  /api/v1/manage/claims:
+    get:
+      operationId: reviewQueue
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HonorClaim'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/claims/{id}/evidence:
+    get:
+      operationId: getHonorEvidence
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorEvidence'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/claims/{id}/review:
+    post:
+      operationId: reviewHonorClaim
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorRecord'
+        default:
+          $ref: '#/components/responses/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HonorReview'
+  /api/v1/rankings:
+    get:
+      operationId: listHonorRankings
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HonorRanking'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/points:
+    get:
+      operationId: listHonorPoints
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HonorTransaction'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/collection:
+    get:
+      operationId: getHonorCollection
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorCollection'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: equipHonorItems
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HonorEquipment'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HonorEquipment'
+components:
+  schemas:
+    HonorPerson:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    HonorAward:
+      type: object
+      required:
+      - id
+      - event
+      - subject
+      - year
+      - organizer
+      - category
+      - level
+      - ownerId
+      - ownerName
+      - teamId
+      - school
+      - prize
+      - memberIds
+      - members
+      - consent
+      - postId
+      properties:
+        id:
+          type: string
+        event:
+          type: string
+        subject:
+          type: string
+        year:
+          type: integer
+        organizer:
+          type: string
+        category:
+          type: string
+        level:
+          type: string
+        ownerId:
+          type: string
+        ownerName:
+          type: string
+        teamId:
+          type: string
+        school:
+          type: string
+        prize:
+          type: string
+        memberIds:
+          type: array
+          items:
+            type: string
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/HonorPerson'
+        consent:
+          type: string
+        postId:
+          type: string
+    HonorTeam:
+      type: object
+      required:
+      - id
+      - name
+      - subject
+      - school
+      - captain
+      - members
+      - setIds
+      - joined
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        subject:
+          type: string
+        school:
+          type: string
+        captain:
+          $ref: '#/components/schemas/HonorPerson'
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/HonorPerson'
+        setIds:
+          type: array
+          items:
+            type: string
+        joined:
+          type: boolean
+    HonorClaimInput:
+      type: object
+      required:
+      - id
+      - event
+      - year
+      - subject
+      - organizer
+      - category
+      - level
+      - prize
+      - recipient
+      - teamId
+      - memberIds
+      - evidence
+      properties:
+        id:
+          type: string
+        event:
+          type: string
+        year:
+          type: integer
+        subject:
+          type: string
+        organizer:
+          type: string
+        category:
+          type: string
+        level:
+          type: string
+        prize:
+          type: string
+        recipient:
+          type: string
+        teamId:
+          type: string
+        memberIds:
+          type: array
+          items:
+            type: string
+        evidence:
+          type: string
+    HonorClaim:
+      type: object
+      required:
+      - id
+      - event
+      - year
+      - subject
+      - organizer
+      - category
+      - level
+      - prize
+      - recipient
+      - teamId
+      - members
+      - status
+      - reason
+      - revision
+      - reviewer
+      - submitted
+      - reviewed
+      - school
+      - author
+      - awardId
+      - points
+      - duplicates
+      - history
+      properties:
+        id:
+          type: string
+        event:
+          type: string
+        year:
+          type: integer
+        subject:
+          type: string
+        organizer:
+          type: string
+        category:
+          type: string
+        level:
+          type: string
+        prize:
+          type: string
+        recipient:
+          type: string
+        teamId:
+          type: string
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/HonorPerson'
+        status:
+          type: string
+        revision:
+          type: string
+        reason:
+          type: string
+        reviewer:
+          type: string
+        submitted:
+          type: string
+        reviewed:
+          type: string
+        school:
+          type: string
+        author:
+          type: string
+        awardId:
+          type: string
+        points:
+          type: integer
+        duplicates:
+          type: array
+          items:
+            type: string
+        history:
+          type: array
+          items:
+            type: string
+    HonorEvidence:
+      type: object
+      required:
+      - evidence
+      properties:
+        evidence:
+          type: string
+    HonorReview:
+      type: object
+      required:
+      - decision
+      - reason
+      - revision
+      - memberIds
+      properties:
+        decision:
+          type: string
+        revision:
+          type: string
+        reason:
+          type: string
+        memberIds:
+          type: array
+          items:
+            type: string
+    HonorTag:
+      type: object
+      required:
+      - accept
+      properties:
+        accept:
+          type: boolean
+    HonorRecord:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+    HonorRanking:
+      type: object
+      required:
+      - id
+      - name
+      - school
+      - title
+      - metric
+      - subject
+      - score
+      - delta
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        school:
+          type: string
+        title:
+          type: string
+        metric:
+          type: string
+        subject:
+          type: string
+        score:
+          type: integer
+        delta:
+          type: integer
+    HonorTransaction:
+      type: object
+      required:
+      - metric
+      - subject
+      - source
+      - date
+      - before
+      - delta
+      - after
+      properties:
+        metric:
+          type: string
+        subject:
+          type: string
+        source:
+          type: string
+        date:
+          type: string
+        before:
+          type: integer
+        delta:
+          type: integer
+        after:
+          type: integer
+    HonorEquipment:
+      type: object
+      required:
+      - title
+      - frame
+      - badges
+      properties:
+        title:
+          type: string
+        frame:
+          type: string
+        badges:
+          type: array
+          items:
+            type: string
+    HonorItem:
+      type: object
+      required:
+      - name
+      - kind
+      - rarity
+      - rule
+      - progress
+      - goal
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+        rarity:
+          type: string
+        rule:
+          type: string
+        progress:
+          type: integer
+        goal:
+          type: integer
+    HonorCollection:
+      type: object
+      required:
+      - items
+      - equipped
+      - history
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HonorItem'
+        equipped:
+          $ref: '#/components/schemas/HonorEquipment'
+        history:
+          type: array
+          items:
+            type: string

@@ -4,13 +4,18 @@ import (
 	"context"
 	"crypto/hmac"
 	"errors"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/postgres/directory"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/domain"
 )
 
-type Store struct{ DB *pgxpool.Pool }
+type Store struct {
+	DB          *pgxpool.Pool
+	RoleChanged func(context.Context, pgx.Tx) error
+}
 
 func (s Store) Allow(ctx context.Context, key []byte, limit int) error {
 	var hits int
@@ -80,6 +85,10 @@ func (s Store) Verify(ctx context.Context, email string, digest []byte) (domain.
 		return tx.QueryRow(ctx, `INSERT INTO identity_users(email,display_name,password_hash) VALUES ($1,$2,$3)
 			RETURNING id,email,display_name,role`, email, name, hash).Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role)
 	})
+	var conflict *pgconn.PgError
+	if errors.As(err, &conflict) && conflict.ConstraintName == "identity_users_alias_key_key" {
+		return u, nil, domain.ErrNameTaken
+	}
 	return u, password, err
 }
 
@@ -168,31 +177,26 @@ func (s Store) Revoke(ctx context.Context, sess domain.Session) error {
 	return err
 }
 
-func (s Store) ListUsers(ctx context.Context) ([]domain.User, error) {
-	rows, err := s.DB.Query(ctx, `SELECT id,email,display_name,role FROM identity_users ORDER BY created_at DESC,id LIMIT 100`)
+func (s Store) ListUsers(ctx context.Context, term string) ([]domain.User, error) {
+	rows, err := directory.New(s.DB).SearchAccounts(ctx, term)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-	var users []domain.User
-	for rows.Next() {
-		var u domain.User
-		if err := rows.Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role); err != nil {
-			return nil, err
-		}
-		users = append(users, u)
+	users := make([]domain.User, 0, len(rows))
+	for _, row := range rows {
+		users = append(users, domain.User{ID: row.ID, Email: row.Email, DisplayName: row.DisplayName, Role: row.Role, School: row.School})
 	}
-	return users, rows.Err()
+	return users, nil
 }
 
-func (s Store) AssignRole(ctx context.Context, sess domain.Session, target, role string) (domain.User, error) {
+func (s Store) AssignRole(ctx context.Context, sess domain.Session, target, role string, school *string, reason string) (domain.User, error) {
 	tx, err := s.DB.Begin(ctx)
 	if err != nil {
 		return domain.User{}, err
 	}
 	defer tx.Rollback(ctx)
 	// Consistent lock order also serializes two admins trying to demote each other.
-	rows, err := tx.Query(ctx, `SELECT id,email,display_name,role FROM identity_users
+	rows, err := tx.Query(ctx, `SELECT id,email,display_name,role,school FROM identity_users
 		WHERE id IN ($1,$2) ORDER BY id FOR UPDATE`, sess.UserID, target)
 	if err != nil {
 		return domain.User{}, err
@@ -223,17 +227,34 @@ func (s Store) AssignRole(ctx context.Context, sess domain.Session, target, role
 	if user.ID == "" {
 		return domain.User{}, domain.ErrNotFound
 	}
-	if user.Role != role {
-		if _, err = tx.Exec(ctx, `UPDATE identity_users SET role=$2 WHERE id=$1`, target, role); err != nil {
+	next := user.School
+	if school != nil {
+		next = *school
+	}
+	if role == "school_representative" && next == "" {
+		return domain.User{}, domain.ErrInput
+	}
+	if user.Role != role || next != user.School {
+		if _, err = tx.Exec(ctx, `UPDATE identity_users SET role=$2,school=$3 WHERE id=$1`, target, role, next); err != nil {
+			var conflict *pgconn.PgError
+			if errors.As(err, &conflict) && conflict.ConstraintName == "team_membership_role" {
+				return domain.User{}, domain.ErrMembership
+			}
 			return domain.User{}, err
 		}
 		if _, err = tx.Exec(ctx, `DELETE FROM identity_sessions WHERE user_id=$1`, target); err != nil {
 			return domain.User{}, err
 		}
-		if _, err = tx.Exec(ctx, `INSERT INTO identity_role_changes(actor_id,user_id,previous_role,new_role) VALUES($1,$2,$3,$4)`, actor.ID, target, user.Role, role); err != nil {
+		if _, err = tx.Exec(ctx, `INSERT INTO identity_role_changes(actor_id,user_id,previous_role,new_role,previous_school,new_school,reason) VALUES($1,$2,$3,$4,$5,$6,$7)`, actor.ID, target, user.Role, role, user.School, next, reason); err != nil {
 			return domain.User{}, err
 		}
+		if user.Role != role && s.RoleChanged != nil {
+			if err = s.RoleChanged(ctx, tx); err != nil {
+				return domain.User{}, err
+			}
+		}
 		user.Role = role
+		user.School = next
 	}
 	return user, tx.Commit(ctx)
 }
