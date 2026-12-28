@@ -195,23 +195,38 @@
 	--oh-rank-legend: #ab3a12;
 
 	/* Public landing page */
-	--oh-rise: 760ms cubic-bezier(0.18, 0.8, 0.24, 1);
-	--oh-follow: 600ms cubic-bezier(0.2, 0.75, 0.25, 1);
-	--oh-voyage: 2.4s ease-in-out 400ms;
-	--oh-drift: 5s ease-in-out infinite alternate;
-	--oh-landing-title: clamp(2rem, 4.25vw, 3.625rem);
-	--oh-landing-heading: clamp(1.5rem, 2.5vw, 2rem);
-	--oh-landing-intro: clamp(1rem, 1.35vw, 1.125rem);
-	--oh-landing-leading: 1.21;
-	--oh-landing-section: clamp(var(--oh-space-10), 5vw, var(--oh-space-16));
-	--oh-landing-copy: 48ch;
-	--oh-landing-art: 36rem;
-	--oh-landing-glow: #c7edff;
-	--oh-landing-ink: var(--oh-ocean);
-	--oh-landing-accent: #ab4409;
-	--oh-landing-secondary: var(--oh-peach);
-	--oh-landing-secondary-hover: #ffb58f;
-	--oh-landing-secondary-text: #71300c;
+	--oh-landing-bg: #fcfbf8;
+	--oh-landing-ink: #071b32;
+	--oh-landing-blue: #006bff;
+	--oh-landing-white: #fff;
+	--oh-landing-gradient:
+		radial-gradient(ellipse at 0 100%, #fda685, transparent 45%),
+		linear-gradient(
+			154deg,
+			#36508d 1%,
+			#3071bc 32%,
+			#8096e0 55%,
+			#cdadf4 73%,
+			#ffdad3
+		);
+	--oh-landing-tab: #92ceff;
+	--oh-landing-glass: #ffffff45;
+	--oh-landing-title: clamp(2.5rem, 5.625vw, 4.5rem);
+	--oh-landing-heading: clamp(2rem, 3.5vw, 3.25rem);
+	--oh-landing-inset: clamp(8px, 1.875vw, 32px);
+	--oh-landing-radius: clamp(24px, 3vw, 40px);
+	--oh-landing-top: clamp(48px, 9.375vw, 120px);
+	--oh-landing-motion: 600ms cubic-bezier(0.2, 0.7, 0.16, 1);
+	--oh-landing-aurora: radial-gradient(
+		ellipse 50% 50% at 50% 50%,
+		#3967dc55,
+		transparent 100%
+	);
+	--oh-landing-drift: 9s ease-in-out infinite alternate;
+	--oh-landing-tab-step: 64px;
+	--oh-landing-shadow: 0 12px 36px #14285716;
+	--oh-landing-header: 68px;
+	--oh-landing-tracking: -0.03em;
 
 	/* Header sizes include the bottom border. Controls retain their touch targets. */
 	--oh-header-height: 3.5rem;
@@ -233,7 +248,6 @@
 		var(--oh-brand) 10%,
 		var(--oh-surface)
 	);
-	--oh-community-bg: color-mix(in srgb, var(--oh-blue) 4%, var(--oh-surface));
 	--oh-header-border: var(--oh-line);
 
 	/* Component colors */
@@ -256,12 +270,10 @@
 :root[data-theme="dark"],
 :root[data-dark] {
 	color-scheme: dark;
-	--oh-landing-glow: #123555;
-	--oh-landing-ink: var(--oh-ice);
-	--oh-landing-accent: #ff995f;
-	--oh-landing-secondary: #512d1b;
-	--oh-landing-secondary-hover: #723716;
-	--oh-landing-secondary-text: var(--oh-peach);
+	--oh-landing-bg: var(--oh-surface);
+	--oh-landing-ink: var(--oh-text);
+	--oh-landing-blue: var(--oh-brand);
+
 	--oh-hero-start: #152637;
 	--oh-hero-end: #153b5d;
 	--oh-hero-text: var(--oh-ice);
@@ -294,6 +306,7 @@
 	:root {
 		--oh-font-field: max(1rem, var(--oh-font-size));
 		--oh-header-height: 3rem;
+		--oh-landing-tab-step: 52px;
 		--oh-header-mark-size: 1.5rem;
 		--oh-card-padding: 17px;
 		--oh-layout-gap: var(--oh-space-4);

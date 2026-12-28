@@ -13,13 +13,16 @@ test('guests can explore the platform and return from the feed', async ({
 	await expect(
 		page.getByRole('link', { name: /Trường Đại học Mỏ/ }),
 	).toHaveAttribute('href', 'https://humg.edu.vn/')
-	const terrain = page.locator('.terrain')
-	await expect(terrain).toBeVisible()
-	await terrain.hover({ position: { x: 40, y: 40 } })
-	await expect(page.locator('.terrain-land')).not.toHaveCSS(
-		'transform',
-		'matrix(1, 0, 0, 1, 0, 0)',
-	)
+	const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
+	await demo.getByRole('button', { name: /B. .*2, 3/ }).click()
+	await expect(demo.getByRole('status')).toContainText('Chính xác')
+	await demo.getByRole('button', { name: 'Tính năng tiếp theo' }).click()
+	await expect(
+		demo.getByRole('link', { name: 'Xem lịch thi' }),
+	).toHaveAttribute('href', '/contests')
+	await demo.getByRole('button', { name: 'Vinh danh' }).click()
+	await expect(demo.getByRole('link')).toHaveAttribute('href', '/honors')
+	await demo.getByRole('button', { name: 'Tính năng tiếp theo' }).click()
 	for (const width of [320, 390, 768, 1440]) {
 		await page.setViewportSize({ width, height: 844 })
 		expect(
@@ -29,7 +32,7 @@ test('guests can explore the platform and return from the feed', async ({
 	const main = page.getByRole('main')
 	for (const [name, path] of [
 		['Bắt đầu ôn luyện', '/practice'],
-		['Xem lịch thi', '/contests'],
+		['Đăng nhập', '/login'],
 		['Tạo tài khoản', '/register'],
 		['Mở bảng tin', '/home'],
 	] as const) {
