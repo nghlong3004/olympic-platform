@@ -12,13 +12,13 @@ Here the visitor is a student arriving at `/`. They can try a question without s
 
 | Area | Student question | Content and outcome |
 | --- | --- | --- |
-| Shared navigation | Where am I? | HUMG Olympic mark, four product destinations, theme and sign-in. The logo returns guests to the introduction. |
-| Introduction | Is this for me? | One H1, the university and purpose, registration and a shortcut to the example. A mountain illustration extends the triangular mark. |
-| Feature explorer | How does it work? | Named choices, previous and next controls, a short explanation, an interactive problem or clearly marked example rows, and one link to the corresponding public page. |
+| Shared navigation | Where am I? | Four destinations, theme and sign-in. The translucent desktop header retreats on a downward scroll and returns on upward travel or keyboard focus. Keep the mobile bottom bar accessible. |
+| Introduction | Is this for me? | Registration and a shortcut to the worked example. Clouds, a pennant and a layered mountain echo the HUMG mark. |
+| Feature tour | How does it work? | Five checkpoints link the worked example, competition schedule, rankings, student posts and verified achievements. Each has a public destination. |
 | Frequent questions | When do I need an account? | Independently expandable answers on guest access, entering a contest and results. |
-| Footer | Where can I go from here? | School website and address, public feed and account access. |
+| Registration and footer | What next? | Plant the last flag, offer registration again and provide the feed, sign-in and university details. |
 
-The route owns page order. Keep the shared navigation in the shell. The explorer owns its selected feature and preserves the answer across feature changes during a visit. Keep illustrative content local to this feature, separate from the API, scores and account history.
+Keep the shell responsible for navigation. Each checkpoint owns its interaction and stays mounted when the visitor moves on. Preserve answers when revisiting a question. The map records reading position only. It never changes academic progress or awards.
 
 ## How to split a component
 
@@ -29,15 +29,22 @@ The route owns page order. Keep the shared navigation in the shell. The explorer
 
 | Component | Inputs and parts | State and recovery |
 | --- | --- | --- |
-| Feature controls | Ordered feature labels, icons, active index, selection handler | One pressed choice. Previous and next wrap. Keep focus on the control used. |
+| Summit bird | Daytime button anchored to the flagpole | Click, tap or use the keyboard to start a flight. Keep focus in place until landing, then allow another flight. |
 | Practice example | Sample subject, prompt, answer options, selection and change handler | Initial hint, incorrect answer with a clue, correct answer with reasoning. Retry in place. Announce the result politely. |
-| Schedule and awards | Example label, subject and time or award per row | Read-only examples. The link alongside opens real data. |
+| Public previews | Ranking rows and a carousel of recent posts | Keep illustrative material separate and visibly identified. Provide retry on failure and keep the full page links available. |
 | FAQ disclosure | Question, answer, expansion indicator | Native summary toggles each answer via click, touch, Enter or Space. |
 
-Session checking, retry after a connection error and redirect remain with the existing app shell. The static examples have no network loading or empty state.
+Session checking, retry after a connection error and redirect remain with the app shell.
 
-## Layout and feedback
+## Layout and movement
 
-Use Be Vietnam Pro, navy text, blue actions and orange on the summit. Use landing tokens for both themes. Keep copy and the example on a shared grid. Stack copy, illustration and example on phones, with room for the fixed bottom navigation. Keep touch targets at least 44 px, visible focus and Vietnamese diacritics clear.
+Use Be Vietnam Pro, navy ink and orange flags. The illustration starts at the summit in the active theme. A full-screen backdrop of mountain ranges, pines and a changing sky continues behind the examples, questions and final registration link. Keep the text area shaded and the route behind the content. Keep decorative graphics out of the accessibility tree. The perched bird is a separate button.
 
-On entry the mountain rises into view once behind the copy. Keep controls usable throughout. Press feedback uses the shared 150 ms token. Indicator transitions reverse from their current position. Feature changes update content immediately, with no autoplay or queued actions. Reduced motion removes travel and shows the final state immediately.
+- On entry the trail draws down from the summit flag. Clouds move at a different speed from the peak. The route continues straight into the valley without a second navigation bar.
+- Use native scrolling. One curve runs from top to bottom through seven markers. A damped spring follows the reading position. Reveal the gold stroke down to the moving light. Plant and unfurl each pennant as the light reaches it. Scrolling back rewinds the same curve.
+- Measure the sections again after a resize, a change to a preview or an expanded answer. On wide screens alternate the copy and markers. In portrait or short viewports keep flags above the text and run the stroke along the edges.
+- Follow the cable car, bridge, observatory, campsite, lookout and signpost down to campus. The global mobile navigation stays at the bottom.
+- Keep the existing theme preference and toggle. Daylight brings warm sun and flocks changing altitude. Twilight covers the sky as the sun sinks behind the mountains. At night three of twelve stylised zodiac outlines appear at a time, starting with the current month.
+- Resolve each flight path before takeoff. A jet and its fading contrail use the same path, timing and direction. Choose a different path only after the jet leaves the screen. Ignore animation events from the wing light.
+- Show real ranking rows and recent public posts when available. With an empty ranking, label the sample scores. With an empty feed, offer writing tips. The practice questions, schedule and award examples never update student records.
+- With reduced motion keep the landscape still, update markers immediately and disable smooth jumps. Preserve all navigation and example interactions.

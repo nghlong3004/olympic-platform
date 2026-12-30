@@ -9,7 +9,7 @@ import {
 	RouterProvider,
 	useLocation,
 } from '@tanstack/react-router'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Toaster } from 'sonner'
 import { Navigation } from './app/Navigation'
 import { routes } from './app/routes'
@@ -96,7 +96,12 @@ function SessionQueries({ children }: { children: React.ReactNode }) {
 
 function StartPage() {
 	const user = useSession()
-	return user ? <Navigate to="/home" replace /> : <LandingPage />
+	if (user) return <Navigate to="/home" replace />
+	return (
+		<Suspense fallback={<p role="status">Đang tải trang giới thiệu…</p>}>
+			<LandingPage />
+		</Suspense>
+	)
 }
 
 function Product() {
