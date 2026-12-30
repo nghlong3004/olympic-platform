@@ -200,7 +200,44 @@
 	--oh-landing-blue: #1259bc;
 	--oh-landing-ground: var(--oh-surface);
 	--oh-landing-sheet: #f0f6fe;
-	--oh-landing-footer: #092858;
+	--oh-landing-night: #081e41;
+	--oh-landing-edge: #1259bc30;
+	--oh-landing-twilight: linear-gradient(#4c588e, #e78080 46%, #ffb567 83%);
+	--oh-landing-horizon: linear-gradient(#e8f5ff, #fff1d9 52%, #ffac74 90%);
+	--oh-landing-night-sky: linear-gradient(#091931, #16386b 57%, #685387);
+	--oh-landing-night-valley: linear-gradient(#04112d, #11396c 53%, #478dc4);
+	--oh-landing-valley: linear-gradient(
+		#92c7f7,
+		#ffecd4 36%,
+		#ffaf75 64%,
+		#ffd691
+	);
+	--oh-landing-birds: #213e69;
+	--oh-landing-starlight: #fff5d9;
+	--oh-landing-sun: linear-gradient(#fff1a5, #ff9e46 65%, #f57737);
+	--oh-landing-bridge: #092858;
+	--oh-landing-stroke: #ff8a24;
+	--oh-landing-glass: #fff5;
+	--oh-landing-shade: radial-gradient(
+		ellipse 73% 56% at 15% 50%,
+		#f7fbff 24%,
+		#f7fbfff5 48%,
+		transparent 94%
+	);
+	--oh-landing-mobile-shade: linear-gradient(
+		transparent 12%,
+		#f7fbff 30% 86%,
+		transparent
+	);
+	--oh-landing-finish-shade: linear-gradient(
+		transparent 12%,
+		#f7fbff 30% 56%,
+		transparent 86%
+	);
+	--oh-landing-panel: #123361;
+	--oh-landing-highlight: #ffbd54;
+	--oh-landing-correct: #78e2b5;
+	--oh-landing-light: #e8f5ff;
 	--oh-landing-title: clamp(2rem, 4.8vw, 5rem);
 	--oh-landing-heading: clamp(2rem, 3.3vw, 3.25rem);
 	--oh-landing-body: clamp(1rem, 1.35vw, 1.25rem);
@@ -208,7 +245,6 @@
 	--oh-landing-header: 76px;
 	--oh-landing-inset: clamp(var(--oh-space-4), 7vw, 8rem);
 	--oh-landing-width: 1440px;
-	--oh-landing-section: clamp(var(--oh-space-12), 6vw, 6.5rem);
 	--oh-landing-radius: var(--oh-space-6);
 	--oh-landing-motion: 600ms cubic-bezier(0.2, 0.7, 0.16, 1);
 
@@ -254,7 +290,26 @@
 :root[data-theme="dark"],
 :root[data-dark] {
 	color-scheme: dark;
-	--oh-landing-sky: #0b2142;
+	--oh-landing-shade: radial-gradient(
+		ellipse 69% 52% at 16% 50%,
+		#061d42f5 16%,
+		#061d42cd 52%,
+		transparent
+	);
+	--oh-landing-mobile-shade: linear-gradient(
+		transparent 12%,
+		#061d42ea 34% 78%,
+		transparent
+	);
+	--oh-landing-finish-shade: linear-gradient(
+		transparent 10%,
+		#061d42eb 33% 55%,
+		transparent 84%
+	);
+	--oh-landing-edge: #cce9ff33;
+	--oh-landing-bridge: #061b3b;
+	--oh-landing-stroke: #ffca71;
+	--oh-landing-sky: #091931;
 	--oh-landing-ink: #f0f6fe;
 	--oh-landing-blue: var(--oh-brand);
 	--oh-landing-ground: #091931;

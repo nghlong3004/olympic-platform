@@ -15,19 +15,29 @@ test('guests can explore the platform and return from the feed', async ({
 	).toHaveAttribute('href', 'https://humg.edu.vn/')
 	const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
 	await demo.getByRole('button', { name: /A\. .*1, 6/ }).click()
-	await expect(demo.getByRole('status')).toContainText('Tổng hai nghiệm bằng 5')
+	await expect(
+		demo.locator('.trail-chapter').first().getByRole('status'),
+	).toContainText('Tổng hai nghiệm bằng 5')
 	const answer = demo.getByRole('button', { name: /B\. .*2, 3/ })
 	await answer.click()
-	await expect(demo.getByRole('status')).toContainText('Chính xác')
-	await demo.getByRole('button', { name: 'Tính năng tiếp theo' }).click()
 	await expect(
-		demo.getByRole('link', { name: 'Xem lịch thi' }),
-	).toHaveAttribute('href', '/contests')
-	await demo.getByRole('button', { name: 'Vinh danh' }).click()
-	await expect(demo.getByRole('link')).toHaveAttribute('href', '/honors')
-	await demo.getByRole('button', { name: 'Tính năng tiếp theo' }).click()
+		demo.locator('.trail-chapter').first().getByRole('status'),
+	).toContainText('Chính xác')
+	for (const [name, href] of [
+		['Xem lịch thi', '/contests'],
+		['Xem vinh danh', '/honors'],
+	]) {
+		const link = demo.getByRole('link', { name })
+		await link.scrollIntoViewIfNeeded()
+		await expect(link).toBeInViewport()
+		await expect(link).toHaveAttribute('href', href)
+	}
+	await answer.scrollIntoViewIfNeeded()
+	await expect(answer).toBeInViewport()
 	await expect(answer).toHaveAttribute('aria-pressed', 'true')
-	await expect(demo.getByRole('status')).toContainText('Chính xác')
+	await expect(
+		demo.locator('.trail-chapter').first().getByRole('status'),
+	).toContainText('Chính xác')
 	for (const width of [320, 390, 768, 1024, 1440, 1920]) {
 		await page.setViewportSize({ width, height: 844 })
 		expect(
@@ -60,11 +70,10 @@ test('explore by keyboard and expand answers independently', async ({
 	const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
 	await expect(demo).toBeInViewport()
 	await page.keyboard.press('Tab')
-	await expect(demo.getByRole('button', { name: 'Ôn luyện' })).toBeFocused()
-	const previous = demo.getByRole('button', { name: 'Tính năng trước' })
-	await previous.press('Space')
-	await expect(previous).toBeFocused()
-	await expect(demo.getByText('Thành tích minh họa')).toBeVisible()
+	const change = demo.getByRole('button', { name: 'Đổi câu' })
+	await expect(change).toBeFocused()
+	await change.press('Space')
+	await expect(demo.getByText(/Đạo hàm của f/)).toBeVisible()
 	const first = page.getByText('Chưa có tài khoản, mình làm được gì?')
 	const second = page.getByText('Đăng ký dự thi thế nào?')
 	await first.press('Enter')
@@ -92,13 +101,13 @@ test.describe('mobile exploration', () => {
 		await page.goto('/')
 		await page.getByRole('link', { name: 'Khám phá' }).tap()
 		const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
-		for (const name of ['Vinh danh', 'Ôn luyện', 'Cuộc thi']) {
-			await demo.getByRole('button', { name }).tap()
-		}
-		await expect(demo.getByText('Lịch thi minh họa')).toBeVisible()
-		await expect(
-			demo.getByRole('button', { name: 'Cuộc thi' }),
-		).toHaveAttribute('aria-pressed', 'true')
+		await demo.getByRole('button', { name: /B\. .*2, 3/ }).tap()
+		await expect(demo.getByText(/Chính xác/)).toBeVisible()
+		await demo.getByText('Lịch thi minh họa').scrollIntoViewIfNeeded()
+		await expect(page.locator('.landing-summit .night-sky')).toHaveCSS(
+			'opacity',
+			'1',
+		)
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 		expect(
 			await page
@@ -111,4 +120,137 @@ test.describe('mobile exploration', () => {
 				),
 		).toBe(0)
 	})
+})
+
+test('scrolling draws the trail through registration and rewinds on reversal', async ({
+	page,
+}) => {
+	await page.goto('/')
+	const chapters = page.locator('.trail-chapter')
+	const flags = page.locator('[data-planted="true"]')
+	const header = page.locator('.landing-header')
+	const progress = page.locator('#trail-progress rect')
+	await expect(chapters).toHaveCount(7)
+	await expect(flags).toHaveCount(0)
+	for (let index = 0; index < 7; index++) {
+		await chapters
+			.nth(index)
+			.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+		await expect(flags).toHaveCount(index + 1)
+		await expect(header).not.toBeInViewport()
+	}
+	await expect(page.locator('.trail-controls, .landing-subjects')).toHaveCount(
+		0,
+	)
+	await chapters
+		.nth(1)
+		.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+	await expect(flags).toHaveCount(2)
+	await expect(header).toBeInViewport()
+	const revealed = () =>
+		progress.evaluate((el) => (el as SVGRectElement).getBBox().height)
+	const target = await page
+		.locator('.trail-line')
+		.evaluate((el) => innerHeight * 0.56 - el.getBoundingClientRect().top)
+	await expect.poll(revealed).toBeCloseTo(target, 0)
+	await page.evaluate(() => window.scrollBy({ top: 80, behavior: 'instant' }))
+	await expect.poll(revealed).toBeCloseTo(target + 80, 0)
+	await page.evaluate(() => {
+		window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })
+		requestAnimationFrame(() =>
+			window.scrollTo({ top: 0, behavior: 'instant' }),
+		)
+	})
+	await expect(flags).toHaveCount(0)
+	await expect.poll(revealed).toBe(0)
+})
+
+test('sample answers persist across questions and the empty feed offers tips', async ({
+	page,
+}) => {
+	await page.route('**/posts', (route) => route.fulfill({ json: [] }))
+	await page.goto('/')
+	const change = page.getByRole('button', { name: 'Đổi câu' })
+	await change.click()
+	const twelve = page.getByRole('button', { name: 'C. 12' })
+	await twelve.click()
+	await expect(page.getByText(/3 × 2² = 12/)).toBeVisible()
+	await change.click()
+	await change.click()
+	await change.click()
+	await expect(twelve).toHaveAttribute('aria-pressed', 'true')
+	await page.getByRole('button', { name: 'Nội dung tiếp theo' }).click()
+	await expect(page.getByText('Hỏi về một bước cụ thể')).toBeInViewport()
+})
+
+test('mobile sky changes from flocks above the title to twinkling stars and a plane', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 })
+	await page.goto('/')
+	const hero = page.locator('.landing-summit')
+	const birds = hero.locator('.bird-flock')
+	const sun = hero.locator('.summit-sun')
+	const sky = hero.locator('.night-sky')
+	await expect(sun).toHaveCSS('opacity', '1')
+	await expect(sky).toHaveCSS('opacity', '0')
+	await expect(birds).toHaveCount(2)
+	const top = await page
+		.getByRole('heading', { level: 1 })
+		.evaluate((node) => node.getBoundingClientRect().top)
+	for (const flock of await birds.all()) {
+		expect(
+			await flock.evaluate((el) => el.getBoundingClientRect().bottom),
+		).toBeLessThan(top)
+		await expect(flock).toHaveCSS('animation-name', /cross-sky/)
+	}
+	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
+	await expect(sky).toHaveCSS('opacity', '1')
+	await expect(sun).toHaveCSS('opacity', '0')
+	await expect(birds.first()).toHaveCSS('opacity', '0')
+	await expect(sky.locator('.sky-star').first()).toHaveCSS(
+		'animation-name',
+		'twinkle',
+	)
+	await expect(sky.locator('.constellations svg')).toHaveCount(12)
+	await expect(hero.locator('.plane-sky').first()).toHaveCSS('opacity', '1')
+	await page.getByRole('button', { name: 'Dùng giao diện sáng' }).click()
+	await expect(sky).toHaveCSS('opacity', '0')
+	await expect(sun).toHaveCSS('opacity', '1')
+})
+
+test('the flag bird flies away on request and returns', async ({ page }) => {
+	await page.goto('/')
+	const perch = page.getByRole('button', {
+		name: 'Cho chim trên cột cờ bay đi',
+	})
+	await perch.click()
+	await expect(perch).toHaveAttribute('aria-disabled', 'true')
+	await expect(perch.locator('svg')).toHaveCSS('animation-name', 'takeoff')
+	await expect(perch).toBeEnabled()
+})
+
+test('the blinking wing light cannot change a flight path', async ({
+	page,
+}) => {
+	await page.emulateMedia({ colorScheme: 'dark' })
+	await page.goto('/')
+	const sky = page.locator('.landing-summit .plane-sky').first()
+	const smoke = sky.locator('.contrail').first()
+	const plane = sky.locator('.night-plane')
+	await expect(plane).toHaveCSS('animation-name', 'pilot')
+	const path = (await smoke.getAttribute('d')) ?? ''
+	await expect(plane).toHaveCSS('offset-path', /path/)
+	await sky
+		.locator('.wing-light')
+		.dispatchEvent('animationiteration', {
+			animationName: 'twinkle',
+			bubbles: true,
+		})
+	await expect(smoke).toHaveAttribute('d', path)
+	await plane.dispatchEvent('animationiteration', {
+		animationName: 'pilot',
+		bubbles: true,
+	})
+	await expect(smoke).not.toHaveAttribute('d', path)
 })

@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { FeatureExplorer } from './FeatureExplorer'
-import summit from './summit.svg'
-import './landing.css'
+import { Trail } from './JourneyMap'
+import { Summit, Valley } from './Summit'
 
 const questions = [
 	{
@@ -25,6 +25,7 @@ const questions = [
 function Introduction() {
 	return (
 		<section className="landing-hero">
+			<Summit />
 			<div className="landing-inner">
 				<h1>
 					Chinh phục kỳ thi
@@ -44,20 +45,30 @@ function Introduction() {
 					</a>
 				</div>
 			</div>
-			<img
-				className="landing-summit"
-				src={summit}
-				alt=""
-				width="2880"
-				height="600"
-			/>
+		</section>
+	)
+}
+
+function Finish() {
+	return (
+		<section id="dang-ky" className="trail-chapter landing-finish">
+			<div className="landing-inner">
+				<h2>Sẵn sàng thử sức?</h2>
+				<p>
+					Tạo tài khoản để lưu tiến độ ôn luyện và đăng ký kỳ thi đầu tiên của
+					bạn.
+				</p>
+				<Link className="landing-cta" to="/register">
+					Đăng ký ngay <ArrowRight />
+				</Link>
+			</div>
 		</section>
 	)
 }
 
 function Questions() {
 	return (
-		<section className="landing-faq">
+		<section id="hoi-dap" className="trail-chapter landing-faq">
 			<div className="landing-inner">
 				<h2>Câu hỏi thường gặp</h2>
 				<div>
@@ -79,9 +90,14 @@ function Questions() {
 export function LandingPage() {
 	return (
 		<div className="landing">
+			<Valley />
 			<Introduction />
-			<FeatureExplorer />
-			<Questions />
+			<div className="landing-journey">
+				<Trail />
+				<FeatureExplorer />
+				<Questions />
+				<Finish />
+			</div>
 			<footer className="landing-footer">
 				<div className="landing-inner">
 					<div>

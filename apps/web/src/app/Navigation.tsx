@@ -16,7 +16,7 @@ import {
 	UserRound,
 } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { create } from 'zustand'
 import { auth, type User } from '@/features/identity'
@@ -147,12 +147,33 @@ export function Navigation({ user }: { user: User | null }) {
 		document.documentElement.dataset.theme = dark ? 'dark' : 'light'
 		localStorage.setItem('olympic-theme', dark ? 'dark' : 'light')
 	}, [dark])
+	const header = useRef<HTMLElement>(null)
+	useEffect(() => {
+		const element = header.current
+		if (pathname !== '/' || !element) return
+		let anchor = window.scrollY
+		function followScroll() {
+			const y = Math.max(0, window.scrollY)
+			if (y > 0 && Math.abs(y - anchor) < 12) return
+			element?.toggleAttribute(
+				'data-retreat',
+				y > element.offsetHeight && y > anchor,
+			)
+			anchor = y
+		}
+		window.addEventListener('scroll', followScroll, { passive: true })
+		return () => {
+			window.removeEventListener('scroll', followScroll)
+			element.removeAttribute('data-retreat')
+		}
+	}, [pathname])
 	const exam = pathname.startsWith('/exam/')
 	const authPage = ['/login', '/register', '/forgot-password'].includes(
 		pathname,
 	)
 	return (
 		<header
+			ref={header}
 			className={
 				pathname === '/' ? 'site-header landing-header' : 'site-header'
 			}
