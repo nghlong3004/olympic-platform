@@ -196,16 +196,9 @@ export function Navigation({ user }: { user: User | null }) {
 						</>
 					) : (
 						!authPage && (
-							<>
-								<Link className="sign-in" to="/login">
-									Đăng nhập
-								</Link>
-								{pathname === '/' && (
-									<Link className="join" to="/register">
-										Tạo tài khoản
-									</Link>
-								)}
-							</>
+							<Link className="sign-in" to="/login">
+								Đăng nhập
+							</Link>
 						)
 					)}
 				</div>

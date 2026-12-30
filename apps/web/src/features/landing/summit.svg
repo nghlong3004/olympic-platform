@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-720 0 2880 600" fill="none">
+  <title>Đường lên đỉnh núi</title>
+  <defs>
+    <path id="fir" d="M0 0 -6 14 -3 13 -10 24 -5 23 -14 35 -8 33 -17 46 -2 43 -2 52 2 52 2 43 17 46 8 33 14 35 5 23 10 24 3 13 6 14Z"/>
+    <g id="grove">
+      <use href="#fir" transform="translate(0 17) scale(.7)"/>
+      <use href="#fir" x="16"/>
+      <use href="#fir" transform="translate(29 22) scale(.6)"/>
+      <use href="#fir" transform="translate(42 8) scale(.9)"/>
+      <use href="#fir" transform="translate(57 26) scale(.55)"/>
+    </g>
+    <path id="bird" d="M0 0Q10 -2 16 4Q20 -4 31 -6Q20 -1 17 9Q10 2 0 0Z"/>
+  </defs>
+
+  <!-- Continue the ranges on wide screens. -->
+  <path fill="#b4ddf8" d="M-720 600 -420 348 -380 371 -282 282 0 493V600ZM1440 170l168 149 42 -29 510 310h-720Z"/>
+  <path fill="#529ada" d="M-720 600 -451 455 -355 481 -257 396 0 518V600Z"/>
+  <path fill="#75b4ec" d="M1440 254l91 52 89 6 130 134 70 -13 340 167h-720Z"/>
+  <path fill="#0c4087" d="M1440 355l72 -42 218 145 135 -48 295 190h-720Z"/>
+  <path fill="#092858" d="M-720 600 -500 499 -170 454 2 528V600ZM1438 409l136 -46 124 87 34 -5 429 156h-723Z"/>
+  <g fill="#092858">
+    <use href="#grove" transform="translate(1470 314) scale(1.6)"/>
+    <use href="#grove" transform="translate(1548 293) scale(1.8)"/>
+    <use href="#grove" transform="translate(-84 455) scale(1.4)"/>
+    <use href="#grove" transform="translate(-162 407) scale(1.65)"/>
+  </g>
+
+  <!-- Sky above the eastern ridge -->
+  <circle cx="1005" cy="241" r="153" fill="#ffb452"/>
+  <g fill="#fff">
+    <path d="M815 205q18 -13 43 -11 18 -32 53 -17 15 -8 25 2 17 -2 28 14l81 12Z"/>
+    <path d="M1210 130q33 -12 47 -8 13 -29 38 -21 33 -59 86 -16 25 -6 42 21q41 -5 80 26Z"/>
+    <path d="M1274 146h124l-51 5Z M840 221h127l-83 4Z"/>
+  </g>
+  <g fill="#1b4b88" transform="translate(38 -16)">
+    <use href="#bird" transform="translate(807 110) rotate(-7)"/>
+    <use href="#bird" transform="translate(849 133) scale(.65)"/>
+    <use href="#bird" transform="translate(770 137) scale(.52)"/>
+  </g>
+
+  <!-- Distant ranges -->
+  <path fill="#b4ddf8" d="M-1 492 95 530 170 515 269 554 450 532 534 484 567 491 698 392 720 398 803 319 889 361 1247 299 1378 186 1400 201 1441 169V600H0Z"/>
+  <path fill="#82bdf2" d="m625 494 179 -175 -31 72 26 -17 -18 39 70 -38 81 43ZM1248 317l130 -131 -23 55 33 -15 -60 92 112 -98v204Z"/>
+  <path fill="#75b4ec" d="m468 557 183 -101 31 5 107 -66 28 5 99 -97 209 161 171 -130 34 6 111 -87v347H468Z"/>
+  <path fill="#fff" d="m759 365 45 -46 41 21 -34 -6 -10 16 -3 -13 -16 22 1 -10ZM1328 230l50 -44 22 15 40 -31v19l-43 28 -19 -16 -1 11 -8 -6Z"/>
+
+  <!-- Summit flag -->
+  <path stroke="#09285c" stroke-width="5" stroke-linecap="round" d="M1113 156V42"/>
+  <circle cx="1113" cy="40" r="5" fill="#09285c"/>
+  <path fill="#d94710" d="M1154 67q31 7 65 -6l-18 25 19 18q-32 12 -66 -1Z"/>
+  <path fill="#a6371b" d="m1154 103 25 -10 -25 -14Z"/>
+  <path fill="#ff671c" d="M1115 47q31 13 64 4v42q-32 10 -64 -4Z"/>
+
+  <!-- Rock faces and snow -->
+  <path fill="#418fe2" d="M506 600 789 408 917 263 949 279 1012 202 1033 207 1113 142 1184 210 1206 204 1297 307 1321 299 1440 411V600Z"/>
+  <path fill="#1554ae" d="m1113 142 71 68 22 -6 91 103 24 -8 119 112v189H988l145 -216 -57 23 43 -71 -39 -27 51 -40 -27 -56Z"/>
+  <path fill="#0d438f" d="m1206 204 91 103 24 -8 119 112v114l-126 -118 11 42 -106 -112 48 24 -48 -82 8 42 -51 -83Z"/>
+  <path fill="#2875ce" d="m748 516 176 -188 -18 61 89 -72 -6 39 87 -104 -29 77 42 -19 -100 129 19 -60 -95 109 5 -57Z"/>
+  <path fill="#aedaff" d="m1113 142 71 68 22 -6 60 70 -60 -38 13 34 -44 -41 -13 9 53 99 -73 -66 7 44 -28 -35 -39 35 27 -67 -53 39 38 -72 -90 72 8 -29 -50 36 50 -92 21 5Z"/>
+  <path fill="#fff" d="m1113 142 -27 50 -34 20 -27 48 37 -23 -37 49 7 -36 -49 52 23 -54 -36 35 42 -81 21 5ZM1113 142l71 68 22 -6 22 28 -25 -11 -18 5 -45 -40 13 28 -32 -27Z"/>
+  <path fill="#d9f1ff" d="m840 351 77 -88 32 16 11 -14 32 56 -39 -29 16 37 -42 -42 7 32 -21 -24 -44 59 10 -30Z"/>
+  <path fill="#fff" d="m840 351 77 -88 -20 40 -4 -11ZM1284 319l37 -20 49 47 -48 -29 9 16 -23 -16Z"/>
+  <path fill="#0d438f" d="m1057 501 92 -136 -13 45 48 -33 -9 22 34 -16 147 124Z"/>
+  <path fill="#82bdf2" d="m831 409 62 -73 -13 32 -24 14 8 -15ZM974 378l24 -52 7 8 28 -29 -31 47 1 -10Z"/>
+
+  <!-- Foothills -->
+  <path fill="#529ada" d="M-1 518q71 -2 158 28t162 11q62 -19 123 -14l145 -53 55 2 96 -48 82 33 165 123H0Z"/>
+  <path fill="#2469c2" d="m0 545 138 3 113 29 188 -12 104 -32 124 -10 133 -70 37 4 96 -53 81 52 106 66 122 78H0Z"/>
+  <path fill="#1554ae" d="m368 600 165 -46 149 -9 113 -46 108 -13 124 -57 128 50 119 121Z"/>
+  <path fill="#0c4087" d="m514 600 253 -58 161 -15 186 -67 89 4 113 -40 125 -70v246Z"/>
+  <g fill="#0c4087">
+    <use href="#grove" transform="translate(1331 387) scale(.72)"/>
+    <use href="#grove" transform="translate(1370 347) scale(1.05)"/>
+    <use href="#grove" transform="translate(1412 311) scale(1.4)"/>
+    <use href="#grove" transform="translate(1287 410) scale(.6)"/>
+    <use href="#grove" transform="translate(1142 430) scale(.74)"/>
+    <use href="#grove" transform="translate(1094 442) scale(.53)"/>
+  </g>
+
+  <!-- The ascent -->
+  <path d="M688 612C747 551 1015 557 1044 501S794 478 890 436 1065 419 1067 369 971 364 1003 328 1118 296 1102 250Q1084 211 1112 159" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 11"/>
+  <g fill="#ff711d" stroke="#fff" stroke-width="4">
+    <circle cx="1044" cy="501" r="10"/>
+    <circle cx="890" cy="436" r="9"/>
+    <circle cx="1067" cy="369" r="8"/>
+  </g>
+
+  <!-- Foreground -->
+  <g fill="#092858">
+    <path d="M1441 408q-87 31 -160 74t-189 71l-151 47h500ZM-1 527q103 4 172 35l172 38H0Z"/>
+    <use href="#grove" transform="translate(1252 448) scale(1.15)"/>
+    <use href="#grove" transform="translate(1187 495) scale(.8)"/>
+    <use href="#grove" transform="translate(1145 514) scale(.65)"/>
+    <use href="#grove" transform="translate(1309 377) scale(1.9)"/>
+    <use href="#fir" transform="translate(1413 274) scale(3.25)"/>
+    <use href="#fir" transform="translate(1345 344) scale(2.15)"/>
+    <use href="#grove" transform="translate(9 480) scale(1.2)"/>
+    <use href="#grove" transform="translate(74 516) scale(.76)"/>
+  </g>
+</svg>

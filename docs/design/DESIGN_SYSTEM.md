@@ -20,4 +20,4 @@ Kiểm tra sáng/tối ở 390 px và 1.440 px. Với mỗi màn có dữ liệu
 
 Khách truy cập `/` thấy trang giới thiệu. Logo dẫn về đây, còn mục Trang chủ dẫn đến bảng tin `/home`. Người có phiên đăng nhập vào `/` được chuyển thẳng tới bảng tin.
 
-Bố cục tham khảo [National Finance Olympiad](https://nationalfinanceolympiad.com/) với nền xanh nhạt, điểm nhấn cam, phần giới thiệu có minh họa và các mục đánh số. Dùng `--oh-brand` cho chữ liên kết, `--oh-button-bg` cho nền nút và `--oh-landing-*` cho phần giới thiệu. Chế độ tối dùng liên kết xanh sáng để giữ độ tương phản trên nền xám đậm. Không dùng số liệu hay logo của đơn vị khác làm dữ liệu của nền tảng.
+[Cấu trúc trang giới thiệu](LANDING_PAGE.md) mô tả thứ tự nội dung, hành động chính và trạng thái của từng thành phần. Nền xanh nhạt, chữ xanh than và điểm nhấn cam trên lá cờ lấy màu từ logo HUMG. Nhóm `--oh-landing-*` chỉ áp dụng cho trang này và phần đầu trang tương ứng. Dùng minh họa đỉnh núi đi cùng lời mời tạo tài khoản, sau đó đặt phần trải nghiệm, hỏi đáp và thông tin trường. Luôn ghi rõ lịch thi và thành tích mẫu là minh họa. Không dùng số liệu hay logo của đơn vị khác làm dữ liệu của nền tảng.
