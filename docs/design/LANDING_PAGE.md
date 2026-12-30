@@ -4,7 +4,7 @@
 
 Start with the person arriving, their decision and the observable outcome. The shell owns identity, global navigation and session state. The main landmark has one page title, the primary action, then sections in decision order. Each section answers one question. The footer gives a way back and identifies the institution.
 
-A landing page needs an audience, a concrete offer, evidence the visitor can inspect and an obvious next step. It can also answer questions that block that step, identify the institution and give returning users a shorter path. Add counts, endorsements or live dates only when there is a reliable source and they help the decision.
+A landing page needs an audience, a concrete offer, evidence the visitor can inspect and an obvious next step. It can also answer questions that block that step, identify the institution and give returning users a shorter path. Keep sample counts, quotes and dates visibly labelled as illustrations. Publish them as real activity only after verifying their source and permission to share.
 
 Here the visitor is a student arriving at `/`. They can try a question without signing in, then open a real subject library or create an account. A signed-in visitor goes straight to `/home`.
 
@@ -15,8 +15,8 @@ Here the visitor is a student arriving at `/`. They can try a question without s
 | Shared navigation | Where am I? | Four destinations, theme and sign-in. The translucent desktop header retreats on a downward scroll and returns on upward travel or keyboard focus. Keep the mobile bottom bar accessible. |
 | Introduction | Is this for me? | Registration and a shortcut to the worked example. Clouds drift above a layered mountain. |
 | Feature tour | How does it work? | Five checkpoints link the worked example, competition schedule, rankings, student posts and verified achievements. Each has a public destination. |
-| Frequent questions | When do I need an account? | Independently expandable answers on guest access, entering a contest and results. |
-| Registration and footer | What next? | Offer registration again and provide the feed, sign-in and university details. |
+| Frequent questions | When do I need an account? | Independently expandable answers on guest access, registration, contests, results, practice and privacy. |
+| Registration and footer | What next? | Outline the three steps from email verification to competition. Link to registration, official schedules, the library, teams, feed, account help and university details. |
 
 Keep the shell responsible for navigation. Each section owns its interaction and stays mounted when the visitor moves on. Preserve answers when revisiting a question. The map records reading position only. It never changes academic progress or awards.
 
@@ -33,7 +33,11 @@ Keep the shell responsible for navigation. Each section owns its interaction and
 | Public previews | Ranking rows and a carousel of recent posts | Keep illustrative material separate and visibly identified. Provide retry on failure and keep the full page links available. |
 | FAQ disclosure | Question, answer, expansion indicator | Native summary toggles each answer via click, touch, Enter or Space. |
 
-Session checking, retry after a connection error and redirect remain with the app shell.
+The shell checks the session and redirects signed-in visitors. If the check fails, keep the public introduction at `/` available. Other routes retain the connection error and retry action.
+
+## Replacing examples
+
+Edit [examples.ts](../../apps/web/src/features/landing/examples.ts) to change sample questions, contest dates and deadlines (DD/MM/YYYY), activity counts, fallback rankings and award stories. Each subject selects one question. Each schedule row expands independently. The award button cycles through the stories. Keep at least one question and one story. Official links go to the platform pages, never to a sample record. The ranking and feed continue to use public API data when available.
 
 ## Layout and movement
 

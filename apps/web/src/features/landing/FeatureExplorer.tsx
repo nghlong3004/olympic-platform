@@ -7,43 +7,14 @@ import {
 	Check,
 	ChevronLeft,
 	ChevronRight,
-	Grid2X2,
-	Languages,
 	Lightbulb,
 	Medal,
 	MessagesSquare,
-	Sigma,
 	Trophy,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useListHonorRankings, useListPosts } from '@/generated/olympic'
-
-const problems = [
-	{
-		subject: 'Đại số',
-		question: 'Phương trình x² − 5x + 6 = 0 có tập nghiệm nào?',
-		answers: ['{1, 6}', '{2, 3}', '{−2, −3}'],
-		correct: 1,
-		hint: 'Tổng hai nghiệm bằng 5.',
-		solution: '(x − 2)(x − 3) = 0.',
-	},
-	{
-		subject: 'Giải tích',
-		question: 'Đạo hàm của f(x) = x³ tại x = 2 bằng bao nhiêu?',
-		answers: ['6', '8', '12'],
-		correct: 2,
-		hint: 'Đạo hàm của x³ là 3x².',
-		solution: '3 × 2² = 12.',
-	},
-	{
-		subject: 'Tiếng Anh',
-		question: 'If I ___ you, I would join the team.',
-		answers: ['were', 'am', 'will be'],
-		correct: 0,
-		hint: 'Đây là một giả định ở hiện tại.',
-		solution: '“If I were you” dùng để đưa ra lời khuyên.',
-	},
-]
+import { activity, awards, contests, problems, sampleRanking } from './examples'
 
 function PracticeExample() {
 	const [index, setIndex] = useState(0)
@@ -64,6 +35,18 @@ function PracticeExample() {
 					Đổi câu <ChevronRight />
 				</button>
 			</div>
+			<fieldset className="subject-picker" aria-label="Chọn môn làm thử">
+				{problems.map(({ subject }, i) => (
+					<button
+						type="button"
+						key={subject}
+						aria-pressed={index === i}
+						onClick={() => setIndex(i)}
+					>
+						{subject}
+					</button>
+				))}
+			</fieldset>
 			<div key={problem.subject} className="preview-slide">
 				<p className="example-prompt">{problem.question}</p>
 				<div className="example-options">
@@ -106,26 +89,32 @@ function Schedule() {
 			<strong>
 				<CalendarDays /> Lịch thi minh họa
 			</strong>
-			<ul>
-				<li>
-					<Grid2X2 /> Đại số tuyến tính <b>08:00</b>
-				</li>
-				<li>
-					<Sigma /> Giải tích <b>10:00</b>
-				</li>
-				<li>
-					<Languages /> Tiếng Anh <b>14:00</b>
-				</li>
-			</ul>
+			<div className="contest-list">
+				{contests.map(({ name, date, time, minutes, deadline, format }) => (
+					<details key={name}>
+						<summary>
+							<span className="contest-date">
+								<b>{date.split('/')[0]}</b>Tháng {Number(date.split('/')[1])}
+							</span>
+							<span>
+								<b>{name}</b>
+								<small>
+									{time} · {minutes} phút
+								</small>
+							</span>
+							<ChevronRight />
+						</summary>
+						<p>
+							{format} · {date}
+							<br />
+							Đăng ký đến hết ngày {deadline}.
+						</p>
+					</details>
+				))}
+			</div>
 		</>
 	)
 }
-
-const sampleRanking = [
-	{ id: 'A', name: 'Sinh viên A', score: 1620 },
-	{ id: 'B', name: 'Sinh viên B', score: 1580 },
-	{ id: 'C', name: 'Sinh viên C', score: 1580 },
-]
 
 function Ranking() {
 	const query = useListHonorRankings()
@@ -239,12 +228,48 @@ function Community() {
 }
 
 function Awards() {
+	const [index, setIndex] = useState(0)
+	const item = awards[index]
 	return (
-		<div className="award-preview">
-			<Medal />
-			<strong>Thành tích minh họa</strong>
-			<p className="example-prompt">Giải Nhất · Đại số tuyến tính</p>
-			<p>Giải tập thể cấp trường</p>
+		<>
+			<div className="preview-bar">
+				<strong>
+					<Medal />
+					Thành tích minh họa
+				</strong>
+				<button
+					type="button"
+					onClick={() => setIndex((index + 1) % awards.length)}
+				>
+					Tiếp theo <ChevronRight />
+				</button>
+			</div>
+			<div aria-live="polite">
+				<figure className="award-preview preview-slide" key={item.name}>
+					<Medal aria-hidden="true" />
+					<figcaption>
+						<p className="example-prompt">{item.award}</p>
+						{item.level} · {item.name}
+					</figcaption>
+					<blockquote>“{item.quote}”</blockquote>
+				</figure>
+			</div>
+		</>
+	)
+}
+
+function Highlights() {
+	return (
+		<div className="activity">
+			<small>HUMG Olympic · Số liệu minh họa</small>
+			<dl>
+				{activity.map(({ label, value }) => (
+					<div key={label}>
+						<dt>{label}</dt>
+						<dd>{value}</dd>
+					</div>
+				))}
+			</dl>
 		</div>
 	)
 }
@@ -253,15 +278,15 @@ const chapters = [
 	{
 		name: 'Ôn theo chuyên đề',
 		detail:
-			'Thử giải một câu ngay tại đây. Chọn đáp án để nhận gợi ý hoặc xem lời giải.',
+			'Chọn môn và thử một câu ngay tại đây. Bạn sẽ nhận được gợi ý khi trả lời sai và lời giải khi trả lời đúng.',
 		preview: PracticeExample,
 		to: '/practice',
 		action: 'Bắt đầu ôn luyện',
 	},
 	{
-		name: 'Lên lịch dự thi',
+		name: 'Kỳ thi sắp diễn ra',
 		detail:
-			'Chọn môn, xem hạn đăng ký và kiểm tra thời gian làm bài trước khi bước vào phòng thi.',
+			'Mở từng kỳ thi để xem hình thức thi và hạn đăng ký. Lịch chính thức có trong mục Cuộc thi.',
 		preview: Schedule,
 		to: '/contests',
 		action: 'Xem lịch thi',
@@ -283,7 +308,7 @@ const chapters = [
 		action: 'Đến bảng tin',
 	},
 	{
-		name: 'Dấu ấn đội tuyển',
+		name: 'Dấu ấn Olympic HUMG',
 		detail:
 			'Khám phá các giải cá nhân và tập thể đã được xác thực. Từ mỗi giải, bạn có thể tìm hiểu thêm về người đạt giải.',
 		preview: Awards,
@@ -316,6 +341,7 @@ export function FeatureExplorer() {
 								<div className="feature-example">
 									<Preview />
 								</div>
+								{to === '/honors/ranking' && <Highlights />}
 								<Link to={to}>
 									{action}
 									<ArrowRight />

@@ -21,6 +21,21 @@ const questions = [
 		answer:
 			'Bạn có thể xem biên nhận ngay sau khi nộp bài. Khi ban tổ chức công bố điểm, mở lại kỳ thi và chọn “Xem kết quả”.',
 	},
+	{
+		title: 'Tạo tài khoản cần những gì?',
+		answer:
+			'Chuẩn bị một địa chỉ email bạn có thể truy cập. Nhập tên hiển thị, email và mật khẩu, rồi dùng mã gửi về hộp thư để xác thực.',
+	},
+	{
+		title: 'Làm sao để luyện lại câu sai?',
+		answer:
+			'Mở bộ đề trong mục Ôn luyện, chọn câu cần luyện và thử giải lại trước khi đối chiếu với lời giải.',
+	},
+	{
+		title: 'Thông tin nào mình nên giữ riêng tư?',
+		answer:
+			'Khách có thể đọc bảng tin. Bạn nên kiểm tra nội dung trước khi đăng và giữ kín mật khẩu, mã xác thực cùng thông tin liên hệ cá nhân.',
+	},
 ]
 
 function Introduction() {
@@ -34,7 +49,7 @@ function Introduction() {
 					Olympic sinh viên
 				</h1>
 				<p>
-					Ôn luyện theo chuyên đề, thi thử và theo dõi thành tích cùng sinh viên
+					Thử một câu, luyện theo chuyên đề và học cách giải từ các đội tuyển
 					Trường Đại học Mỏ – Địa chất.
 				</p>
 				<div className="landing-actions">
@@ -55,13 +70,19 @@ function Finish() {
 		<section id="dang-ky" className="trail-chapter landing-finish">
 			<div className="landing-inner">
 				<h2>Sẵn sàng thử sức?</h2>
-				<p>
-					Tạo tài khoản để lưu tiến độ ôn luyện và đăng ký kỳ thi đầu tiên của
-					bạn.
-				</p>
-				<Link className="landing-cta" to="/register">
-					Đăng ký ngay <ArrowRight />
-				</Link>
+				<ol className="start-steps">
+					<li>Xác thực email để tạo tài khoản.</li>
+					<li>Chọn bộ đề theo môn và luyện từng câu.</li>
+					<li>Thi thử trước khi đăng ký kỳ thi chính thức.</li>
+				</ol>
+				<div className="landing-actions">
+					<Link className="landing-cta" to="/register">
+						Đăng ký ngay <ArrowRight />
+					</Link>
+					<Link to="/contests">
+						Lịch thi chính thức <ArrowRight />
+					</Link>
+				</div>
 			</div>
 		</section>
 	)
@@ -103,17 +124,28 @@ export function LandingPage() {
 			<footer className="landing-footer">
 				<div className="landing-inner">
 					<div>
+						<h3>HUMG Olympic</h3>
 						<a href="https://humg.edu.vn/">
 							Trường Đại học Mỏ – Địa chất <ArrowUpRight />
 						</a>
 						<p>18 Phố Viên, Đông Ngạc, Hà Nội</p>
 					</div>
-					<Link to="/home">
-						Mở bảng tin <ArrowRight />
-					</Link>
-					<Link to="/login">
-						Đăng nhập <ArrowRight />
-					</Link>
+					<div>
+						<h3>Khám phá</h3>
+						<Link to="/practice">Thư viện bộ đề</Link>
+						<Link to="/teams">Đội tuyển</Link>
+						<Link to="/home">
+							Mở bảng tin <ArrowRight />
+						</Link>
+					</div>
+					<div>
+						<h3>Hỗ trợ</h3>
+						<a href="#hoi-dap">Câu hỏi thường gặp</a>
+						<Link to="/forgot-password">Quên mật khẩu</Link>
+						<Link to="/login">
+							Đăng nhập <ArrowRight />
+						</Link>
+					</div>
 				</div>
 			</footer>
 		</div>
