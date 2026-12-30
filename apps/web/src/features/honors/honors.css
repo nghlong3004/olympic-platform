@@ -51,10 +51,14 @@
 	display: none;
 }
 .honor-filters.cluster {
-	align-items: flex-end;
+	display: grid;
+	grid-template-columns: repeat(
+			auto-fit,
+			minmax(min(var(--oh-filter-min), 100%), 1fr)
+		);
+	align-items: end;
 }
 .honor-filters label {
-	flex: 1 1 var(--oh-filter-min);
 	margin-bottom: 0;
 }
 .honor-filters label,
@@ -164,4 +168,16 @@
 	border-radius: var(--oh-radius-chip);
 	padding-inline: var(--oh-space-3);
 	background: var(--oh-soft);
+}
+
+.honor-filters.cluster > .secondary {
+	width: 100%;
+}
+@media (max-width: 47.999rem) {
+	.honor-filters.cluster {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.honor-filters.cluster > .secondary {
+		grid-column: 1 / -1;
+	}
 }

@@ -1,5 +1,10 @@
 import {
+	ArrowRight,
+	Bookmark,
 	CalendarDays,
+	ChartNoAxesCombined,
+	Clock3,
+	Trophy,
 	Map as MapIcon,
 	Medal,
 	MessagesSquare,
@@ -114,10 +119,10 @@ function Home({ user }: Viewer) {
 						name="feed"
 						active={feed}
 						tabs={{
-							all: 'Mới nhất',
-							study: 'Học cùng',
-							honors: 'Vinh danh',
-							saved: 'Đã lưu',
+							all: ['Mới nhất', Clock3],
+							study: ['Học cùng', MessagesSquare],
+							honors: ['Vinh danh', Trophy],
+							saved: ['Đã lưu', Bookmark],
 						}}
 					/>
 					{study && (
@@ -159,7 +164,10 @@ function Home({ user }: Viewer) {
 						)
 					) : (
 						<section className="surface stack">
-							<h2>Tiến độ của bạn</h2>
+							<h2 className="cluster">
+								<ChartNoAxesCombined className="icon-large" />
+								Tiến độ của bạn
+							</h2>
 							<p>Đăng nhập để lưu bài và theo dõi điểm từng môn.</p>
 							<a className="secondary" href={login()}>
 								Đăng nhập
@@ -170,7 +178,8 @@ function Home({ user }: Viewer) {
 						className="surface cm-road"
 						href={'/practice?view=roadmap&subject=' + subject}
 					>
-						<MapIcon className="icon-nav" /> Lộ trình học <span>→</span>
+						<MapIcon className="icon-nav" /> Lộ trình học{' '}
+						<ArrowRight className="icon-default" />
 					</a>
 				</aside>
 				<div className="cm-upcoming">
@@ -190,7 +199,9 @@ function Home({ user }: Viewer) {
 							) : (
 								<p>Chưa có kỳ thi mới.</p>
 							)}
-							<a href="/contests">Xem lịch thi →</a>
+							<a href="/contests">
+								Xem lịch thi <ArrowRight className="icon-default" />
+							</a>
 						</section>
 					) : (
 						<Status query={side} />
@@ -210,7 +221,9 @@ function Home({ user }: Viewer) {
 							</div>
 						))}
 						{!data.leaders.length && <p>Chưa có thứ hạng.</p>}
-						<a href={`/honors/ranking?subject=${subject}`}>Bảng xếp hạng →</a>
+						<a href={`/honors/ranking?subject=${subject}`}>
+							Bảng xếp hạng <ArrowRight className="icon-default" />
+						</a>
 					</aside>
 				)}
 			</div>

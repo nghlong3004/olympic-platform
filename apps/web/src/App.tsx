@@ -9,8 +9,9 @@ import {
 	RouterProvider,
 	useLocation,
 } from '@tanstack/react-router'
-import { Suspense, useState } from 'react'
+import { useState } from 'react'
 import { Toaster } from 'sonner'
+import { PageSkeleton } from '@/components/ui/skeleton'
 import { Navigation } from './app/Navigation'
 import { routes } from './app/routes'
 import { Workspace } from './app/Workspace'
@@ -48,7 +49,7 @@ function Layout() {
 			/>
 			<main
 				className={
-					pathname === '/' && (user === null || user === 'offline')
+					pathname === '/'
 						? 'welcome'
 						: standalone
 							? 'standalone'
@@ -57,8 +58,8 @@ function Layout() {
 								: 'workspace'
 				}
 			>
-				{user === undefined ? (
-					<p role="status">Đang kiểm tra phiên đăng nhập…</p>
+				{user === undefined && pathname !== '/' ? (
+					<PageSkeleton path={pathname} />
 				) : user === 'offline' && pathname !== '/' ? (
 					<div className="panel">
 						<h1>Chưa thể kết nối</h1>
@@ -97,11 +98,7 @@ function SessionQueries({ children }: { children: React.ReactNode }) {
 function StartPage() {
 	const user = useSession()
 	if (user && user !== 'offline') return <Navigate to="/home" replace />
-	return (
-		<Suspense fallback={<p role="status">Đang tải trang giới thiệu…</p>}>
-			<LandingPage />
-		</Suspense>
-	)
+	return <LandingPage />
 }
 
 function Product() {

@@ -13,6 +13,8 @@ import {
 	Trophy,
 } from 'lucide-react'
 import { useState } from 'react'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useSession } from '@/features/identity'
 import { useListHonorRankings, useListPosts } from '@/generated/olympic'
 import { activity, awards, contests, problems, sampleRanking } from './examples'
 
@@ -117,11 +119,13 @@ function Schedule() {
 }
 
 function Ranking() {
-	const query = useListHonorRankings()
+	const session = useSession()
+	const query = useListHonorRankings({ query: { enabled: session === null } })
 	const leaders = query.data
 		?.filter((row) => row.metric === 'Rating' && row.subject === 'ALG')
 		.slice(0, 3)
-	if (query.isPending) return <p role="status">Đang tải bảng hạng…</p>
+	if (query.isPending && session !== 'offline')
+		return <Skeleton shape="preview" />
 	if (query.isError)
 		return (
 			<p>
@@ -168,10 +172,14 @@ const tips = [
 ]
 
 function Community() {
-	const query = useListPosts()
+	const session = useSession()
+	const query = useListPosts(undefined, {
+		query: { enabled: session === null },
+	})
 	const [index, setIndex] = useState(0)
 	const posts = query.data?.filter((post) => !post.hidden).slice(0, 5)
-	if (query.isPending) return <p role="status">Đang tải bài viết…</p>
+	if (query.isPending && session !== 'offline')
+		return <Skeleton shape="preview" />
 	if (query.isError)
 		return (
 			<p>

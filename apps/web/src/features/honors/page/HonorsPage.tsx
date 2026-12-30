@@ -1,11 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
 	ChartNoAxesColumn,
+	FileCheck,
+	ListRestart,
+	Plus,
 	Medal,
 	Trophy,
 	UserRound,
 	Users,
 } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import type {
 	HonorAward,
 	HonorCollection,
@@ -37,7 +41,7 @@ function Members({ people }: { people: HonorPerson[] }) {
 }
 function Awards({ items }: { items: HonorAward[] }) {
 	if (!items.length)
-		return <p className="surface">Chưa có thành tích phù hợp.</p>
+		return <EmptyState icon={Medal}>Chưa có thành tích phù hợp.</EmptyState>
 	return (
 		<div className="grid-list honor-list">
 			{items.map((a) => (
@@ -79,9 +83,11 @@ function Gallery({ items }: { items: HonorAward[] }) {
 		<>
 			<div className="cluster">
 				<a className="primary" href="/claims">
-					Khai báo thành tích
+					<Plus className="icon-default" /> Khai báo thành tích
 				</a>
-				<a href="/claims?sent=all">Hồ sơ đã gửi</a>
+				<a href="/claims?sent=all">
+					<FileCheck className="icon-default" /> Hồ sơ đã gửi
+				</a>
 			</div>
 			<div className="surface cluster honor-filters">
 				<Choice
@@ -115,7 +121,7 @@ function Gallery({ items }: { items: HonorAward[] }) {
 					onChange={set('type')}
 				/>
 				<button type="button" className="secondary" onClick={reset}>
-					Xóa lọc
+					<ListRestart className="icon-default" /> Xóa lọc
 				</button>
 			</div>
 			<Awards items={filtered} />
@@ -210,7 +216,7 @@ function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
 				))}
 			</div>
 		) : (
-			<p>Chưa có đội tuyển.</p>
+			<EmptyState icon={Users}>Chưa có đội tuyển.</EmptyState>
 		)
 	const t = items.find((t) => '/teams/' + t.id === path)
 	if (!t) return <p>Nội dung không còn tồn tại.</p>
@@ -316,7 +322,7 @@ function TeamRanking({ items }: { items: HonorAward[] }) {
 					))}
 				</div>
 			) : (
-				<p className="surface">Chưa có giải tập thể phù hợp.</p>
+				<EmptyState icon={Trophy}>Chưa có giải tập thể phù hợp.</EmptyState>
 			)}
 		</>
 	)

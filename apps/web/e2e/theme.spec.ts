@@ -20,7 +20,7 @@ test('shared typography and controls respond to viewport and theme changes', asy
 	for (const width of [1440, 768, 390]) {
 		await page.setViewportSize({ width, height: 844 })
 		const header = page.getByRole('banner')
-		await expect(header).toHaveCSS('height', width < 768 ? '48px' : '56px')
+		await expect(header).toHaveCSS('height', width < 768 ? '64px' : '76px')
 		const targets = await header
 			.locator('button, a')
 			.evaluateAll((controls) =>
@@ -73,4 +73,101 @@ test('guest pages share the palette and keep the selected theme', async ({
 	await expect(
 		page.getByRole('button', { name: 'Dùng giao diện sáng' }),
 	).toBeVisible()
+})
+
+test('public introduction renders while the session check is pending', async ({
+	page,
+}) => {
+	const gate = Promise.withResolvers<void>()
+	await page.route('**/auth/refresh', async (route) => {
+		await gate.promise
+		await route.fulfill({ status: 401 })
+	})
+	await page.goto('/')
+	try {
+		await expect(
+			page.getByRole('heading', { name: /Chinh phục kỳ thi/ }),
+		).toBeVisible()
+		await expect(page.locator('main')).not.toContainText(
+			/Đang tải|Đang kiểm tra phiên/,
+		)
+	} finally {
+		gate.resolve()
+	}
+})
+
+test('the feed uses a skeleton until its posts arrive', async ({ page }) => {
+	const gate = Promise.withResolvers<void>()
+	await page.route('**/posts?*', async (route) => {
+		await gate.promise
+		await route.fulfill({ json: [] })
+	})
+	await page.goto('/home')
+	try {
+		await expect(page.locator('.cm-feed .skeleton-post')).toBeVisible()
+		await expect(page.locator('main')).not.toContainText(
+			/Đang tải|Đang kiểm tra phiên/,
+		)
+	} finally {
+		gate.resolve()
+	}
+	await expect(page.getByText('Chưa có bài viết.')).toBeVisible()
+	await expect(page.locator('.cm-feed .skeleton')).toHaveCount(0)
+	await expect(page.locator('.cm-feed .view-tabs svg')).toHaveCount(4)
+})
+
+test('landing and student pages share header colors, edges and control positions', async ({
+	page,
+}) => {
+	const header = page.locator('.site-header')
+	const measure = () =>
+		header.evaluate((el) => {
+			const style = getComputedStyle(el)
+			const brand = el.querySelector('.brand')
+			const action = el.querySelector('.sign-in')
+			if (!brand || !action) throw new Error('Missing guest header controls')
+			return [
+				style.backgroundColor,
+				style.color,
+				style.height,
+				getComputedStyle(brand).fontSize,
+				brand.getBoundingClientRect().left,
+				action.getBoundingClientRect().right,
+				getComputedStyle(action).backgroundColor,
+			]
+		})
+	for (const [width, theme] of [
+		[390, 'dark'],
+		[1440, 'light'],
+	] as const) {
+		await page.setViewportSize({ width, height: 844 })
+		await page.goto('/')
+		await page.evaluate((t) => localStorage.setItem('olympic-theme', t), theme)
+		await page.reload()
+		await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+		await expect(page.locator('.landing')).toBeVisible()
+		await page.evaluate(() => document.fonts.ready)
+		const expected = await measure()
+		for (const path of ['/home', '/practice', '/contests', '/honors']) {
+			await page
+				.getByRole('navigation', { name: 'Điều hướng chính' })
+				.locator(`a[href="${path}"]`)
+				.click()
+			await expect(page.locator('main h1')).toBeVisible()
+			await expect(page.locator('main .skeleton')).toHaveCount(0)
+			expect(await measure()).toEqual(expected)
+			const edges = await page.locator('main').evaluate((main) => {
+				const style = getComputedStyle(main)
+				const box = main.getBoundingClientRect()
+				return [
+					box.left + parseFloat(style.paddingLeft),
+					box.right - parseFloat(style.paddingRight),
+					document.documentElement.scrollWidth,
+				]
+			})
+			expect(edges[0]).toBeCloseTo(Number(expected[4]), 1)
+			expect(edges[1]).toBeCloseTo(Number(expected[5]), 1)
+			expect(edges[2]).toBeLessThanOrEqual(width)
+		}
+	}
 })

@@ -92,7 +92,8 @@
 	--oh-duration: 150ms;
 
 	/* Page layout */
-	--oh-layout-width: 1152px;
+	--oh-layout-inset: clamp(var(--oh-space-4), 7vw, 8rem);
+	--oh-layout-width: 1440px;
 	--oh-layout-reading: 775px;
 	--oh-layout-gap: 22px;
 	--oh-card-padding: var(--oh-space-6);
@@ -209,7 +210,6 @@
 	--oh-landing-sun: linear-gradient(#fff1a5, #ff9e46 65%, #f57737);
 	--oh-landing-bridge: #092858;
 	--oh-landing-stroke: #ff8a24;
-	--oh-landing-glass: #fff5;
 	--oh-landing-shade: radial-gradient(
 		ellipse 73% 56% at 15% 50%,
 		#f7fbff 24%,
@@ -234,33 +234,27 @@
 	--oh-landing-heading: clamp(2rem, 3.3vw, 3.25rem);
 	--oh-landing-body: clamp(1rem, 1.35vw, 1.25rem);
 	--oh-landing-tracking: -0.04em;
-	--oh-landing-header: 76px;
-	--oh-landing-inset: clamp(var(--oh-space-4), 7vw, 8rem);
-	--oh-landing-width: 1440px;
 	--oh-landing-radius: var(--oh-space-6);
 	--oh-landing-motion: 600ms cubic-bezier(0.2, 0.7, 0.16, 1);
 
-	/* Header sizes include the bottom border. Controls retain their touch targets. */
-	--oh-header-height: 3.5rem;
+	/* Shared landing and workspace navigation. */
+	--oh-header-height: 76px;
 	--oh-header-mark-size: 1.75rem;
-	--oh-header-brand-size: var(--oh-font-subheading);
-	--oh-header-brand-weight: var(--oh-weight-action);
+	--oh-header-brand-size: var(--oh-font-display);
+	--oh-header-brand-weight: var(--oh-weight-heading);
 	--oh-header-link-weight: var(--oh-weight-medium);
 	--oh-header-icon-size: var(--oh-icon);
 	--oh-header-gap: var(--oh-space-1);
-	--oh-header-link-padding: var(--oh-space-2-5);
-	--oh-header-bg: linear-gradient(
-		105deg,
-		color-mix(in srgb, var(--oh-blue) 6%, var(--oh-surface)),
-		var(--oh-surface) 55%,
-		color-mix(in srgb, var(--oh-orange) 4%, var(--oh-surface))
-	);
+	--oh-header-link-padding: var(--oh-space-4);
+	--oh-header-bg: var(--oh-landing-sky);
+	--oh-header-ink: var(--oh-landing-ink);
+	--oh-header-accent: var(--oh-landing-blue);
+	--oh-header-border: #fff5;
 	--oh-nav-active-bg: color-mix(
 		in srgb,
 		var(--oh-brand) 10%,
 		var(--oh-surface)
 	);
-	--oh-header-border: var(--oh-line);
 
 	/* Component colors */
 	--oh-alert-bg: color-mix(in srgb, var(--oh-danger) 7%, transparent);
@@ -338,9 +332,8 @@
 @variant max-md {
 	:root {
 		--oh-font-field: max(1rem, var(--oh-font-size));
-		--oh-header-height: 3rem;
-		--oh-landing-header: var(--oh-space-16);
-		--oh-landing-inset: clamp(var(--oh-space-4), 5vw, var(--oh-space-8));
+		--oh-header-height: var(--oh-space-16);
+		--oh-layout-inset: clamp(var(--oh-space-4), 5vw, var(--oh-space-8));
 		--oh-landing-title: clamp(1.875rem, 9.7vw, 3.75rem);
 		--oh-header-mark-size: 1.5rem;
 		--oh-card-padding: 17px;
@@ -353,14 +346,13 @@ body:has(.workspace) {
 	--oh-bg: #f3f7fc;
 	--oh-line: #d8e3ef;
 	--oh-input-border: #b7c9dd;
-	--oh-text: #102e55;
+	--oh-text: var(--oh-landing-ink);
 	--oh-muted: #516985;
-	--oh-brand: #165ab2;
-	--oh-button-bg: #145ebc;
+	--oh-brand: var(--oh-landing-blue);
+	--oh-button-bg: var(--oh-landing-blue);
 	--oh-card-border: var(--oh-line);
 	--oh-field-border: var(--oh-input-border);
 	--oh-card-bg: var(--oh-surface);
-	--oh-header-border: var(--oh-line);
 	--oh-xp-fill: var(--oh-button-bg);
 	--oh-xp-track: var(--oh-soft);
 	--oh-radius-card: var(--oh-space-4);
@@ -385,13 +377,12 @@ body:has(.workspace) {
 	--oh-input-border: #48688a;
 	--oh-muted: #afc6de;
 	--oh-text: #ededed;
-	--oh-brand: #94cfff;
+	--oh-brand: var(--oh-landing-blue);
 	--oh-soft: #1b3959;
 	--oh-button-bg: #2269bf;
 	--oh-scene: var(--oh-landing-night-sky);
 	--oh-orb: var(--oh-landing-starlight);
 	--oh-fade: #102848;
 	--oh-scene-filter: brightness(0.69) saturate(0.85);
-	--oh-header-bg: var(--oh-surface);
 	--oh-shadow-card: none;
 }

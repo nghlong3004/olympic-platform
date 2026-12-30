@@ -16,7 +16,7 @@ import {
 	UserRound,
 } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { create } from 'zustand'
 import { auth, type User } from '@/features/identity'
@@ -143,7 +143,7 @@ function Notices() {
 export function Navigation({ user }: { user: User | null }) {
 	const { pathname } = useLocation()
 	const { dark, toggle } = useAppearance()
-	useEffect(() => {
+	useLayoutEffect(() => {
 		document.documentElement.dataset.theme = dark ? 'dark' : 'light'
 		localStorage.setItem('olympic-theme', dark ? 'dark' : 'light')
 	}, [dark])

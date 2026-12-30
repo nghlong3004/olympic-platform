@@ -149,3 +149,13 @@ dl {
 	width: var(--oh-icon-large);
 	height: var(--oh-icon-large);
 }
+
+.lucide,
+.brand-mark {
+	flex: none;
+}
+@media (min-width: 48rem) {
+	html {
+		scrollbar-gutter: stable;
+	}
+}

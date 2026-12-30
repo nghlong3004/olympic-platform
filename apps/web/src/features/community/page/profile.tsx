@@ -1,5 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Pencil } from 'lucide-react'
+import {
+	Award,
+	FolderHeart,
+	History,
+	Newspaper,
+	Pencil,
+	Sparkles,
+	Trophy,
+} from 'lucide-react'
 import { useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { refreshSession } from '@/features/identity'
@@ -44,15 +52,21 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 						<div className="cluster">
 							{p.badges.slice(0, 5).map((b) => (
 								<span key={b} className="badge">
-									✦ {b}
+									<Sparkles className="icon-small" /> {b}
 								</span>
 							))}
 						</div>
 					)}
 					{user?.id === id && (
 						<div className="cluster">
-							<a href="/collection">Bộ sưu tập</a>
-							<a href="/points">Lịch sử điểm</a>
+							<a href="/collection">
+								<FolderHeart className="icon-default" />
+								Bộ sưu tập
+							</a>
+							<a href="/points">
+								<History className="icon-default" />
+								Lịch sử điểm
+							</a>
 						</div>
 					)}
 				</section>
@@ -61,9 +75,9 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 					name="view"
 					active={tab}
 					tabs={{
-						awards: 'Thành tích',
-						posts: 'Bài viết',
-						results: 'Lịch sử thi',
+						awards: ['Thành tích', Award],
+						posts: ['Bài viết', Newspaper],
+						results: ['Lịch sử thi', Trophy],
 					}}
 				/>
 				{tab === 'posts' ? (

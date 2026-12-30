@@ -33,7 +33,7 @@ Keep the shell responsible for navigation. Each section owns its interaction and
 | Public previews | Ranking rows and a carousel of recent posts | Keep illustrative material separate and visibly identified. Provide retry on failure and keep the full page links available. |
 | FAQ disclosure | Question, answer, expansion indicator | Native summary toggles each answer via click, touch, Enter or Space. |
 
-The shell checks the session and redirects signed-in visitors. If the check fails, keep the public introduction at `/` available. Other routes retain the connection error and retry action.
+Render the introduction immediately while the shell checks the session. Show skeletons for rankings and posts until the guest session is confirmed. Redirect signed-in visitors to the feed. If the check fails, keep the public introduction at `/` available. Other routes retain the connection error and retry action.
 
 ## Replacing examples
 

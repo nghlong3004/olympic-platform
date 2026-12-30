@@ -1,5 +1,6 @@
 import { useLocation, useRouter } from '@tanstack/react-router'
 import {
+	ArrowLeft,
 	ArrowRight,
 	Bookmark,
 	BookOpen,
@@ -13,6 +14,7 @@ import {
 	Search,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { EmptyState } from '@/components/ui/empty-state'
 import type { FeedPost, PracticeSet, SetList } from '@/generated/model'
 import { Load, Select } from '../component/controls'
 import { QuestionForm } from '../component/Questions'
@@ -116,7 +118,7 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 					</a>
 				))}
 			</nav>
-			<div className="study-tools cluster" data-view={view}>
+			<div className="surface study-tools cluster" data-view={view}>
 				{!planned && (
 					<div className="study-search">
 						<Search className="icon-default" />
@@ -216,22 +218,27 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 					)}
 				</section>
 			) : !shown.length ? (
-				<div className="surface stack">
-					<p>
-						{saved
-							? 'Chưa có bộ đề đã lưu phù hợp. Chọn biểu tượng dấu trang ở bộ đề bạn muốn học.'
-							: data.sets.length
-								? 'Không có bộ đề phù hợp.'
-								: 'Thư viện chưa có bộ đề nào.'}
-					</p>
-					{!data.sets.length ? (
-						<a href="/practice?view=notes">Xem tài liệu từ cộng đồng</a>
-					) : (
-						(saved || planned || query || current || subject) && (
-							<a href="/practice">Xem tất cả bộ đề</a>
+				<EmptyState
+					icon={LibraryBig}
+					action={
+						!data.sets.length ? (
+							<a href="/practice?view=notes">
+								Xem tài liệu từ cộng đồng{' '}
+								<ArrowRight className="icon-default" />
+							</a>
+						) : (
+							<a href="/practice">
+								Xem tất cả bộ đề <ArrowRight className="icon-default" />
+							</a>
 						)
-					)}
-				</div>
+					}
+				>
+					{saved
+						? 'Chưa có bộ đề đã lưu phù hợp. Chọn biểu tượng dấu trang ở bộ đề bạn muốn học.'
+						: data.sets.length
+							? 'Không có bộ đề phù hợp.'
+							: 'Thư viện chưa có bộ đề nào.'}
+				</EmptyState>
 			) : planned ? (
 				<Roadmap sets={shown} user={user} subject={subject} saved={saved} />
 			) : (
@@ -480,12 +487,12 @@ function Notes({
 						<div className="cluster">
 							{page > 0 && (
 								<button type="button" onClick={() => move(page - 1)}>
-									← Trang trước
+									<ArrowLeft className="icon-default" /> Trang trước
 								</button>
 							)}
 							{items.length === 20 && (
 								<button type="button" onClick={() => move(page + 1)}>
-									Trang sau →
+									Trang sau <ArrowRight className="icon-default" />
 								</button>
 							)}
 						</div>
