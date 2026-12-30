@@ -1,0 +1,497 @@
+import { useLocation, useRouter } from '@tanstack/react-router'
+import {
+	ArrowRight,
+	Bookmark,
+	BookOpen,
+	CircleCheck,
+	Clock,
+	FileText,
+	LibraryBig,
+	ListRestart,
+	Map as MapIcon,
+	Plus,
+	Search,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { FeedPost, PracticeSet, SetList } from '@/generated/model'
+import { Load, Select } from '../component/controls'
+import { QuestionForm } from '../component/Questions'
+import { filterMistakes, progress, roadmap } from '../lib/roadmap'
+import {
+	login,
+	student,
+	subjects,
+	useCommand,
+	useLoad,
+	type Viewer,
+} from '../lib/shared'
+
+const views = [
+	['sets', 'Bộ đề', LibraryBig],
+	['notes', 'Tài liệu', FileText],
+	['roadmap', 'Lộ trình', MapIcon],
+	['mistakes', 'Câu sai', ListRestart],
+] as const
+
+export function Library({ data, user }: { data: SetList; user: Viewer }) {
+	const { searchStr } = useLocation()
+	const { history } = useRouter()
+	const params = new URLSearchParams(searchStr)
+	const view = views.find(([key]) => key === params.get('view'))?.[0] ?? 'sets'
+	const planned = view === 'roadmap'
+	const notes = view === 'notes'
+	const mistakes = view === 'mistakes'
+	const selected = params.get('subject') || ''
+	const subject = Object.hasOwn(subjects, selected)
+		? selected
+		: planned
+			? 'ALG'
+			: ''
+	const saved = !mistakes && student(user) && params.get('saved') === '1'
+	const [form, show] = useState(false)
+	const [term, search] = useState('')
+	const [topic, filter] = useState('')
+	const query = term.trim().toLocaleLowerCase('vi')
+	function url(changes: Record<string, string>) {
+		const next = new URLSearchParams(params)
+		next.delete('page')
+		for (const [key, value] of Object.entries(changes)) {
+			if (value) next.set(key, value)
+			else next.delete(key)
+		}
+		return '/practice?' + next
+	}
+	const matches = (s: { subject: string }) => !subject || s.subject === subject
+	const sets =
+		notes || mistakes
+			? []
+			: data.sets.filter((s) => matches(s) && (!saved || s.saved))
+	const wrong = mistakes ? data.mistakes.filter(matches) : []
+	const topics = [...new Set((mistakes ? wrong : sets).map((s) => s.topic))]
+	const current = topics.includes(topic) ? topic : ''
+	function match(t: string, text: string) {
+		return (
+			(!current || current === t) &&
+			text.toLocaleLowerCase('vi').includes(query)
+		)
+	}
+	const shown =
+		planned || (!query && !current)
+			? sets
+			: sets.filter((s) =>
+					match(s.topic, [s.name, s.goal, s.topic, s.source].join(' ')),
+				)
+	const retry = filterMistakes(wrong, '', current, query)
+	const retryParams = new URLSearchParams({
+		subject,
+		topic: current,
+		search: query,
+	})
+	return (
+		<div className="stack library">
+			<header className="page-heading">
+				<h1>Ôn luyện</h1>
+				{student(user) && (
+					<button
+						className="secondary"
+						type="button"
+						aria-expanded={form}
+						onClick={() => show(!form)}
+					>
+						<Plus className="icon-small" />
+						{form ? 'Đóng biểu mẫu' : 'Đóng góp câu hỏi'}
+					</button>
+				)}
+			</header>
+			{form && <QuestionForm done={() => show(false)} contribution />}
+			<nav className="view-tabs" aria-label="Ôn luyện">
+				{views.map(([key, label, Icon]) => (
+					<a
+						key={key}
+						href={url({ view: key, subject: selected, saved: '' })}
+						aria-current={view === key ? 'page' : undefined}
+					>
+						<Icon className="icon-default" />
+						{label}
+					</a>
+				))}
+			</nav>
+			<div className="study-tools cluster" data-view={view}>
+				{!planned && (
+					<div className="study-search">
+						<Search className="icon-default" />
+						<input
+							type="search"
+							aria-label="Tìm kiếm"
+							placeholder={
+								notes ? 'Tìm tài liệu' : mistakes ? 'Tìm câu sai' : 'Tìm bộ đề…'
+							}
+							value={term}
+							onChange={(e) => {
+								search(e.target.value)
+								if (params.has('page')) history.replace(url({}))
+							}}
+						/>
+					</div>
+				)}
+				<Select
+					label="Môn học"
+					value={subject}
+					options={subjects}
+					all={planned ? undefined : 'Mọi môn'}
+					change={(v) => {
+						filter('')
+						history.replace(url({ subject: v }))
+					}}
+				/>
+				{!planned && !notes && (
+					<Select
+						label="Chuyên đề"
+						value={current}
+						options={topics}
+						all="Mọi chuyên đề"
+						change={filter}
+					/>
+				)}
+				{student(user) && !mistakes && (
+					<button
+						type="button"
+						className="secondary"
+						aria-pressed={saved}
+						onClick={() => history.replace(url({ saved: saved ? '' : '1' }))}
+					>
+						<Bookmark
+							className="icon-small"
+							fill={saved ? 'currentColor' : 'none'}
+						/>
+						{planned ? 'Chỉ bộ đề đã lưu' : 'Đã lưu'}
+					</button>
+				)}
+			</div>
+			{notes ? (
+				<Notes
+					user={user}
+					subject={subject}
+					saved={saved}
+					term={query}
+					page={Math.max(
+						0,
+						Number.parseInt(params.get('page') || '0', 10) || 0,
+					)}
+				/>
+			) : mistakes ? (
+				<section className="surface stack">
+					<h2>Sổ câu sai</h2>
+					{!student(user) ? (
+						!user ? (
+							<a href={login('/practice?view=mistakes')}>
+								Đăng nhập để xem câu sai
+							</a>
+						) : (
+							<p>Dành cho sinh viên.</p>
+						)
+					) : retry.length ? (
+						<>
+							{retry.map((q) => (
+								<div key={q.id}>
+									<small>
+										{subjects[q.subject]} · {q.topic}
+									</small>
+									{q.text}
+								</div>
+							))}
+							<a
+								className="primary"
+								href={'/practice/run/mistakes?' + retryParams}
+							>
+								Luyện lại {retry.length} câu
+							</a>
+						</>
+					) : (
+						<p>
+							{data.mistakes.length
+								? 'Không có câu sai phù hợp.'
+								: 'Bạn đã xử lý hết câu sai.'}
+						</p>
+					)}
+				</section>
+			) : !shown.length ? (
+				<div className="surface stack">
+					<p>
+						{saved
+							? 'Chưa có bộ đề đã lưu phù hợp. Chọn biểu tượng dấu trang ở bộ đề bạn muốn học.'
+							: data.sets.length
+								? 'Không có bộ đề phù hợp.'
+								: 'Thư viện chưa có bộ đề nào.'}
+					</p>
+					{!data.sets.length ? (
+						<a href="/practice?view=notes">Xem tài liệu từ cộng đồng</a>
+					) : (
+						(saved || planned || query || current || subject) && (
+							<a href="/practice">Xem tất cả bộ đề</a>
+						)
+					)}
+				</div>
+			) : planned ? (
+				<Roadmap sets={shown} user={user} subject={subject} saved={saved} />
+			) : (
+				<div className="stack study-list">
+					{shown.map((s) => (
+						<SetRow key={s.id} set={s} user={user} />
+					))}
+				</div>
+			)}
+		</div>
+	)
+}
+
+function SetRow({ set: s, user }: { set: PracticeSet; user: Viewer }) {
+	const save = useCommand()
+	const { correct, total } = progress(s.questions)
+	return (
+		<article className="surface set-row">
+			<div className="book-cover" data-subject={s.subject} aria-hidden="true">
+				{s.subject === 'ALG' ? '[ A ]' : s.subject === 'CAL' ? '∫' : 'Aa'}
+			</div>
+			<div className="set-copy">
+				<small>
+					{subjects[s.subject]} · {s.topic}
+				</small>
+				<h2>
+					<a href={'/sets/' + s.id}>{s.name}</a>
+				</h2>
+				<p>{s.goal}</p>
+				<div className="cluster muted">
+					<BookOpen className="icon-small" />
+					{s.questions.length} câu <Clock className="icon-small" />
+					{s.minutes} phút {s.source && <span>· {s.source}</span>}
+				</div>
+			</div>
+			<div className="set-action stack">
+				{student(user) && total > 0 && (
+					<div>
+						<small>
+							Đúng {correct}/{total} câu tự chấm
+						</small>
+						<progress value={correct} max={total} aria-label="Tiến độ" />
+					</div>
+				)}
+				<div className="cluster">
+					<a href={'/sets/' + s.id} className="secondary">
+						Xem bộ đề <ArrowRight className="icon-small" />
+					</a>
+					{student(user) && (
+						<button
+							type="button"
+							className="icon-button"
+							disabled={save.isPending}
+							aria-label={(s.saved ? 'Bỏ lưu ' : 'Lưu ') + s.name}
+							aria-pressed={s.saved}
+							onClick={() =>
+								save.mutate({ url: '/sets/' + s.id, body: { saved: !s.saved } })
+							}
+						>
+							<Bookmark
+								className="icon-default"
+								fill={s.saved ? 'currentColor' : 'none'}
+							/>
+						</button>
+					)}
+				</div>
+				{save.error && <p role="alert">{save.error.message}</p>}
+			</div>
+		</article>
+	)
+}
+
+function Roadmap({
+	sets,
+	user,
+	subject,
+	saved,
+}: {
+	sets: PracticeSet[]
+	user: Viewer
+	subject: string
+	saved: boolean
+}) {
+	const { topics, total, correct, essays, next } = roadmap(sets)
+	const resume =
+		next && `/practice/run/${next.id}?resume=1${saved ? '&saved=1' : ''}`
+	return (
+		<div className="split path-layout">
+			<section className="surface stack">
+				<h2>{subjects[subject]}</h2>
+				<p>
+					{topics.length} chuyên đề · {sets.length} bộ đề
+				</p>
+				{total > 0 && (
+					<div>
+						<strong>
+							{correct}/{total} câu tự chấm đã đúng
+						</strong>
+						<progress
+							max={total}
+							value={correct}
+							aria-label="Tiến độ lộ trình"
+						/>
+					</div>
+				)}
+				{essays > 0 && (
+					<p>{essays} câu tự luận tự đối chiếu lời giải, tính riêng.</p>
+				)}
+				{student(user) && !saved && (
+					<p>Lưu bộ đề rồi chọn “Chỉ bộ đề đã lưu” để tạo lộ trình riêng.</p>
+				)}
+				{!user ? (
+					<a
+						className="primary"
+						href={login(location.pathname + location.search)}
+					>
+						Đăng nhập để theo dõi
+					</a>
+				) : (
+					student(user) &&
+					(resume ? (
+						<a className="primary" href={resume}>
+							{correct ? 'Học tiếp' : 'Bắt đầu học'}{' '}
+							<ArrowRight className="icon-small" />
+						</a>
+					) : (
+						total > 0 && <strong>Đã đúng tất cả câu tự chấm.</strong>
+					))
+				)}
+			</section>
+			<ol className="path-topics">
+				{topics.map(([topic, group], i) => (
+					<li key={topic}>
+						<span aria-hidden="true">{i + 1}</span>
+						<h2>{topic}</h2>
+						{group.map((s) => {
+							const state = progress(s.questions)
+							return (
+								<a className="path-set" key={s.id} href={'/sets/' + s.id}>
+									<div>
+										<strong>{s.name}</strong>
+										<p>{s.goal}</p>
+										<small>
+											{state.total > 0 &&
+												`Đúng ${state.correct}/${state.total} câu tự chấm · `}
+											{s.minutes} phút
+										</small>
+									</div>
+									{state.total > 0 && state.total === state.correct ? (
+										<CircleCheck className="icon-nav" />
+									) : (
+										<ArrowRight className="icon-default" />
+									)}
+								</a>
+							)
+						})}
+					</li>
+				))}
+			</ol>
+		</div>
+	)
+}
+
+function Notes({
+	subject,
+	saved,
+	term,
+	page,
+	user,
+}: {
+	subject: string
+	saved: boolean
+	term: string
+	page: number
+	user: Viewer
+}) {
+	const [search, setSearch] = useState(term)
+	useEffect(() => {
+		const timer = setTimeout(() => setSearch(term), 300)
+		return () => clearTimeout(timer)
+	}, [term])
+	const args = new URLSearchParams({
+		kind: 'Kinh nghiệm',
+		subject,
+		search,
+		feed: saved ? 'saved' : 'all',
+		page: String(page),
+	})
+	const query = useLoad<FeedPost[]>('/posts?' + args, user)
+	const { history } = useRouter()
+	function move(next: number) {
+		const params = new URLSearchParams(location.search)
+		params.set('page', String(next))
+		history.push('/practice?' + params)
+	}
+	return (
+		<section className="stack">
+			<header className="page-heading">
+				<h2>Ghi chép từ cộng đồng</h2>
+				{student(user) && (
+					<a href="/posts/new">
+						<Plus className="icon-small" />
+						Chia sẻ kinh nghiệm
+					</a>
+				)}
+			</header>
+			<Load query={query}>
+				{(items) => (
+					<>
+						{!items.length && (
+							<p className="surface">Chưa có tài liệu phù hợp.</p>
+						)}
+						{items.map((p) => (
+							<article className="surface stack study-note" key={p.id}>
+								<small>
+									{subjects[p.subject]} ·{' '}
+									<a href={'/users/' + p.author.id}>{p.author.name}</a>
+								</small>
+								<h3>
+									<a href={'/posts/' + p.id}>{p.title}</a>
+								</h3>
+								<p>{p.body}</p>
+								<div className="cluster">
+									<a href={'/posts/' + p.id}>
+										Đọc bài <ArrowRight className="icon-small" />
+									</a>
+									{p.set.id && (
+										<a
+											className="secondary"
+											href={`/sets/${p.set.id}?from=${p.id}`}
+										>
+											<BookOpen className="icon-small" />
+											{p.set.name}
+										</a>
+									)}
+									{p.saved && (
+										<Bookmark
+											className="icon-small"
+											aria-label="Đã lưu"
+											fill="currentColor"
+										/>
+									)}
+								</div>
+							</article>
+						))}
+						<div className="cluster">
+							{page > 0 && (
+								<button type="button" onClick={() => move(page - 1)}>
+									← Trang trước
+								</button>
+							)}
+							{items.length === 20 && (
+								<button type="button" onClick={() => move(page + 1)}>
+									Trang sau →
+								</button>
+							)}
+						</div>
+					</>
+				)}
+			</Load>
+		</section>
+	)
+}

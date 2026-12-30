@@ -8,13 +8,16 @@
 }
 .honor-row {
 	display: grid;
-	grid-template-columns: var(--oh-space-10) minmax(0, 1fr) auto auto;
+	grid-template-columns: var(--oh-space-10) minmax(0, 1fr) minmax(
+			var(--oh-space-10),
+			10%
+		) minmax(var(--oh-space-12), 10%);
 	align-items: center;
 	gap: var(--oh-space-2-5);
 }
 .honor-pin {
 	position: sticky;
-	top: calc(var(--oh-header-height) + var(--oh-space-2));
+	top: var(--oh-space-2);
 	z-index: var(--oh-layer-pin);
 }
 .honor-frame {
@@ -52,6 +55,7 @@
 }
 .honor-filters label {
 	flex: 1 1 var(--oh-filter-min);
+	margin-bottom: 0;
 }
 .honor-filters label,
 .honor-form label:not(:has(input[type="checkbox"])) {
@@ -77,9 +81,87 @@
 .honor-form details:target {
 	border-color: var(--oh-brand);
 }
+.honor-form form.surface {
+	justify-items: stretch;
+}
+
+.honor-switch .secondary[aria-current] {
+	color: var(--oh-brand);
+	background: var(--oh-soft);
+	border-color: var(--oh-brand);
+}
+.honor-row {
+	padding-block: var(--oh-space-3);
+}
+.honor-row + .honor-row {
+	border-top: var(--oh-border-width) solid var(--oh-line);
+}
+.honor-row > :nth-child(n + 3) {
+	justify-self: end;
+}
+.honor-row.honor-squads {
+	grid-template-columns: var(--oh-space-10) minmax(0, 1fr) auto;
+}
+.honor-row a {
+	min-height: 0;
+}
+.honor-row b {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	border-radius: var(--oh-radius-circle);
+	background: var(--oh-bg);
+}
+.honor-row [data-rank="1"],
+.honor-card > .cluster {
+	color: var(--oh-honor);
+	background: color-mix(in srgb, var(--oh-honor) 12%, var(--oh-surface));
+}
+.honor-table {
+	padding-block: var(--oh-space-2);
+}
+.honor-card,
+.honor-team {
+	justify-content: start;
+	justify-items: start;
+	background: linear-gradient(120deg, var(--oh-card-bg) 55%, var(--oh-soft));
+	color: var(--oh-text);
+}
+.honor-card {
+	background: linear-gradient(
+		120deg,
+		var(--oh-card-bg) 55%,
+		color-mix(in srgb, var(--oh-honor) 9%, var(--oh-surface))
+	);
+}
+.honor-card > .cluster {
+	padding: var(--oh-space-2) var(--oh-space-3);
+	border-radius: var(--oh-radius-chip);
+}
 .honor-card:hover {
 	border-color: var(--oh-brand);
 }
-.honor-form form.surface {
-	justify-items: stretch;
+.honor-card h3,
+.honor-team h2 {
+	font-size: var(--oh-font-display);
+}
+.honor-team svg {
+	color: var(--oh-brand);
+}
+
+.honor-pin {
+	background: var(--oh-soft);
+	justify-content: space-between;
+}
+
+.honor-list {
+	grid-template-columns: repeat(
+			auto-fill,
+			minmax(min(var(--oh-column-min), 100%), 1fr)
+		);
+}
+.honor-members > a {
+	border-radius: var(--oh-radius-chip);
+	padding-inline: var(--oh-space-3);
+	background: var(--oh-soft);
 }

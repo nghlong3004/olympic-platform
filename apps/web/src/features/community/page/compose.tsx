@@ -7,15 +7,18 @@ import { api } from '@/lib/api'
 import { Status, Subjects } from '../component/common'
 import { length, param, subjects, useRead } from '../hook/shared'
 
-function initial(key: string): PostDraft {
+function initial(key: string, study: boolean): PostDraft {
 	const awardId = param('award')
 	const draft = {
 		title: '',
 		body: '',
-		kind: 'Kinh nghiệm',
-		subject: 'ALG',
+		kind: study ? 'Thảo luận' : 'Kinh nghiệm',
+		subject:
+			study && Object.hasOwn(subjects, param('subject'))
+				? param('subject')
+				: 'ALG',
 		awardId: '',
-		setId: '',
+		setId: study ? param('set') : '',
 	}
 	try {
 		const saved = JSON.parse(sessionStorage.getItem(key) || '{}')
@@ -24,14 +27,17 @@ function initial(key: string): PostDraft {
 	} catch {
 		/* Storage can be unavailable. */
 	}
-	if (awardId) {
+	if (awardId && !study) {
 		draft.kind = 'Vinh danh'
 		draft.awardId = awardId
 	}
 	return draft
 }
 export function Compose({ user }: { user: User }) {
-	const key = `community.draft.${user.id}`
+	const study = param('kind') === 'discussion'
+	const key =
+		`community.draft.${user.id}` +
+		(study ? '.study.' + param('subject') + '.' + param('set') : '')
 	const query = useRead<PostOptions>('/post-options', user)
 	const [preview, setPreview] = useState<PostDraft>()
 	const {
@@ -40,7 +46,9 @@ export function Compose({ user }: { user: User }) {
 		subscribe,
 		control,
 		formState: { errors },
-	} = useForm<PostDraft>({ defaultValues: () => Promise.resolve(initial(key)) })
+	} = useForm<PostDraft>({
+		defaultValues: () => Promise.resolve(initial(key, study)),
+	})
 	const kind = useWatch({ control, name: 'kind' })
 	useEffect(
 		() =>
@@ -71,7 +79,9 @@ export function Compose({ user }: { user: User }) {
 	const { awards, sets } = query.data
 	return (
 		<section className="cm-reading surface stack">
-			<h1>{preview ? 'Xem trước' : 'Chia sẻ kinh nghiệm'}</h1>
+			<h1>
+				{preview ? 'Xem trước' : study ? 'Mở thảo luận' : 'Chia sẻ kinh nghiệm'}
+			</h1>
 			{preview ? (
 				<>
 					<p>
@@ -117,6 +127,12 @@ export function Compose({ user }: { user: User }) {
 						}),
 					)}
 				>
+					{study && (
+						<p>
+							Đây là bài viết công khai. Hãy nêu phần bạn muốn cùng giải hoặc
+							cách làm cần trao đổi.
+						</p>
+					)}
 					<label>
 						Loại bài *
 						<select {...register('kind')}>
@@ -158,7 +174,12 @@ export function Compose({ user }: { user: User }) {
 					</label>
 					<label>
 						Bộ đề đính kèm
-						<select {...register('setId')}>
+						<select
+							{...register('setId', {
+								validate: (v) =>
+									!v || sets.some((s) => s.id === v) || 'Hãy chọn lại bộ đề.',
+							})}
+						>
 							<option value="">Không đính kèm</option>
 							{sets.map((s) => (
 								<option key={s.id} value={s.id}>
@@ -167,6 +188,7 @@ export function Compose({ user }: { user: User }) {
 							))}
 						</select>
 					</label>
+					{errors.setId && <p role="alert">{errors.setId.message}</p>}
 					{kind === 'Vinh danh' && (
 						<>
 							<label>

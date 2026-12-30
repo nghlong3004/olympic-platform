@@ -1663,6 +1663,15 @@ type ListPostsParams struct {
 	Feed   *string `form:"feed,omitempty" json:"feed,omitempty"`
 	Author *string `form:"author,omitempty" json:"author,omitempty"`
 	Team   *string `form:"team,omitempty" json:"team,omitempty"`
+
+	// Kind Exact post kind, applied before pagination.
+	Kind *string `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Subject Exact subject code.
+	Subject *string `form:"subject,omitempty" json:"subject,omitempty"`
+
+	// Search Case-insensitive substring of the title or body.
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
 	Page   *string `form:"page,omitempty" json:"page,omitempty"`
 }
 
@@ -4361,6 +4370,30 @@ func (siw *ServerInterfaceWrapper) ListPosts(c *gin.Context) {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "team", c.Request.URL.Query(), &params.Team, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter team: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "kind" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "kind", c.Request.URL.Query(), &params.Kind, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter kind: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "subject" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "subject", c.Request.URL.Query(), &params.Subject, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter subject: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", c.Request.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter search: %w", err), http.StatusBadRequest)
 		return
 	}
 

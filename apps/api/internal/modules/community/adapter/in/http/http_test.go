@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -113,6 +114,17 @@ func TestCommunity(t *testing.T) {
 	}
 	call("", "GET", "/community-sidebar", "", 200)
 	call("", "GET", "/posts", "", 200)
+	notes := "/posts?kind=" + url.QueryEscape("Kinh nghiệm") + "&subject=CAL"
+	var list []contract.FeedPost
+	if err := json.Unmarshal([]byte(call("", "GET", notes+"&search="+url.QueryEscape("GHI"), "", 200)), &list); err != nil || len(list) != 1 || list[0].Id != "P2" {
+		t.Fatal("study notes must match kind, subject and search")
+	}
+	for _, path := range []string{notes + "&search=%25", notes + "&page=1", "/posts?kind=" + url.QueryEscape("Thảo luận") + "&subject=CAL"} {
+		if call("", "GET", path, "", 200) != "[]" {
+			t.Fatal("unexpected posts for " + path)
+		}
+	}
+	call("", "GET", notes+"&feed=saved", "", 403)
 	call("5", "GET", "/post-options", "", 200)
 	call("", "GET", "/reports", "", 403)
 	call("3", "GET", "/reports", "", 200)

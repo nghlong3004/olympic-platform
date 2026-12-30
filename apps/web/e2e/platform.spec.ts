@@ -6,8 +6,7 @@ test.skip(
 	'Requires a disposable, seeded development database',
 )
 test.setTimeout(120000)
-async function login(page: Page, account: string, returnTo: string) {
-	await page.goto(`/login?returnTo=${encodeURIComponent(returnTo)}`)
+async function enterCredentials(page: Page, account: string) {
 	await page
 		.getByLabel('Email', { exact: true })
 		.fill(`${account}@example.test`)
@@ -15,6 +14,10 @@ async function login(page: Page, account: string, returnTo: string) {
 		.getByLabel('Mật khẩu', { exact: true })
 		.fill(process.env.SEED_PASSWORD ?? '')
 	await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
+}
+async function login(page: Page, account: string, returnTo: string) {
+	await page.goto(`/login?returnTo=${encodeURIComponent(returnTo)}`)
+	await enterCredentials(page, account)
 	await expect(page).toHaveURL(new RegExp(`${returnTo}$`))
 }
 function button(page: Page, name: string) {
@@ -148,4 +151,85 @@ test('admin search filters the user directory', async ({ page }) => {
 	await button(page, 'Tìm kiếm').click()
 	await expect(page.getByLabel('Vai trò của dragon@example.test')).toBeVisible()
 	await expect(page.getByLabel('Vai trò của mai@example.test')).toHaveCount(0)
+})
+
+test('save a set, follow its roadmap and discuss the attached set', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 })
+	await login(page, 'binh', '/practice')
+	const title = 'Ma trận và định thức'
+	await button(page, 'Lưu ' + title).click()
+	await expect(button(page, 'Bỏ lưu ' + title)).toBeVisible()
+	await page.getByRole('link', { name: 'Lộ trình', exact: true }).click()
+	await button(page, 'Chỉ bộ đề đã lưu').click()
+	await expect(button(page, 'Chỉ bộ đề đã lưu')).toHaveAttribute(
+		'aria-pressed',
+		'true',
+	)
+	await page.getByRole('link', { name: 'Bắt đầu học' }).click()
+	await page.getByRole('radio', { name: /C\. 16/ }).check()
+	await button(page, 'Kiểm tra').click()
+	await expect(page.getByText(/Chính xác!/)).toBeVisible()
+	await page.getByRole('link', { name: /← Lộ trình/ }).click()
+	await expect(
+		page.getByRole('progressbar', { name: 'Tiến độ lộ trình' }),
+	).toHaveAttribute('value', '1')
+	await page.getByRole('link', { name: 'Học tiếp' }).click()
+	await expect(page.getByText(/Tính định thức của ma trận/)).toBeVisible()
+	await page.goto('/sets/S1')
+	await button(page, 'Bỏ lưu').click()
+	await expect(button(page, 'Lưu bộ đề')).toBeVisible()
+	await page.getByRole('link', { name: 'Rủ bạn học cùng' }).click()
+	await expect(page.getByLabel(/Loại bài/)).toHaveValue('Thảo luận')
+	await expect(page.getByLabel(/Bộ đề đính kèm/)).toHaveValue('S1')
+	const discussion = 'Cùng giải ' + randomUUID()
+	await page.getByLabel(/Tiêu đề/).fill(discussion)
+	await page.getByLabel(/Nội dung/).fill('Cùng trao đổi cách tính định thức.')
+	await button(page, 'Xem trước').click()
+	await button(page, 'Đăng bài').click()
+	await expect(page.getByRole('heading', { name: discussion })).toBeVisible()
+	await page.getByRole('link', { name: /← Học cùng/ }).click()
+	await page.getByLabel('Môn thảo luận').selectOption('ALG')
+	await expect(page.getByRole('link', { name: discussion })).toBeVisible()
+	await expect(page.getByText(/Bạn nhớ giới từ/)).toHaveCount(0)
+})
+
+test('open a study note and a team member from public standings', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 740 })
+	await page.goto('/practice?view=notes')
+	await expect(
+		page.getByRole('link', { name: /Mình ghi lại lỗi sai/ }),
+	).toBeVisible()
+	await page.getByRole('searchbox').fill('không tồn tại')
+	await expect(page.getByText('Chưa có tài liệu phù hợp.')).toBeVisible()
+	await page.getByRole('searchbox').fill('đổi biến')
+	await page.getByRole('link', { name: 'Đọc bài' }).click()
+	await expect(page).toHaveURL(/posts\/P2$/)
+	await page.goto('/honors/ranking')
+	await page
+		.getByRole('link', { name: 'Đội tuyển', exact: true })
+		.last()
+		.click()
+	await page.getByRole('link', { name: 'Đội Olympic PTIT' }).click()
+	await expect(
+		page.getByRole('link', { name: 'Ma trận và định thức' }),
+	).toBeVisible()
+	await page.getByRole('link', { name: 'Vy', exact: true }).click()
+	await expect(page).toHaveURL(/users\//)
+	await expect(page.getByRole('heading', { name: /Vy/ })).toBeVisible()
+	await expect(button(page, 'Sửa hồ sơ')).toHaveCount(0)
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth),
+	).toBeLessThanOrEqual(320)
+})
+
+test('keep the discussion subject through guest sign-in', async ({ page }) => {
+	await page.goto('/home?feed=study&course=ENG')
+	await page.getByRole('link', { name: 'Mở thảo luận' }).click()
+	await enterCredentials(page, 'vy')
+	await expect(page.getByLabel(/Loại bài/)).toHaveValue('Thảo luận')
+	await expect(page.getByLabel('Môn *')).toHaveValue('ENG')
 })

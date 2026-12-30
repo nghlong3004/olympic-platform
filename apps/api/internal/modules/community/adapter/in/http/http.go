@@ -106,7 +106,10 @@ func Mount(r *gin.RouterGroup, db *pgxpool.Pool) {
 		if c.Query("feed") == "saved" && actor(c).ID == "" {
 			return nil, domain.Forbidden
 		}
-		return repo.Feed(c.Request.Context(), actor(c), c.Query("feed"), c.Query("author"), c.Query("team"), page)
+		return repo.Feed(c.Request.Context(), actor(c), postgres.FeedFilter{
+			Feed: c.Query("feed"), Author: c.Query("author"), Team: c.Query("team"), Page: page,
+			Kind: c.Query("kind"), Subject: c.Query("subject"), Search: c.Query("search"),
+		})
 	}))
 	r.GET("/posts/:id", read(func(c *gin.Context) (json.RawMessage, error) {
 		return repo.Post(c.Request.Context(), actor(c), c.Param("id"))

@@ -49,12 +49,19 @@ func (r Repository) Post(ctx context.Context, who domain.Actor, id string) (json
 	return r.read(ctx, people+posts+"AND p.id=$2", who.ID, id, who.Admin())
 }
 
-func (r Repository) Feed(ctx context.Context, who domain.Actor, feed, author, team string, page int) (json.RawMessage, error) {
+type FeedFilter struct {
+	Feed, Author, Team, Kind, Subject, Search string
+	Page                                      int
+}
+
+func (r Repository) Feed(ctx context.Context, who domain.Actor, f FeedFilter) (json.RawMessage, error) {
 	return r.read(ctx, people+`SELECT coalesce(jsonb_agg(entry),'[]') FROM (`+posts+`
  AND ($4='' OR p.author_id::text=$4) AND ($5='' OR p.team_id=$5)
  AND ($6<>'honors' OR p.kind='Vinh danh')
  AND ($6<>'saved' OR EXISTS(SELECT FROM community_reactions WHERE post_id=p.id AND kind='save' AND user_id=nullif($1,'')::uuid))
- ORDER BY p.created_at DESC,p.id LIMIT 20 OFFSET $7) entries`, who.ID, "", false, author, team, feed, page*20)
+ AND ($7='' OR p.kind=$7) AND ($8='' OR p.subject=$8)
+ AND ($9='' OR strpos(lower(p.title),lower($9))>0 OR strpos(lower(p.body),lower($9))>0)
+ ORDER BY p.created_at DESC,p.id LIMIT 20 OFFSET $10) entries`, who.ID, "", false, f.Author, f.Team, f.Feed, f.Kind, f.Subject, f.Search, f.Page*20)
 }
 
 func (r Repository) Options(ctx context.Context, user string) (json.RawMessage, error) {
