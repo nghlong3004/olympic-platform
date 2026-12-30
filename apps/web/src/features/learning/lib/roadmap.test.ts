@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { LearningQuestion, PracticeSet } from '@/generated/model'
-import { filterMistakes, roadmap } from './roadmap'
+import { filterMistakes, roadmap, quickQuestions } from './roadmap'
 
 const done: LearningQuestion = {
 	id: '1',
@@ -45,4 +45,26 @@ it('keeps the selected mistakes when starting practice', () => {
 	]
 	expect(filterMistakes(items, 'ALG', 'A', 'ma trận')).toEqual([next])
 	expect(filterMistakes(items, '', '', '')).toEqual(items)
+})
+it('prioritizes missed questions and skips duplicate, essay and reserved questions', () => {
+	const fresh = { ...next, id: '4', state: '' }
+	const extra = {
+		...first,
+		questions: [done, next, fresh, { ...fresh, id: '5', reserved: true }],
+	}
+	expect(quickQuestions([first, extra], 5)).toEqual([next, fresh, done])
+	expect(
+		quickQuestions(
+			[
+				{
+					...first,
+					questions: Array.from({ length: 12 }, (_, i) => ({
+						...fresh,
+						id: String(i),
+					})),
+				},
+			],
+			10,
+		),
+	).toHaveLength(10)
 })

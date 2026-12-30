@@ -51,6 +51,7 @@
 
 .cm-leaders > a,
 .cm-upcoming :where(section) > a {
+	justify-self: start;
 	justify-content: start;
 }
 
@@ -217,13 +218,6 @@
 .cm-leaders .cm-person {
 	flex: 1;
 }
-.cm-profile h1 .cm-person {
-	font-size: var(--oh-font-display);
-}
-.cm-profile h1 .cm-avatar {
-	width: var(--oh-space-16);
-	height: var(--oh-space-16);
-}
 .cm-profile .cm-person small {
 	letter-spacing: normal;
 }
@@ -278,5 +272,120 @@
 
 	.cm-cover::after {
 		background-size: auto 115%;
+	}
+}
+.identity-line > div {
+	flex: 1 1 8rem;
+}
+.identity-line .cm-avatar {
+	width: var(--oh-space-16);
+	height: var(--oh-space-16);
+	font-size: var(--oh-font-display);
+}
+.identity-line button:has(.cm-avatar) {
+	position: relative;
+	border-radius: 50%;
+}
+.identity-line button .lucide-camera {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	color: var(--oh-button-text);
+	background: var(--oh-button-bg);
+	padding: var(--oh-space-1);
+	box-sizing: content-box;
+	border-radius: 50%;
+}
+.profile-edit {
+	max-height: 90dvh;
+	overscroll-behavior: contain;
+}
+.profile-edit legend {
+	font-weight: var(--oh-weight-heading);
+	margin-bottom: var(--oh-space-2);
+}
+.profile-edit .avatar-picker,
+.profile-edit .crop-tools {
+	gap: var(--oh-space-2);
+}
+.avatar-option {
+	width: var(--oh-control-height);
+	border: var(--oh-border-strong) solid var(--oh-line);
+	border-radius: 50%;
+}
+.avatar-option[aria-pressed="true"],
+.cover-options button[aria-pressed="true"] {
+	outline: var(--oh-border-strong) solid var(--oh-brand);
+}
+.avatar-picker .upload-label {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--oh-space-2);
+	cursor: pointer;
+}
+.upload-label input[type="file"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+.upload-label:focus-within {
+	outline: var(--oh-focus-width) solid var(--oh-focus);
+}
+.crop-tools canvas {
+	justify-self: center;
+	border-radius: 50%;
+}
+.crop-tools input[type="range"] {
+	padding: 0;
+	accent-color: var(--oh-brand);
+}
+.edit-actions {
+	position: sticky;
+	bottom: calc(-1 * var(--oh-space-6));
+	background: var(--oh-surface);
+	padding-block: var(--oh-space-3);
+}
+.cover-options {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--oh-space-2);
+}
+.profile-edit .cover-options button {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	font-size: var(--oh-font-small);
+	border-radius: var(--oh-radius-control);
+	padding: var(--oh-space-1);
+}
+.cover-options span {
+	height: var(--oh-space-12);
+	width: 100%;
+	border-radius: var(--oh-radius-control);
+}
+.landscape[data-cover="sunrise"] {
+	background: var(--oh-landing-horizon);
+	--oh-orb: var(--oh-landing-sun);
+	--oh-scene-filter: none;
+}
+.landscape[data-cover="dusk"] {
+	background: var(--oh-landing-twilight);
+}
+.landscape[data-cover="night"] {
+	background: url("../landing/stars.svg"), var(--oh-landing-night-sky);
+	--oh-orb: var(--oh-landing-starlight);
+}
+.cover-options span::before {
+	width: var(--oh-space-4);
+}
+@variant max-md {
+	.profile-edit {
+		margin: auto auto 0;
+		max-width: 100%;
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
 	}
 }

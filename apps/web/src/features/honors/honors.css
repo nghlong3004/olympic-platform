@@ -181,3 +181,18 @@
 		grid-column: 1 / -1;
 	}
 }
+
+.honor-row[data-self="true"] {
+	background: var(--oh-soft);
+	border-radius: var(--oh-radius-control);
+}
+.honor-row [data-rank="2"] {
+	background: var(--oh-line);
+}
+.honor-row [data-rank="3"] {
+	background: color-mix(
+		in srgb,
+		var(--oh-landing-stroke) 20%,
+		var(--oh-surface)
+	);
+}

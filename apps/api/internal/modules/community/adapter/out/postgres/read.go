@@ -74,7 +74,7 @@ func (r Repository) Options(ctx context.Context, user string) (json.RawMessage, 
 
 func (r Repository) Profile(ctx context.Context, viewer, id string) (json.RawMessage, error) {
 	return r.read(ctx, people+`SELECT jsonb_build_object(
- 'person',p.person,'faculty',u.faculty,'bio',u.bio,'subject',u.subject,'badges',coalesce(h.badges,'{}'),
+ 'person',p.person,'cover',u.cover,'faculty',u.faculty,'bio',u.bio,'subject',u.subject,'badges',coalesce(h.badges,'{}'),
  'honor',coalesce(h.honor,0),'xp',coalesce(h.xp,0),
  'ratings',(select jsonb_agg(jsonb_build_object('subject',s,'value',coalesce((h.ratings->>s)::int,1200))) from unnest(array['ALG','CAL','ENG']) s),
  'awards',coalesce((select jsonb_agg(`+awards+` order by a.year desc) from honors_awards a
@@ -84,6 +84,13 @@ func (r Repository) Profile(ctx context.Context, viewer, id string) (json.RawMes
  from exam_attempts e join contests c on e.contest_id=c.id where c.published and not c.draft and e.submitted_at is not null and e.user_id=u.id),'[]'),
  'legalName',case when u.id::text=$1 then u.legal_name else '' end,
  'renameAfter',case when u.id::text=$1 and u.renamed_at + interval '30 days'>now() then to_jsonb(u.renamed_at+interval '30 days') else '""'::jsonb end)
+ || case when u.id::text=$1 then (
+ WITH days AS (select (checked_at at time zone 'Asia/Ho_Chi_Minh')::date d,count(distinct question_id) total from practice_checks where user_id=u.id group by 1),
+ runs AS (select d,total,d+row_number() over(order by d desc)::int as grp from days),
+ clock AS (select (now() at time zone 'Asia/Ho_Chi_Minh')::date today)
+ select jsonb_build_object('dailyGoal',u.daily_goal,'practicedToday',coalesce((select total from days where d=today),0),
+ 'streak',(select count(*) from runs where grp=(select max(d)+1 from days) and grp>=today)) from clock
+ ) else '{}'::jsonb end
  FROM identity_users u JOIN people p ON u.id=p.id LEFT JOIN honors_profiles h ON h.user_id=u.id WHERE u.id::text=$2`, viewer, id)
 }
 
@@ -108,4 +115,10 @@ func (r Repository) Reports(ctx context.Context) (json.RawMessage, error) {
  order by r.resolved_at nulls first,r.created_at desc),'[]')
  FROM community_reports r JOIN community_posts p on r.post_id=p.id JOIN identity_users u on r.sender_id=u.id
  LEFT JOIN identity_users a on r.actor_id=a.id`)
+}
+
+func (r Repository) Avatar(ctx context.Context, id string) ([]byte, error) {
+	var data []byte
+	err := r.DB.QueryRow(ctx, "select avatar_jpeg from identity_users where avatar=$1 and avatar_jpeg is not null", "photo:"+id).Scan(&data)
+	return data, err
 }

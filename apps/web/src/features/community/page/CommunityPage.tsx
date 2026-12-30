@@ -9,6 +9,7 @@ import {
 	Medal,
 	MessagesSquare,
 	PenLine,
+	Search,
 } from 'lucide-react'
 import { DailyChallenge } from '@/features/learning'
 import type { CommunitySidebar, PublicProfile } from '@/generated/model'
@@ -93,8 +94,30 @@ function Home({ user }: Viewer) {
 	return (
 		<div className="cm-home">
 			<div className="stack cm-main">
-				<div className="cm-daily">
+				<div className="cm-daily stack">
 					<DailyChallenge user={user} />
+					{user && student(user) && me.data?.dailyGoal && (
+						<div className="surface stack">
+							<div className="cm-between">
+								<strong>
+									Hôm nay · {me.data.practicedToday ?? 0}/{me.data.dailyGoal}{' '}
+									câu
+								</strong>
+								<span>{me.data.streak ?? 0} ngày liên tiếp</span>
+							</div>
+							<progress
+								aria-label="Mục tiêu mỗi ngày"
+								value={Math.min(me.data.practicedToday ?? 0, me.data.dailyGoal)}
+								max={me.data.dailyGoal}
+							/>
+							<div className="cm-between">
+								<a href="/practice/run/quick">
+									Luyện nhanh <ArrowRight className="icon-small" />
+								</a>
+								<a href={`/users/${user.id}?edit=1`}>Đổi mục tiêu</a>
+							</div>
+						</div>
+					)}
 				</div>
 				<div className="cm-feed stack">
 					<div className="cm-between">
@@ -125,21 +148,52 @@ function Home({ user }: Viewer) {
 							saved: ['Đã lưu', Bookmark],
 						}}
 					/>
+					<details open={!!param('search') || !!selected || study}>
+						<summary className="cluster">
+							<Search className="icon-small" />
+							Tìm và lọc bài viết
+						</summary>
+						<search>
+							<form className="stack surface" action="/home">
+								<input type="hidden" name="feed" value={feed} />
+								<label>
+									Từ khóa
+									<input
+										name="search"
+										type="search"
+										maxLength={120}
+										defaultValue={param('search')}
+									/>
+								</label>
+								<label>
+									{study ? 'Môn thảo luận' : 'Môn học'}
+									<select
+										name="course"
+										defaultValue={selected}
+										onChange={(e) => {
+											if (study) e.currentTarget.form?.requestSubmit()
+										}}
+									>
+										<option value="">Mọi môn</option>
+										<Subjects />
+									</select>
+								</label>
+								<div className="cluster">
+									<button className="primary" type="submit">
+										Tìm bài viết
+									</button>
+									<a href={filter({ course: '', search: '', page: '' })}>
+										Xóa bộ lọc
+									</a>
+								</div>
+							</form>
+						</search>
+					</details>
 					{study && (
 						<div className="cm-between cm-study">
 							<p>
 								Chọn một đề để cùng giải và trao đổi cách làm trong bình luận.
 							</p>
-							<select
-								aria-label="Môn thảo luận"
-								value={selected}
-								onChange={(e) =>
-									location.assign(filter({ course: e.target.value, page: '' }))
-								}
-							>
-								<option value="">Mọi môn</option>
-								<Subjects />
-							</select>
 						</div>
 					)}
 					{feed === 'saved' && !user ? (
@@ -149,7 +203,7 @@ function Home({ user }: Viewer) {
 							user={user}
 							feed={study ? 'all' : feed}
 							study={study}
-							subject={study ? selected : ''}
+							subject={selected}
 						/>
 					)}
 				</div>

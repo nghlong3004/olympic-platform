@@ -138,6 +138,11 @@ function Page({ screen }: { screen: Screen }) {
 				/>
 			)
 		}
+		if (
+			screen === 'login' &&
+			(user.role === 'student' || user.role === 'team_leader')
+		)
+			return <Navigate to="/home" replace />
 		return <Navigate to="/account" replace />
 	}
 	return (

@@ -92,7 +92,9 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 	return (
 		<div className="stack library">
 			<header className="page-heading">
-				<h1>Ôn luyện</h1>
+				<h1>
+					{params.get('view') === 'mock' ? 'Chọn bộ đề thi thử' : 'Ôn luyện'}
+				</h1>
 				{student(user) && (
 					<button
 						className="secondary"
@@ -105,6 +107,12 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 					</button>
 				)}
 			</header>
+			{params.get('view') === 'mock' && (
+				<p>
+					Chọn bộ đề rồi nhấn “Thi thử” để bắt đầu tính giờ. Kết quả không ảnh
+					hưởng đến Rating.
+				</p>
+			)}
 			{form && <QuestionForm done={() => show(false)} contribution />}
 			<nav className="view-tabs" aria-label="Ôn luyện">
 				{views.map(([key, label, Icon]) => (

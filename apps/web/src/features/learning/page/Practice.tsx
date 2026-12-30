@@ -16,7 +16,7 @@ import type {
 } from '@/generated/model'
 import { api } from '@/lib/api'
 import { Answer, Load } from '../component/controls'
-import { filterMistakes } from '../lib/roadmap'
+import { filterMistakes, quickQuestions } from '../lib/roadmap'
 import {
 	login,
 	student,
@@ -34,40 +34,66 @@ export function DailyChallenge({ user }: { user: Viewer }) {
 	if (user && !student(user)) return null
 	return (
 		<Load query={query} shape="panel">
-			{({ daily: q, completed }) => (
-				<section className="study-hero landscape stack">
-					<strong className="cluster">
-						<Zap className="icon-default" fill="currentColor" />
-						Thử thách hôm nay
-					</strong>
-					{q ? (
-						<>
-							<div>
-								<small>
-									{subjects[q.subject]} · {q.topic}
-								</small>
-								<h2>{q.text}</h2>
-							</div>
-							<div className="cluster">
-								<a
-									className="primary cluster"
-									href={
-										user ? '/practice/run/daily' : login('/practice/run/daily')
-									}
-								>
-									{completed ? 'Xem lại' : 'Giải ngay'}{' '}
-									<ArrowRight className="icon-default" />
-								</a>
-								<strong>
-									{completed ? 'Đã hoàn thành' : '+20 XP thưởng ngày'}
-								</strong>
-							</div>
-						</>
-					) : (
-						<p>Chưa có thử thách cho hôm nay.</p>
-					)}
-				</section>
-			)}
+			{({ daily: q, completed, sets }) => {
+				const partial =
+					user &&
+					sets.find(
+						(s) =>
+							s.questions.some(
+								(q) => q.state === 'correct' || q.state === 'wrong',
+							) &&
+							s.questions.some(
+								(q) => q.kind !== 'essay' && q.state !== 'correct',
+							),
+					)
+				return (
+					<>
+						<section className="study-hero landscape stack">
+							<strong className="cluster">
+								<Zap className="icon-default" fill="currentColor" />
+								Thử thách hôm nay
+							</strong>
+							{q ? (
+								<>
+									<div>
+										<small>
+											{subjects[q.subject]} · {q.topic}
+										</small>
+										<h2>{q.text}</h2>
+									</div>
+									<div className="cluster">
+										<a
+											className="primary cluster"
+											href={
+												user
+													? '/practice/run/daily'
+													: login('/practice/run/daily')
+											}
+										>
+											{completed ? 'Xem lại' : 'Giải ngay'}{' '}
+											<ArrowRight className="icon-default" />
+										</a>
+										<strong>
+											{completed ? 'Đã hoàn thành' : '+20 XP thưởng ngày'}
+										</strong>
+									</div>
+								</>
+							) : (
+								<p>Chưa có thử thách cho hôm nay.</p>
+							)}
+						</section>
+						{partial && (
+							<a
+								className="surface cluster"
+								href={`/practice/run/${partial.id}?resume=1`}
+							>
+								Tiếp tục luyện · {partial.name}
+								<ArrowRight className="icon-default" />
+							</a>
+						)}
+					</>
+				)
+			}}
 		</Load>
 	)
 }
@@ -95,22 +121,24 @@ export function Practice({
 				const params = new URLSearchParams(location.search)
 				const resume = set && params.get('resume') === '1'
 				const questions =
-					id === 'daily'
-						? data.daily
-							? [data.daily]
-							: []
-						: id === 'mistakes'
-							? filterMistakes(
-									data.mistakes,
-									params.get('subject') || '',
-									params.get('topic') || '',
-									params.get('search') || '',
-								)
-							: resume
-								? set.questions.filter(
-										(q) => q.state !== 'correct' && q.kind !== 'essay',
+					id === 'quick'
+						? quickQuestions(data.sets, params.get('count') === '10' ? 10 : 5)
+						: id === 'daily'
+							? data.daily
+								? [data.daily]
+								: []
+							: id === 'mistakes'
+								? filterMistakes(
+										data.mistakes,
+										params.get('subject') || '',
+										params.get('topic') || '',
+										params.get('search') || '',
 									)
-								: (set?.questions ?? [])
+								: resume
+									? set.questions.filter(
+											(q) => q.state !== 'correct' && q.kind !== 'essay',
+										)
+									: (set?.questions ?? [])
 				if (!questions.length && id !== 'mistakes')
 					return (
 						<p className="surface">

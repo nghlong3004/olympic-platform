@@ -9,6 +9,7 @@ import {
 	UserRound,
 	Users,
 } from 'lucide-react'
+import { Avatar } from '@/components/ui/avatar'
 import { EmptyState } from '@/components/ui/empty-state'
 import type {
 	HonorAward,
@@ -33,6 +34,7 @@ function Members({ people }: { people: HonorPerson[] }) {
 		<div className="cluster honor-members">
 			{people.map((m) => (
 				<a key={m.id} href={'/users/' + m.id}>
+					<Avatar value={m.avatar} name={m.name} />
 					{m.name}
 				</a>
 			))}
@@ -231,7 +233,11 @@ function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
 					{t.school} · {subjects[t.subject]}
 				</p>
 				<p>
-					Đội trưởng <a href={'/users/' + t.captain.id}>{t.captain.name}</a>
+					Đội trưởng{' '}
+					<a href={'/users/' + t.captain.id}>
+						<Avatar value={t.captain.avatar} name={t.captain.name} />
+						{t.captain.name}
+					</a>
 				</p>
 				<h3>Thành viên công khai</h3>
 				<Members people={t.members} />
@@ -431,10 +437,14 @@ function Ranking({
 				{rows.map((r, i) => {
 					if (i === 0 || rows[i - 1].score !== r.score) rank = i + 1
 					return (
-						<div className="honor-row" key={r.id}>
+						<div className="honor-row" data-self={user?.id === r.id} key={r.id}>
 							<b data-rank={rank}>#{rank}</b>
 							<div>
-								<a href={'/users/' + r.id}>{r.name}</a> {r.title}
+								<a href={'/users/' + r.id}>
+									<Avatar value={r.avatar} name={r.name} />
+									{r.name}
+								</a>{' '}
+								{r.title}
 								<div className="muted">{r.school}</div>
 							</div>
 							<strong>{r.score}</strong>

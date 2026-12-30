@@ -3,6 +3,8 @@ package postgres
 import (
 	"context"
 	"errors"
+	"github.com/google/uuid"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -96,11 +98,16 @@ func (r Repository) Seen(ctx context.Context, user, id string) (string, error) {
 
 func (r Repository) Edit(ctx context.Context, user string, e domain.Edit) (string, error) {
 	err := pgx.BeginFunc(ctx, r.DB, func(tx pgx.Tx) error {
-		var current string
+		var current, avatar string
 		var locked bool
-		err := tx.QueryRow(ctx, `select display_name,coalesce(renamed_at+interval '30 days'>now(),false) from identity_users where id=$1 for update`, user).Scan(&current, &locked)
+		err := tx.QueryRow(ctx, `select display_name,avatar,coalesce(renamed_at+interval '30 days'>now(),false) from identity_users where id=$1 for update`, user).Scan(&current, &avatar, &locked)
 		if err != nil {
 			return err
+		}
+		if len(e.Photo) > 0 {
+			e.Avatar = "photo:" + uuid.NewString()
+		} else if strings.HasPrefix(e.Avatar, "photo:") && e.Avatar != avatar {
+			return domain.Invalid
 		}
 		if err = e.Validate(current); err != nil {
 			return err
@@ -118,8 +125,15 @@ func (r Repository) Edit(ctx context.Context, user string, e domain.Edit) (strin
 				return err
 			}
 		}
-		_, err = tx.Exec(ctx, "update identity_users set subject=$2,bio=$3,avatar=$4 where id=$1", user, e.Subject, e.Bio, e.Avatar)
+		_, err = tx.Exec(ctx, `update identity_users set subject=$2,bio=$3,avatar=$4,
+ avatar_jpeg=case when avatar=$4 then avatar_jpeg else $5::bytea end,
+ cover=coalesce($6,cover),daily_goal=coalesce($7,daily_goal) where id=$1`, user, e.Subject, e.Bio, e.Avatar, e.Photo, e.Cover, e.DailyGoal)
 		return err
 	})
+	return user, err
+}
+
+func (r Repository) MarkAll(ctx context.Context, user string) (string, error) {
+	_, err := r.DB.Exec(ctx, "update community_notifications set seen=true where user_id=$1 and not seen", user)
 	return user, err
 }

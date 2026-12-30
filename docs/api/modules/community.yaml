@@ -1,4 +1,35 @@
 paths:
+  /api/v1/avatars/{id}:
+    get:
+      operationId: getAvatar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Public cropped avatar
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/notifications/seen:
+    post:
+      operationId: markAllNotificationsSeen
+      responses:
+        '200':
+          description: All notifications marked as read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostReceipt'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/posts:
     get:
       operationId: listPosts
@@ -412,6 +443,7 @@ components:
           type: string
         avatar:
           type: string
+          description: Initial (empty string), owl, mountain, star or current photo token. Profile edits also accept a 160x160 JPEG data URL up to 64 KiB.
         rating:
           type: integer
     PostComment:
@@ -636,10 +668,18 @@ components:
       - bio
       - subject
       properties:
+        cover:
+          type: string
+          description: Landscape preset (sunrise, dusk or night)
+        dailyGoal:
+          type: integer
+          minimum: 1
+          maximum: 50
         name:
           type: string
         avatar:
           type: string
+          description: Initial (empty string), owl, mountain, star or current photo token. Profile edits also accept a 160x160 JPEG data URL up to 64 KiB.
         bio:
           type: string
         subject:
@@ -686,6 +726,19 @@ components:
       - legalName
       - renameAfter
       properties:
+        cover:
+          type: string
+          description: Landscape preset (sunrise, dusk or night)
+        dailyGoal:
+          type: integer
+          minimum: 1
+          maximum: 50
+        streak:
+          type: integer
+          description: Current consecutive practice days, owner only
+        practicedToday:
+          type: integer
+          description: Distinct questions tried today in Vietnam, owner only
         person:
           $ref: '#/components/schemas/PostAuthor'
         faculty:

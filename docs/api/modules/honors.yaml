@@ -228,6 +228,8 @@ components:
       - id
       - name
       properties:
+        avatar:
+          type: string
         id:
           type: string
         name:
@@ -492,6 +494,8 @@ components:
       - score
       - delta
       properties:
+        avatar:
+          type: string
         id:
           type: string
         name:

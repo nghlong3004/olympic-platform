@@ -2,6 +2,7 @@
 package contract
 
 var PublicRead = map[string]bool{
+	"/api/v1/avatars/:id":       true,
 	"/api/v1/posts":             true,
 	"/api/v1/posts/:id":         true,
 	"/api/v1/profiles/:id":      true,

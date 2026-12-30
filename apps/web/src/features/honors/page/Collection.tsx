@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Award, Crown, Frame } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { MyAvatar } from '@/components/ui/avatar'
 import type { User } from '@/features/identity'
 import type {
 	HonorCollection,
@@ -42,7 +43,7 @@ export function Collection({
 			<section className="surface stack">
 				<div className="cluster">
 					<span className="honor-frame" data-frame={eq.frame}>
-						{user.displayName.slice(0, 1)}
+						<MyAvatar user={user} />
 					</span>
 					<h2>{user.displayName}</h2>
 					{eq.title}

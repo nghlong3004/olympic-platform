@@ -54,7 +54,11 @@ function Password({ creating }: { creating: boolean }) {
 					aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
 					onClick={() => setVisible(!visible)}
 				>
-					{visible ? <EyeOff className="icon-nav" /> : <Eye className="icon-nav" />}
+					{visible ? (
+						<EyeOff className="icon-nav" />
+					) : (
+						<Eye className="icon-nav" />
+					)}
 				</button>
 			</div>
 			<small id="password-help" className={errors.password ? 'error' : ''}>
@@ -241,7 +245,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 				<p role="status" className="intro">
 					Đăng nhập lại bằng mật khẩu mới của bạn.
 				</p>
-				<Link className="primary" to="/login">
+				<Link className="primary" search={true} to="/login">
 					Đăng nhập
 				</Link>
 			</>
@@ -307,7 +311,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 					</div>
 					{(login || signup) && <Password creating={signup} />}
 					{login && (
-						<Link className="forgot" to="/forgot-password">
+						<Link className="forgot" search={true} to="/forgot-password">
 							Quên mật khẩu?
 						</Link>
 					)}
@@ -325,10 +329,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
 			<div className="switch">
 				{login ? (
 					<>
-						Chưa có tài khoản? <Link to="/register">Đăng ký</Link>
+						Chưa có tài khoản?{' '}
+						<Link search={true} to="/register">
+							Đăng ký
+						</Link>
 					</>
 				) : (
-					<Link to="/login">
+					<Link search={true} to="/login">
 						<ArrowLeft className="icon-default" /> Quay lại đăng nhập
 					</Link>
 				)}

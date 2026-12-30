@@ -46,7 +46,11 @@ export function Workspace({ user }: { user: User | null }) {
 						<a href="/home">Về trang chủ</a>
 					</>
 				) : (
-					<a href={`/login?returnTo=${encodeURIComponent(path)}`}>Đăng nhập</a>
+					<a
+						href={`/login?returnTo=${encodeURIComponent(path + location.search)}`}
+					>
+						Đăng nhập
+					</a>
 				)}
 			</section>
 		)

@@ -10,11 +10,6 @@ export const subjects: Record<string, string> = {
 	CAL: 'Giải tích',
 	ENG: 'Tiếng Anh',
 }
-export const avatars: Record<string, string> = {
-	owl: '🦉',
-	mountain: '🏔️',
-	star: '⭐',
-}
 export function rank(value: number) {
 	const index = [1000, 1200, 1400, 1600, 1900, 2200, 2500].filter(
 		(x) => value >= x,
