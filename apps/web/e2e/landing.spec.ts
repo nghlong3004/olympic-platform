@@ -127,16 +127,20 @@ test('scrolling draws the trail through registration and rewinds on reversal', a
 }) => {
 	await page.goto('/')
 	const chapters = page.locator('.trail-chapter')
-	const flags = page.locator('[data-planted="true"]')
+	const reached = page.locator('[data-reached="true"]')
 	const header = page.locator('.landing-header')
 	const progress = page.locator('#trail-progress rect')
 	await expect(chapters).toHaveCount(7)
-	await expect(flags).toHaveCount(0)
+	await expect(page.locator('.trail-line .trail-center')).toHaveCount(7)
+	await expect(
+		page.locator('.trail-line .trail-flag, .trail-line .pennant'),
+	).toHaveCount(0)
+	await expect(reached).toHaveCount(0)
 	for (let index = 0; index < 7; index++) {
 		await chapters
 			.nth(index)
 			.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-		await expect(flags).toHaveCount(index + 1)
+		await expect(reached).toHaveCount(index + 1)
 		await expect(header).not.toBeInViewport()
 	}
 	await expect(page.locator('.trail-controls, .landing-subjects')).toHaveCount(
@@ -145,7 +149,7 @@ test('scrolling draws the trail through registration and rewinds on reversal', a
 	await chapters
 		.nth(1)
 		.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-	await expect(flags).toHaveCount(2)
+	await expect(reached).toHaveCount(2)
 	await expect(header).toBeInViewport()
 	const revealed = () =>
 		progress.evaluate((el) => (el as SVGRectElement).getBBox().height)
@@ -161,7 +165,7 @@ test('scrolling draws the trail through registration and rewinds on reversal', a
 			window.scrollTo({ top: 0, behavior: 'instant' }),
 		)
 	})
-	await expect(flags).toHaveCount(0)
+	await expect(reached).toHaveCount(0)
 	await expect.poll(revealed).toBe(0)
 })
 
@@ -212,7 +216,9 @@ test('mobile sky changes from flocks above the title to twinkling stars and a pl
 		'animation-name',
 		'twinkle',
 	)
-	await expect(sky.locator('.constellations svg')).toHaveCount(12)
+	await expect(
+		page.locator('.night-sky .constellations, .night-sky polyline'),
+	).toHaveCount(0)
 	await expect(hero.locator('.plane-sky').first()).toHaveCSS('opacity', '1')
 	await page.getByRole('button', { name: 'Dùng giao diện sáng' }).click()
 	await expect(sky).toHaveCSS('opacity', '0')

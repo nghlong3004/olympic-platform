@@ -11,66 +11,35 @@ import { Landmarks } from './Landmarks'
 
 type Point = { x: number; y: number }
 
-function Flag({
+function Marker({
 	point,
-	index,
 	cursor,
 	compact,
 }: {
 	point: Point
-	index: number
 	cursor: MotionValue<number>
 	compact: boolean
 }) {
-	const flag = useRef<SVGGElement>(null)
+	const marker = useRef<SVGGElement>(null)
 	useLayoutEffect(() => {
-		const element = flag.current
+		const element = marker.current
 		if (!element) return
 		function update(value: number) {
 			const reached = String(value >= point.y)
-			if (element && element.dataset.planted !== reached)
-				element.dataset.planted = reached
+			if (element && element.dataset.reached !== reached)
+				element.dataset.reached = reached
 		}
 		update(cursor.get())
 		return cursor.on('change', update)
 	}, [cursor, point.y])
 	return (
 		<g
-			ref={flag}
+			ref={marker}
 			transform={`translate(${point.x} ${point.y}) scale(${compact ? 0.82 : 1})`}
 		>
 			<circle r="28" fill="#ffbd54" className="trail-pulse" />
 			<circle r="15" fill="#0b2b56" stroke="#ffda8b" strokeWidth="2" />
 			<circle r="6" className="trail-center" fill="white" />
-			<g transform={`rotate(${index % 2 === 0 ? -9 : 9})`}>
-				<g className="trail-flag">
-					<path
-						d="M0 -3V-84"
-						stroke="#081e41"
-						strokeWidth="7"
-						strokeLinecap="round"
-					/>
-					<path
-						d="M0 -3V-84"
-						stroke="white"
-						strokeWidth="3"
-						strokeLinecap="round"
-					/>
-					<circle cy="-85" r="4" fill="#ffda8b" />
-					<g className="pennant">
-						<path
-							fill="#d8430d"
-							d="M34 -57Q55 -44 82 -61L70 -40 85 -29Q59 -15 34 -23Z"
-						/>
-						<path fill="#a73714" d="M34 -23L57 -37V-58L34 -53Z" />
-						<path fill="#ff711d" d="M1 -79Q26 -67 57 -79V-37Q27 -25 1 -37Z" />
-						<path
-							fill="#fff9de"
-							d="m28 -66 3 8 9 1 -7 5 2 9 -7 -5 -8 5 3 -9 -7 -5 9 -1Z"
-						/>
-					</g>
-				</g>
-			</g>
 		</g>
 	)
 }
@@ -148,8 +117,8 @@ function RouteLine({ markers, bends, compact, origin, scale }: Route) {
 					<motion.circle cx={x} cy={cursor} r="5" fill="white" />
 				</>
 			)}
-			{markers.map((point, index) => (
-				<Flag key={point.id} {...{ point, index, compact, cursor }} />
+			{markers.map((point) => (
+				<Marker key={point.id} {...{ point, compact, cursor }} />
 			))}
 		</>
 	)

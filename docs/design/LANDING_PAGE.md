@@ -16,7 +16,7 @@ Here the visitor is a student arriving at `/`. They can try a question without s
 | Introduction | Is this for me? | Registration and a shortcut to the worked example. Clouds, a pennant and a layered mountain echo the HUMG mark. |
 | Feature tour | How does it work? | Five checkpoints link the worked example, competition schedule, rankings, student posts and verified achievements. Each has a public destination. |
 | Frequent questions | When do I need an account? | Independently expandable answers on guest access, entering a contest and results. |
-| Registration and footer | What next? | Plant the last flag, offer registration again and provide the feed, sign-in and university details. |
+| Registration and footer | What next? | Offer registration again and provide the feed, sign-in and university details. |
 
 Keep the shell responsible for navigation. Each checkpoint owns its interaction and stays mounted when the visitor moves on. Preserve answers when revisiting a question. The map records reading position only. It never changes academic progress or awards.
 
@@ -38,13 +38,13 @@ Session checking, retry after a connection error and redirect remain with the ap
 
 ## Layout and movement
 
-Use Be Vietnam Pro, navy ink and orange flags. The illustration starts at the summit in the active theme. A full-screen backdrop of mountain ranges, pines and a changing sky continues behind the examples, questions and final registration link. Keep the text area shaded and the route behind the content. Keep decorative graphics out of the accessibility tree. The perched bird is a separate button.
+Use Be Vietnam Pro, navy ink and an orange summit flag. The illustration starts at the summit in the active theme. A full-screen backdrop of mountain ranges, pines and a changing sky continues behind the examples, questions and final registration link. Keep the text area shaded and the route behind the content. Keep decorative graphics out of the accessibility tree. The perched bird is a separate button.
 
 - On entry the trail draws down from the summit flag. Clouds move at a different speed from the peak. The route continues straight into the valley without a second navigation bar.
-- Use native scrolling. One curve runs from top to bottom through seven markers. A damped spring follows the reading position. Reveal the gold stroke down to the moving light. Plant and unfurl each pennant as the light reaches it. Scrolling back rewinds the same curve.
-- Measure the sections again after a resize, a change to a preview or an expanded answer. On wide screens alternate the copy and markers. In portrait or short viewports keep flags above the text and run the stroke along the edges.
+- Use native scrolling. One curve runs from top to bottom through seven markers. A damped spring follows the reading position. Reveal the gold stroke down to the moving light. Highlight each circular marker as the light reaches it. The only flag stays in place at the summit. Scrolling back rewinds the same curve.
+- Measure the sections again after a resize, a change to a preview or an expanded answer. On wide screens alternate the copy and markers. In portrait or short viewports keep markers above the text and run the stroke along the edges.
 - Follow the cable car, bridge, observatory, campsite, lookout and signpost down to campus. The global mobile navigation stays at the bottom.
-- Keep the existing theme preference and toggle. Daylight brings warm sun and flocks changing altitude. Twilight covers the sky as the sun sinks behind the mountains. At night three of twelve stylised zodiac outlines appear at a time, starting with the current month.
+- Keep the existing theme preference and toggle. Daylight brings warm sun and flocks changing altitude. Twilight covers the sky as the sun sinks behind the mountains. Scattered stars twinkle independently at night.
 - Resolve each flight path before takeoff. A jet and its fading contrail use the same path, timing and direction. Choose a different path only after the jet leaves the screen. Ignore animation events from the wing light.
 - Show real ranking rows and recent public posts when available. With an empty ranking, label the sample scores. With an empty feed, offer writing tips. The practice questions, schedule and award examples never update student records.
 - With reduced motion keep the landscape still, update markers immediately and disable smooth jumps. Preserve all navigation and example interactions.

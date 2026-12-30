@@ -1,75 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-// Stylised zodiac outlines, ordered by calendar month starting in January.
-const zodiac = [
-	['Ma Kết', '5,19 29,25 51,29 89,10 72,35 49,46 27,43 5,19'],
-	[
-		'Bảo Bình',
-		'6,32 20,20 34,24 43,11 53,13 46,21 34,24 51,29 70,25 84,39 94,37',
-	],
-	['Song Ngư', '7,10 20,12 28,23 39,37 55,42 72,29 81,19 94,25 89,35 72,29'],
-	['Bạch Dương', '8,37 29,24 65,14 82,18 88,30'],
-	['Kim Ngưu', '5,8 38,24 55,35 66,25 90,12 71,34 55,35 46,46'],
-	[
-		'Song Tử',
-		'7,18 22,14 43,17 66,12 86,7 66,12 83,23 43,17 40,33 64,38 84,30 64,38 76,47 40,33 25,38 10,32',
-	],
-	['Cự Giải', '16,43 39,30 47,23 52,6 47,23 62,30 87,45'],
-	[
-		'Sư Tử',
-		'8,38 31,16 54,22 71,20 63,10 74,4 88,12 92,20 81,26 73,40 36,35 8,38',
-	],
-	['Xử Nữ', '8,20 24,32 43,26 54,35 74,22 93,24 74,22 63,10 43,26 47,46'],
-	['Thiên Bình', '10,44 22,24 50,8 77,23 22,24 50,8 77,23 88,41'],
-	[
-		'Bọ Cạp',
-		'4,31 9,42 20,45 33,38 37,23 53,14 72,15 83,6 72,15 90,20 72,15 82,32',
-	],
-	[
-		'Nhân Mã',
-		'9,24 24,15 46,20 54,6 65,21 81,19 90,39 67,35 65,21 46,20 38,36 67,35 38,36 24,15',
-	],
-]
-
-function Constellations() {
-	const [month] = useState(() => new Date().getMonth())
-	return (
-		<div className="constellations">
-			{zodiac.map((_, index) => {
-				const [name, points] = zodiac[(index + month) % 12]
-				return (
-					<svg
-						key={name}
-						viewBox="0 0 100 52"
-						style={{ animationDelay: `${Math.floor(index / 3) * 10 - 2}s` }}
-					>
-						<title>{name}</title>
-						<polyline
-							points={points}
-							fill="none"
-							stroke="currentColor"
-							strokeOpacity=".5"
-							strokeWidth=".55"
-						/>
-						{Array.from(new Set(points.split(' '))).map((point) => {
-							const [cx, cy] = point.split(',')
-							return (
-								<circle
-									key={point}
-									cx={cx}
-									cy={cy}
-									r="1.2"
-									fill="currentColor"
-								/>
-							)
-						})}
-					</svg>
-				)
-			})}
-		</div>
-	)
-}
-
 const nearBirds = [
 	[8, 27, 1.1],
 	[50, 9, 0.96],
@@ -258,7 +188,6 @@ export function Sky() {
 		<>
 			<div className="sky-twilight" />
 			<div className="night-sky">
-				<Constellations />
 				{[
 					[4, 5],
 					[12, 10],
