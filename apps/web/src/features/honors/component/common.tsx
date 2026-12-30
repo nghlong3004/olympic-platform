@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { User } from '@/features/identity'
 import { api } from '@/lib/api'
 import { subjects } from '../lib/format'
@@ -30,7 +31,7 @@ export function Resource<T>({
 				</div>
 			</section>
 		)
-	if (query.isPending) return <p role="status">Đang tải…</p>
+	if (query.isPending) return <Skeleton shape="rows" />
 	return children(query.data)
 }
 export function Choice({

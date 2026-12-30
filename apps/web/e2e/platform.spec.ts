@@ -171,7 +171,7 @@ test('save a set, follow its roadmap and discuss the attached set', async ({
 	await page.getByRole('radio', { name: /C\. 16/ }).check()
 	await button(page, 'Kiểm tra').click()
 	await expect(page.getByText(/Chính xác!/)).toBeVisible()
-	await page.getByRole('link', { name: /← Lộ trình/ }).click()
+	await page.getByRole('link', { name: 'Lộ trình', exact: true }).click()
 	await expect(
 		page.getByRole('progressbar', { name: 'Tiến độ lộ trình' }),
 	).toHaveAttribute('value', '1')
@@ -189,7 +189,7 @@ test('save a set, follow its roadmap and discuss the attached set', async ({
 	await button(page, 'Xem trước').click()
 	await button(page, 'Đăng bài').click()
 	await expect(page.getByRole('heading', { name: discussion })).toBeVisible()
-	await page.getByRole('link', { name: /← Học cùng/ }).click()
+	await page.getByRole('link', { name: 'Học cùng', exact: true }).click()
 	await page.getByLabel('Môn thảo luận').selectOption('ALG')
 	await expect(page.getByRole('link', { name: discussion })).toBeVisible()
 	await expect(page.getByText(/Bạn nhớ giới từ/)).toHaveCount(0)

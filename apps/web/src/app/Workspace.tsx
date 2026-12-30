@@ -1,5 +1,6 @@
 import { useLocation } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
+import { PageSkeleton } from '@/components/ui/skeleton'
 import type { User } from '@/features/identity'
 import { Account } from '@/features/identity'
 
@@ -69,7 +70,7 @@ export function Workspace({ user }: { user: User | null }) {
 					))}
 				</div>
 			)}
-			<Suspense fallback={<p role="status">Đang tải nội dung…</p>}>
+			<Suspense fallback={<PageSkeleton path={path} />}>
 				{user && path === '/manage/admin' ? (
 					<section className="surface">
 						<Account session={user} admin />

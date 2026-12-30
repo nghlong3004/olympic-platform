@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type {
@@ -34,7 +35,7 @@ export function Results({
 									: `/contests/${id}`
 						}
 					>
-						← Quay lại
+						<ArrowLeft className="icon-default" /> Quay lại
 					</a>
 					<h1>{b.name}</h1>
 					{manage ? (

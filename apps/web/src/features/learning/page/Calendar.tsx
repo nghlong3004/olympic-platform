@@ -1,5 +1,12 @@
-import { CalendarDays, Users } from 'lucide-react'
+import {
+	ArrowLeft,
+	ArrowRight,
+	CalendarDays,
+	Clock3,
+	Users,
+} from 'lucide-react'
 import { useState } from 'react'
+import { EmptyState } from '@/components/ui/empty-state'
 import type { ContestInfo, ContestList } from '@/generated/model'
 import { Load, Select } from '../component/controls'
 import {
@@ -66,11 +73,13 @@ function Schedule({
 	return (
 		<div className="stack">
 			{id ? (
-				<a href="/contests">← Lịch thi</a>
+				<a href="/contests">
+					<ArrowLeft className="icon-default" /> Lịch thi
+				</a>
 			) : (
 				<>
 					<h1>Lịch thi</h1>
-					<div className="surface cluster">
+					<div className="surface contest-filters">
 						<Select
 							label="Môn"
 							options={subjects}
@@ -110,7 +119,24 @@ function Schedule({
 					</div>
 				</>
 			)}
-			{!list.length && <p className="surface">Không có cuộc thi phù hợp.</p>}
+			{!list.length && (
+				<EmptyState
+					icon={CalendarDays}
+					action={
+						id || subject || level || status || registered ? (
+							<a href="/contests">
+								Xem tất cả kỳ thi <ArrowRight className="icon-default" />
+							</a>
+						) : (
+							<a href="/practice">
+								Ôn luyện trong lúc chờ <ArrowRight className="icon-default" />
+							</a>
+						)
+					}
+				>
+					Không có cuộc thi phù hợp.
+				</EmptyState>
+			)}
 			{list.map((c) => (
 				<article key={c.id} className="surface stack">
 					<div className="cluster">
@@ -123,10 +149,18 @@ function Schedule({
 						{subjects[c.spec.subject]} · {c.spec.organizer} · {c.spec.level}
 					</p>
 					<div className="cluster">
-						<CalendarDays className="icon-default" />
-						{format(c.spec.open)} – {format(c.spec.close)} · {c.spec.minutes}{' '}
-						phút <Users className="icon-default" />
-						{c.count} đăng ký
+						<span className="meta-item">
+							<CalendarDays className="icon-default" />
+							{format(c.spec.open)} – {format(c.spec.close)}
+						</span>
+						<span className="meta-item">
+							<Clock3 className="icon-default" />
+							{c.spec.minutes} phút
+						</span>
+						<span className="meta-item">
+							<Users className="icon-default" />
+							{c.count} đăng ký
+						</span>
 					</div>
 					{id ? (
 						<>
@@ -146,7 +180,7 @@ function Schedule({
 						</>
 					) : (
 						<a className="secondary" href={`/contests/${c.id}`}>
-							Xem chi tiết
+							Xem chi tiết <ArrowRight className="icon-default" />
 						</a>
 					)}
 				</article>

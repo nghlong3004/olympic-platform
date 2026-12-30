@@ -9,7 +9,6 @@
 }
 .cm-person,
 .cm-between,
-.cm-tabs,
 .cm-actions,
 .cm-attachment {
 	display: flex;
@@ -49,24 +48,12 @@
 	outline: var(--oh-border-strong) dashed var(--oh-honor);
 	outline-offset: var(--oh-focus-offset);
 }
-.cm-tabs {
-	border-bottom: var(--oh-border-width) solid var(--oh-line);
-	gap: var(--oh-space-5);
-	flex-wrap: wrap;
-}
+
 .cm-leaders > a,
 .cm-upcoming :where(section) > a {
 	justify-content: start;
 }
-.cm-tabs a {
-	color: var(--oh-muted);
-	padding: var(--oh-space-3) 0;
-	font-weight: var(--oh-weight-action);
-}
-.cm-tabs [aria-current] {
-	color: var(--oh-brand);
-	box-shadow: var(--oh-shadow-tab);
-}
+
 .cm-home progress,
 .cm-reading progress,
 .cm-profile progress {
@@ -203,10 +190,6 @@
 		align-items: stretch;
 		gap: var(--oh-space-4);
 	}
-	.cm-tabs {
-		gap: var(--oh-space-3-5);
-		font-size: var(--oh-font-small);
-	}
 }
 .cm-comment {
 	border-top: var(--oh-border-width) solid var(--oh-line);
@@ -258,11 +241,8 @@
 	justify-content: flex-start;
 	color: var(--oh-brand);
 }
-.cm-road span {
+.cm-road svg:last-child {
 	margin-left: auto;
-}
-.cm-feed {
-	margin-top: var(--oh-space-2);
 }
 .cm-feed .cm-title {
 	font-size: var(--oh-font-display);
@@ -276,9 +256,7 @@
 .cm-feed .cm-title a:hover {
 	color: var(--oh-brand);
 }
-.cm-tabs [aria-current] {
-	font-weight: var(--oh-weight-heading);
-}
+
 .cm-leaders .cm-between:not(:last-child) {
 	border-bottom: var(--oh-border-width) solid var(--oh-line);
 	padding-bottom: var(--oh-space-3);
@@ -287,10 +265,6 @@
 	margin-top: 0;
 }
 @variant max-md {
-	.cm-tabs {
-		justify-content: space-between;
-		gap: var(--oh-space-1);
-	}
 	.cm-home .primary {
 		font-size: var(--oh-font-small);
 		padding-inline: var(--oh-space-2);

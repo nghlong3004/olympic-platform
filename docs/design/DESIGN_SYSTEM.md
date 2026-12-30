@@ -20,4 +20,8 @@ Kiểm tra sáng/tối ở 390 px và 1.440 px. Với mỗi màn có dữ liệu
 
 Khách truy cập `/` thấy trang giới thiệu. Logo dẫn về đây, còn mục Trang chủ dẫn đến bảng tin `/home`. Người có phiên đăng nhập vào `/` được chuyển thẳng tới bảng tin.
 
-[Cấu trúc trang giới thiệu](LANDING_PAGE.md) mô tả thứ tự nội dung, hành động chính và trạng thái của từng thành phần. Nền xanh nhạt, chữ xanh than và điểm nhấn cam trên đường nối các chặng lấy màu từ logo HUMG. Nhóm `--oh-landing-*` chỉ áp dụng cho trang này và phần đầu trang tương ứng. Dùng minh họa đỉnh núi đi cùng lời mời tạo tài khoản, sau đó đặt phần trải nghiệm, hỏi đáp và thông tin trường. Luôn ghi rõ lịch thi và thành tích mẫu là minh họa. Không dùng số liệu hay logo của đơn vị khác làm dữ liệu của nền tảng.
+[Cấu trúc trang giới thiệu](LANDING_PAGE.md) mô tả thứ tự nội dung, hành động chính và trạng thái của từng thành phần. Nền xanh nhạt, chữ xanh than và điểm nhấn cam trên đường nối các chặng lấy màu từ logo HUMG. Thanh đầu trang dùng chung màu, cỡ chữ và kích thước của trang giới thiệu. Căn logo, nội dung và nhóm thao tác bằng `--oh-layout-width` và `--oh-layout-inset`. Giữ nguyên kích thước biểu tượng khi chữ dài. Chuyển bộ lọc xuống hàng khi không đủ chỗ. Dùng minh họa đỉnh núi đi cùng lời mời tạo tài khoản, sau đó đặt phần trải nghiệm, hỏi đáp và thông tin trường. Luôn ghi rõ lịch thi và thành tích mẫu là minh họa. Không dùng số liệu hay logo của đơn vị khác làm dữ liệu của nền tảng.
+
+## Trạng thái chờ
+
+Trang giới thiệu hiển thị ngay khi ứng dụng khởi chạy. Bảng hạng và bài viết chờ xác định phiên trước khi gọi API. Dùng `Skeleton` cho từng khối dữ liệu và `PageSkeleton` khi tải màn hình. Giữ thông báo thao tác như lưu và nộp bài. Dùng `EmptyState` khi truy vấn thành công nhưng danh sách trống. Lỗi kết nối cần có cách thử lại.

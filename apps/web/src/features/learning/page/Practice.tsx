@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import {
+	ArrowLeft,
 	ArrowRight,
 	CheckCircle,
 	Lightbulb,
@@ -32,7 +33,7 @@ export function DailyChallenge({ user }: { user: Viewer }) {
 	const query = useLoad<SetList>('/sets', user)
 	if (user && !student(user)) return null
 	return (
-		<Load query={query}>
+		<Load query={query} shape="panel">
 			{({ daily: q, completed }) => (
 				<section className="study-hero landscape stack">
 					<strong className="cluster">
@@ -136,7 +137,8 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 						: `/practice?subject=${s.subject}`
 				}
 			>
-				← {from ? 'Quay lại bài viết' : 'Thư viện'}
+				<ArrowLeft className="icon-default" />{' '}
+				{from ? 'Quay lại bài viết' : 'Thư viện'}
 			</a>
 			<section className="surface stack">
 				<small>
@@ -247,7 +249,10 @@ function Runner({
 		)
 	return (
 		<div className="stack study-focus">
-			<a href={back}>← {back === '/practice' ? 'Ôn luyện' : 'Lộ trình'}</a>
+			<a href={back}>
+				<ArrowLeft className="icon-default" />{' '}
+				{back === '/practice' ? 'Ôn luyện' : 'Lộ trình'}
+			</a>
 			<section className="surface stack">
 				<div className="cluster">
 					<strong>

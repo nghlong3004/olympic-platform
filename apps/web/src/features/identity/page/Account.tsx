@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft, LogOut, Users } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { auth, messageFor, roleNames, type User } from '../api/auth'
 
 function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
@@ -131,7 +132,7 @@ function UserList({ id }: { id: string }) {
 				<button type="submit">Tìm kiếm</button>
 			</form>
 			{list.isPending ? (
-				<p role="status">Đang tải danh sách…</p>
+				<Skeleton shape="rows" />
 			) : list.isError ? (
 				<>
 					<p role="alert">{list.error.message}</p>
@@ -202,7 +203,7 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 		<>
 			<h1>Tài khoản của bạn</h1>
 			{profile.isPending ? (
-				<p role="status">Đang tải thông tin…</p>
+				<Skeleton shape="form" />
 			) : profile.isError ? (
 				<>
 					<p role="alert">{profile.error.message}</p>
@@ -235,7 +236,8 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 				disabled={busy}
 				onClick={signOut}
 			>
-				<LogOut className="icon-default" /> {busy ? 'Đang đăng xuất…' : 'Đăng xuất'}
+				<LogOut className="icon-default" />{' '}
+				{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}
 			</button>
 		</>
 	)

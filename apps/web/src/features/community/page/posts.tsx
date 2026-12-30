@@ -7,11 +7,15 @@ import {
 	Flag,
 	Heart,
 	MessageCircle,
+	Newspaper,
+	ArrowLeft,
+	ArrowRight,
 	Share2,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { EmptyState } from '@/components/ui/empty-state'
 import type { FeedPost, NewComment } from '@/generated/model'
 import { api } from '@/lib/api'
 import { Person, Status } from '../component/common'
@@ -48,30 +52,45 @@ export function PostList({
 		if (subject) args.set('subject', subject)
 	}
 	const query = useRead<FeedPost[]>(`/posts?${args}`, user)
-	if (!query.data) return <Status query={query} />
+	if (!query.data) return <Status query={query} shape="post" />
 	return (
 		<>
 			{query.data.map((post) => (
 				<Article key={post.id} post={post} user={user} />
 			))}
 			{!query.data.length && (
-				<div className="surface stack">
-					<p>
-						{study
-							? 'Chưa có thảo luận phù hợp.'
-							: feed === 'saved'
-								? 'Bạn chưa lưu bài nào'
-								: 'Chưa có bài viết.'}
-					</p>
-					<a href="/home">Về Mới nhất</a>
-				</div>
+				<EmptyState
+					icon={Newspaper}
+					action={
+						feed !== 'all' || study || page > 0 ? (
+							<a href="/home">
+								<ArrowLeft className="icon-default" />
+								Về Mới nhất
+							</a>
+						) : (
+							<a href="/practice">
+								Khám phá bộ đề <ArrowRight className="icon-default" />
+							</a>
+						)
+					}
+				>
+					{study
+						? 'Chưa có thảo luận phù hợp.'
+						: feed === 'saved'
+							? 'Bạn chưa lưu bài nào'
+							: 'Chưa có bài viết.'}
+				</EmptyState>
 			)}
 			<div className="cm-between">
 				{page > 0 && (
-					<a href={filter({ page: String(page - 1) })}>← Trang trước</a>
+					<a href={filter({ page: String(page - 1) })}>
+						<ArrowLeft className="icon-default" /> Trang trước
+					</a>
 				)}
 				{query.data.length === 20 && (
-					<a href={filter({ page: String(page + 1) })}>Trang sau →</a>
+					<a href={filter({ page: String(page + 1) })}>
+						Trang sau <ArrowRight className="icon-default" />
+					</a>
 				)}
 			</div>
 		</>
@@ -79,11 +98,12 @@ export function PostList({
 }
 export function Detail({ user, id }: Viewer & { id: string }) {
 	const query = useRead<FeedPost>(`/posts/${encodeURIComponent(id)}`, user)
-	if (!query.data) return <Status query={query} />
+	if (!query.data) return <Status query={query} shape="post" />
 	return (
 		<div className="cm-reading stack">
 			<a href={query.data.kind === 'Thảo luận' ? '/home?feed=study' : '/home'}>
-				← {query.data.kind === 'Thảo luận' ? 'Học cùng' : 'Bảng tin'}
+				<ArrowLeft className="icon-default" />{' '}
+				{query.data.kind === 'Thảo luận' ? 'Học cùng' : 'Bảng tin'}
 			</a>
 			<Article post={query.data} user={user} detail />
 			<Comments user={user} post={query.data} />

@@ -1,9 +1,13 @@
+import type { LucideIcon } from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { PostAuthor, PublicProfile } from '@/generated/model'
 import { avatars, filter, rank, subjects } from '../hook/shared'
 
 export function Status({
 	query,
+	shape = 'panel',
 }: {
+	shape?: 'post' | 'panel'
 	query: { error: Error | null; refetch: () => unknown }
 }) {
 	return query.error ? (
@@ -21,7 +25,7 @@ export function Status({
 			</div>
 		</div>
 	) : (
-		<p role="status">Đang tải…</p>
+		<Skeleton shape={shape} />
 	)
 }
 export function Person({ person: p }: { person: PostAuthor }) {
@@ -103,16 +107,17 @@ export function Tabs({
 }: {
 	name: string
 	active: string
-	tabs: Record<string, string>
+	tabs: Record<string, [string, LucideIcon]>
 }) {
 	return (
-		<div className="cm-tabs">
-			{Object.entries(tabs).map(([key, text]) => (
+		<div className="view-tabs">
+			{Object.entries(tabs).map(([key, [text, Icon]]) => (
 				<a
 					key={key}
 					aria-current={active === key ? 'page' : undefined}
 					href={filter({ [name]: key, page: '' })}
 				>
+					<Icon className="icon-default" aria-hidden="true" />
 					{text}
 				</a>
 			))}

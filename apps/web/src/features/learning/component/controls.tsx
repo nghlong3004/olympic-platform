@@ -1,20 +1,18 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { LearningQuestion } from '@/generated/model'
 import { validNumber } from '../lib/shared'
 export function Load<T>({
 	query,
+	shape = 'rows',
 	children,
 }: {
 	query: UseQueryResult<T>
+	shape?: 'panel' | 'rows'
 	children: (v: T) => ReactNode
 }) {
-	if (query.isPending)
-		return (
-			<div role="status" className="surface">
-				Đang tải…
-			</div>
-		)
+	if (query.isPending) return <Skeleton shape={shape} />
 	if (query.isError)
 		return (
 			<div className="surface stack" role="alert">
