@@ -1,4 +1,5 @@
-import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import type {
 	CommunityNotice,
@@ -6,6 +7,7 @@ import type {
 	ReportDecision,
 	User,
 } from '@/generated/model'
+import { getCommunityNoticesQueryKey } from '@/generated/olympic'
 import { api } from '@/lib/api'
 import { Status } from '../component/common'
 import { date, length, useRead, useRefresh } from '../hook/shared'
@@ -94,6 +96,18 @@ function Review({ report: r }: { report: PostReport }) {
 }
 export function Notices({ user }: { user: User }) {
 	const query = useRead<CommunityNotice[]>('/notifications', user)
+	const client = useQueryClient()
+	const [unread, filter] = useState(false)
+	const all = useMutation({
+		mutationFn: () => api.post('/notifications/seen'),
+		onSuccess: () =>
+			Promise.all([
+				client.invalidateQueries({
+					queryKey: ['community', user.id, '/notifications'],
+				}),
+				client.invalidateQueries({ queryKey: getCommunityNoticesQueryKey() }),
+			]),
+	})
 	const open = useMutation({
 		mutationFn: (n: CommunityNotice) => api.post(`/notifications/${n.id}/seen`),
 		onSuccess: (_, n) => {
@@ -109,20 +123,46 @@ export function Notices({ user }: { user: User }) {
 	return (
 		<div className="cm-reading stack">
 			<h1>Thông báo</h1>
-			{query.data.map((n) => (
+			<div className="cm-between">
+				<label>
+					<input
+						type="checkbox"
+						checked={unread}
+						onChange={(e) => filter(e.target.checked)}
+					/>{' '}
+					Chỉ hiện chưa đọc
+				</label>
 				<button
-					className="surface cm-note"
 					type="button"
-					key={n.id}
-					disabled={open.isPending}
-					onClick={() => open.mutate(n)}
+					className="secondary"
+					disabled={all.isPending || !query.data.some((n) => !n.seen)}
+					onClick={() => all.mutate()}
 				>
-					<small>
-						{n.seen ? 'Đã đọc' : '● Chưa đọc'} · {date(n.createdAt)}
-					</small>
-					{n.seen ? n.message : <strong>{n.message}</strong>}
+					Đánh dấu tất cả đã đọc
 				</button>
-			))}
+			</div>
+			{(all.error || open.error) && (
+				<p role="alert">{(all.error || open.error)?.message}</p>
+			)}
+			{unread && query.data.length > 0 && query.data.every((n) => n.seen) && (
+				<p>Bạn đã đọc hết thông báo.</p>
+			)}
+			{query.data
+				.filter((n) => !unread || !n.seen)
+				.map((n) => (
+					<button
+						className="surface cm-note"
+						type="button"
+						key={n.id}
+						disabled={open.isPending}
+						onClick={() => open.mutate(n)}
+					>
+						<small>
+							{n.seen ? 'Đã đọc' : '● Chưa đọc'} · {date(n.createdAt)}
+						</small>
+						{n.seen ? n.message : <strong>{n.message}</strong>}
+					</button>
+				))}
 			{!query.data.length && <p>Chưa có thông báo.</p>}
 		</div>
 	)

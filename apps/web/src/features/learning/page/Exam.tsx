@@ -25,6 +25,8 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 	const [saved, setSaved] = useState(v.answers)
 	const [failed, fail] = useState(false)
 	const [sending, send] = useState(false)
+	const [online, connect] = useState(navigator.onLine)
+	const [lastSaved, stamp] = useState('')
 	const [drawer, toggle] = useState(false)
 	const now = useNow(v.now)
 	const remaining = Date.parse(v.expires) - now
@@ -52,6 +54,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 					})
 					revision.current++
 					setSaved(list)
+					stamp(new Date().toLocaleTimeString('vi-VN'))
 					fail(false)
 				} catch {
 					fail(true)
@@ -88,6 +91,46 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 		const timer = setTimeout(() => location.replace(result), 500)
 		return () => clearTimeout(timer)
 	}, [expired, result, v.submitted])
+	useEffect(() => {
+		function connection() {
+			connect(navigator.onLine)
+		}
+		function changeQuestion(e: KeyboardEvent) {
+			if (
+				invalid ||
+				expired ||
+				sending ||
+				drawer ||
+				e.defaultPrevented ||
+				e.altKey ||
+				e.metaKey ||
+				e.ctrlKey ||
+				e.shiftKey
+			)
+				return
+			if (
+				e.target instanceof Element &&
+				e.target.closest('textarea,input,select,[contenteditable],[role=menu]')
+			)
+				return
+			if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+			e.preventDefault()
+			setIndex((n) =>
+				Math.min(
+					v.questions.length - 1,
+					Math.max(0, n + (e.key === 'ArrowRight' ? 1 : -1)),
+				),
+			)
+		}
+		window.addEventListener('offline', connection)
+		window.addEventListener('online', connection)
+		window.addEventListener('keydown', changeQuestion)
+		return () => {
+			window.removeEventListener('offline', connection)
+			window.removeEventListener('online', connection)
+			window.removeEventListener('keydown', changeQuestion)
+		}
+	}, [invalid, expired, sending, drawer, v.questions.length])
 	const q = v.questions[i]
 	if (!q || v.submitted || expired)
 		return <p role="status">Đang nhận biên nhận…</p>
@@ -147,6 +190,13 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 					{countdown(remaining)}
 				</strong>
 			</div>
+			{!online && (
+				<p role="alert">
+					Đã mất kết nối. Giữ trang này mở và kiểm tra trạng thái lưu khi có
+					mạng.
+				</p>
+			)}
+			{lastSaved && <small>Lần lưu gần nhất · {lastSaved}</small>}
 			{remaining <= 60000 && (
 				<strong role="alert">
 					Còn tối đa 60 giây. Bài sẽ tự nộp khi hết giờ.

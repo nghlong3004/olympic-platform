@@ -21,7 +21,12 @@ func (a Actor) Student() bool { return a.ID != "" && (a.Role == "student" || a.R
 func (a Actor) Admin() bool   { return a.ID != "" && a.Role == "admin" }
 
 type Draft struct{ Title, Body, Kind, Subject, AwardID, SetID string }
-type Edit struct{ Name, Avatar, Bio, Subject string }
+type Edit struct {
+	Name, Avatar, Bio, Subject string
+	Cover                      *string
+	DailyGoal                  *int
+	Photo                      []byte
+}
 
 func Subject(s string) bool { return s == "ALG" || s == "CAL" || s == "ENG" }
 func Length(s string, min, max int) bool {
@@ -45,6 +50,15 @@ func (e *Edit) Validate(current string) error {
 	e.Bio = strings.TrimSpace(e.Bio)
 	if (e.Name != current && !Length(e.Name, 3, 30)) || !Length(e.Bio, 0, 160) || !Subject(e.Subject) {
 		return Invalid
+	}
+	if e.Cover != nil && *e.Cover != "sunrise" && *e.Cover != "night" && *e.Cover != "dusk" {
+		return Invalid
+	}
+	if e.DailyGoal != nil && (*e.DailyGoal < 1 || *e.DailyGoal > 50) {
+		return Invalid
+	}
+	if strings.HasPrefix(e.Avatar, "photo:") && len(e.Avatar) == 42 {
+		return nil
 	}
 	switch e.Avatar {
 	case "", "owl", "mountain", "star":

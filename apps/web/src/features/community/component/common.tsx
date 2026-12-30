@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { PostAuthor, PublicProfile } from '@/generated/model'
-import { avatars, filter, rank, subjects } from '../hook/shared'
+import { Avatar } from '@/components/ui/avatar'
+import { filter, rank, subjects } from '../hook/shared'
 
 export function Status({
 	query,
@@ -38,7 +39,7 @@ export function Person({ person: p }: { person: PostAuthor }) {
 				title={p.frame}
 				aria-hidden="true"
 			>
-				{avatars[p.avatar] || Array.from(p.name)[0]}
+				<Avatar value={p.avatar} name={p.name} />
 			</span>
 			<span>
 				<strong style={{ color: `var(--oh-rank-${tier.toLowerCase()})` }}>

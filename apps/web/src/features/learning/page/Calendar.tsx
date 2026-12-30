@@ -5,7 +5,7 @@ import {
 	Clock3,
 	Users,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useRouter, useLocation } from '@tanstack/react-router'
 import { EmptyState } from '@/components/ui/empty-state'
 import type { ContestInfo, ContestList } from '@/generated/model'
 import { Load, Select } from '../component/controls'
@@ -58,10 +58,18 @@ function Schedule({
 	user: Viewer
 }) {
 	const now = useNow(data.now)
-	const [subject, choose] = useState('')
-	const [level, setLevel] = useState('')
-	const [status, filter] = useState('')
-	const [registered, toggle] = useState(false)
+	const { history } = useRouter()
+	const { searchStr } = useLocation()
+	const params = new URLSearchParams(searchStr)
+	function update(key: string, value: string) {
+		if (value) params.set(key, value)
+		else params.delete(key)
+		history.replace('/contests?' + params)
+	}
+	const subject = params.get('subject') || ''
+	const level = params.get('level') || ''
+	const status = params.get('status') || ''
+	const registered = params.get('registered') === '1'
 	const list = data.contests.filter((c) =>
 		id
 			? c.id === id
@@ -73,7 +81,7 @@ function Schedule({
 	return (
 		<div className="stack">
 			{id ? (
-				<a href="/contests">
+				<a href={`/contests${searchStr}`}>
 					<ArrowLeft className="icon-default" /> Lịch thi
 				</a>
 			) : (
@@ -84,14 +92,14 @@ function Schedule({
 							label="Môn"
 							options={subjects}
 							all="Mọi môn"
-							change={choose}
+							change={(v) => update('subject', v)}
 							value={subject}
 						/>
 						<Select
 							label="Cấp tổ chức"
 							options={levels}
 							all="Mọi cấp"
-							change={setLevel}
+							change={(v) => update('level', v)}
 							value={level}
 						/>
 						<Select
@@ -106,13 +114,15 @@ function Schedule({
 							]}
 							all="Mọi trạng thái"
 							value={status}
-							change={filter}
+							change={(v) => update('status', v)}
 						/>
 						<label>
 							<input
 								type="checkbox"
 								checked={registered}
-								onChange={(e) => toggle(e.target.checked)}
+								onChange={(e) =>
+									update('registered', e.target.checked ? '1' : '')
+								}
 							/>{' '}
 							Đã đăng ký
 						</label>
@@ -162,6 +172,21 @@ function Schedule({
 							{c.count} đăng ký
 						</span>
 					</div>
+					{!id && !c.registered && now < Date.parse(c.spec.deadline) && (
+						<p>Hạn đăng ký · {format(c.spec.deadline)}</p>
+					)}
+					{c.registered && now < Date.parse(c.spec.open) && (
+						<div className="cluster">
+							{!id && (
+								<strong>
+									Mở sau {countdown(Date.parse(c.spec.open) - now)}
+								</strong>
+							)}
+							<a download="olympic.ics" href={calendarLink(c)}>
+								Thêm vào lịch · Nhắc trước 15 phút
+							</a>
+						</div>
+					)}
 					{id ? (
 						<>
 							<p className="study-text">{c.spec.rules}</p>
@@ -179,7 +204,7 @@ function Schedule({
 							<Action c={c} now={now} user={user} />
 						</>
 					) : (
-						<a className="secondary" href={`/contests/${c.id}`}>
+						<a className="secondary" href={`/contests/${c.id}${searchStr}`}>
 							Xem chi tiết <ArrowRight className="icon-default" />
 						</a>
 					)}
@@ -274,5 +299,36 @@ function Action({
 		>
 			Vào thi
 		</button>
+	)
+}
+
+function calendarLink({ id, spec }: ContestInfo) {
+	const timestamp = (d: Date) =>
+		d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+	const title = spec.name.replace(/[\\,;]/g, '\\$&').replace(/[\r\n]+/g, '\\n')
+	return (
+		'data:text/calendar;charset=utf-8,' +
+		encodeURIComponent(
+			[
+				'BEGIN:VCALENDAR',
+				'VERSION:2.0',
+				'PRODID:-//HUMG//Olympic//VI',
+				'BEGIN:VEVENT',
+				'UID:' + id + '@olympic.humg.edu.vn',
+				'DTSTAMP:' + timestamp(new Date()),
+				'DTSTART:' + timestamp(new Date(spec.open)),
+				'DTEND:' + timestamp(new Date(spec.close)),
+				'SUMMARY:' + title,
+				'URL:' + location.origin + '/contests/' + id,
+				'BEGIN:VALARM',
+				'TRIGGER:-PT15M',
+				'ACTION:DISPLAY',
+				'DESCRIPTION:' + title,
+				'END:VALARM',
+				'END:VEVENT',
+				'END:VCALENDAR',
+				'',
+			].join('\r\n'),
+		)
 	)
 }

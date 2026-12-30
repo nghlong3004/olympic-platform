@@ -47,10 +47,9 @@ export function PostList({
 }) {
 	const page = Math.max(0, Number.parseInt(param('page'), 10) || 0)
 	const args = new URLSearchParams({ feed, author, page: String(page) })
-	if (study) {
-		args.set('kind', 'Thảo luận')
-		if (subject) args.set('subject', subject)
-	}
+	if (study) args.set('kind', 'Thảo luận')
+	if (subject) args.set('subject', subject)
+	if (!author && param('search')) args.set('search', param('search'))
 	const query = useRead<FeedPost[]>(`/posts?${args}`, user)
 	if (!query.data) return <Status query={query} shape="post" />
 	return (
@@ -74,11 +73,13 @@ export function PostList({
 						)
 					}
 				>
-					{study
-						? 'Chưa có thảo luận phù hợp.'
-						: feed === 'saved'
-							? 'Bạn chưa lưu bài nào'
-							: 'Chưa có bài viết.'}
+					{!author && param('search')
+						? 'Không có bài viết khớp với từ khóa.'
+						: study
+							? 'Chưa có thảo luận phù hợp.'
+							: feed === 'saved'
+								? 'Bạn chưa lưu bài nào'
+								: 'Chưa có bài viết.'}
 				</EmptyState>
 			)}
 			<div className="cm-between">

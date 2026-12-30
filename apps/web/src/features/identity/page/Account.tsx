@@ -213,7 +213,21 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 				</>
 			) : (
 				<>
-					<a href={`/users/${session.id}`}>Xem hồ sơ</a>
+					<div className="stack">
+						<a href={`/users/${session.id}`}>Xem hồ sơ</a>
+						{session.role === 'student' && (
+							<>
+								<p>
+									Chọn môn học, đặt mục tiêu mỗi ngày và chọn ảnh đại diện. Bạn
+									có thể thay đổi sau trong hồ sơ.
+								</p>
+								<a className="primary" href={`/users/${session.id}?edit=1`}>
+									Thiết lập hồ sơ
+								</a>
+								<a href="/home">Đến bảng tin</a>
+							</>
+						)}
+					</div>
 					<dl>
 						<dt>Tên hiển thị</dt>
 						<dd>{profile.data.displayName}</dd>

@@ -8,8 +8,15 @@ import type {
 	ExamReview,
 	SubmissionAppeal,
 } from '@/generated/model'
-import { Load, Select } from '../component/controls'
-import { format, useCommand, useLoad, useNow, type Viewer } from '../lib/shared'
+import { Answer, Load, Select } from '../component/controls'
+import {
+	validNumber,
+	format,
+	useCommand,
+	useLoad,
+	useNow,
+	type Viewer,
+} from '../lib/shared'
 
 export function Results({
 	id,
@@ -49,6 +56,7 @@ export function Results({
 	)
 }
 function Result({ board: b, id }: { board: ExamBoard; id: string }) {
+	const [retry, start] = useState(false)
 	const v = b.mine
 	const mock = id.startsWith('mock-')
 	if (!b.published)
@@ -65,6 +73,14 @@ function Result({ board: b, id }: { board: ExamBoard; id: string }) {
 				)}
 			</section>
 		)
+	const wrong = b.questions.filter(
+		(q) =>
+			q.kind !== 'essay' &&
+			q.answer &&
+			v?.marks?.some((m) => m.id === q.id && m.score === 0),
+	)
+	if (retry && wrong.length)
+		return <Retry questions={wrong} exit={() => start(false)} />
 	return (
 		<>
 			{v && (
@@ -92,9 +108,20 @@ function Result({ board: b, id }: { board: ExamBoard; id: string }) {
 							</p>
 						</>
 					)}
-					<a className="primary" href="/practice/run/mistakes">
-						Luyện lại câu sai
-					</a>
+					{wrong.length > 0 && (
+						<>
+							<p>
+								Cần ôn · {[...new Set(wrong.map((q) => q.topic))].join(', ')}
+							</p>
+							<button
+								type="button"
+								className="primary"
+								onClick={() => start(true)}
+							>
+								Luyện lại câu sai ({wrong.length})
+							</button>
+						</>
+					)}
 				</section>
 			)}
 			{!mock && (
@@ -117,6 +144,72 @@ function Result({ board: b, id }: { board: ExamBoard; id: string }) {
 				</>
 			)}
 		</>
+	)
+}
+function Retry({
+	questions,
+	exit,
+}: {
+	questions: ExamBoard['questions']
+	exit: () => void
+}) {
+	const [index, next] = useState(0)
+	const [answer, write] = useState('')
+	const [checked, check] = useState(false)
+	const q = questions[index]
+	const numeric = q.kind === 'number'
+	const correct = numeric
+		? Math.abs(
+				Number(answer.replace(',', '.')) - Number(q.answer?.replace(',', '.')),
+			) <= (q.tolerance ?? 0)
+		: answer === q.answer
+	return (
+		<section className="surface stack">
+			<strong>
+				Luyện lại · Câu {index + 1}/{questions.length}
+			</strong>
+			<p>Chỉ tự kiểm tra, không thay đổi điểm thi hay XP.</p>
+			<Answer
+				q={q}
+				value={answer}
+				change={(v) => {
+					write(v)
+					check(false)
+				}}
+			/>
+			{checked && (
+				<div role="status">
+					<strong>{correct ? 'Chính xác!' : 'Chưa đúng. Hãy thử lại.'}</strong>
+					{correct && <p>{q.solution}</p>}
+				</div>
+			)}
+			<div className="cluster">
+				<button
+					type="button"
+					className="primary"
+					disabled={!answer.trim() || (numeric && !validNumber(answer))}
+					onClick={() => check(true)}
+				>
+					Kiểm tra
+				</button>
+				{index + 1 < questions.length && (
+					<button
+						type="button"
+						className="secondary"
+						onClick={() => {
+							write('')
+							check(false)
+							next(index + 1)
+						}}
+					>
+						Câu tiếp
+					</button>
+				)}
+				<button type="button" onClick={exit}>
+					Về kết quả
+				</button>
+			</div>
+		</section>
 	)
 }
 function Review({ board, entry }: { board: ExamBoard; entry: ExamReview }) {

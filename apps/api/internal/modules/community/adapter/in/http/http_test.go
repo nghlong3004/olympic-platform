@@ -1,8 +1,12 @@
 package httpadapter
 
 import (
+	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
+	"image"
+	"image/jpeg"
 	"net/http/httptest"
 	"net/url"
 	"os"
@@ -128,8 +132,18 @@ func TestCommunity(t *testing.T) {
 	call("5", "GET", "/post-options", "", 200)
 	call("", "GET", "/reports", "", 403)
 	call("3", "GET", "/reports", "", 200)
-	call("1", "GET", "/notifications", "", 200)
+	assertSeen := func(expected bool) {
+		t.Helper()
+		var notices []contract.CommunityNotice
+		if err := json.Unmarshal([]byte(call("1", "GET", "/notifications", "", 200)), &notices); err != nil || len(notices) != 1 || notices[0].Seen != expected {
+			t.Fatalf("expected one notice with seen=%v, got %+v", expected, notices)
+		}
+	}
 	call("5", "POST", "/notifications/1/seen", "", 404)
+	call("5", "POST", "/notifications/seen", "", 200)
+	assertSeen(false)
+	call("1", "POST", "/notifications/seen", "", 200)
+	assertSeen(true)
 	call("1", "POST", "/notifications/1/seen", "", 200)
 	call("4", "PATCH", "/profile", `{"name":"User 4","subject":"ENG","school":"HUST","legalName":"Other"}`, 400)
 	call("4", "PATCH", "/profile", `{"name":"User 4","subject":"ENG","avatar":"star","bio":"Teacher"}`, 200)
@@ -140,6 +154,35 @@ func TestCommunity(t *testing.T) {
 	if representative.Person.School != "PTIT" || representative.LegalName != "Private name" || representative.Subject != "ENG" {
 		t.Fatal("profile edit changed verified identity")
 	}
+	var photo bytes.Buffer
+	if err := jpeg.Encode(&photo, image.NewRGBA(image.Rect(0, 0, 160, 160)), nil); err != nil {
+		t.Fatal(err)
+	}
+	photo.WriteString("trailing metadata")
+	edit := func(avatar string, status int) {
+		call("4", "PATCH", "/profile", `{"name":"User 4","subject":"ENG","dailyGoal":7,"cover":"night","avatar":"`+avatar+`"}`, status)
+	}
+	edit("data:image/jpeg;base64,AAAA", 400)
+	edit("photo:"+uuid.NewString(), 400)
+	edit("data:image/jpeg;base64,"+base64.StdEncoding.EncodeToString(photo.Bytes()), 200)
+	if err := json.Unmarshal([]byte(call("4", "GET", "/profiles/"+prefix+"4", "", 200)), &representative); err != nil || representative.DailyGoal == nil || *representative.DailyGoal != 7 {
+		t.Fatal("goal was not saved")
+	}
+	public := call("", "GET", "/profiles/"+prefix+"4", "", 200)
+	for _, key := range []string{"dailyGoal", "practicedToday", "streak"} {
+		if strings.Contains(public, key) {
+			t.Fatal("public profile includes " + key)
+		}
+	}
+	token := representative.Person.Avatar
+	edit(token, 200)
+	photoPath := "/avatars/" + strings.TrimPrefix(token, "photo:")
+	data := call("", "GET", photoPath, "", 200)
+	if _, err := jpeg.Decode(strings.NewReader(data)); err != nil || strings.Contains(data, "trailing metadata") {
+		t.Fatal("invalid photo")
+	}
+	edit("owl", 200)
+	call("", "GET", photoPath, "", 404)
 	var post contract.FeedPost
 	if err := json.Unmarshal([]byte(call("", "GET", "/posts/P1", "", 200)), &post); err != nil {
 		t.Fatal(err)

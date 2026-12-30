@@ -56,7 +56,7 @@ func handle(public bool, fn func(request) (any, error)) gin.HandlerFunc {
 func people(input []postgres.Person) []dto.HonorPerson {
 	out := []dto.HonorPerson{}
 	for _, m := range input {
-		out = append(out, dto.HonorPerson{Id: m.ID, Name: m.Name})
+		out = append(out, dto.HonorPerson{Id: m.ID, Name: m.Name, Avatar: &m.Avatar})
 	}
 	return out
 }
@@ -90,7 +90,7 @@ func Mount(r *gin.RouterGroup, db *pgxpool.Pool, evidence ...application.Evidenc
 		rows, e := s.Teams(q, q.user, q.c.Query("roster") == "true")
 		list := []dto.HonorTeam{}
 		for _, t := range rows {
-			list = append(list, dto.HonorTeam{Id: t.ID, Name: t.Name, School: t.School, Subject: t.Subject, Captain: dto.HonorPerson{Id: t.Captain.ID, Name: t.Captain.Name}, Joined: t.Joined, SetIds: t.Sets, Members: people(t.Members)})
+			list = append(list, dto.HonorTeam{Id: t.ID, Name: t.Name, School: t.School, Subject: t.Subject, Captain: dto.HonorPerson{Id: t.Captain.ID, Name: t.Captain.Name, Avatar: &t.Captain.Avatar}, Joined: t.Joined, SetIds: t.Sets, Members: people(t.Members)})
 		}
 		return list, e
 	}))
@@ -139,7 +139,7 @@ func Mount(r *gin.RouterGroup, db *pgxpool.Pool, evidence ...application.Evidenc
 		rows, e := s.Ranks(q)
 		list := []dto.HonorRanking{}
 		for _, p := range rows {
-			list = append(list, dto.HonorRanking{Id: p.ID, Name: p.Name, School: p.School, Title: p.Title, Metric: p.Metric, Subject: p.Subject, Score: p.Score, Delta: p.Delta})
+			list = append(list, dto.HonorRanking{Avatar: &p.Avatar, Id: p.ID, Name: p.Name, School: p.School, Title: p.Title, Metric: p.Metric, Subject: p.Subject, Score: p.Score, Delta: p.Delta})
 		}
 		return list, e
 	}))

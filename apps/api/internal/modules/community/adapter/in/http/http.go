@@ -132,6 +132,18 @@ func Mount(r *gin.RouterGroup, db *pgxpool.Pool) {
 		}
 		return repo.Notices(c.Request.Context(), actor(c).ID)
 	}))
+	r.GET("/avatars/:id", func(c *gin.Context) {
+		data, err := repo.Avatar(c.Request.Context(), c.Param("id"))
+		if err != nil {
+			fail(c, err)
+			return
+		}
+		c.Header("X-Content-Type-Options", "nosniff")
+		c.Data(200, "image/jpeg", data)
+	})
+	r.POST("/notifications/seen", write(func(c *gin.Context) (string, error) {
+		return repo.MarkAll(c.Request.Context(), actor(c).ID)
+	}))
 	r.GET("/profiles/:id", read(func(c *gin.Context) (json.RawMessage, error) {
 		return repo.Profile(c.Request.Context(), actor(c).ID, c.Param("id"))
 	}))
@@ -162,6 +174,10 @@ func Mount(r *gin.RouterGroup, db *pgxpool.Pool) {
 		return repo.Seen(c.Request.Context(), actor(c).ID, c.Param("id"))
 	}))
 	r.PATCH("/profile", body(func(c *gin.Context, d contract.ProfileEdit) (string, error) {
-		return repo.Edit(c.Request.Context(), actor(c).ID, domain.Edit{Name: d.Name, Avatar: d.Avatar, Bio: d.Bio, Subject: d.Subject})
+		photo, err := application.Avatar(d.Avatar)
+		if err != nil {
+			return "", err
+		}
+		return repo.Edit(c.Request.Context(), actor(c).ID, domain.Edit{Name: d.Name, Avatar: d.Avatar, Bio: d.Bio, Subject: d.Subject, Cover: d.Cover, DailyGoal: d.DailyGoal, Photo: photo})
 	}))
 }

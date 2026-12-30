@@ -20,7 +20,16 @@ import {
 import { Status } from './Calendar'
 
 export function Manage() {
-	const [tab, choose] = useState('Kỳ thi')
+	const [tab, choose] = useState(() => {
+		const action = new URLSearchParams(location.search).get('create')
+		return action === 'questions'
+			? 'Ngân hàng câu hỏi'
+			: action === 'set'
+				? 'Tạo bộ đề'
+				: action === 'contest'
+					? 'Tạo kỳ thi'
+					: 'Kỳ thi'
+	})
 	const contests = useLoad<ContestList>('/manage/contests')
 	const questions = useLoad<QuestionList>('/questions')
 	return (

@@ -444,6 +444,21 @@ func (e ShowMembershipParamsXCSRFProtection) Valid() bool {
 	}
 }
 
+// Defines values for MarkAllNotificationsSeenParamsXCSRFProtection.
+const (
+	MarkAllNotificationsSeenParamsXCSRFProtectionN1 MarkAllNotificationsSeenParamsXCSRFProtection = "1"
+)
+
+// Valid indicates whether the value is a known member of the MarkAllNotificationsSeenParamsXCSRFProtection enum.
+func (e MarkAllNotificationsSeenParamsXCSRFProtection) Valid() bool {
+	switch e {
+	case MarkAllNotificationsSeenParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for MarkNoticeSeenParamsXCSRFProtection.
 const (
 	MarkNoticeSeenParamsXCSRFProtectionN1 MarkNoticeSeenParamsXCSRFProtection = "1"
@@ -986,20 +1001,22 @@ type HonorItem struct {
 
 // HonorPerson defines model for HonorPerson.
 type HonorPerson struct {
-	Id   string `json:"id"`
-	Name string `json:"name"`
+	Avatar *string `json:"avatar,omitempty"`
+	Id     string  `json:"id"`
+	Name   string  `json:"name"`
 }
 
 // HonorRanking defines model for HonorRanking.
 type HonorRanking struct {
-	Delta   int    `json:"delta"`
-	Id      string `json:"id"`
-	Metric  string `json:"metric"`
-	Name    string `json:"name"`
-	School  string `json:"school"`
-	Score   int    `json:"score"`
-	Subject string `json:"subject"`
-	Title   string `json:"title"`
+	Avatar  *string `json:"avatar,omitempty"`
+	Delta   int     `json:"delta"`
+	Id      string  `json:"id"`
+	Metric  string  `json:"metric"`
+	Name    string  `json:"name"`
+	School  string  `json:"school"`
+	Score   int     `json:"score"`
+	Subject string  `json:"subject"`
+	Title   string  `json:"title"`
 }
 
 // HonorRecord defines model for HonorRecord.
@@ -1101,6 +1118,7 @@ type Password = string
 
 // PostAuthor defines model for PostAuthor.
 type PostAuthor struct {
+	// Avatar Initial (empty string), owl, mountain, star or current photo token. Profile edits also accept a 160x160 JPEG data URL up to 64 KiB.
 	Avatar string `json:"avatar"`
 	Frame  string `json:"frame"`
 	Id     string `json:"id"`
@@ -1210,10 +1228,15 @@ type Problem struct {
 
 // ProfileEdit defines model for ProfileEdit.
 type ProfileEdit struct {
-	Avatar  string `json:"avatar"`
-	Bio     string `json:"bio"`
-	Name    string `json:"name"`
-	Subject string `json:"subject"`
+	// Avatar Initial (empty string), owl, mountain, star or current photo token. Profile edits also accept a 160x160 JPEG data URL up to 64 KiB.
+	Avatar string `json:"avatar"`
+	Bio    string `json:"bio"`
+
+	// Cover Landscape preset (sunrise, dusk or night)
+	Cover     *string `json:"cover,omitempty"`
+	DailyGoal *int    `json:"dailyGoal,omitempty"`
+	Name      string  `json:"name"`
+	Subject   string  `json:"subject"`
 }
 
 // ProfileRating defines model for ProfileRating.
@@ -1232,18 +1255,28 @@ type ProfileResult struct {
 
 // PublicProfile defines model for PublicProfile.
 type PublicProfile struct {
-	Awards      []CommunityRef  `json:"awards"`
-	Badges      []string        `json:"badges"`
-	Bio         string          `json:"bio"`
-	Faculty     string          `json:"faculty"`
-	Honor       int             `json:"honor"`
-	LegalName   string          `json:"legalName"`
-	Person      PostAuthor      `json:"person"`
-	Ratings     []ProfileRating `json:"ratings"`
-	RenameAfter string          `json:"renameAfter"`
-	Results     []ProfileResult `json:"results"`
-	Subject     string          `json:"subject"`
-	Xp          int             `json:"xp"`
+	Awards []CommunityRef `json:"awards"`
+	Badges []string       `json:"badges"`
+	Bio    string         `json:"bio"`
+
+	// Cover Landscape preset (sunrise, dusk or night)
+	Cover     *string    `json:"cover,omitempty"`
+	DailyGoal *int       `json:"dailyGoal,omitempty"`
+	Faculty   string     `json:"faculty"`
+	Honor     int        `json:"honor"`
+	LegalName string     `json:"legalName"`
+	Person    PostAuthor `json:"person"`
+
+	// PracticedToday Distinct questions tried today in Vietnam, owner only
+	PracticedToday *int            `json:"practicedToday,omitempty"`
+	Ratings        []ProfileRating `json:"ratings"`
+	RenameAfter    string          `json:"renameAfter"`
+	Results        []ProfileResult `json:"results"`
+
+	// Streak Current consecutive practice days, owner only
+	Streak  *int   `json:"streak,omitempty"`
+	Subject string `json:"subject"`
+	Xp      int    `json:"xp"`
 }
 
 // QuestionDraft defines model for QuestionDraft.
@@ -1649,6 +1682,15 @@ type ShowMembershipParams struct {
 // ShowMembershipParamsXCSRFProtection defines parameters for ShowMembership.
 type ShowMembershipParamsXCSRFProtection string
 
+// MarkAllNotificationsSeenParams defines parameters for MarkAllNotificationsSeen.
+type MarkAllNotificationsSeenParams struct {
+	Origin          Origin                                        `json:"Origin"`
+	XCSRFProtection MarkAllNotificationsSeenParamsXCSRFProtection `json:"X-CSRF-Protection"`
+}
+
+// MarkAllNotificationsSeenParamsXCSRFProtection defines parameters for MarkAllNotificationsSeen.
+type MarkAllNotificationsSeenParamsXCSRFProtection string
+
 // MarkNoticeSeenParams defines parameters for MarkNoticeSeen.
 type MarkNoticeSeenParams struct {
 	Origin          Origin                              `json:"Origin"`
@@ -1932,6 +1974,9 @@ type ServerInterface interface {
 	// VerifyEmail Verify Email
 	// (POST /api/v1/auth/verify-email)
 	VerifyEmail(c *gin.Context, params VerifyEmailParams)
+	// GetAvatar Get Avatar
+	// (GET /api/v1/avatars/{id})
+	GetAvatar(c *gin.Context, id string)
 	// ListHonorClaims List Honor Claims
 	// (GET /api/v1/claims)
 	ListHonorClaims(c *gin.Context)
@@ -2025,6 +2070,9 @@ type ServerInterface interface {
 	// CommunityNotices Community Notices
 	// (GET /api/v1/notifications)
 	CommunityNotices(c *gin.Context)
+	// MarkAllNotificationsSeen Mark All Notifications Seen
+	// (POST /api/v1/notifications/seen)
+	MarkAllNotificationsSeen(c *gin.Context, params MarkAllNotificationsSeenParams)
 	// MarkNoticeSeen Mark Notice Seen
 	// (POST /api/v1/notifications/{id}/seen)
 	MarkNoticeSeen(c *gin.Context, id string, params MarkNoticeSeenParams)
@@ -2681,6 +2729,31 @@ func (siw *ServerInterfaceWrapper) VerifyEmail(c *gin.Context) {
 	}
 
 	siw.Handler.VerifyEmail(c, params)
+}
+
+// GetAvatar operation middleware
+func (siw *ServerInterfaceWrapper) GetAvatar(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", c.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter id: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetAvatar(c, id)
 }
 
 // ListHonorClaims operation middleware
@@ -4240,6 +4313,71 @@ func (siw *ServerInterfaceWrapper) CommunityNotices(c *gin.Context) {
 	siw.Handler.CommunityNotices(c)
 }
 
+// MarkAllNotificationsSeen operation middleware
+func (siw *ServerInterfaceWrapper) MarkAllNotificationsSeen(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params MarkAllNotificationsSeenParams
+
+	headers := c.Request.Header
+
+	// ------------- Required header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin Origin
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for Origin, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uri"})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter Origin: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.Origin = Origin
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter Origin is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required header parameter "X-CSRF-Protection" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-CSRF-Protection")]; found {
+		var XCSRFProtection MarkAllNotificationsSeenParamsXCSRFProtection
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for X-CSRF-Protection, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-CSRF-Protection", valueList[0], &XCSRFProtection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter X-CSRF-Protection: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.XCSRFProtection = XCSRFProtection
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter X-CSRF-Protection is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.MarkAllNotificationsSeen(c, params)
+}
+
 // MarkNoticeSeen operation middleware
 func (siw *ServerInterfaceWrapper) MarkNoticeSeen(c *gin.Context) {
 
@@ -5600,6 +5738,8 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/api/v1/auth/me", wrapper.GetCurrentUser)
 	router.GET(options.BaseURL+"/api/v1/admin/users", wrapper.ListUsers)
 	router.PATCH(options.BaseURL+"/api/v1/admin/users/:id/role", wrapper.AssignRole)
+	router.GET(options.BaseURL+"/api/v1/avatars/:id", wrapper.GetAvatar)
+	router.POST(options.BaseURL+"/api/v1/notifications/seen", wrapper.MarkAllNotificationsSeen)
 	router.GET(options.BaseURL+"/api/v1/posts", wrapper.ListPosts)
 	router.POST(options.BaseURL+"/api/v1/posts", wrapper.PublishPost)
 	router.GET(options.BaseURL+"/api/v1/posts/:id", wrapper.ReadPost)

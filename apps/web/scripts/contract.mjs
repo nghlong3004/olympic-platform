@@ -20,6 +20,7 @@ const publicReads = new Set([
 	'posts',
 	'posts/{id}',
 	'profiles/{id}',
+	'avatars/{id}',
 	'community-sidebar',
 ])
 for (const file of readdirSync(dir).sort()) {

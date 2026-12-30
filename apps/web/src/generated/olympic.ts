@@ -496,6 +496,165 @@ export const useAssignRole = <TError = ErrorResponse,
     }
 
 /**
+ * @summary Get Avatar
+ */
+export const getAvatar = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return request<Blob>(
+      {url: `/api/v1/avatars/${id}`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetAvatarQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/avatars/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAvatar>>, ErrorResponse>;
+    }
+
+
+export const getGetAvatarQueryOptions = <TData = Awaited<ReturnType<typeof getAvatar>>, TError = ErrorResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvatar>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAvatarQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAvatar>>> = ({ signal }) => getAvatar(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAvatar>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvatar>>, TError> }
+}
+
+export type GetAvatarQueryResult = NonNullable<Awaited<ReturnType<typeof getAvatar>>>
+export type GetAvatarQueryError = ErrorResponse
+
+
+/** @summary Get Avatar */
+export function useGetAvatar<TData = Awaited<ReturnType<typeof getAvatar>>, TError = ErrorResponse>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvatar>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAvatar>>,
+          TError,
+          Awaited<ReturnType<typeof getAvatar>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvatar>>, TError> }
+/** @summary Get Avatar */
+export function useGetAvatar<TData = Awaited<ReturnType<typeof getAvatar>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvatar>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAvatar>>,
+          TError,
+          Awaited<ReturnType<typeof getAvatar>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvatar>>, TError> }
+/** @summary Get Avatar */
+export function useGetAvatar<TData = Awaited<ReturnType<typeof getAvatar>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvatar>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvatar>>, TError> }
+/** @summary Get Avatar */
+export function useGetAvatar<TData = Awaited<ReturnType<typeof getAvatar>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvatar>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvatar>>, TError> } {
+
+  const queryOptions = getGetAvatarQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvatar>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Mark All Notifications Seen
+ */
+export const markAllNotificationsSeen = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return request<PostReceipt>(
+      {url: `/api/v1/notifications/seen`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarkAllNotificationsSeenMutationKey = () => ['markAllNotificationsSeen'] as const;
+
+export const getMarkAllNotificationsSeenMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsSeen>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsSeen>>, TError,void, TContext> => {
+
+const mutationKey = getMarkAllNotificationsSeenMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markAllNotificationsSeen>>, void> = () => {
+
+
+          return  markAllNotificationsSeen()
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkAllNotificationsSeenMutationResult = NonNullable<Awaited<ReturnType<typeof markAllNotificationsSeen>>>
+
+    export type MarkAllNotificationsSeenMutationError = ErrorResponse
+
+
+    /** @summary Mark All Notifications Seen */
+export const useMarkAllNotificationsSeen = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsSeen>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof markAllNotificationsSeen>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getMarkAllNotificationsSeenMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary List Posts
  */
 export const listPosts = (

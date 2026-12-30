@@ -1,5 +1,7 @@
+import { useForm, useWatch } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+	Camera,
 	Award,
 	FolderHeart,
 	History,
@@ -8,15 +10,16 @@ import {
 	Sparkles,
 	Trophy,
 } from 'lucide-react'
-import { useRef } from 'react'
-import { useForm } from 'react-hook-form'
+import { useState, useRef, useLayoutEffect } from 'react'
+import { Avatar } from '@/components/ui/avatar'
+import { AvatarPicker } from '../component/AvatarPicker'
 import { refreshSession } from '@/features/identity'
 import type { ProfileEdit, PublicProfile } from '@/generated/model'
 import { api } from '@/lib/api'
-import { Person, Progress, Status, Subjects, Tabs } from '../component/common'
+import { Progress, Status, Subjects, Tabs } from '../component/common'
 import {
 	date,
-	length,
+	rank,
 	param,
 	student,
 	subjects,
@@ -32,20 +35,63 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 		`/profiles/${encodeURIComponent(id)}`,
 		user,
 	)
+	const [editing, edit] = useState(param('edit') === '1')
 	const p = query.data
 	if (!p) return <Status query={query} />
+	const own = user?.id === id
+	const portrait = (
+		<span className="cm-avatar" data-scholar={p.person.frame === 'Học giả'}>
+			<Avatar name={p.person.name} value={p.person.avatar} />
+		</span>
+	)
 	const tab = param('view') || 'awards'
 	return (
 		<div className="cm-profile split">
 			<div className="stack">
 				<section className="surface stack">
-					<div className="cm-cover landscape" />
-					<div className="cm-between">
-						<h1>
-							<Person person={p.person} />
-						</h1>
-						{user?.id === id && <Edit profile={p} />}
+					<div className="cm-cover landscape" data-cover={p.cover} />
+					<div className="cm-between identity-line">
+						{own ? (
+							<button
+								aria-label="Đổi ảnh đại diện"
+								type="button"
+								onClick={() => edit(true)}
+							>
+								{portrait}
+								<Camera className="icon-small" />
+							</button>
+						) : (
+							portrait
+						)}
+						<div>
+							<h1>{p.person.name}</h1>
+							<small>
+								{[p.person.title, p.person.school, rank(p.person.rating)]
+									.filter(Boolean)
+									.join(' · ')}
+							</small>
+						</div>
+						{own && (
+							<button
+								type="button"
+								className="secondary"
+								onClick={() => edit(true)}
+							>
+								<Pencil className="icon-small" />
+								Sửa hồ sơ
+							</button>
+						)}
 					</div>
+					{own && editing && (
+						<Edit
+							profile={p}
+							close={() => {
+								edit(false)
+								if (param('edit'))
+									history.replaceState(history.state, '', location.pathname)
+							}}
+						/>
+					)}
 					<p>{[p.faculty, subjects[p.subject]].filter(Boolean).join(' · ')}</p>
 					{p.bio && <p className="cm-text">{p.bio}</p>}
 					{p.badges.length > 0 && (
@@ -125,80 +171,104 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 		</div>
 	)
 }
-function Edit({ profile: p }: { profile: PublicProfile }) {
+function Edit({
+	profile: p,
+	close,
+}: {
+	profile: PublicProfile
+	close: () => void
+}) {
 	const dialog = useRef<HTMLDialogElement>(null)
+	const { control, register, setValue, handleSubmit } = useForm<ProfileEdit>({
+		defaultValues: {
+			name: p.person.name,
+			avatar: p.person.avatar,
+			subject: p.subject,
+			bio: p.bio,
+			cover: p.cover ?? 'sunrise',
+			dailyGoal: p.dailyGoal ?? 5,
+		},
+	})
+	const draft = useWatch({ control })
+	const [cropping, crop] = useState(false)
 	const client = useQueryClient()
 	const refresh = useRefresh()
-	const {
-		register,
-		handleSubmit,
-		reset,
-		formState: { errors },
-	} = useForm<ProfileEdit>()
+	useLayoutEffect(() => {
+		dialog.current?.showModal()
+	}, [])
 	const save = useMutation({
 		mutationFn: (d: ProfileEdit) => api.patch('/profile', d),
 		onSuccess: async (_, d) => {
-			dialog.current?.close()
 			if (d.name !== p.person.name) await refreshSession()
 			await Promise.all([
 				refresh(),
 				client.invalidateQueries({ queryKey: ['me'] }),
+				client.invalidateQueries({ queryKey: ['honors'] }),
 			])
+			dialog.current?.close()
 		},
 	})
+	const invalid =
+		!!draft.name &&
+		draft.name !== p.person.name &&
+		(Array.from(draft.name.trim()).length < 3 ||
+			Array.from(draft.name).length > 30)
 	return (
-		<>
-			<button
-				type="button"
-				className="secondary"
-				onClick={() => {
-					reset({
-						name: p.person.name,
-						bio: p.bio,
-						avatar: p.person.avatar,
-						subject: p.subject,
-					})
-					save.reset()
-					dialog.current?.showModal()
-				}}
+		<dialog
+			ref={dialog}
+			className="cm-dialog profile-edit"
+			aria-label="Sửa hồ sơ"
+			onClose={close}
+			onCancel={(e) => {
+				if (save.isPending) e.preventDefault()
+			}}
+		>
+			<form
+				onSubmit={handleSubmit((data) => {
+					if (!invalid && !cropping && !save.isPending) save.mutate(data)
+				})}
 			>
-				<Pencil className="icon-small" />
-				Sửa hồ sơ
-			</button>
-			<dialog className="cm-dialog" ref={dialog} aria-label="Sửa hồ sơ">
-				<form className="stack" onSubmit={handleSubmit((d) => save.mutate(d))}>
+				<fieldset disabled={save.isPending}>
 					<h2>Sửa hồ sơ</h2>
+					<AvatarPicker
+						value={draft.avatar ?? ''}
+						name={draft.name ?? ''}
+						change={(avatar) => setValue('avatar', avatar)}
+						onCrop={crop}
+					/>
+					<fieldset>
+						<legend>Ảnh bìa</legend>
+						<div className="cover-options">
+							{[
+								['sunrise', 'Bình minh'],
+								['dusk', 'Hoàng hôn'],
+								['night', 'Đêm sao'],
+							].map(([id, label]) => (
+								<button
+									type="button"
+									key={id}
+									aria-pressed={draft.cover === id}
+									onClick={() => setValue('cover', id)}
+								>
+									<span className="landscape" data-cover={id} />
+									{label}
+								</button>
+							))}
+						</div>
+					</fieldset>
 					<p>
 						Tên xác thực (chỉ bạn xem được) · {p.legalName || 'Chưa xác thực'}
 					</p>
 					<label>
 						Tên hiển thị *
-						<input
-							readOnly={!!p.renameAfter}
-							{...register('name', {
-								validate: (v) => v === p.person.name || length(3, 30)(v),
-							})}
-						/>
+						<input required readOnly={!!p.renameAfter} {...register('name')} />
 					</label>
 					<small>
 						{p.renameAfter
-							? `Có thể đổi tên từ ${date(p.renameAfter)}`
+							? 'Có thể đổi tên từ ' + date(p.renameAfter)
 							: '3–30 ký tự. Mỗi 30 ngày chỉ được đổi tên một lần.'}
 					</small>
-					{errors.name && (
-						<p className="error" role="alert">
-							{errors.name.message}
-						</p>
-					)}
-					<label>
-						Ảnh đại diện
-						<select {...register('avatar')}>
-							<option value="">Chữ cái đầu</option>
-							<option value="owl">🦉 Cú mèo</option>
-							<option value="mountain">🏔️ Đỉnh núi</option>
-							<option value="star">⭐ Ngôi sao</option>
-						</select>
-					</label>
+					{invalid && <p role="alert">Tên hiển thị cần từ 3 đến 30 ký tự.</p>}
 					<label>
 						Môn đại diện *
 						<select {...register('subject')}>
@@ -206,28 +276,26 @@ function Edit({ profile: p }: { profile: PublicProfile }) {
 						</select>
 					</label>
 					<label>
-						Tiểu sử
-						<textarea
-							rows={4}
-							{...register('bio', {
-								validate: (v) =>
-									Array.from(v.trim()).length <= 160 ||
-									'Tiểu sử tối đa 160 ký tự.',
-							})}
+						Mục tiêu mỗi ngày (số câu)
+						<input
+							type="number"
+							min={1}
+							max={50}
+							required
+							{...register('dailyGoal', { valueAsNumber: true })}
 						/>
 					</label>
-					{errors.bio && (
-						<p role="alert" className="error">
-							{errors.bio.message}
-						</p>
-					)}
-					{save.error && (
-						<p role="alert" className="error">
-							{save.error.message}
-						</p>
-					)}
-					<div className="cluster">
-						<button type="submit" disabled={save.isPending} className="primary">
+					<label>
+						Tiểu sử
+						<textarea rows={3} maxLength={160} {...register('bio')} />
+					</label>
+					{save.error && <p role="alert">{save.error.message}</p>}
+					<div className="cluster edit-actions">
+						<button
+							type="submit"
+							className="primary"
+							disabled={cropping || invalid}
+						>
 							Lưu thay đổi
 						</button>
 						<button
@@ -238,8 +306,8 @@ function Edit({ profile: p }: { profile: PublicProfile }) {
 							Hủy
 						</button>
 					</div>
-				</form>
-			</dialog>
-		</>
+				</fieldset>
+			</form>
+		</dialog>
 	)
 }

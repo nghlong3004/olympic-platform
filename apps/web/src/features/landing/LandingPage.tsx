@@ -1,5 +1,11 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
+import {
+	ArrowDown,
+	ArrowUp,
+	ArrowRight,
+	ArrowUpRight,
+	Plus,
+} from 'lucide-react'
 import { FeatureExplorer } from './FeatureExplorer'
 import { Trail } from './JourneyMap'
 import { Sky } from './Sky'
@@ -111,7 +117,7 @@ function Questions() {
 
 export function LandingPage() {
 	return (
-		<div className="landing">
+		<div className="landing" id="dau-trang">
 			<Sky />
 			<Valley />
 			<Introduction />
@@ -124,7 +130,10 @@ export function LandingPage() {
 			<footer className="landing-footer">
 				<div className="landing-inner">
 					<div>
-						<h3>HUMG Olympic</h3>
+						<h3 className="foot-brand">
+							<img src="/mark.svg" width="28" height="28" alt="" />
+							HUMG Olympic
+						</h3>
 						<a href="https://humg.edu.vn/">
 							Trường Đại học Mỏ – Địa chất <ArrowUpRight />
 						</a>
@@ -146,6 +155,12 @@ export function LandingPage() {
 							Đăng nhập <ArrowRight />
 						</Link>
 					</div>
+				</div>
+				<div className="landing-inner foot-base">
+					<small>© HUMG Olympic</small>
+					<a href="#dau-trang">
+						Về đầu trang <ArrowUp />
+					</a>
 				</div>
 			</footer>
 		</div>

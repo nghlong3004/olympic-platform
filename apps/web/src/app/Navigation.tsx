@@ -1,3 +1,4 @@
+import { QuickActions } from './QuickActions'
 import { Link, useLocation } from '@tanstack/react-router'
 import {
 	Award,
@@ -16,9 +17,10 @@ import {
 	UserRound,
 } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { create } from 'zustand'
+import { MyAvatar } from '@/components/ui/avatar'
 import { auth, type User } from '@/features/identity'
 import { useCommunityNotices } from '@/generated/olympic'
 
@@ -42,7 +44,7 @@ function Profile({ user }: { user: User }) {
 	return (
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger className="avatar" aria-label="Mở menu tài khoản">
-				{user.displayName.trim().slice(0, 1).toUpperCase()}
+				<MyAvatar user={user} />
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Portal>
 				<DropdownMenu.Content
@@ -185,15 +187,17 @@ export function Navigation({ user }: { user: User | null }) {
 				</Link>
 				{!exam && (
 					<nav aria-label="Điều hướng chính">
-						{tabs.map(([to, label, Icon, match]) => (
-							<Link
-								key={to}
-								to={to}
-								aria-current={match.test(pathname) ? 'page' : undefined}
-							>
-								<Icon className="icon-nav" />
-								{label}
-							</Link>
+						{tabs.map(([to, label, Icon, match], i) => (
+							<Fragment key={to}>
+								{i === 2 && !authPage && <QuickActions user={user} />}
+								<Link
+									to={to}
+									aria-current={match.test(pathname) ? 'page' : undefined}
+								>
+									<Icon className="icon-nav" />
+									{label}
+								</Link>
+							</Fragment>
 						))}
 					</nav>
 				)}
