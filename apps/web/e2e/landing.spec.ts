@@ -104,7 +104,7 @@ test.describe('mobile exploration', () => {
 		await demo.getByRole('button', { name: /B\. .*2, 3/ }).tap()
 		await expect(demo.getByText(/Chính xác/)).toBeVisible()
 		await demo.getByText('Lịch thi minh họa').scrollIntoViewIfNeeded()
-		await expect(page.locator('.landing-summit .night-sky')).toHaveCSS(
+		await expect(page.locator('.landing-sky .night-sky')).toHaveCSS(
 			'opacity',
 			'1',
 		)
@@ -127,16 +127,25 @@ test('scrolling draws the trail through registration and rewinds on reversal', a
 }) => {
 	await page.goto('/')
 	const chapters = page.locator('.trail-chapter')
-	const flags = page.locator('[data-planted="true"]')
+	const trail = page.locator('.trail-stroke')
 	const header = page.locator('.landing-header')
 	const progress = page.locator('#trail-progress rect')
 	await expect(chapters).toHaveCount(7)
-	await expect(flags).toHaveCount(0)
+	await expect(trail).toHaveCount(1)
+	await expect(
+		page.locator('.trail-line circle, .pennant, .summit-flag'),
+	).toHaveCount(0)
+	const revealed = () =>
+		progress.evaluate((el) => (el as SVGRectElement).getBBox().height)
+	const initial = await revealed()
 	for (let index = 0; index < 7; index++) {
 		await chapters
 			.nth(index)
 			.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-		await expect(flags).toHaveCount(index + 1)
+		const target = await page
+			.locator('.trail-line')
+			.evaluate((el) => innerHeight * 0.56 - el.getBoundingClientRect().top)
+		await expect.poll(revealed).toBeCloseTo(target, 0)
 		await expect(header).not.toBeInViewport()
 	}
 	await expect(page.locator('.trail-controls, .landing-subjects')).toHaveCount(
@@ -145,10 +154,7 @@ test('scrolling draws the trail through registration and rewinds on reversal', a
 	await chapters
 		.nth(1)
 		.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-	await expect(flags).toHaveCount(2)
 	await expect(header).toBeInViewport()
-	const revealed = () =>
-		progress.evaluate((el) => (el as SVGRectElement).getBBox().height)
 	const target = await page
 		.locator('.trail-line')
 		.evaluate((el) => innerHeight * 0.56 - el.getBoundingClientRect().top)
@@ -161,8 +167,7 @@ test('scrolling draws the trail through registration and rewinds on reversal', a
 			window.scrollTo({ top: 0, behavior: 'instant' }),
 		)
 	})
-	await expect(flags).toHaveCount(0)
-	await expect.poll(revealed).toBe(0)
+	await expect.poll(revealed).toBeCloseTo(initial, 0)
 })
 
 test('sample answers persist across questions and the empty feed offers tips', async ({
@@ -179,55 +184,81 @@ test('sample answers persist across questions and the empty feed offers tips', a
 	await change.click()
 	await change.click()
 	await expect(twelve).toHaveAttribute('aria-pressed', 'true')
+	await page
+		.locator('#home')
+		.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
 	await page.getByRole('button', { name: 'Nội dung tiếp theo' }).click()
 	await expect(page.getByText('Hỏi về một bước cụ thể')).toBeInViewport()
 })
 
-test('mobile sky changes from flocks above the title to twinkling stars and a plane', async ({
+test('mobile sky changes from clouds above the title to twinkling stars and a plane', async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.goto('/')
-	const hero = page.locator('.landing-summit')
-	const birds = hero.locator('.bird-flock')
-	const sun = hero.locator('.summit-sun')
+	const hero = page.locator('.landing-sky')
+	const clouds = hero.locator('.cloud')
+	const sun = hero.locator('.sky-sun')
 	const sky = hero.locator('.night-sky')
 	await expect(sun).toHaveCSS('opacity', '1')
 	await expect(sky).toHaveCSS('opacity', '0')
-	await expect(birds).toHaveCount(2)
+	await expect(clouds).toHaveCount(2)
 	const top = await page
 		.getByRole('heading', { level: 1 })
 		.evaluate((node) => node.getBoundingClientRect().top)
-	for (const flock of await birds.all()) {
+	for (const cloud of await clouds.all()) {
 		expect(
-			await flock.evaluate((el) => el.getBoundingClientRect().bottom),
+			await cloud.evaluate((el) => el.getBoundingClientRect().bottom),
 		).toBeLessThan(top)
-		await expect(flock).toHaveCSS('animation-name', /cross-sky/)
+		await expect(cloud).toHaveCSS('animation-name', /drift/)
 	}
 	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
 	await expect(sky).toHaveCSS('opacity', '1')
 	await expect(sun).toHaveCSS('opacity', '0')
-	await expect(birds.first()).toHaveCSS('opacity', '0')
+	await expect(page.locator('.bird-flock, .perch')).toHaveCount(0)
 	await expect(sky.locator('.sky-star').first()).toHaveCSS(
 		'animation-name',
 		'twinkle',
 	)
-	await expect(sky.locator('.constellations svg')).toHaveCount(12)
+	await expect(
+		page.locator('.night-sky .constellations, .night-sky polyline'),
+	).toHaveCount(0)
 	await expect(hero.locator('.plane-sky').first()).toHaveCSS('opacity', '1')
 	await page.getByRole('button', { name: 'Dùng giao diện sáng' }).click()
 	await expect(sky).toHaveCSS('opacity', '0')
 	await expect(sun).toHaveCSS('opacity', '1')
 })
 
-test('the flag bird flies away on request and returns', async ({ page }) => {
+test('the summit fades out over the valley and returns on upward scroll', async ({
+	page,
+}) => {
 	await page.goto('/')
-	const perch = page.getByRole('button', {
-		name: 'Cho chim trên cột cờ bay đi',
-	})
-	await perch.click()
-	await expect(perch).toHaveAttribute('aria-disabled', 'true')
-	await expect(perch.locator('svg')).toHaveCSS('animation-name', 'takeoff')
-	await expect(perch).toBeEnabled()
+	const summit = page.locator('.landing-summit')
+	const valley = page.locator('.landing-valley')
+	await expect(page.locator('.sky-sun')).toHaveCount(1)
+	await expect(summit).toHaveCSS('opacity', '1')
+	await expect(valley).toHaveCSS('opacity', '0')
+	await page.evaluate(() =>
+		window.scrollTo({ top: innerHeight * 0.4, behavior: 'instant' }),
+	)
+	for (const layer of [summit, valley]) {
+		await expect
+			.poll(() =>
+				layer.evaluate((el) => {
+					const opacity = Number(getComputedStyle(el).opacity)
+					return opacity > 0 && opacity < 1
+				}),
+			)
+			.toBe(true)
+	}
+	await page
+		.locator('#kham-pha')
+		.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+	await expect(summit).toHaveCSS('opacity', '0')
+	await expect(valley).toHaveCSS('opacity', '1')
+	await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+	await expect(summit).toHaveCSS('opacity', '1')
+	await expect(valley).toHaveCSS('opacity', '0')
 })
 
 test('the blinking wing light cannot change a flight path', async ({
@@ -235,18 +266,16 @@ test('the blinking wing light cannot change a flight path', async ({
 }) => {
 	await page.emulateMedia({ colorScheme: 'dark' })
 	await page.goto('/')
-	const sky = page.locator('.landing-summit .plane-sky').first()
+	const sky = page.locator('.landing-sky .plane-sky').first()
 	const smoke = sky.locator('.contrail').first()
 	const plane = sky.locator('.night-plane')
 	await expect(plane).toHaveCSS('animation-name', 'pilot')
 	const path = (await smoke.getAttribute('d')) ?? ''
 	await expect(plane).toHaveCSS('offset-path', /path/)
-	await sky
-		.locator('.wing-light')
-		.dispatchEvent('animationiteration', {
-			animationName: 'twinkle',
-			bubbles: true,
-		})
+	await sky.locator('.wing-light').dispatchEvent('animationiteration', {
+		animationName: 'twinkle',
+		bubbles: true,
+	})
 	await expect(smoke).toHaveAttribute('d', path)
 	await plane.dispatchEvent('animationiteration', {
 		animationName: 'pilot',

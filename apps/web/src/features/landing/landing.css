@@ -77,7 +77,6 @@
 .landing-hero {
 	position: relative;
 	isolation: isolate;
-	background: var(--oh-landing-horizon);
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
@@ -97,7 +96,7 @@
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	overflow: clip;
+	overflow-x: clip;
 	pointer-events: none;
 }
 .summit-art {
@@ -108,94 +107,36 @@
 	width: min(200%, max(140%, calc(480svh - 25rem)));
 	max-width: none;
 }
-.landing-hero > .landing-inner {
-	pointer-events: none;
-}
-.landing-hero .landing-inner > * {
-	width: fit-content;
-	pointer-events: auto;
-}
-.landing .perch {
-	position: absolute;
-	left: 63.645833%;
-	top: 5.83333%;
-	translate: -50% -75%;
-	pointer-events: auto;
-	width: clamp(44px, 2%, 64px);
-	height: var(--oh-control-height);
-	border-radius: var(--oh-radius-circle);
-}
-.perched-bird {
+.summit-terrain {
+	position: relative;
 	width: 100%;
-	overflow: visible;
-	transform-origin: bottom center;
+	height: auto;
 }
-[data-theme="dark"] .perch {
-	visibility: hidden;
-	pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-	.perch[aria-disabled="true"] .perched-bird {
-		opacity: 0;
-	}
-}
-@keyframes takeoff {
-	0%,
-	100% {
-		transform: none;
-	}
-	4% {
-		transform: translateY(3px) scaleY(0.85);
-	}
-	12% {
-		transform: translate(4vw, -7svh) rotate(-16deg);
-	}
-	30% {
-		opacity: 1;
-		transform: translate(31vw, -13svh) scale(0.65);
-	}
-	32%,
-	63% {
-		opacity: 0;
-	}
-	65% {
-		opacity: 0;
-		transform: translate(-23vw, -12svh) scale(0.5);
-	}
-	77% {
-		opacity: 1;
-		transform: translate(-13vw, -9svh) scale(0.78);
-	}
-	95% {
-		transform: translate(-1vw, -2svh) rotate(10deg);
-	}
-}
-@keyframes flap {
-	from {
-		transform: rotate(72deg) scaleY(1.3);
-	}
-	to {
-		transform: rotate(-62deg);
-	}
-}
-@media (prefers-reduced-motion: no-preference) {
-	.perch[aria-disabled="true"] .perched-bird {
-		animation: takeoff 6s linear;
-	}
-	.perch[aria-disabled="true"] .bird-wing,
-	.perch:hover .bird-wing {
-		transform-origin: right center;
-		transform-box: fill-box;
-		animation: flap 160ms ease-in-out alternate infinite;
-	}
+.sky-sun {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: var(--sun-size, 18vw);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--oh-landing-sun);
+	transform: translate(
+		calc(var(--sun-x, 67vw) - 50%),
+		calc(var(--sun-y, 55svh) - 50%)
+	);
 }
 .landing-summit::after {
 	content: "";
 	position: absolute;
-	inset: auto 0 0;
-	height: 5%;
-	background: linear-gradient(transparent, var(--oh-landing-bridge));
+	inset: auto 0 -18svh;
+	height: 30svh;
+	background: linear-gradient(
+		transparent,
+		var(--oh-landing-bridge) 39% 41%,
+		transparent
+	);
 }
+.landing-sky,
 .landing-valley {
 	position: sticky;
 	top: 0;
@@ -203,8 +144,11 @@
 	margin-bottom: -100lvh;
 	overflow: clip;
 	z-index: -1;
-	background: var(--oh-landing-valley);
 	pointer-events: none;
+}
+.landing-sky {
+	z-index: -2;
+	background: var(--oh-landing-horizon);
 }
 .valley-range,
 .night-sky {
@@ -212,18 +156,9 @@
 	inset: 0;
 }
 .valley-range {
-	bottom: -13%;
+	bottom: -4%;
 	background:
 		url("./valley.svg") center bottom / 100% min(100%, 60vw) no-repeat;
-}
-.valley-sun {
-	position: absolute;
-	left: 66%;
-	bottom: 44%;
-	width: clamp(9rem, 18vw, 22rem);
-	aspect-ratio: 1;
-	background: var(--oh-landing-sun);
-	border-radius: var(--oh-radius-circle);
 }
 .valley-pines {
 	position: absolute;
@@ -238,16 +173,12 @@
 	background: var(--oh-landing-twilight);
 	opacity: 0;
 }
-.landing-summit::before,
-.landing-valley::before {
+.landing-sky::before {
 	content: "";
 	position: absolute;
 	inset: 0;
 	opacity: 0;
 	background: var(--oh-landing-night-sky);
-}
-.landing-valley::before {
-	background: var(--oh-landing-night-valley);
 }
 .plane-sky {
 	position: absolute;
@@ -262,45 +193,32 @@
 	--flight-time: 24s;
 	--phase: 5s;
 	scale: -1 1;
-	height: min(100%, 16svh);
+	height: 72%;
 }
 .night-plane {
 	offset-distance: 35%;
 	offset-rotate: auto;
-	offset-anchor: 0 0;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: clamp(24px, 2.6vw, 40px);
+	aspect-ratio: 4 / 3;
+	background: url("./aircraft.svg") center / contain no-repeat;
+}
+.far-flight .night-plane {
+	width: clamp(18px, 2vw, 30px);
+}
+.wing-light {
+	position: absolute;
+	bottom: 0;
+	left: 23%;
+	width: 2px;
+	height: 2px;
+	border-radius: 50%;
+	background: #ff7a40;
 }
 .contrail {
 	stroke-dashoffset: calc(var(--start) - 0.35px);
-}
-.constellations svg {
-	position: absolute;
-	top: 3%;
-	left: 8%;
-	width: clamp(5rem, 12vw, 12rem);
-	color: var(--oh-landing-starlight);
-	opacity: 0;
-}
-.constellations svg:nth-child(3n + 2) {
-	left: 48%;
-	top: 12%;
-}
-.constellations svg:nth-child(3n) {
-	left: 80%;
-	top: 8%;
-}
-.constellations svg:nth-child(-n + 3) {
-	opacity: 0.78;
-}
-@keyframes constellation {
-	0%,
-	26%,
-	100% {
-		opacity: 0;
-	}
-	4%,
-	21% {
-		opacity: 0.8;
-	}
 }
 @keyframes pilot {
 	0% {
@@ -320,27 +238,6 @@
 		stroke-dashoffset: var(--end);
 	}
 }
-@keyframes glide {
-	0%,
-	100% {
-		transform: translateY(-5px) rotate(5deg);
-	}
-	50% {
-		transform: translateY(9px) rotate(-5deg);
-	}
-}
-@keyframes look {
-	0%,
-	60%,
-	76%,
-	100% {
-		scale: 1 1;
-	}
-	63%,
-	73% {
-		scale: -1 1;
-	}
-}
 @media (prefers-reduced-motion: no-preference) {
 	[data-theme="dark"] .night-plane {
 		animation: pilot var(--flight-time) linear var(--phase) infinite both;
@@ -348,100 +245,69 @@
 	[data-theme="dark"] .contrail {
 		animation: smoke var(--flight-time) linear var(--phase) infinite both;
 	}
-	[data-theme="dark"] .constellations svg {
-		animation-name: constellation;
-		animation-duration: 40s;
-		animation-iteration-count: infinite;
-		animation-fill-mode: both;
-	}
-	.soaring-bird {
-		animation: glide 3s ease-in-out infinite;
-		transform-box: fill-box;
-		transform-origin: center;
-	}
-	.perch[aria-disabled="false"] .perched-bird {
-		animation: look 9s steps(1, end) infinite;
-	}
-}
-@variant max-md {
-	.night-sky .constellations svg {
-		width: 20%;
-		top: 2%;
-	}
-	.night-sky .constellations svg:nth-child(3n + 2) {
-		left: 41%;
-		top: 6%;
-	}
-	.night-sky .constellations svg:nth-child(3n) {
-		left: 75%;
-		top: 1%;
-	}
 }
 .night-sky,
 .plane-sky {
 	opacity: 0;
 }
-.night-sky {
+.night-sky::before {
+	content: "";
+	position: absolute;
+	inset: 0;
 	background: url("./stars.svg");
+	opacity: 0.54;
 }
 .sky-star {
 	position: absolute;
-	width: var(--oh-space-3);
-	aspect-ratio: 1;
-	background: var(--oh-landing-starlight);
-	clip-path: polygon(
-		50% 0,
-		60% 40%,
-		100% 50%,
-		60% 60%,
-		50% 100%,
-		40% 60%,
-		0 50%,
-		40% 40%
-	);
+	inset: 0 0 auto;
+	height: min(12svh, 110px);
+	background: url("./stars.svg") 12px -50px / 32rem;
+}
+.sky-star:last-child {
+	background-position: 150px 25px;
+	background-size: 25rem;
 }
 .sky-flight {
+	/* Isolate the narrow animated contrails from the static sky. */
+	transform: translateZ(0);
 	position: absolute;
 	inset: 0;
+	height: clamp(68px, 12svh, 150px);
 }
-.bird-flock {
+.cloud {
 	position: absolute;
-	width: clamp(7.25rem, 12vw, 12rem);
-	color: var(--oh-landing-birds);
-	left: 56%;
-	top: 7%;
-	--period: 29s;
-	--phase: -7s;
-	--arc: 6svh;
+	width: clamp(8rem, 16vw, 18rem);
+	aspect-ratio: 5;
+	background: url("./cloud.svg") center / contain no-repeat;
 }
-.bird-flock.distant {
-	top: 13%;
-	width: clamp(5rem, 8vw, 8rem);
-	left: 80%;
-	opacity: 0.76;
-	--period: 31s;
-	--phase: -18s;
+.cloud-high {
+	top: 12%;
+	left: 20%;
+	opacity: 0.82;
 }
-.bird-flock .wings {
-	stroke: currentColor;
-	stroke-width: 0.65;
-	vector-effect: non-scaling-stroke;
-	transform-box: fill-box;
-	transform-origin: bottom;
+.cloud-low {
+	top: 45%;
+	left: 72%;
+	width: clamp(6rem, 11vw, 13rem);
+	opacity: 0.72;
+	scale: -1 1;
 }
-[data-theme="dark"] :is(.landing-summit, .landing-valley)::before,
+.summit-cloud {
+	top: 26%;
+	left: 53%;
+	width: 8%;
+	opacity: 0.94;
+}
+[data-theme="dark"] .landing-sky::before,
 [data-theme="dark"] :is(.night-sky, .plane-sky) {
 	opacity: 1;
 }
-[data-theme="dark"] :is(.summit-sun, .valley-sun) {
-	translate: 0 34svh;
+[data-theme="dark"] .sky-sun {
+	translate: 0 54svh;
 	opacity: 0;
 }
-[data-theme="dark"] :is(.bird-flock, .perched-bird) {
+[data-theme="dark"] .cloud {
 	opacity: 0;
-}
-[data-theme="dark"] .summit-clouds {
-	opacity: 0.15;
 }
 [data-theme="dark"] .summit-terrain {
 	filter: brightness(0.68) saturate(0.85);
@@ -452,102 +318,52 @@
 @keyframes twinkle {
 	0%,
 	100% {
-		opacity: 0.23;
-		transform: scale(0.38);
+		opacity: 0.18;
 	}
-	42% {
+	45% {
 		opacity: 1;
-		transform: scale(1);
-	}
-	64% {
-		opacity: 0.58;
-		transform: scale(0.68);
 	}
 }
-/* Fly across the sky, turn out of view and return along the opposite arc. */
-@keyframes cross-sky {
-	0%,
-	100% {
-		translate: calc(-100% - 82vw) 0;
-	}
-	43%,
-	50% {
-		translate: calc(58vw + 100%) 0;
-	}
-	93% {
-		translate: calc(-100% - 82vw) 0;
-	}
-}
-@keyframes arc {
-	0%,
-	43%,
-	50%,
-	93%,
-	100% {
-		transform: translateY(var(--arc));
-	}
-	24%,
-	74% {
-		transform: translateY(calc(-0.65 * var(--arc)));
-	}
-}
-@keyframes turn {
-	0%,
-	44%,
-	96%,
-	100% {
-		scale: 1 1;
-	}
-	45%,
-	95% {
-		scale: -1 1;
-	}
-}
-@keyframes wings {
-	0%,
-	100% {
-		transform: scaleY(1);
-	}
-	44% {
-		transform: scaleY(-0.45);
-	}
-}
-@keyframes descend {
+@keyframes drift {
 	from {
-		transform: translateY(9%);
+		transform: translateX(-45%);
 	}
 	to {
-		transform: translateY(-11%);
+		transform: translateX(55%);
 	}
 }
-@keyframes treeline {
-	from {
-		transform: translateY(42%);
-	}
+@keyframes summit-exit {
 	to {
-		transform: translateY(0);
+		opacity: 0;
 	}
 }
-@keyframes afternoon {
-	from {
-		transform: translate(-15vw, 12svh);
-	}
+@keyframes intro-exit {
 	to {
-		transform: translate(4vw, -6svh);
+		opacity: 0;
+		transform: translateY(-5svh);
+	}
+}
+@keyframes valley-enter {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes sun-descent {
+	to {
+		transform: translate(calc(68vw - 50%), calc(44svh - 50%));
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
 	.landing-hero {
 		transition: color 1200ms;
 	}
-	.landing-summit::before,
-	.landing-valley::before {
+	.landing-sky::before {
 		transition: opacity 1250ms ease-in-out;
 	}
 	.sky-twilight {
 		transition: opacity 1000ms ease-in-out 650ms;
 	}
-	[data-theme="dark"] :is(.landing-summit, .landing-valley)::before {
+	[data-theme="dark"] .landing-sky::before {
 		transition-delay: 480ms;
 	}
 	[data-theme="dark"] .sky-twilight {
@@ -562,25 +378,23 @@
 			border-color 1100ms;
 	}
 
-	.summit-sun,
-	.valley-sun {
+	.sky-sun {
 		transition:
 			translate 1350ms cubic-bezier(0.22, 0.65, 0.25, 1),
 			opacity 420ms 140ms;
 	}
-	[data-theme="dark"] :is(.summit-sun, .valley-sun) {
+	[data-theme="dark"] .sky-sun {
 		transition:
 			translate 1350ms cubic-bezier(0.4, 0, 0.3, 1),
 			opacity 520ms 650ms;
 	}
-	.summit-clouds,
+	.cloud,
 	.summit-terrain,
 	.valley-range {
 		transition:
 			filter 1050ms,
 			opacity 920ms;
 	}
-	.bird-flock,
 	.night-sky,
 	.plane-sky {
 		transition: opacity 480ms;
@@ -588,57 +402,60 @@
 	[data-theme="dark"] .night-sky {
 		transition: opacity 1100ms 800ms;
 	}
-	.sky-star {
-		animation: twinkle 3.7s ease-in-out infinite;
+	[data-theme="dark"] .sky-star {
+		animation: twinkle 4s ease-in-out infinite;
 	}
-	.sky-star:nth-child(odd) {
+	[data-theme="dark"] .sky-star:last-child {
 		animation-duration: 5.4s;
+		animation-delay: -2.5s;
 	}
-	.sky-star:nth-child(3n) {
-		animation-duration: 2.7s;
+	.cloud {
+		animation: drift 20s ease-in-out infinite alternate;
 	}
-	.bird-flock {
-		animation:
-			cross-sky var(--period) linear var(--phase) infinite,
-			arc var(--period) ease-in-out var(--phase) infinite,
-			turn var(--period) steps(1, end) var(--phase) infinite;
+	[data-theme="dark"] .cloud {
+		animation-play-state: paused;
+	}
+	.cloud-low {
+		animation-duration: 33s;
+		animation-delay: -18s;
+	}
+	.summit-cloud {
+		animation-duration: 26s;
+		animation-delay: -10s;
 	}
 	[data-theme="dark"] .plane-sky {
 		transition-delay: 1200ms;
 	}
-	.bird-flock .wings {
-		animation: wings 1.05s ease-in-out infinite;
+	[data-theme="dark"] .wing-light {
+		animation: twinkle 1s infinite;
 	}
-	.wing-light {
-		animation: twinkle 1.6s infinite;
-		transform-box: fill-box;
-		transform-origin: center;
-	}
-	@supports (animation-timeline: scroll()) {
-		.valley-range {
-			animation: descend linear both;
-			animation-timeline: scroll(root);
+	@supports (animation-timeline: view()) and (timeline-scope: --descent) {
+		.landing {
+			timeline-scope: --descent;
 		}
-		.valley-pines {
-			animation: treeline linear both;
-			animation-timeline: scroll(root);
+		.landing-hero {
+			view-timeline: --descent block;
 		}
-		.valley-sun {
-			animation: afternoon linear both;
-			animation-timeline: scroll(root);
+		.landing-hero > .landing-inner:not(:has(:focus-visible)) {
+			animation: intro-exit ease-in both;
+			animation-timeline: --descent;
+			animation-range: exit 0% exit 60%;
 		}
-	}
-}
-@media (min-width: 48rem) {
-	.landing-summit .sky-flight {
-		mask-image:
-			linear-gradient(to right, transparent 42%, black 55%),
-			linear-gradient(black 8%, transparent 18%);
-	}
-	.landing-summit .night-sky {
-		mask-image:
-			linear-gradient(to right, transparent 35%, black 65%),
-			linear-gradient(black 8%, transparent 19%);
+		.landing-summit {
+			animation: summit-exit ease-in-out both;
+			animation-timeline: --descent;
+			animation-range: exit 0% exit 64%;
+		}
+		.landing-valley {
+			animation: valley-enter ease-out both;
+			animation-timeline: --descent;
+			animation-range: exit 0% exit 72%;
+		}
+		.sky-sun {
+			animation: sun-descent ease-in-out both;
+			animation-timeline: --descent;
+			animation-range: exit 0% exit 85%;
+		}
 	}
 }
 .landing-actions,
@@ -835,22 +652,14 @@
 	.summit-art {
 		width: min(455%, max(395%, 220svh));
 	}
-	.landing-summit .sky-flight {
+	.sky-flight {
 		height: 5rem;
 	}
-	.landing-summit .bird-flock {
-		--arc: 1.05rem;
-		top: 1.4rem;
+	.cloud-high {
+		left: 15%;
 	}
-	.landing-summit .distant {
-		top: 2.65rem;
+	.cloud-low {
 		left: 65%;
-	}
-	.landing-summit .night-sky {
-		mask-image: linear-gradient(black 8%, transparent 15% 42%, black 55%);
-	}
-	.landing-summit .sky-star {
-		width: var(--oh-space-2);
 	}
 	.landing-actions {
 		gap: var(--oh-space-3);
@@ -878,12 +687,6 @@
 	}
 }
 
-@keyframes summit-arrival {
-	from {
-		transform: translateY(7%) scale(1.03);
-		opacity: 0;
-	}
-}
 @keyframes landing-rise {
 	from {
 		transform: translateY(var(--oh-space-4));
@@ -892,10 +695,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.landing-summit {
-		animation: summit-arrival var(--oh-landing-motion);
-		transform-origin: bottom;
-	}
 	.landing-hero :is(h1, p, .landing-actions) {
 		animation: landing-rise var(--oh-landing-motion) backwards;
 	}
@@ -925,11 +724,6 @@
 	}
 }
 
-.landing-journey {
-	position: relative;
-	isolation: isolate;
-	background: linear-gradient(var(--oh-landing-bridge), transparent 20svh);
-}
 [data-theme="dark"] .landing-journey {
 	color: var(--oh-landing-light);
 	--oh-focus: var(--oh-landing-highlight);
@@ -946,12 +740,12 @@
 
 .trail-line {
 	--compact: 0;
+	transform: translateZ(0);
 	position: absolute;
 	inset: 0;
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
-	z-index: -1;
 }
 .preview-bar,
 .preview-bar > div {
@@ -965,22 +759,9 @@
 	border-radius: var(--oh-radius-pill);
 	font-size: var(--oh-font-size);
 }
-[data-planted="true"] .trail-center {
-	fill: var(--oh-landing-highlight);
-}
 .trail-stroke {
 	stroke: var(--oh-landing-stroke);
 }
-.trail-pulse {
-	opacity: 0;
-}
-.trail-flag {
-	opacity: 0;
-}
-[data-planted="true"] .trail-flag {
-	opacity: 1;
-}
-
 .trail-chapter {
 	position: relative;
 	display: flex;
@@ -1110,10 +891,6 @@
 		background-size: 205% 100%;
 		background-position: 84% bottom;
 	}
-	.valley-sun {
-		left: 49%;
-		bottom: 62%;
-	}
 	.landing-valley .valley-pines {
 		height: 36%;
 		background-size: 145% auto;
@@ -1140,16 +917,6 @@
 		scroll-margin-top: var(--oh-bottom-clearance);
 	}
 }
-@keyframes signal {
-	from {
-		opacity: 0.7;
-		transform: scale(0.3);
-	}
-	to {
-		opacity: 0;
-		transform: scale(2.2);
-	}
-}
 @keyframes rise-panel {
 	from {
 		opacity: 0.65;
@@ -1160,15 +927,6 @@
 	from {
 		opacity: 0;
 		transform: translateX(var(--oh-space-4));
-	}
-}
-@keyframes wave {
-	0%,
-	100% {
-		transform: skewY(-3deg);
-	}
-	50% {
-		transform: skewY(4deg) scaleX(0.92);
 	}
 }
 @keyframes arrival {
@@ -1189,54 +947,6 @@
 			transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
 			background-color 1500ms,
 			color 1400ms;
-	}
-	[data-planted="true"] .trail-pulse {
-		transform-box: fill-box;
-		transform-origin: center;
-		animation: signal 620ms ease-out;
-	}
-	.trail-flag,
-	.summit-flag {
-		transform-box: fill-box;
-		transform-origin: bottom left;
-		opacity: 0;
-		transform: translateY(-22px) scale(0.72);
-		transition:
-			transform var(--oh-duration) ease-in,
-			opacity var(--oh-duration);
-	}
-	.pennant {
-		transform-box: fill-box;
-		transform-origin: left center;
-		transform: scaleX(0.05) skewY(14deg);
-		transition: transform var(--oh-duration) ease-in;
-	}
-	[data-planted="true"] .trail-flag,
-	[data-arrived="true"] .summit-flag {
-		transform: none;
-		opacity: 1;
-		transition:
-			transform 440ms cubic-bezier(0.22, 1.65, 0.48, 1),
-			opacity var(--oh-duration);
-	}
-	[data-planted="true"] .pennant,
-	[data-arrived="true"] .pennant {
-		transform: none;
-		transition: transform 400ms cubic-bezier(0.2, 1.4, 0.38, 1) 140ms;
-	}
-	[data-arrived="true"] .summit-flag {
-		transition-delay: 500ms;
-	}
-	[data-arrived="true"] .pennant {
-		transition-delay: 640ms;
-		animation: wave 1.6s 1.1s ease-in-out 3;
-	}
-	.summit-trace {
-		clip-path: inset(0 0 100%);
-		transition: clip-path 850ms ease-out;
-	}
-	[data-arrived="true"] .summit-trace {
-		clip-path: inset(0);
 	}
 	.preview-slide {
 		animation: float-in 220ms ease-out;
@@ -1268,13 +978,5 @@
 			animation-timeline: view();
 			animation-range: entry 0% cover 42%;
 		}
-	}
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	:root:not([data-theme="dark"]) .sky-star,
-	[data-theme="dark"] .bird-flock .wings,
-	[data-theme="dark"] .soaring-bird {
-		animation-play-state: paused;
 	}
 }

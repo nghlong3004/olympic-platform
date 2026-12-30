@@ -13,12 +13,12 @@ Here the visitor is a student arriving at `/`. They can try a question without s
 | Area | Student question | Content and outcome |
 | --- | --- | --- |
 | Shared navigation | Where am I? | Four destinations, theme and sign-in. The translucent desktop header retreats on a downward scroll and returns on upward travel or keyboard focus. Keep the mobile bottom bar accessible. |
-| Introduction | Is this for me? | Registration and a shortcut to the worked example. Clouds, a pennant and a layered mountain echo the HUMG mark. |
+| Introduction | Is this for me? | Registration and a shortcut to the worked example. Clouds drift above a layered mountain. |
 | Feature tour | How does it work? | Five checkpoints link the worked example, competition schedule, rankings, student posts and verified achievements. Each has a public destination. |
 | Frequent questions | When do I need an account? | Independently expandable answers on guest access, entering a contest and results. |
-| Registration and footer | What next? | Plant the last flag, offer registration again and provide the feed, sign-in and university details. |
+| Registration and footer | What next? | Offer registration again and provide the feed, sign-in and university details. |
 
-Keep the shell responsible for navigation. Each checkpoint owns its interaction and stays mounted when the visitor moves on. Preserve answers when revisiting a question. The map records reading position only. It never changes academic progress or awards.
+Keep the shell responsible for navigation. Each section owns its interaction and stays mounted when the visitor moves on. Preserve answers when revisiting a question. The map records reading position only. It never changes academic progress or awards.
 
 ## How to split a component
 
@@ -29,7 +29,6 @@ Keep the shell responsible for navigation. Each checkpoint owns its interaction 
 
 | Component | Inputs and parts | State and recovery |
 | --- | --- | --- |
-| Summit bird | Daytime button anchored to the flagpole | Click, tap or use the keyboard to start a flight. Keep focus in place until landing, then allow another flight. |
 | Practice example | Sample subject, prompt, answer options, selection and change handler | Initial hint, incorrect answer with a clue, correct answer with reasoning. Retry in place. Announce the result politely. |
 | Public previews | Ranking rows and a carousel of recent posts | Keep illustrative material separate and visibly identified. Provide retry on failure and keep the full page links available. |
 | FAQ disclosure | Question, answer, expansion indicator | Native summary toggles each answer via click, touch, Enter or Space. |
@@ -38,13 +37,12 @@ Session checking, retry after a connection error and redirect remain with the ap
 
 ## Layout and movement
 
-Use Be Vietnam Pro, navy ink and orange flags. The illustration starts at the summit in the active theme. A full-screen backdrop of mountain ranges, pines and a changing sky continues behind the examples, questions and final registration link. Keep the text area shaded and the route behind the content. Keep decorative graphics out of the accessibility tree. The perched bird is a separate button.
+Use Be Vietnam Pro, navy ink and a warm accent for the route. The summit and valley share one sky and sun. Keep the text area shaded and the route behind the content. Keep decorative graphics out of the accessibility tree.
 
-- On entry the trail draws down from the summit flag. Clouds move at a different speed from the peak. The route continues straight into the valley without a second navigation bar.
-- Use native scrolling. One curve runs from top to bottom through seven markers. A damped spring follows the reading position. Reveal the gold stroke down to the moving light. Plant and unfurl each pennant as the light reaches it. Scrolling back rewinds the same curve.
-- Measure the sections again after a resize, a change to a preview or an expanded answer. On wide screens alternate the copy and markers. In portrait or short viewports keep flags above the text and run the stroke along the edges.
-- Follow the cable car, bridge, observatory, campsite, lookout and signpost down to campus. The global mobile navigation stays at the bottom.
-- Keep the existing theme preference and toggle. Daylight brings warm sun and flocks changing altitude. Twilight covers the sky as the sun sinks behind the mountains. At night three of twelve stylised zodiac outlines appear at a time, starting with the current month.
+- As the introduction leaves the viewport, lift and fade the text while the summit dissolves into the valley. Reverse the transition on upward scroll. Keep keyboard focus visible.
+- Use native scrolling. Draw one thin curve from the peak through the five previews, questions and registration. Reveal the accent stroke by updating a single clip. Only measure the landscape and the sections when their layout changes.
+- On wide screens alternate the copy and route. In portrait or short viewports guide the line along the edges. Keep the global mobile navigation at the bottom.
+- Keep the existing theme preference and toggle. Daylight brings a warm sun and drifting clouds. Twilight covers the sky as the sun sinks behind the mountains. Scattered stars twinkle at night.
 - Resolve each flight path before takeoff. A jet and its fading contrail use the same path, timing and direction. Choose a different path only after the jet leaves the screen. Ignore animation events from the wing light.
 - Show real ranking rows and recent public posts when available. With an empty ranking, label the sample scores. With an empty feed, offer writing tips. The practice questions, schedule and award examples never update student records.
-- With reduced motion keep the landscape still, update markers immediately and disable smooth jumps. Preserve all navigation and example interactions.
+- With reduced motion keep the landscape still, disable the crossfade and skip smooth jumps. Preserve all navigation and example interactions.

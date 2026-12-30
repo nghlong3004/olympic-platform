@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+  <title>Máy bay chở khách</title>
+  <path fill="#b0c3d2" d="M9 44 1 28l5 1 18 12 27-1L28 2l5 1 41 37v10L33 87l-5 1 23-38-27-1L6 61l-5 1 8-16Z"/>
+  <path fill="#e3e8e8" d="M4 45q19-7 37-6h57q16 1 21 6-5 5-21 6H41Q23 51 4 45M53 41 30 3l44 38M53 49 30 87l44-38"/>
+  <path fill="#fdf8e8" d="M4 45q19-7 37-6h57q16 1 21 6H4M53 24h13v6H53zm0 36h13v6H53Z"/>
+  <path fill="#2b4558" d="m104 41 4 1 2 3-2 3-4 1 2-4Z"/>
+  <path stroke="#e47140" stroke-width="3" d="m28 2 6 1M28 88l6-1M3 45h22"/>
+</svg>

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { FeatureExplorer } from './FeatureExplorer'
 import { Trail } from './JourneyMap'
+import { Sky } from './Sky'
 import { Summit, Valley } from './Summit'
 
 const questions = [
@@ -90,10 +91,11 @@ function Questions() {
 export function LandingPage() {
 	return (
 		<div className="landing">
+			<Sky />
 			<Valley />
 			<Introduction />
+			<Trail />
 			<div className="landing-journey">
-				<Trail />
 				<FeatureExplorer />
 				<Questions />
 				<Finish />
