@@ -1,9 +1,16 @@
-import { CalendarDays, Medal, PenLine } from 'lucide-react'
+import {
+	CalendarDays,
+	Map as MapIcon,
+	Medal,
+	MessagesSquare,
+	PenLine,
+} from 'lucide-react'
 import { DailyChallenge } from '@/features/learning'
 import type { CommunitySidebar, PublicProfile } from '@/generated/model'
-import { Person, Progress, Status, Tabs } from '../component/common'
+import { Person, Progress, Status, Subjects, Tabs } from '../component/common'
 import {
 	date,
+	filter,
 	login,
 	param,
 	student,
@@ -62,6 +69,13 @@ function Access({ user }: Viewer) {
 }
 function Home({ user }: Viewer) {
 	const feed = param('feed') || 'all'
+	const study = feed === 'study'
+	const selected = Object.hasOwn(subjects, param('course'))
+		? param('course')
+		: ''
+	const compose = study
+		? '/posts/new?kind=discussion&subject=' + selected
+		: '/posts/new'
 	const me = useRead<PublicProfile>(`/profiles/${user?.id}`, user, !!user)
 	const subject = Object.hasOwn(subjects, param('subject'))
 		? param('subject')
@@ -79,26 +93,59 @@ function Home({ user }: Viewer) {
 				</div>
 				<div className="cm-feed stack">
 					<div className="cm-between">
-						<h1>Bảng tin</h1>
+						<h1>{study ? 'Học cùng' : 'Bảng tin'}</h1>
 						{(!user || student(user)) && (
-							<a
-								className="primary"
-								href={user ? '/posts/new' : login('/posts/new')}
-							>
-								<PenLine className="icon-default" />
-								Chia sẻ kinh nghiệm
+							<a className="primary" href={user ? compose : login(compose)}>
+								{study ? (
+									<>
+										<MessagesSquare className="icon-default" />
+										Mở thảo luận
+									</>
+								) : (
+									<>
+										<PenLine className="icon-default" />
+										Chia sẻ kinh nghiệm
+									</>
+								)}
 							</a>
 						)}
 					</div>
 					<Tabs
 						name="feed"
 						active={feed}
-						tabs={{ all: 'Mới nhất', honors: 'Vinh danh', saved: 'Đã lưu' }}
+						tabs={{
+							all: 'Mới nhất',
+							study: 'Học cùng',
+							honors: 'Vinh danh',
+							saved: 'Đã lưu',
+						}}
 					/>
+					{study && (
+						<div className="cm-between cm-study">
+							<p>
+								Chọn một đề để cùng giải và trao đổi cách làm trong bình luận.
+							</p>
+							<select
+								aria-label="Môn thảo luận"
+								value={selected}
+								onChange={(e) =>
+									location.assign(filter({ course: e.target.value, page: '' }))
+								}
+							>
+								<option value="">Mọi môn</option>
+								<Subjects />
+							</select>
+						</div>
+					)}
 					{feed === 'saved' && !user ? (
 						<Access user={user} />
 					) : (
-						<PostList user={user} feed={feed} />
+						<PostList
+							user={user}
+							feed={study ? 'all' : feed}
+							study={study}
+							subject={study ? selected : ''}
+						/>
 					)}
 				</div>
 			</div>
@@ -106,7 +153,7 @@ function Home({ user }: Viewer) {
 				<aside className="stack cm-stats">
 					{user ? (
 						me.data ? (
-							<Progress profile={me.data} subject={subject} />
+							<Progress profile={me.data} subject={subject} personal />
 						) : (
 							<Status query={me} />
 						)
@@ -119,6 +166,12 @@ function Home({ user }: Viewer) {
 							</a>
 						</section>
 					)}
+					<a
+						className="surface cm-road"
+						href={'/practice?view=roadmap&subject=' + subject}
+					>
+						<MapIcon className="icon-nav" /> Lộ trình học <span>→</span>
+					</a>
 				</aside>
 				<div className="cm-upcoming">
 					{data ? (

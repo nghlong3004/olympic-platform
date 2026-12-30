@@ -54,6 +54,10 @@
 	gap: var(--oh-space-5);
 	flex-wrap: wrap;
 }
+.cm-leaders > a,
+.cm-upcoming :where(section) > a {
+	justify-content: start;
+}
 .cm-tabs a {
 	color: var(--oh-muted);
 	padding: var(--oh-space-3) 0;
@@ -113,12 +117,20 @@
 	color: var(--oh-brand);
 	background: var(--oh-soft);
 }
+.cm-side h2 svg {
+	color: var(--oh-brand);
+}
+.cm-leaders h2 svg {
+	color: var(--oh-honor);
+}
 .cm-actions [aria-pressed="true"] svg {
 	fill: currentColor;
 }
 .cm-cover {
-	background: var(--oh-cover-gradient);
-	border-radius: var(--oh-radius-card);
+	margin: calc(-1 * var(--oh-card-padding));
+	margin-bottom: 0;
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
 	min-height: var(--oh-cover-height);
 }
 .cm-dialog {
@@ -141,6 +153,11 @@
 }
 .cm-title a {
 	color: inherit;
+}
+@variant max-md {
+	.cm-study select {
+		width: 100%;
+	}
 }
 .cm-reading label select,
 .cm-dialog label select {
@@ -177,8 +194,8 @@
 	.cm-daily {
 		order: -2;
 	}
-	.cm-upcoming {
-		order: -1;
+	.cm-stats {
+		order: 1;
 	}
 	.cm-home {
 		display: flex;
@@ -188,7 +205,7 @@
 	}
 	.cm-tabs {
 		gap: var(--oh-space-3-5);
-		font-size: var(--oh-font-size);
+		font-size: var(--oh-font-small);
 	}
 }
 .cm-comment {
@@ -212,4 +229,80 @@
 }
 .cm-roster label {
 	min-height: var(--oh-control-height);
+}
+
+.cm-leaders .cm-person {
+	flex: 1;
+}
+.cm-profile h1 .cm-person {
+	font-size: var(--oh-font-display);
+}
+.cm-profile h1 .cm-avatar {
+	width: var(--oh-space-16);
+	height: var(--oh-space-16);
+}
+.cm-profile .cm-person small {
+	letter-spacing: normal;
+}
+.cm-cover::after {
+	background-size: 110% auto;
+	background-position: center 65%;
+}
+.cm-cover::before {
+	right: 42%;
+}
+.cm-study p {
+	flex: 1 1 var(--oh-column-min);
+}
+.cm-road {
+	justify-content: flex-start;
+	color: var(--oh-brand);
+}
+.cm-road span {
+	margin-left: auto;
+}
+.cm-feed {
+	margin-top: var(--oh-space-2);
+}
+.cm-feed .cm-title {
+	font-size: var(--oh-font-display);
+}
+.cm-feed article {
+	gap: var(--oh-space-3);
+}
+.cm-feed article .cm-title a {
+	justify-content: flex-start;
+}
+.cm-feed .cm-title a:hover {
+	color: var(--oh-brand);
+}
+.cm-tabs [aria-current] {
+	font-weight: var(--oh-weight-heading);
+}
+.cm-leaders .cm-between:not(:last-child) {
+	border-bottom: var(--oh-border-width) solid var(--oh-line);
+	padding-bottom: var(--oh-space-3);
+}
+.cm-leaders .cm-person small {
+	margin-top: 0;
+}
+@variant max-md {
+	.cm-tabs {
+		justify-content: space-between;
+		gap: var(--oh-space-1);
+	}
+	.cm-home .primary {
+		font-size: var(--oh-font-small);
+		padding-inline: var(--oh-space-2);
+	}
+	.cm-feed h1 {
+		font-size: var(--oh-font-display);
+	}
+	.cm-feed .cm-title {
+		font-size: var(--oh-font-section);
+	}
+
+	.cm-cover::after {
+		background-size: auto 115%;
+	}
 }

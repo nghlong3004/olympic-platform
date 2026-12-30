@@ -54,15 +54,17 @@ export function Subjects() {
 }
 export function Progress({
 	profile: p,
+	personal = false,
 	subject,
 }: {
 	profile: PublicProfile
+	personal?: boolean
 	subject: string
 }) {
 	const rating = p.ratings.find((r) => r.subject === subject)?.value ?? 1200
 	return (
 		<section className="surface stack">
-			<h2>Năng lực</h2>
+			{personal ? <Person person={p.person} /> : <h2>Năng lực</h2>}
 			<select
 				aria-label="Môn đang xem"
 				value={subject}

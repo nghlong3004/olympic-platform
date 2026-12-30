@@ -347,3 +347,51 @@
 		--oh-layout-gap: var(--oh-space-4);
 	}
 }
+
+/* Student workspace, scoped separately from account forms and landing. */
+body:has(.workspace) {
+	--oh-bg: #f3f7fc;
+	--oh-line: #d8e3ef;
+	--oh-input-border: #b7c9dd;
+	--oh-text: #102e55;
+	--oh-muted: #516985;
+	--oh-brand: #165ab2;
+	--oh-button-bg: #145ebc;
+	--oh-card-border: var(--oh-line);
+	--oh-field-border: var(--oh-input-border);
+	--oh-card-bg: var(--oh-surface);
+	--oh-header-border: var(--oh-line);
+	--oh-xp-fill: var(--oh-button-bg);
+	--oh-xp-track: var(--oh-soft);
+	--oh-radius-card: var(--oh-space-4);
+	--oh-progress-height: var(--oh-space-2);
+	--oh-title-size: clamp(1.45rem, 3vw, 1.875rem);
+	--oh-book-width: clamp(5.5rem, 9vw, 7.5rem);
+	--oh-book-type: 2rem;
+	--oh-book-blue: linear-gradient(145deg, #4584da, #103e82);
+	--oh-book-green: linear-gradient(145deg, #2b939a, #114757);
+	--oh-book-amber: linear-gradient(145deg, #d0793e, #813729);
+	--oh-paper: #fff9ef;
+	--oh-scene: var(--oh-landing-horizon);
+	--oh-orb: var(--oh-landing-sun);
+	--oh-fade: #e9f5ff;
+	--oh-scene-filter: none;
+	--oh-shadow-card: 0 4px 14px #11366405;
+}
+[data-theme="dark"] body:has(.workspace) {
+	--oh-bg: #09192f;
+	--oh-surface: #102743;
+	--oh-line: #264362;
+	--oh-input-border: #48688a;
+	--oh-muted: #afc6de;
+	--oh-text: #ededed;
+	--oh-brand: #94cfff;
+	--oh-soft: #1b3959;
+	--oh-button-bg: #2269bf;
+	--oh-scene: var(--oh-landing-night-sky);
+	--oh-orb: var(--oh-landing-starlight);
+	--oh-fade: #102848;
+	--oh-scene-filter: brightness(0.69) saturate(0.85);
+	--oh-header-bg: var(--oh-surface);
+	--oh-shadow-card: none;
+}

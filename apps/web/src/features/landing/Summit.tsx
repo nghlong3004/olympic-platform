@@ -1,4 +1,4 @@
-import summit from './summit.svg'
+import summit from '@/assets/summit.svg'
 
 export function Summit() {
 	return (

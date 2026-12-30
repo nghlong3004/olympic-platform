@@ -33,9 +33,20 @@ export function PostList({
 	user,
 	feed = '',
 	author = '',
-}: Viewer & { feed?: string; author?: string }) {
+	study = false,
+	subject = '',
+}: Viewer & {
+	feed?: string
+	author?: string
+	study?: boolean
+	subject?: string
+}) {
 	const page = Math.max(0, Number.parseInt(param('page'), 10) || 0)
 	const args = new URLSearchParams({ feed, author, page: String(page) })
+	if (study) {
+		args.set('kind', 'Thảo luận')
+		if (subject) args.set('subject', subject)
+	}
 	const query = useRead<FeedPost[]>(`/posts?${args}`, user)
 	if (!query.data) return <Status query={query} />
 	return (
@@ -46,7 +57,11 @@ export function PostList({
 			{!query.data.length && (
 				<div className="surface stack">
 					<p>
-						{feed === 'saved' ? 'Bạn chưa lưu bài nào' : 'Chưa có bài viết.'}
+						{study
+							? 'Chưa có thảo luận phù hợp.'
+							: feed === 'saved'
+								? 'Bạn chưa lưu bài nào'
+								: 'Chưa có bài viết.'}
 					</p>
 					<a href="/home">Về Mới nhất</a>
 				</div>
@@ -67,7 +82,9 @@ export function Detail({ user, id }: Viewer & { id: string }) {
 	if (!query.data) return <Status query={query} />
 	return (
 		<div className="cm-reading stack">
-			<a href="/home">← Bảng tin</a>
+			<a href={query.data.kind === 'Thảo luận' ? '/home?feed=study' : '/home'}>
+				← {query.data.kind === 'Thảo luận' ? 'Học cùng' : 'Bảng tin'}
+			</a>
 			<Article post={query.data} user={user} detail />
 			<Comments user={user} post={query.data} />
 		</div>
@@ -164,7 +181,7 @@ function Article({
 							onClick={() => toggle('like')}
 						>
 							<Heart className="icon-default" />
-							Chúc mừng · {p.likes}
+							{p.kind === 'Vinh danh' ? 'Chúc mừng' : 'Thích'} · {p.likes}
 						</button>
 						<button
 							type="button"

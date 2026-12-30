@@ -6,6 +6,29 @@
 .app-toast button {
 	min-height: 0;
 }
+.page-heading,
+.view-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--oh-space-3);
+	justify-content: space-between;
+}
+.view-tabs {
+	justify-content: flex-start;
+	border-bottom: var(--oh-border-width) solid var(--oh-line);
+	gap: var(--oh-space-6);
+}
+.view-tabs a {
+	color: var(--oh-muted);
+	min-height: var(--oh-control-large);
+	padding-bottom: var(--oh-space-1);
+}
+.view-tabs > :is([aria-current], :hover) {
+	text-decoration: none;
+	color: var(--oh-brand);
+	box-shadow: var(--oh-shadow-tab);
+}
 .workspace a {
 	max-width: 100%;
 }
@@ -531,4 +554,59 @@ dd + dt {
 	background: var(--oh-button-hover);
 	color: var(--oh-button-text);
 	text-decoration: none;
+}
+
+.workspace .surface {
+	box-shadow: var(--oh-shadow-card);
+}
+.workspace h1 {
+	font-size: var(--oh-title-size);
+}
+.workspace a.secondary {
+	background: var(--oh-surface);
+}
+.workspace button[aria-pressed="true"] {
+	background: var(--oh-soft);
+	color: var(--oh-brand);
+	border-color: var(--oh-brand);
+}
+.landscape {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	background: var(--oh-scene);
+	border-radius: var(--oh-radius-card);
+}
+.landscape::after,
+.landscape::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+}
+.landscape::before {
+	aspect-ratio: 1;
+	width: var(--oh-space-16);
+	border-radius: var(--oh-radius-circle);
+	background: var(--oh-orb);
+	right: 24%;
+	top: 16%;
+}
+.landscape::after {
+	inset: 0;
+	background: url("./assets/summit.svg") 46% bottom / auto 100% no-repeat;
+	filter: var(--oh-scene-filter);
+}
+@variant max-md {
+	.view-tabs {
+		justify-content: space-between;
+		gap: var(--oh-space-2);
+		font-size: var(--oh-font-small);
+	}
+	.view-tabs a svg {
+		display: none;
+	}
+	.page-heading .secondary {
+		font-size: var(--oh-font-small);
+		padding-inline: var(--oh-space-2);
+	}
 }

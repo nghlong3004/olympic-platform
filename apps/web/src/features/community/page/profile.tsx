@@ -31,22 +31,24 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 		<div className="cm-profile split">
 			<div className="stack">
 				<section className="surface stack">
-					<div className="cm-cover" />
+					<div className="cm-cover landscape" />
 					<div className="cm-between">
 						<h1>
 							<Person person={p.person} />
 						</h1>
 						{user?.id === id && <Edit profile={p} />}
 					</div>
-					{p.faculty && <p>{p.faculty}</p>}
+					<p>{[p.faculty, subjects[p.subject]].filter(Boolean).join(' · ')}</p>
 					{p.bio && <p className="cm-text">{p.bio}</p>}
-					<div className="cluster">
-						{p.badges.slice(0, 5).map((b) => (
-							<span key={b} className="badge">
-								✦ {b}
-							</span>
-						))}
-					</div>
+					{p.badges.length > 0 && (
+						<div className="cluster">
+							{p.badges.slice(0, 5).map((b) => (
+								<span key={b} className="badge">
+									✦ {b}
+								</span>
+							))}
+						</div>
+					)}
 					{user?.id === id && (
 						<div className="cluster">
 							<a href="/collection">Bộ sưu tập</a>

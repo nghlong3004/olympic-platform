@@ -1,11 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
 import {
 	ArrowRight,
-	Bookmark,
-	BookOpen,
 	CheckCircle,
-	Clock,
 	Lightbulb,
+	MessagesSquare,
 	Zap,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -16,8 +14,8 @@ import type {
 	SetList,
 } from '@/generated/model'
 import { api } from '@/lib/api'
-import { Answer, Load, Select } from '../component/controls'
-import { QuestionForm } from '../component/Questions'
+import { Answer, Load } from '../component/controls'
+import { filterMistakes } from '../lib/roadmap'
 import {
 	login,
 	student,
@@ -27,6 +25,7 @@ import {
 	type Viewer,
 	validNumber,
 } from '../lib/shared'
+import { Library } from './Library'
 import '../learning.css'
 
 export function DailyChallenge({ user }: { user: Viewer }) {
@@ -35,41 +34,7 @@ export function DailyChallenge({ user }: { user: Viewer }) {
 	return (
 		<Load query={query}>
 			{({ daily: q, completed }) => (
-				<section className="study-hero stack">
-					<svg viewBox="0 0 240 200" aria-hidden="true">
-						<g fill="none" stroke="currentColor" strokeWidth="1.4">
-							<ellipse
-								cx="120"
-								cy="105"
-								rx="111"
-								ry="40"
-								transform="rotate(-32 120 105)"
-							/>
-							<ellipse
-								cx="120"
-								cy="105"
-								rx="111"
-								ry="40"
-								transform="rotate(32 120 105)"
-							/>
-							<circle cx="120" cy="105" r="75" strokeDasharray="4 8" />
-						</g>
-						<path fill="var(--oh-hero-art-top-face)" d="M120 33 181 68 120 103 59 68Z" />
-						<path fill="var(--oh-hero-art-left-face)" d="M59 68 120 103 120 176 59 141Z" />
-						<path fill="var(--oh-hero-art-right-face)" d="M120 103 181 68 181 141 120 176Z" />
-						<path
-							fill="none"
-							stroke="var(--oh-hero-art-stroke)"
-							strokeWidth="2"
-							opacity=".74"
-							d="M79 80v73m21-62v73m40 0V91m21 62V80M59 92l61 35 61-35M59 116l61 35 61-35M79 57l61 34m-40-46 61 35m0-23-61 34m40-46L79 80"
-						/>
-						<g fill="var(--oh-hero-art-star)">
-							<circle cx="39" cy="159" r="9" />
-							<circle cx="196" cy="47" r="6" />
-							<path d="m55 18 4 10 10 4-10 4-4 10-4-10-10-4 10-4z" />
-						</g>
-					</svg>
+				<section className="study-hero landscape stack">
 					<strong className="cluster">
 						<Zap className="icon-default" fill="currentColor" />
 						Thử thách hôm nay
@@ -89,7 +54,8 @@ export function DailyChallenge({ user }: { user: Viewer }) {
 										user ? '/practice/run/daily' : login('/practice/run/daily')
 									}
 								>
-									{completed ? 'Xem lại' : 'Giải ngay'} <ArrowRight className="icon-default" />
+									{completed ? 'Xem lại' : 'Giải ngay'}{' '}
+									<ArrowRight className="icon-default" />
 								</a>
 								<strong>
 									{completed ? 'Đã hoàn thành' : '+20 XP thưởng ngày'}
@@ -125,165 +91,44 @@ export function Practice({
 					) : (
 						<p>Không tìm thấy bộ đề.</p>
 					)
+				const params = new URLSearchParams(location.search)
+				const resume = set && params.get('resume') === '1'
 				const questions =
 					id === 'daily'
 						? data.daily
 							? [data.daily]
 							: []
 						: id === 'mistakes'
-							? data.mistakes
-							: (set?.questions ?? [])
+							? filterMistakes(
+									data.mistakes,
+									params.get('subject') || '',
+									params.get('topic') || '',
+									params.get('search') || '',
+								)
+							: resume
+								? set.questions.filter(
+										(q) => q.state !== 'correct' && q.kind !== 'essay',
+									)
+								: (set?.questions ?? [])
 				if (!questions.length && id !== 'mistakes')
 					return (
 						<p className="surface">
 							Chưa có câu hỏi phù hợp. <a href="/practice">Về thư viện</a>
 						</p>
 					)
-				return <Runner key={id} id={id} questions={questions} />
+				const back = resume
+					? `/practice?view=roadmap&subject=${set.subject}${params.get('saved') === '1' ? '&saved=1' : ''}`
+					: '/practice'
+				return <Runner back={back} key={id} id={id} questions={questions} />
 			}}
 		</Load>
-	)
-}
-function Library({ data, user }: { data: SetList; user: Viewer }) {
-	const [subject, choose] = useState(
-		new URLSearchParams(location.search).get('subject') || 'ALG',
-	)
-	const [term, search] = useState('')
-	const [topic, filter] = useState('')
-	const [mode, toggle] = useState('Tất cả')
-	const [form, show] = useState(false)
-	const sets = data.sets.filter((s) => s.subject === subject)
-	const matches = (s: { topic: string }) => !topic || topic === s.topic
-	const shown = sets.filter(
-		(s) =>
-			matches(s) &&
-			s.name.toLowerCase().includes(term.toLowerCase()) &&
-			(mode === 'Tất cả' || s.saved),
-	)
-	const mistakes = data.mistakes.filter(
-		(q) =>
-			q.subject === subject &&
-			matches(q) &&
-			q.text.toLowerCase().includes(term.toLowerCase()),
-	)
-	const topics =
-		mode === 'Câu sai'
-			? data.mistakes.filter((q) => q.subject === subject)
-			: sets
-	return (
-		<div className="stack">
-			<div className="cluster">
-				<h1>Ôn luyện</h1>
-				{student(user) && (
-					<button
-						type="button"
-						className="secondary"
-						onClick={() => show(!form)}
-					>
-						{form ? 'Đóng biểu mẫu' : 'Đóng góp câu hỏi'}
-					</button>
-				)}
-			</div>
-			{form && <QuestionForm done={() => show(false)} contribution />}
-			<div className="cluster">
-				{Object.entries(subjects).map(([key, label]) => (
-					<button
-						key={key}
-						type="button"
-						className={key === subject ? 'primary' : 'secondary'}
-						aria-pressed={key === subject}
-						onClick={() => {
-							choose(key)
-							filter('')
-						}}
-					>
-						{label}
-					</button>
-				))}
-			</div>
-			<div className="surface cluster">
-				<input
-					type="search"
-					placeholder="Tìm theo tên"
-					aria-label="Tìm theo tên"
-					value={term}
-					onChange={(e) => search(e.target.value)}
-				/>
-				<Select
-					label="Chuyên đề"
-					value={topic}
-					change={filter}
-					all="Mọi chuyên đề"
-					options={Array.from(new Set(topics.map((s) => s.topic)))}
-				/>
-				<Select
-					label="Chế độ"
-					value={mode}
-					change={(v) => {
-						toggle(v)
-						filter('')
-					}}
-					options={['Tất cả', 'Đã lưu', 'Câu sai']}
-				/>
-			</div>
-			{mode === 'Câu sai' ? (
-				<section className="surface stack">
-					<h2>Sổ câu sai</h2>
-					{mistakes.length ? (
-						<>
-							{mistakes.map((q) => (
-								<p key={q.id}>{q.text}</p>
-							))}
-							<a className="primary" href="/practice/run/mistakes">
-								Luyện lại tất cả câu sai
-							</a>
-						</>
-					) : (
-						<p>Bạn đã xử lý hết câu sai</p>
-					)}
-				</section>
-			) : shown.length ? (
-				<div className="grid-list">
-					{shown.map((s) => {
-						const count = s.questions.filter(
-							(q) => q.state === 'correct',
-						).length
-						return (
-							<article key={s.id} className="surface stack">
-								<div className="cluster">
-									<BookOpen className="icon-large" />
-									{s.topic}
-									{s.saved && <Bookmark className="icon-default" fill="currentColor" />}
-								</div>
-								<h2>{s.name}</h2>
-								<p>{s.goal}</p>
-								<progress
-									value={count}
-									max={s.questions.length}
-									aria-label="Tiến độ"
-								/>
-								<div className="cluster">
-									Đúng {count}/{s.questions.length} câu <Clock className="icon-small" />
-									{s.minutes} phút
-								</div>
-								<a href={`/sets/${s.id}`} className="primary">
-									Xem bộ đề
-								</a>
-							</article>
-						)
-					})}
-				</div>
-			) : (
-				<p className="surface">Không có bộ đề phù hợp.</p>
-			)}
-		</div>
 	)
 }
 function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 	const command = useCommand()
 	const from = new URLSearchParams(location.search).get('from')
 	return (
-		<div className="stack">
+		<div className="stack study-focus">
 			<a
 				href={
 					from
@@ -335,6 +180,13 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 						>
 							{s.saved ? 'Bỏ lưu' : 'Lưu bộ đề'}
 						</button>
+						<a
+							href={`/posts/new?kind=discussion&subject=${s.subject}&set=${encodeURIComponent(s.id)}`}
+						>
+							<MessagesSquare className="icon-default" />
+							Rủ bạn học cùng
+						</a>
+						{command.error && <p role="alert">{command.error.message}</p>}
 					</div>
 				) : (
 					!user && (
@@ -348,11 +200,13 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 				<article key={q.id} className="surface stack">
 					<strong>
 						Câu {i + 1} ·{' '}
-						{q.state === 'correct'
-							? 'Đã đúng'
-							: q.state === 'wrong'
-								? 'Cần luyện lại'
-								: 'Chưa làm'}
+						{q.kind === 'essay'
+							? 'Tự luận'
+							: q.state === 'correct'
+								? 'Đã đúng'
+								: q.state === 'wrong'
+									? 'Cần luyện lại'
+									: 'Chưa làm'}
 					</strong>
 					{q.text}
 				</article>
@@ -361,10 +215,12 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 	)
 }
 function Runner({
+	back,
 	id,
 	questions,
 }: {
 	id: string
+	back: string
 	questions: LearningQuestion[]
 }) {
 	const [items] = useState(questions)
@@ -380,8 +236,8 @@ function Runner({
 					chấm được
 				</p>
 				<div className="cluster">
-					<a className="primary" href="/practice">
-						Về thư viện
+					<a className="primary" href={back}>
+						{back === '/practice' ? 'Về thư viện' : 'Về lộ trình'}
 					</a>
 					<a className="secondary" href="/practice/run/mistakes">
 						Luyện câu sai
@@ -390,8 +246,8 @@ function Runner({
 			</section>
 		)
 	return (
-		<div className="stack">
-			<a href="/practice">← Ôn luyện</a>
+		<div className="stack study-focus">
+			<a href={back}>← {back === '/practice' ? 'Ôn luyện' : 'Lộ trình'}</a>
 			<section className="surface stack">
 				<div className="cluster">
 					<strong>

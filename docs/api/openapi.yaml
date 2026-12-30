@@ -356,6 +356,21 @@ paths:
           schema:
             type: string
           in: query
+        - name: kind
+          description: Exact post kind, applied before pagination.
+          schema:
+            type: string
+          in: query
+        - name: subject
+          description: Exact subject code.
+          schema:
+            type: string
+          in: query
+        - name: search
+          description: Case-insensitive substring of the title or body.
+          schema:
+            type: string
+          in: query
         - name: page
           required: false
           schema:
