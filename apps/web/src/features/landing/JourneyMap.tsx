@@ -1,51 +1,8 @@
-import {
-	type MotionValue,
-	motion,
-	useReducedMotion,
-	useScroll,
-	useSpring,
-	useTransform,
-} from 'motion/react'
-import { useLayoutEffect, useRef, useState } from 'react'
-import { Landmarks } from './Landmarks'
+import { useLayoutEffect, useRef } from 'react'
 
 type Point = { x: number; y: number }
 
-function Marker({
-	point,
-	cursor,
-	compact,
-}: {
-	point: Point
-	cursor: MotionValue<number>
-	compact: boolean
-}) {
-	const marker = useRef<SVGGElement>(null)
-	useLayoutEffect(() => {
-		const element = marker.current
-		if (!element) return
-		function update(value: number) {
-			const reached = String(value >= point.y)
-			if (element && element.dataset.reached !== reached)
-				element.dataset.reached = reached
-		}
-		update(cursor.get())
-		return cursor.on('change', update)
-	}, [cursor, point.y])
-	return (
-		<g
-			ref={marker}
-			transform={`translate(${point.x} ${point.y}) scale(${compact ? 0.82 : 1})`}
-		>
-			<circle r="28" fill="#ffbd54" className="trail-pulse" />
-			<circle r="15" fill="#0b2b56" stroke="#ffda8b" strokeWidth="2" />
-			<circle r="6" className="trail-center" fill="white" />
-		</g>
-	)
-}
-
-// Vertical tangents join the bends. Equally spaced control heights make y
-// linear in t, so the leading light follows the same cubic as the stroke.
+// Match the slope at each bend so the trail continues across the hero boundary.
 function drawRoute(points: Point[]) {
 	const [start, ...rest] = points
 	return rest.reduce((d, { x, y }, i) => {
@@ -55,94 +12,52 @@ function drawRoute(points: Point[]) {
 	}, `M${start.x} ${start.y}`)
 }
 
-function lightPosition(points: Point[], y: number) {
-	const next = points.findIndex((point) => point.y >= y)
-	if (next < 1) return points[next < 0 ? points.length - 1 : 0].x
-	const a = points[next - 1]
-	const b = points[next]
-	const t = (y - a.y) / (b.y - a.y)
-	return a.x + (b.x - a.x) * t * t * (3 - 2 * t)
-}
-
-type Route = {
-	scale: number
-	markers: (Point & { id: string })[]
-	bends: Point[]
-	compact: boolean
-	origin: number
-}
-
-function RouteLine({ markers, bends, compact, origin, scale }: Route) {
-	const { scrollY } = useScroll()
-	const reduced = useReducedMotion()
-	const smooth = useSpring(scrollY, {
-		stiffness: 540,
-		damping: 45,
-		restDelta: 0.1,
-	})
-	const end = markers[markers.length - 1].y
-	const cursor = useTransform(
-		reduced ? scrollY : smooth,
-		[origin, origin + end],
-		[0, end],
-	)
-	const x = useTransform(cursor, (y) => lightPosition(bends, y))
-	const path = drawRoute(bends)
-	return (
-		<>
-			<defs>
-				<clipPath id="trail-progress">
-					<motion.rect width="100%" height={cursor} />
-				</clipPath>
-				<radialGradient id="trail-glow">
-					<stop stopColor="#ffdb78" />
-					<stop offset="1" stopColor="#ff9d21" stopOpacity="0" />
-				</radialGradient>
-			</defs>
-			<Landmarks markers={markers} scale={scale} />
-			<path
-				d={path}
-				stroke="#fff"
-				strokeOpacity=".58"
-				strokeWidth="3"
-				strokeDasharray="2 11"
-			/>
-			<g clipPath="url(#trail-progress)">
-				<path d={path} stroke="#ffb444" strokeWidth="9" strokeOpacity=".14" />
-				<path d={path} className="trail-stroke" strokeWidth="3.5" />
-			</g>
-			{!reduced && (
-				<>
-					<motion.circle cx={x} cy={cursor} r="25" fill="url(#trail-glow)" />
-					<motion.circle cx={x} cy={cursor} r="5" fill="white" />
-				</>
-			)}
-			{markers.map((point) => (
-				<Marker key={point.id} {...{ point, compact, cursor }} />
-			))}
-		</>
-	)
-}
-
 export function Trail() {
 	const svg = useRef<SVGSVGElement>(null)
-	const [route, setRoute] = useState<Route>()
 	useLayoutEffect(() => {
 		const layer = svg.current
 		const parent = layer?.parentElement
-		if (!layer || !parent) return
+		const art = parent?.querySelector<HTMLElement>('.summit-art')
+		const progress = layer?.querySelector('rect')
+		if (!layer || !parent || !art || !progress) return
+		const paths = layer.querySelectorAll('path')
+		let origin = 0
+		let frame = 0
+		// Only the clip changes while scrolling. Recalculate geometry on resize.
+		const draw = () => {
+			frame = 0
+			progress.setAttribute(
+				'height',
+				String(Math.max(0, window.scrollY - origin)),
+			)
+		}
+		const onScroll = () => {
+			if (!frame) frame = requestAnimationFrame(draw)
+		}
 		const chapters = Array.from(
 			parent.querySelectorAll<HTMLElement>('.trail-chapter'),
 		)
 		const layout = () => {
-			const { top, width } = layer.getBoundingClientRect()
+			// Map the summit.svg viewBox (-720 0 2880 600) to page coordinates.
+			const { top, left, width } = layer.getBoundingClientRect()
+			const mountain = art.getBoundingClientRect()
+			const project = (x: number, y: number) => ({
+				x: mountain.left - left + ((x + 720) * mountain.width) / 2880,
+				y: mountain.top - top + (y * mountain.height) / 600,
+			})
 			const compact =
 				getComputedStyle(layer).getPropertyValue('--compact').trim() === '1'
+			const sun = project(992, 258)
+			parent.style.setProperty('--sun-x', `${sun.x}px`)
+			parent.style.setProperty('--sun-y', `${sun.y}px`)
+			parent.style.setProperty(
+				'--sun-size',
+				`${(mountain.width * 284) / 2880}px`,
+			)
 			const markers = chapters.map((chapter, index) => {
 				const rect = chapter.getBoundingClientRect()
 				const inset = compact ? 0.32 : 0.26
 				return {
-					id: chapter.id,
 					x: width * (index % 2 === 0 ? 1 - inset : inset),
 					y:
 						rect.top -
@@ -152,8 +67,18 @@ export function Trail() {
 							: rect.height / 2),
 				}
 			})
-			const bends = [{ x: width * 0.75, y: 0 }]
-			if (!compact) bends.push({ x: width * 0.83, y: markers[0].y * 0.42 })
+			const foot = mountain.bottom - top
+			const bends = [
+				project(1113, 142),
+				project(1068, 292),
+				project(955, 436),
+				project(987, 510),
+			]
+			if (!compact)
+				bends.push({
+					x: width * 0.83,
+					y: foot + (markers[0].y - foot) * 0.42,
+				})
 			for (const [i, point] of markers.entries()) {
 				if (compact && i > 0) {
 					const previous = markers[i - 1]
@@ -166,24 +91,23 @@ export function Trail() {
 				}
 				bends.push(point)
 			}
-			setRoute({
-				scale: compact
-					? Math.min(0.76, width / 930)
-					: Math.min(1.7, width / 1280),
-				markers,
-				bends,
-				compact,
-				origin:
-					top + window.scrollY - window.innerHeight * (compact ? 0.33 : 0.56),
-			})
+			const path = drawRoute(bends)
+			for (const stroke of paths) stroke.setAttribute('d', path)
+			origin =
+				top + window.scrollY - window.innerHeight * (compact ? 0.33 : 0.56)
+			draw()
 		}
 		layout()
 		const observer = new ResizeObserver(layout)
 		observer.observe(parent)
+		observer.observe(art)
 		for (const chapter of chapters) observer.observe(chapter)
 		window.addEventListener('resize', layout)
+		window.addEventListener('scroll', onScroll, { passive: true })
 		return () => {
 			observer.disconnect()
+			cancelAnimationFrame(frame)
+			window.removeEventListener('scroll', onScroll)
 			window.removeEventListener('resize', layout)
 		}
 	}, [])
@@ -196,7 +120,17 @@ export function Trail() {
 			strokeLinecap="round"
 		>
 			<title>Đường đi qua từng chặng</title>
-			{route && <RouteLine {...route} />}
+			<defs>
+				<clipPath id="trail-progress">
+					<rect width="100%" height="0" />
+				</clipPath>
+			</defs>
+			<path stroke="#fff" strokeOpacity=".45" strokeWidth="1.75" />
+			<path
+				className="trail-stroke"
+				strokeWidth="2.25"
+				clipPath="url(#trail-progress)"
+			/>
 		</svg>
 	)
 }
