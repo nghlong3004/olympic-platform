@@ -272,14 +272,57 @@ test('the blinking wing light cannot change a flight path', async ({
 	await expect(plane).toHaveCSS('animation-name', 'pilot')
 	const path = (await smoke.getAttribute('d')) ?? ''
 	await expect(plane).toHaveCSS('offset-path', /path/)
-	await sky.locator('.wing-light').dispatchEvent('animationiteration', {
-		animationName: 'twinkle',
-		bubbles: true,
-	})
+	await sky
+		.locator('.wing-light')
+		.evaluate((el) =>
+			el.dispatchEvent(
+				new AnimationEvent('animationiteration', {
+					animationName: 'twinkle',
+					bubbles: true,
+				}),
+			),
+		)
 	await expect(smoke).toHaveAttribute('d', path)
-	await plane.dispatchEvent('animationiteration', {
-		animationName: 'pilot',
-		bubbles: true,
-	})
+	await plane.evaluate((el) =>
+		el.dispatchEvent(
+			new AnimationEvent('animationiteration', {
+				animationName: 'pilot',
+				bubbles: true,
+			}),
+		),
+	)
 	await expect(smoke).not.toHaveAttribute('d', path)
+})
+
+test('illustrations stay separate from official destinations', async ({
+	page,
+}) => {
+	await page.goto('/')
+	const subjects = page.getByRole('group', { name: 'Chọn môn làm thử' })
+	await subjects.getByRole('button', { name: 'Tiếng Anh' }).click()
+	await page.getByRole('button', { name: 'A. were' }).click()
+	await expect(page.getByText(/dùng để đưa ra lời khuyên/)).toBeVisible()
+	await page.locator('.contest-list summary').first().press('Enter')
+	await expect(page.getByText(/Đăng ký đến hết ngày 14/)).toBeVisible()
+	await expect(page.getByText(/Số liệu minh họa/)).toBeVisible()
+	await page
+		.locator('#honors')
+		.getByRole('button', { name: 'Tiếp theo' })
+		.click()
+	await expect(page.getByText(/Mai An/)).toBeVisible()
+	await expect(
+		page.getByRole('link', { name: 'Lịch thi chính thức' }),
+	).toHaveAttribute('href', '/contests')
+})
+
+test('a failed session check leaves examples available but guards account access', async ({
+	page,
+}) => {
+	await page.route('**/auth/refresh', (route) => route.abort())
+	await page.goto('/')
+	await expect(page.getByRole('button', { name: 'Đổi câu' })).toBeVisible()
+	await page.goto('/account')
+	await expect(
+		page.getByRole('heading', { name: 'Chưa thể kết nối' }),
+	).toBeVisible()
 })

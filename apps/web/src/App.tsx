@@ -48,7 +48,7 @@ function Layout() {
 			/>
 			<main
 				className={
-					pathname === '/' && user === null
+					pathname === '/' && (user === null || user === 'offline')
 						? 'welcome'
 						: standalone
 							? 'standalone'
@@ -59,7 +59,7 @@ function Layout() {
 			>
 				{user === undefined ? (
 					<p role="status">Đang kiểm tra phiên đăng nhập…</p>
-				) : user === 'offline' ? (
+				) : user === 'offline' && pathname !== '/' ? (
 					<div className="panel">
 						<h1>Chưa thể kết nối</h1>
 						<p className="intro" role="alert">
@@ -96,7 +96,7 @@ function SessionQueries({ children }: { children: React.ReactNode }) {
 
 function StartPage() {
 	const user = useSession()
-	if (user) return <Navigate to="/home" replace />
+	if (user && user !== 'offline') return <Navigate to="/home" replace />
 	return (
 		<Suspense fallback={<p role="status">Đang tải trang giới thiệu…</p>}>
 			<LandingPage />
