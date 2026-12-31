@@ -203,7 +203,7 @@ test('sample answers persist across questions and the empty feed offers tips', a
 	await change.click()
 	const one = page.getByRole('button', { name: 'A. 1', exact: true })
 	await one.click()
-	await expect(page.getByText(/X² + X − X²/)).toBeVisible()
+	await expect(page.getByText('X² + X − X²')).toBeVisible()
 	await change.click()
 	await page
 		.locator('#practice')
