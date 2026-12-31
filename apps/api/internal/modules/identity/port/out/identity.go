@@ -6,12 +6,13 @@ import (
 )
 
 type Store interface {
+	GoogleIdentities
 	Allow(context.Context, []byte, int) error
 	Issue(context.Context, domain.Challenge) (bool, error)
 	Verify(context.Context, string, []byte) (domain.User, []byte, error)
 	ResetPassword(context.Context, string, []byte, []byte) error
 	Credentials(context.Context, string) (domain.User, []byte, error)
-	Start(context.Context, domain.Session, []byte, []byte) error
+	Start(context.Context, domain.Session, []byte, []byte, string) error
 	Rotate(context.Context, domain.Session, []byte, []byte) (domain.User, error)
 	Current(context.Context, domain.Session) (domain.User, error)
 	Revoke(context.Context, domain.Session) error

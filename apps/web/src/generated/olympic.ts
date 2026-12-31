@@ -39,6 +39,9 @@ import type {
   ExamRoom,
   FeedPost,
   ForgotPasswordBody,
+  GoogleChallenge,
+  GoogleCredential,
+  GoogleLink,
   HonorAward,
   HonorClaim,
   HonorClaimInput,
@@ -59,6 +62,7 @@ import type {
   ListPostsParams,
   ListUsers200,
   ListUsersParams,
+  LoginProviders,
   NewComment,
   NewReport,
   OwnMembership,
@@ -82,9 +86,11 @@ import type {
   SavePracticeSet,
   SessionResponse,
   SetList,
+  StartGoogleSignInBody,
   SubmissionAppeal,
   TeamChange,
   TeamDirectory,
+  UnlinkGoogleBody,
   UserResponse,
   VerifyEmailBody
 } from './model';
@@ -2272,6 +2278,500 @@ export const useShowMembership = <TError = ErrorResponse,
         TContext
       > => {
       return useMutation(getShowMembershipMutationOptions(options), queryClient);
+    }
+
+/**
+ * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * @summary Get Login Providers
+ */
+export const getLoginProviders = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return request<LoginProviders>(
+      {url: `/api/v1/auth/providers`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetLoginProvidersQueryKey = () => {
+    const queryKey = [
+    `/api/v1/auth/providers`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLoginProviders>>, ErrorResponse>;
+    }
+
+
+export const getGetLoginProvidersQueryOptions = <TData = Awaited<ReturnType<typeof getLoginProviders>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLoginProviders>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLoginProvidersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLoginProviders>>> = ({ signal }) => getLoginProviders(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLoginProviders>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> }
+}
+
+export type GetLoginProvidersQueryResult = NonNullable<Awaited<ReturnType<typeof getLoginProviders>>>
+export type GetLoginProvidersQueryError = ErrorResponse
+
+
+/**
+ * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * @summary Get Login Providers
+ */
+export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginProviders>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLoginProviders>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLoginProviders>>,
+          TError,
+          Awaited<ReturnType<typeof getLoginProviders>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> }
+/**
+ * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * @summary Get Login Providers
+ */
+export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginProviders>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLoginProviders>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLoginProviders>>,
+          TError,
+          Awaited<ReturnType<typeof getLoginProviders>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> }
+/**
+ * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * @summary Get Login Providers
+ */
+export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginProviders>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLoginProviders>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> }
+/**
+ * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * @summary Get Login Providers
+ */
+export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginProviders>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLoginProviders>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> } {
+
+  const queryOptions = getGetLoginProvidersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Issues a short-lived one-use nonce bound to this browser by an HttpOnly SameSite cookie.
+ * @summary Start Google Sign In
+ */
+export const startGoogleSignIn = (
+    startGoogleSignInBody: StartGoogleSignInBody,
+ signal?: AbortSignal
+) => {
+
+
+      return request<GoogleChallenge>(
+      {url: `/api/v1/auth/google/challenge`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: startGoogleSignInBody, signal
+    },
+      );
+    }
+
+
+
+
+export const getStartGoogleSignInMutationKey = () => ['startGoogleSignIn'] as const;
+
+export const getStartGoogleSignInMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startGoogleSignIn>>, TError,StartGoogleSignInMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof startGoogleSignIn>>, TError,StartGoogleSignInMutationVariables, TContext> => {
+
+const mutationKey = getStartGoogleSignInMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startGoogleSignIn>>, StartGoogleSignInMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  startGoogleSignIn(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartGoogleSignInMutationResult = NonNullable<Awaited<ReturnType<typeof startGoogleSignIn>>>
+    export type StartGoogleSignInMutationBody = StartGoogleSignInBody
+    export type StartGoogleSignInMutationError = ErrorResponse
+    export type StartGoogleSignInMutationVariables = {data: StartGoogleSignInBody}
+
+    /**
+ * Issues a short-lived one-use nonce bound to this browser by an HttpOnly SameSite cookie.
+ * @summary Start Google Sign In
+ */
+export const useStartGoogleSignIn = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startGoogleSignIn>>, TError,StartGoogleSignInMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startGoogleSignIn>>,
+        TError,
+        StartGoogleSignInMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartGoogleSignInMutationOptions(options), queryClient);
+    }
+
+/**
+ * Exchanges a Google ID token and challenge cookie for a normal session. A new account is a student. Existing email accounts must explicitly link Google first.
+ * @summary Login With Google
+ */
+export const loginWithGoogle = (
+    googleCredential: GoogleCredential,
+ signal?: AbortSignal
+) => {
+
+
+      return request<SessionResponse>(
+      {url: `/api/v1/auth/google`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: googleCredential, signal
+    },
+      );
+    }
+
+
+
+
+export const getLoginWithGoogleMutationKey = () => ['loginWithGoogle'] as const;
+
+export const getLoginWithGoogleMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginWithGoogle>>, TError,LoginWithGoogleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof loginWithGoogle>>, TError,LoginWithGoogleMutationVariables, TContext> => {
+
+const mutationKey = getLoginWithGoogleMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginWithGoogle>>, LoginWithGoogleMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  loginWithGoogle(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoginWithGoogleMutationResult = NonNullable<Awaited<ReturnType<typeof loginWithGoogle>>>
+    export type LoginWithGoogleMutationBody = GoogleCredential
+    export type LoginWithGoogleMutationError = ErrorResponse
+    export type LoginWithGoogleMutationVariables = {data: GoogleCredential}
+
+    /**
+ * Exchanges a Google ID token and challenge cookie for a normal session. A new account is a student. Existing email accounts must explicitly link Google first.
+ * @summary Login With Google
+ */
+export const useLoginWithGoogle = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginWithGoogle>>, TError,LoginWithGoogleMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof loginWithGoogle>>,
+        TError,
+        LoginWithGoogleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLoginWithGoogleMutationOptions(options), queryClient);
+    }
+
+/**
+ * Only the signed-in user can read their link status.
+ * @summary Get Google Link
+ */
+export const getGoogleLink = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return request<GoogleLink>(
+      {url: `/api/v1/account/google`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetGoogleLinkQueryKey = () => {
+    const queryKey = [
+    `/api/v1/account/google`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGoogleLink>>, ErrorResponse>;
+    }
+
+
+export const getGetGoogleLinkQueryOptions = <TData = Awaited<ReturnType<typeof getGoogleLink>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoogleLink>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGoogleLinkQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGoogleLink>>> = ({ signal }) => getGoogleLink(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGoogleLink>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoogleLink>>, TError> }
+}
+
+export type GetGoogleLinkQueryResult = NonNullable<Awaited<ReturnType<typeof getGoogleLink>>>
+export type GetGoogleLinkQueryError = ErrorResponse
+
+
+/**
+ * Only the signed-in user can read their link status.
+ * @summary Get Google Link
+ */
+export function useGetGoogleLink<TData = Awaited<ReturnType<typeof getGoogleLink>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoogleLink>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGoogleLink>>,
+          TError,
+          Awaited<ReturnType<typeof getGoogleLink>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoogleLink>>, TError> }
+/**
+ * Only the signed-in user can read their link status.
+ * @summary Get Google Link
+ */
+export function useGetGoogleLink<TData = Awaited<ReturnType<typeof getGoogleLink>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoogleLink>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGoogleLink>>,
+          TError,
+          Awaited<ReturnType<typeof getGoogleLink>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoogleLink>>, TError> }
+/**
+ * Only the signed-in user can read their link status.
+ * @summary Get Google Link
+ */
+export function useGetGoogleLink<TData = Awaited<ReturnType<typeof getGoogleLink>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoogleLink>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoogleLink>>, TError> }
+/**
+ * Only the signed-in user can read their link status.
+ * @summary Get Google Link
+ */
+export function useGetGoogleLink<TData = Awaited<ReturnType<typeof getGoogleLink>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoogleLink>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoogleLink>>, TError> } {
+
+  const queryOptions = getGetGoogleLinkQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoogleLink>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Link a fresh Google identity to a signed-in account with the same verified email address. A subject can be linked to one account only.
+ * @summary Link Google Account
+ */
+export const linkGoogleAccount = (
+    googleCredential: GoogleCredential,
+ signal?: AbortSignal
+) => {
+
+
+      return request<void>(
+      {url: `/api/v1/account/google`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: googleCredential, signal
+    },
+      );
+    }
+
+
+
+
+export const getLinkGoogleAccountMutationKey = () => ['linkGoogleAccount'] as const;
+
+export const getLinkGoogleAccountMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkGoogleAccount>>, TError,LinkGoogleAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof linkGoogleAccount>>, TError,LinkGoogleAccountMutationVariables, TContext> => {
+
+const mutationKey = getLinkGoogleAccountMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkGoogleAccount>>, LinkGoogleAccountMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  linkGoogleAccount(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkGoogleAccountMutationResult = NonNullable<Awaited<ReturnType<typeof linkGoogleAccount>>>
+    export type LinkGoogleAccountMutationBody = GoogleCredential
+    export type LinkGoogleAccountMutationError = ErrorResponse
+    export type LinkGoogleAccountMutationVariables = {data: GoogleCredential}
+
+    /**
+ * Link a fresh Google identity to a signed-in account with the same verified email address. A subject can be linked to one account only.
+ * @summary Link Google Account
+ */
+export const useLinkGoogleAccount = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkGoogleAccount>>, TError,LinkGoogleAccountMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof linkGoogleAccount>>,
+        TError,
+        LinkGoogleAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLinkGoogleAccountMutationOptions(options), queryClient);
+    }
+
+/**
+ * Require the current local password to avoid locking the user out. Revoke other sessions.
+ * @summary Unlink Google Account
+ */
+export const unlinkGoogleAccount = (
+    unlinkGoogleBody: UnlinkGoogleBody,
+ signal?: AbortSignal
+) => {
+
+
+      return request<void>(
+      {url: `/api/v1/account/google`, method: 'DELETE',
+      headers: {'Content-Type': 'application/json', },
+      data: unlinkGoogleBody, signal
+    },
+      );
+    }
+
+
+
+
+export const getUnlinkGoogleAccountMutationKey = () => ['unlinkGoogleAccount'] as const;
+
+export const getUnlinkGoogleAccountMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkGoogleAccount>>, TError,UnlinkGoogleAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof unlinkGoogleAccount>>, TError,UnlinkGoogleAccountMutationVariables, TContext> => {
+
+const mutationKey = getUnlinkGoogleAccountMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unlinkGoogleAccount>>, UnlinkGoogleAccountMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  unlinkGoogleAccount(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnlinkGoogleAccountMutationResult = NonNullable<Awaited<ReturnType<typeof unlinkGoogleAccount>>>
+    export type UnlinkGoogleAccountMutationBody = UnlinkGoogleBody
+    export type UnlinkGoogleAccountMutationError = ErrorResponse
+    export type UnlinkGoogleAccountMutationVariables = {data: UnlinkGoogleBody}
+
+    /**
+ * Require the current local password to avoid locking the user out. Revoke other sessions.
+ * @summary Unlink Google Account
+ */
+export const useUnlinkGoogleAccount = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkGoogleAccount>>, TError,UnlinkGoogleAccountMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unlinkGoogleAccount>>,
+        TError,
+        UnlinkGoogleAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnlinkGoogleAccountMutationOptions(options), queryClient);
     }
 
 /**

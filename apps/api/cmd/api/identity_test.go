@@ -47,7 +47,7 @@ func testDB(t *testing.T) *pgxpool.Pool {
 			t.Error(err)
 		}
 	})
-	for _, name := range []string{"00001_identity", "00003_community", "00005_role_audit", "00010_lecturer_requests"} {
+	for _, name := range []string{"00001_identity", "00003_community", "00005_role_audit", "00010_lecturer_requests", "00011_google_identity"} {
 		sql, err := os.ReadFile("../../db/migrations/" + name + ".sql")
 		if err != nil {
 			t.Fatal(err)
@@ -79,7 +79,7 @@ func TestIdentityFlow(t *testing.T) {
 	store := postgres.Store{DB: db}
 	key := []byte(uuid.NewString())
 	mail := &testMailbox{}
-	service, err := application.New(store, token.New(key), mail, key)
+	service, err := application.New(store, token.New(key), mail, key, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,6 +137,12 @@ func TestIdentityFlow(t *testing.T) {
 		return fmt.Sprintf(`{"email":"user@example.test","otp":%q,"password":"original-password"}`, code)
 	}
 	call(401, "auth/me", "", "", "")
+	if call(200, "auth/providers", "", "", "").Body.String() != `{"googleClientId":""}` {
+		t.Fatal("Google unexpectedly enabled")
+	}
+	call(503, "auth/google/challenge", "{}", "", "")
+	call(503, "auth/google", `{"credential":"x"}`, "", "")
+	call(401, "account/google", "", "", "")
 	call(202, "auth/forgot-password", email, "", "")
 	if mail.count != 0 {
 		t.Fatal("sent code for unknown account")

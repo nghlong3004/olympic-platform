@@ -128,3 +128,13 @@
 		grid-row: auto;
 	}
 }
+.provider-status summary {
+	cursor: pointer;
+	font-weight: var(--oh-weight-action);
+}
+.provider-status span {
+	margin-inline-start: var(--oh-space-2);
+}
+.provider-status p {
+	margin-block: var(--oh-space-3);
+}

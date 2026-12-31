@@ -8,10 +8,41 @@ import {
 	UserPlus,
 	UsersRound,
 } from 'lucide-react'
+import { useProviders } from '../hook/useProviders'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { AdminOverview, Role } from '@/generated/model'
 import { auth, roleNames } from '../api/auth'
 
+function ProviderStatus() {
+	const providers = useProviders()
+	if (providers.isPending) return <Skeleton shape="panel" />
+	return (
+		<details className="surface provider-status">
+			<summary>
+				Đăng nhập Google{' '}
+				<span className="badge">
+					{providers.isError
+						? 'Chưa xác định'
+						: providers.data.googleClientId
+							? 'Đã bật'
+							: 'Chưa bật'}
+				</span>
+			</summary>
+			{providers.isError ? (
+				<button type="button" onClick={() => providers.refetch()}>
+					Thử lại
+				</button>
+			) : (
+				<p>
+					{providers.data.googleClientId
+						? 'Người dùng có thể liên kết email trùng khớp trong Tài khoản. Các tài khoản mới mặc định là sinh viên.'
+						: 'Đặt GOOGLE_CLIENT_ID trong cấu hình API và khởi động lại API. Trong Google Cloud, thêm địa chỉ sau vào danh sách JavaScript origins của ứng dụng web.'}
+				</p>
+			)}
+			<code>{window.location.origin}</code>
+		</details>
+	)
+}
 export function AdminHome() {
 	const query = useQuery({
 		queryKey: ['admin-overview'],
@@ -126,6 +157,7 @@ export function AdminHome() {
 							)}
 						</section>
 					</div>
+					<ProviderStatus />
 				</>
 			)}
 		</>

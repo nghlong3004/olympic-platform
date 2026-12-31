@@ -14,6 +14,12 @@ type Login struct {
 }
 
 type Identity interface {
+	GoogleClientID() string
+	GoogleChallenge(ctx context.Context, binding, ip string) (string, string, error)
+	GoogleLogin(ctx context.Context, credential, binding, ip string) (Login, error)
+	GoogleLinked(ctx context.Context, access string) (bool, error)
+	LinkGoogle(ctx context.Context, access, credential, binding, ip string) error
+	UnlinkGoogle(ctx context.Context, access, password, ip string) error
 	Register(ctx context.Context, email, password, name, ip string) error
 	Verify(ctx context.Context, email, otp, password string) (Login, error)
 	Login(ctx context.Context, email, password, ip string) (Login, error)

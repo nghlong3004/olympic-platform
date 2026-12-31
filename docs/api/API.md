@@ -23,6 +23,12 @@ Từ `apps/api`, đặt biến môi trường `DATABASE_URL` (chuỗi kết nố
 |---|---|---|
 | POST | `/auth/register` | `{email,password,displayName}` → `202 {}`; gửi OTP nếu email chưa đăng ký |
 | POST | `/auth/verify-email` | `{email,otp,password}` → phiên mới; mật khẩu phải khớp lần đăng ký đã gửi OTP |
+| GET | `/auth/providers` | Trả `googleClientId` công khai hoặc chuỗi rỗng nếu chưa bật. |
+| POST | `/auth/google/challenge` | Gửi `{}`, nhận nonce dùng một lần trong 10 phút và cookie HttpOnly ràng buộc trình duyệt. |
+| POST | `/auth/google` | Gửi `{credential}` chứa Google ID token, nhận phiên ứng dụng. |
+| GET | `/account/google` | Người dùng đăng nhập xem trạng thái liên kết của chính mình. |
+| POST | `/account/google` | Liên kết bằng Google ID token mới có email trùng khớp. |
+| DELETE | `/account/google` | Xác nhận bằng `{password}` để gỡ liên kết và thu hồi mọi phiên khác. |
 | POST | `/auth/login` | `{email,password}` → phiên mới |
 | POST | `/auth/forgot-password` | `{email}` → `202 {}`; gửi OTP nếu tài khoản tồn tại |
 | POST | `/auth/reset-password` | `{email,otp,password}` → `204`, thu hồi mọi phiên của tài khoản |
@@ -42,12 +48,19 @@ Từ `apps/api`, đặt biến môi trường `DATABASE_URL` (chuỗi kết nố
 - Vai trò: `student`, `team_leader`, `lecturer`, `school_representative`, `admin`. Chỉ `admin` được quản lý tài khoản toàn nền tảng. Từng feature kiểm tra thêm phạm vi trường, đội và chủ sở hữu. API không nhận vai trò trong đăng ký. Đổi quyền người khác cần xác nhận ở web, ghi lịch sử và thu hồi phiên trong cùng giao dịch.
 - Mọi yêu cầu ghi yêu cầu JSON, `Origin` khớp chính xác `WEB_ORIGIN` và `X-CSRF-Protection: 1`. Web/API cùng origin qua proxy; không bật CORS. API không tin `X-Forwarded-For` từ client. Khi dùng `curl`, phải thêm các header này.
 
+### Google Identity Services
+
+Máy chủ kiểm tra chữ ký RS256 bằng khóa công khai của Google, issuer, audience, thời hạn, nonce và email đã xác thực theo [hướng dẫn của Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Cookie HttpOnly của thử thách dùng SameSite Strict, hết hạn sau 10 phút. Khi dùng HTTPS, tên cookie bắt đầu bằng `__Host-`. Mỗi nonce thuộc về một trình duyệt và chỉ được tiêu thụ một lần.
+
+Định danh liên kết là `sub`. Email trùng với tài khoản chưa liên kết trả `409 google_link_required`. Địa chỉ ngoài Gmail và Google Workspace phải xác minh bằng OTP và liên kết trong tài khoản đang đăng nhập. Không lưu Google ID token. Ứng dụng không yêu cầu quyền đọc Gmail hoặc Drive. Người đăng ký qua Google có thể dùng Quên mật khẩu để tạo mật khẩu nội bộ trước khi gỡ liên kết.
+
 ### Cấu hình và vận hành
 
 | Biến | Mặc định / quy tắc |
 |---|---|
 | `DATABASE_URL` | Bắt buộc, đã chạy migration Goose |
 | `JWT_SECRET` | Bắt buộc, ngẫu nhiên tối thiểu 32 byte; thay khóa sẽ vô hiệu token cũ |
+| `GOOGLE_CLIENT_ID` | Tùy chọn, OAuth client ID cho ứng dụng web. Để trống để tắt Google Identity Services. |
 | `WEB_ORIGIN` | `http://localhost:5173`; production bắt buộc HTTPS |
 | `HTTP_ADDR` | `127.0.0.1:8080`; đặt sau reverse proxy khi production |
 | `SMTP_ADDR` | `127.0.0.1:1025` (Mailpit cục bộ) |

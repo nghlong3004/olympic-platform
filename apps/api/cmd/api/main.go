@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"regexp"
 	"syscall"
 	"time"
 
@@ -20,23 +21,26 @@ import (
 	honors "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors/adapter/in/http"
 	awards "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors/adapter/out/postgres"
 	httpadapter "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/in/http"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/google"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/postgres"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/smtp"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/token"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/application"
+	outport "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/port/out"
 	learning "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/learning/adapter/in/http"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/httpserver"
 )
 
 type config struct {
-	Address      string `env:"HTTP_ADDR,notEmpty" envDefault:"127.0.0.1:8080"`
-	DatabaseURL  string `env:"DATABASE_URL,required,notEmpty"`
-	Origin       string `env:"WEB_ORIGIN" envDefault:"http://localhost:5173"`
-	JWTSecret    string `env:"JWT_SECRET"`
-	SMTPAddr     string `env:"SMTP_ADDR" envDefault:"127.0.0.1:1025"`
-	SMTPFrom     string `env:"SMTP_FROM" envDefault:"no-reply@olympic.test"`
-	SMTPUser     string `env:"SMTP_USER"`
-	SMTPPassword string `env:"SMTP_PASSWORD"`
+	Address        string `env:"HTTP_ADDR,notEmpty" envDefault:"127.0.0.1:8080"`
+	DatabaseURL    string `env:"DATABASE_URL,required,notEmpty"`
+	Origin         string `env:"WEB_ORIGIN" envDefault:"http://localhost:5173"`
+	JWTSecret      string `env:"JWT_SECRET"`
+	GoogleClientID string `env:"GOOGLE_CLIENT_ID"`
+	SMTPAddr       string `env:"SMTP_ADDR" envDefault:"127.0.0.1:1025"`
+	SMTPFrom       string `env:"SMTP_FROM" envDefault:"no-reply@olympic.test"`
+	SMTPUser       string `env:"SMTP_USER"`
+	SMTPPassword   string `env:"SMTP_PASSWORD"`
 }
 
 func secureOrigin(origin string) (bool, error) {
@@ -88,7 +92,14 @@ func run(ctx context.Context, log *slog.Logger) error {
 	}
 	store := postgres.Store{DB: pool, RoleChanged: awards.ReconcileLeader}
 	key := []byte(cfg.JWTSecret)
-	service, err := application.New(store, token.New(key), mailer, key)
+	var provider outport.Google
+	if cfg.GoogleClientID != "" {
+		if !regexp.MustCompile(`^[a-zA-Z0-9_-]{1,200}\.apps\.googleusercontent\.com$`).MatchString(cfg.GoogleClientID) {
+			return errors.New("GOOGLE_CLIENT_ID must be a Google web client ID")
+		}
+		provider = google.New(ctx, cfg.GoogleClientID)
+	}
+	service, err := application.New(store, token.New(key), mailer, key, provider)
 	if err != nil {
 		return err
 	}

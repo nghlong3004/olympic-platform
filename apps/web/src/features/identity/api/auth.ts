@@ -1,6 +1,11 @@
 import axios, { type AxiosRequestConfig } from 'axios'
 import type {
 	AssignRoleBody,
+	GoogleCredential,
+	GoogleChallenge,
+	GoogleLink,
+	LoginProviders,
+	UnlinkGoogleBody,
 	Credentials,
 	BrowserSession as Session,
 	User,
@@ -17,6 +22,18 @@ export const roleNames = {
 }
 
 const messages: Record<string, string> = {
+	google_disabled:
+		'Đăng nhập Google chưa được bật. Bạn có thể dùng email và mật khẩu.',
+	google_credential:
+		'Phiên xác minh Google đã hết hạn hoặc không hợp lệ. Hãy thử lại.',
+	google_link_required:
+		'Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu rồi liên kết Google trong Tài khoản.',
+	google_link_conflict:
+		'Liên kết Google đã thay đổi hoặc đã được sử dụng. Hãy tải lại trang.',
+	google_verify_email:
+		'Hãy đăng ký và xác minh email trước, sau đó liên kết Google trong Tài khoản.',
+	google_password_required:
+		'Cần mật khẩu chính xác của HUMG Olympic. Nếu chưa có mật khẩu, hãy chọn Quên mật khẩu để tạo.',
 	lecturer_request_changed:
 		'Yêu cầu đã được gửi hoặc xử lý. Hãy tải lại trang.',
 	award_revoked: 'Thành tích đã bị thu hồi.',
@@ -107,7 +124,7 @@ export function createAuth(
 		return pending
 	}
 
-	function signIn(path: 'login' | 'verify-email', payload: object) {
+	function signIn(path: 'login' | 'verify-email' | 'google', payload: object) {
 		return withCookieLock(async () => {
 			const session = await post<Session>(path, payload)
 			generation++
@@ -239,6 +256,16 @@ export function createAuth(
 		currentUser: () => user,
 		refresh,
 		logout: () => endSession('logout', {}),
+		providers: async () =>
+			(await http.get<LoginProviders>('/auth/providers')).data,
+		googleChallenge: () =>
+			withCookieLock(() => post<GoogleChallenge>('google/challenge', {})),
+		googleLogin: (data: GoogleCredential) => signIn('google', data),
+		googleLink: () => authorized<GoogleLink>('/account/google'),
+		linkGoogle: (data: GoogleCredential) =>
+			authorized<void>('/account/google', { method: 'POST', data }),
+		unlinkGoogle: (data: UnlinkGoogleBody) =>
+			authorized<void>('/account/google', { method: 'DELETE', data }),
 		login: (data: Credentials) => signIn('login', data),
 		register: (data: Credentials & { displayName: string }) =>
 			post('register', data),

@@ -54,6 +54,12 @@ func (h Handler) boundary(c *gin.Context) {
 func (h Handler) Mount(r *gin.Engine) {
 	v1 := r.Group("/api/v1", h.boundary)
 	a := v1.Group("/auth")
+	a.GET("/providers", h.providers)
+	a.POST("/google/challenge", h.googleChallenge)
+	a.POST("/google", h.googleLogin)
+	v1.GET("/account/google", h.googleLinked)
+	v1.POST("/account/google", h.linkGoogle)
+	v1.DELETE("/account/google", h.unlinkGoogle)
 	a.POST("/register", h.register)
 	a.POST("/verify-email", h.verify)
 	a.POST("/login", h.login)
@@ -95,6 +101,18 @@ func decode(c *gin.Context, dst any) bool {
 
 func fail(c *gin.Context, err error) {
 	switch {
+	case errors.Is(err, domain.ErrGoogleUnavailable):
+		httpserver.Problem(c, 503, "google_disabled")
+	case errors.Is(err, domain.ErrGoogleCredential):
+		httpserver.Problem(c, 422, "google_credential")
+	case errors.Is(err, domain.ErrGoogleLinkRequired):
+		httpserver.Problem(c, 409, "google_link_required")
+	case errors.Is(err, domain.ErrGoogleConflict):
+		httpserver.Problem(c, 409, "google_link_conflict")
+	case errors.Is(err, domain.ErrGoogleLocalEmail):
+		httpserver.Problem(c, 422, "google_verify_email")
+	case errors.Is(err, domain.ErrGooglePassword):
+		httpserver.Problem(c, 422, "google_password_required")
 	case errors.Is(err, domain.ErrNameTaken):
 		httpserver.Problem(c, 409, "name_taken")
 	case errors.Is(err, domain.ErrRequestConflict):

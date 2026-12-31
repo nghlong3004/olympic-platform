@@ -113,11 +113,11 @@ func (s Store) Credentials(ctx context.Context, email string) (domain.User, []by
 	return u, hash, err
 }
 
-func (s Store) Start(ctx context.Context, sess domain.Session, password, digest []byte) error {
+func (s Store) Start(ctx context.Context, sess domain.Session, password, digest []byte, subject string) error {
 	// Lock against a concurrent reset: a verified but now stale password must not create a session.
 	tag, err := s.DB.Exec(ctx, `INSERT INTO identity_sessions(id,user_id,refresh_digest,expires_at)
-		SELECT $1::uuid,id,$3::bytea,$4::timestamptz FROM identity_users WHERE id=$2 AND password_hash=$5 FOR SHARE`,
-		sess.ID, sess.UserID, digest, sess.ExpiresAt, password)
+		SELECT $1::uuid,id,$3::bytea,$4::timestamptz FROM identity_users WHERE id=$2 AND password_hash=$5 AND ($6::text='' OR google_subject=$6) FOR SHARE`,
+		sess.ID, sess.UserID, digest, sess.ExpiresAt, password, subject)
 	if err != nil {
 		return err
 	}
@@ -287,6 +287,7 @@ func (s Store) setRole(ctx context.Context, tx pgx.Tx, sess domain.Session, user
 
 func (s Store) Prune(ctx context.Context) error {
 	_, err := s.DB.Exec(ctx, `DELETE FROM identity_limits WHERE until_at<=now();
+		DELETE FROM identity_google_challenges WHERE expires_at<=now();
 		DELETE FROM identity_challenges WHERE sent_at<=now()-interval '10 minutes';
 		DELETE FROM identity_sessions WHERE expires_at<=now()`)
 	return err

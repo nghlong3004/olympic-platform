@@ -1,0 +1,61 @@
+.auth-divider {
+	display: flex;
+	align-items: center;
+	gap: var(--oh-space-3);
+	color: var(--oh-muted);
+	font-size: var(--oh-font-small);
+	margin-block: var(--oh-space-3);
+}
+.auth-divider::before,
+.auth-divider::after {
+	content: "";
+	height: var(--oh-border-width);
+	flex: 1;
+	background: var(--oh-line);
+}
+.google-entry {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+	position: relative;
+	gap: var(--oh-space-2);
+}
+.google-button,
+.google-placeholder {
+	width: min(100%, 400px);
+	min-height: 40px;
+}
+.google-placeholder {
+	position: absolute;
+	border-radius: var(--oh-radius-control);
+}
+.google-button[inert] {
+	opacity: 0.65;
+}
+.google-settings {
+	border-top: 1px solid var(--oh-line);
+}
+.google-settings summary {
+	display: flex;
+	align-items: center;
+	gap: var(--oh-space-2);
+	color: var(--oh-brand);
+	font-weight: var(--oh-weight-action);
+	cursor: pointer;
+	min-height: var(--oh-control-height);
+	padding-block-start: var(--oh-space-3);
+}
+.google-settings summary::after {
+	content: "+";
+	margin-inline-start: auto;
+	font-size: var(--oh-font-display);
+}
+.google-settings[open] summary::after {
+	content: "−";
+}
+.google-settings > :not(summary) {
+	margin-top: var(--oh-space-3);
+}
+.google-settings input {
+	margin-top: var(--oh-space-2);
+}
