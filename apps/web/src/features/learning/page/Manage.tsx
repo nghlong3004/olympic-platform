@@ -1,3 +1,14 @@
+import { useLocation } from '@tanstack/react-router'
+import {
+	BookOpen,
+	CalendarDays,
+	ClipboardCheck,
+	FilePlus2,
+	Users,
+	ArrowRight,
+	Trophy,
+} from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type {
@@ -20,47 +31,53 @@ import {
 import { Status } from './Calendar'
 
 export function Manage() {
-	const [tab, choose] = useState(() => {
-		const action = new URLSearchParams(location.search).get('create')
-		return action === 'questions'
-			? 'Ngân hàng câu hỏi'
-			: action === 'set'
-				? 'Tạo bộ đề'
-				: action === 'contest'
-					? 'Tạo kỳ thi'
-					: 'Kỳ thi'
-	})
+	const { searchStr } = useLocation()
+	const tab = new URLSearchParams(searchStr).get('create')
 	const contests = useLoad<ContestList>('/manage/contests')
 	const questions = useLoad<QuestionList>('/questions')
+	const creating = tab === 'set' || tab === 'questions' || tab === 'contest'
 	return (
 		<div className="stack">
-			<h1>Quản lý đề và cuộc thi</h1>
-			<a href="/manage/appeals">Khiếu nại được chuyển đến</a>
-			<div className="cluster">
-				{['Kỳ thi', 'Ngân hàng câu hỏi', 'Tạo bộ đề', 'Tạo kỳ thi'].map((t) => (
-					<button
-						key={t}
-						type="button"
-						className={tab === t ? 'primary' : 'secondary'}
-						onClick={() => choose(t)}
-					>
-						{t}
-					</button>
-				))}
-			</div>
-			{tab === 'Kỳ thi' ? (
+			<header className="page-heading">
+				<h1>
+					{tab === 'questions'
+						? 'Ngân hàng câu hỏi'
+						: tab === 'set'
+							? 'Tạo bộ đề'
+							: tab === 'contest'
+								? 'Tạo kỳ thi'
+								: 'Khu giảng dạy'}
+				</h1>
+				{creating ? (
+					<a href="/manage/contests">Về tổng quan</a>
+				) : (
+					<a className="primary" href="/manage/contests?create=contest">
+						<FilePlus2 className="icon-default" />
+						Tạo kỳ thi
+					</a>
+				)}
+			</header>
+			{!creating ? (
 				<Load query={contests}>
-					{(list) => <Overview key={list.now} list={list} />}
+					{(list) => (
+						<Overview
+							key={list.now}
+							list={list}
+							waiting={
+								questions.data?.questions.filter((q) => q.pending).length
+							}
+						/>
+					)}
 				</Load>
 			) : (
 				<Load query={questions}>
 					{({ questions }) =>
-						tab === 'Tạo bộ đề' ? (
+						tab === 'set' ? (
 							<SetBuilder questions={questions} />
-						) : tab === 'Tạo kỳ thi' ? (
+						) : tab === 'contest' ? (
 							<Builder
 								questions={questions.filter((q) => !q.pending)}
-								done={() => choose('Kỳ thi')}
+								done={() => location.assign('/manage/contests')}
 							/>
 						) : (
 							<Questions questions={questions} />
@@ -71,38 +88,141 @@ export function Manage() {
 		</div>
 	)
 }
-function Overview({ list }: { list: ContestList }) {
+function Overview({ list, waiting }: { list: ContestList; waiting?: number }) {
 	const now = useNow(list.now)
 	const command = useCommand()
-	if (!list.contests.length) return <p>Chưa có kỳ thi.</p>
-	return list.contests.map((c) => (
-		<article key={c.id} className="surface stack">
-			<div className="cluster">
-				<Status contest={c} now={now} />
-				{subjects[c.spec.subject]}
+	const [filter, choose] = useState('')
+	const [term, search] = useState('')
+	const contests = list.contests.filter(
+		(c) =>
+			(!filter ||
+				(filter === 'pending'
+					? c.pending > 0
+					: filter === 'draft'
+						? c.draft
+						: filter === 'open'
+							? !c.draft && !c.published && Date.parse(c.spec.close) > now
+							: c.published)) &&
+			c.spec.name
+				.toLocaleLowerCase('vi')
+				.includes(term.trim().toLocaleLowerCase('vi')),
+	)
+	return (
+		<>
+			<div className="teach-summary">
+				<div className="surface">
+					<Trophy />
+					<strong>{list.contests.length}</strong>
+					<span>Kỳ thi phụ trách</span>
+				</div>
+				<div className="surface">
+					<ClipboardCheck />
+					<strong>{list.contests.reduce((n, c) => n + c.pending, 0)}</strong>
+					<span>Bài chờ chấm</span>
+				</div>
+				<div className="surface">
+					<BookOpen />
+					<strong>{waiting ?? '–'}</strong>
+					<span>Câu chờ duyệt</span>
+				</div>
 			</div>
-			<h2>{c.spec.name}</h2>
-			<p>
-				{format(c.spec.open)} · {c.count} đăng ký · {c.pending} bài chờ chấm
-			</p>
-			{c.draft ? (
-				<button
-					type="button"
-					className="primary"
-					disabled={command.isPending}
-					onClick={() =>
-						command.mutate({ url: `/manage/contests/${c.id}/open` })
+			<div className="page-heading">
+				<h2>Kỳ thi của tôi</h2>
+				<div className="teaching-filters">
+					<input
+						className="teach-search"
+						type="search"
+						aria-label="Tìm kỳ thi"
+						placeholder="Tìm tên kỳ thi"
+						value={term}
+						onChange={(e) => search(e.target.value)}
+					/>
+					<select
+						aria-label="Lọc kỳ thi"
+						value={filter}
+						onChange={(e) => choose(e.target.value)}
+					>
+						<option value="">Mọi trạng thái</option>
+						<option value="draft">Bản nháp</option>
+						<option value="open">Chưa kết thúc</option>
+						<option value="pending">Cần chấm</option>
+						<option value="published">Đã công bố</option>
+					</select>
+				</div>
+			</div>
+			{!contests.length && (
+				<EmptyState
+					icon={CalendarDays}
+					action={
+						list.contests.length ? (
+							<button
+								type="button"
+								onClick={() => {
+									search('')
+									choose('')
+								}}
+							>
+								Xóa bộ lọc
+							</button>
+						) : (
+							<a href="/manage/contests?create=questions">
+								Mở ngân hàng câu hỏi
+								<ArrowRight className="icon-small" />
+							</a>
+						)
 					}
 				>
-					Mở đăng ký
-				</button>
-			) : (
-				<a className="secondary" href={`/manage/contests/${c.id}/grade`}>
-					Chấm và công bố
-				</a>
+					{list.contests.length
+						? 'Không tìm thấy kỳ thi phù hợp.'
+						: 'Chưa có kỳ thi. Chuẩn bị câu hỏi để tạo kỳ thi đầu tiên.'}
+				</EmptyState>
 			)}
-		</article>
-	))
+			{command.error && <p role="alert">{command.error.message}</p>}
+			{contests.map((c) => (
+				<article key={c.id} className="surface stack teach-list">
+					<div className="cluster">
+						<Status contest={c} now={now} />
+						<span>{subjects[c.spec.subject]}</span>
+					</div>
+					<h2>{c.spec.name}</h2>
+					<div className="page-heading">
+						<div className="cluster">
+							<span className="meta-item">
+								<CalendarDays className="icon-default" />
+								{format(c.spec.open)}
+							</span>
+							<span className="meta-item">
+								<Users className="icon-default" />
+								{c.count} đăng ký
+							</span>
+							<span className="meta-item">
+								<ClipboardCheck className="icon-default" />
+								{c.pending} bài chờ chấm
+							</span>
+						</div>
+						{c.draft ? (
+							<button
+								type="button"
+								className="secondary"
+								disabled={command.isPending}
+								onClick={() => {
+									if (confirm('Mở đăng ký cho kỳ thi này?'))
+										command.mutate({ url: `/manage/contests/${c.id}/open` })
+								}}
+							>
+								Mở đăng ký
+							</button>
+						) : (
+							<a className="secondary" href={`/manage/contests/${c.id}/grade`}>
+								{c.published ? 'Xem kết quả' : 'Chấm và công bố'}
+								<ArrowRight className="icon-small" />
+							</a>
+						)}
+					</div>
+				</article>
+			))}
+		</>
+	)
 }
 function Builder({
 	questions,
@@ -124,7 +244,9 @@ function Builder({
 	})
 	const command = useCommand()
 	const spec = watch()
-	const list = questions.filter((q) => q.subject === spec.subject)
+	const list = questions.filter(
+		(q) => q.subject === spec.subject && !q.reserved,
+	)
 	const selected = list.filter((q) => points[q.id] !== undefined)
 	const paper = selected.map((q) => ({ id: q.id, points: points[q.id] }))
 	const total = paper.reduce((n, p) => n + p.points, 0)
@@ -166,7 +288,7 @@ function Builder({
 		)
 	}
 	return (
-		<form className="surface stack" onSubmit={submit}>
+		<form className="surface stack teach-form" onSubmit={submit}>
 			<h2>
 				Bước {step}/3 ·{' '}
 				{['Thông tin kỳ thi', 'Chọn câu hỏi', 'Xem trước'][step - 1]}
@@ -310,7 +432,9 @@ function Builder({
 					</strong>
 				</>
 			)}
-			{error && <p role="alert">{error}</p>}
+			{(error || command.error) && (
+				<p role="alert">{error || command.error?.message}</p>
+			)}
 			<div className="cluster">
 				{step > 1 && (
 					<button
@@ -366,7 +490,7 @@ function SetBuilder({ questions }: { questions: LearningQuestion[] }) {
 	const selected = ids.filter((id) => list.some((q) => q.id === id))
 	return (
 		<form
-			className="surface stack"
+			className="surface stack teach-form"
 			onSubmit={handleSubmit((data) => {
 				if (confirm('Công khai bộ đề và lời giải sau khi luyện tập?'))
 					command.mutate(
@@ -375,7 +499,8 @@ function SetBuilder({ questions }: { questions: LearningQuestion[] }) {
 					)
 			})}
 		>
-			<h2>Tạo bộ đề ôn luyện</h2>
+			{command.error && <p role="alert">{command.error.message}</p>}
+			<h2>Thông tin bộ đề ôn luyện</h2>
 			<label>
 				Tên bộ đề
 				<input required maxLength={200} {...register('name')} />

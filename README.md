@@ -62,6 +62,13 @@ pnpm dev
 
 Mở `http://localhost:5173` trong trình duyệt và đăng ký. Đọc OTP ở [Mailpit](http://127.0.0.1:8025); hộp thư này chỉ dùng cho dev. Vite chuyển tiếp `/api` tới `127.0.0.1:8080`. Phải dùng đúng origin đã khai báo, kể cả cổng. Chỉ chạy pnpm trong `apps/web`; repo không dùng workspace ở root.
 
+### Thử các vai trò
+
+- **Sinh viên và đội trưởng** vào `/home` để trao đổi, ôn luyện và tham gia kỳ thi.
+- **Giảng viên** chọn mục Giảng viên khi đăng ký hoặc gửi yêu cầu tại `/account` sau khi xác thực email. Quản trị viên kiểm tra thông tin tại `/manage/lecturers`. Khi được duyệt, đăng nhập lại để vào `/manage/contests`, quản lý câu hỏi, bộ đề, kỳ thi, chấm điểm và xử lý khiếu nại được chuyển đến.
+- **Đại diện trường** kiểm tra minh chứng tại `/manage/claims` trong phạm vi được giao.
+- **Quản trị viên** vào `/manage/overview` để xem số liệu, yêu cầu và lịch sử phân quyền. Mở một vai trò để lọc danh bạ. Xem [cách cấp quyền quản trị đầu tiên](docs/database/DATABASE.md#cấp-quyền-quản-trị-đầu-tiên) khi vận hành trên cơ sở dữ liệu mới.
+
 Kiểm tra từ `apps/web`:
 
 ```sh

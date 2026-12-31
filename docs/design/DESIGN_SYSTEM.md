@@ -18,7 +18,9 @@ Kiểm tra sáng/tối ở 390 px và 1.440 px. Với mỗi màn có dữ liệu
 
 ## Trang giới thiệu và màu sắc
 
-Khách truy cập `/` thấy trang giới thiệu. Logo dẫn về đây, còn mục Trang chủ dẫn đến bảng tin `/home`. Người có phiên đăng nhập vào `/` được chuyển thẳng tới bảng tin.
+Khách truy cập `/` thấy trang giới thiệu. Logo dẫn về đây, còn mục Trang chủ dẫn đến bảng tin `/home`. Khi mở `/` hoặc đăng nhập, sinh viên và đội trưởng đến bảng tin, giảng viên đến khu giảng dạy, đại diện trường đến hàng chờ thành tích và quản trị viên đến tổng quan quản trị. Sau đăng nhập, ưu tiên đường dẫn nội bộ hợp lệ mà người dùng đang mở.
+
+Các trang xác thực dùng chung màu, phong cảnh và tiêu đề với trang giới thiệu. Trên màn hình hẹp, ưu tiên biểu mẫu. Giữ bốn mục điều hướng, ẩn nút tạo nhanh trong lúc đăng nhập. Trong khu quản lý, menu bên chuyển thành hộp chọn trên màn hình nhỏ.
 
 [Cấu trúc trang giới thiệu](LANDING_PAGE.md) mô tả thứ tự nội dung, hành động chính và trạng thái của từng thành phần. Nền xanh nhạt, chữ xanh than và điểm nhấn cam trên đường nối các chặng lấy màu từ logo HUMG. Thanh đầu trang dùng chung màu, cỡ chữ và kích thước của trang giới thiệu. Căn logo, nội dung và nhóm thao tác bằng `--oh-layout-width` và `--oh-layout-inset`. Giữ nguyên kích thước biểu tượng khi chữ dài. Chuyển bộ lọc xuống hàng khi không đủ chỗ. Dùng minh họa đỉnh núi đi cùng lời mời tạo tài khoản, sau đó đặt phần trải nghiệm, hỏi đáp và thông tin trường. Luôn ghi rõ lịch thi và thành tích mẫu là minh họa. Không dùng số liệu hay logo của đơn vị khác làm dữ liệu của nền tảng.
 

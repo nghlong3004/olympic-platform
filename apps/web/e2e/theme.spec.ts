@@ -60,13 +60,13 @@ test('guest pages share the palette and keep the selected theme', async ({
 	await page.goto('/login')
 	const body = page.locator('body')
 	const submit = page.getByRole('button', { name: 'Đăng nhập', exact: true })
-	await expect(body).toHaveCSS('background-color', 'rgb(241, 250, 255)')
-	await expect(submit).toHaveCSS('background-color', 'rgb(36, 107, 193)')
+	await expect(body).toHaveCSS('background-color', 'rgb(243, 247, 252)')
+	await expect(submit).toHaveCSS('background-color', 'rgb(18, 89, 188)')
 	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
-	await expect(body).toHaveCSS('background-color', 'rgb(17, 17, 17)')
+	await expect(body).toHaveCSS('background-color', 'rgb(9, 25, 47)')
 	await expect(page.locator('.panel')).toHaveCSS(
 		'background-color',
-		'rgb(34, 34, 34)',
+		'rgb(16, 39, 67)',
 	)
 	await page.goto('/home')
 	await expect(body).toHaveCSS('color', 'rgb(237, 237, 237)')
@@ -170,4 +170,34 @@ test('landing and student pages share header colors, edges and control positions
 			expect(edges[2]).toBeLessThanOrEqual(width)
 		}
 	}
+})
+
+test('authentication reflows at high zoom and keeps the visibility toggle clear of the field icon', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await page.goto('/login')
+	const password = page.getByLabel('Mật khẩu', { exact: true })
+	await expect(password).toBeVisible()
+	await page.evaluate(() => {
+		document.body.style.zoom = '200%'
+	})
+	await expect(page.locator('.auth-story')).toBeHidden()
+	await expect(
+		page.getByRole('navigation', { name: 'Điều hướng chính' }),
+	).toHaveCSS('position', 'fixed')
+	await page.evaluate(() => {
+		document.documentElement.dir = 'rtl'
+	})
+	const icon = await page.locator('.password > svg').boundingBox()
+	const eye = page.getByRole('button', { name: 'Hiện mật khẩu' })
+	const box = await eye.boundingBox()
+	expect(box && icon && box.x + box.width < icon.x).toBe(true)
+	await eye.click()
+	await expect(password).toHaveAttribute('type', 'text')
+	expect(
+		await page.evaluate(
+			() => document.documentElement.scrollWidth <= innerWidth,
+		),
+	).toBe(true)
 })

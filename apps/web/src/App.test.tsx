@@ -123,9 +123,17 @@ it('resets a password using an OTP, logs in and shows the admin list', async () 
 		data:
 			path === '/notifications'
 				? []
-				: path === '/auth/me'
-					? admin
-					: { users: [student, admin] },
+				: path === '/admin/overview'
+					? {
+							roles: [{ role: 'admin', count: 1 }],
+							changes: [],
+							schools: 0,
+							pending: 0,
+							newAccounts: 1,
+						}
+					: path === '/auth/me'
+						? admin
+						: { users: [student, admin] },
 	}))
 	render(<App />)
 	fireEvent.click(await screen.findByRole('link', { name: 'Quên mật khẩu?' }))

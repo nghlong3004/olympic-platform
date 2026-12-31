@@ -39,6 +39,7 @@ function actions(user: User | null): Action[] {
 	if (user.role === 'admin')
 		return [
 			['Quản lý người dùng', '/manage/admin', Users],
+			['Duyệt giảng viên', '/manage/lecturers', GraduationCap],
 			['Duyệt thành tích', '/manage/claims', ClipboardCheck],
 			['Báo cáo nội dung', '/manage/reports', ShieldCheck],
 			['Quản lý đội tuyển', '/manage/teams', GraduationCap],

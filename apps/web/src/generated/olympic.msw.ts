@@ -17,6 +17,7 @@ import {
 } from './model';
 import type {
   AcceptedResponse,
+  AdminOverview,
   AssignRoleBody,
   CommunityNotice,
   CommunitySidebar,
@@ -47,6 +48,9 @@ import type {
   HonorTeam,
   HonorTransaction,
   LearningReceipt,
+  LecturerApplication,
+  LecturerDecision,
+  LecturerRequest,
   ListUsers200,
   NewComment,
   NewReport,
@@ -94,6 +98,8 @@ export const getGetCurrentUserResponseMock = (overrideResponse: Partial<Extract<
 export const getListUsersResponseMock = (overrideResponse: Partial<Extract<ListUsers200, object>> = {}): ListUsers200 => ({users: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.uuid(), email: faker.internet.email(), displayName: faker.string.alpha({length: {min: 10, max: 20}}), school: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), role: faker.helpers.arrayElement(Object.values(Role))})), ...overrideResponse})
 
 export const getAssignRoleResponseMock = (overrideResponse: Partial<Extract<UserResponse, object>> = {}): UserResponse => ({id: faker.string.uuid(), email: faker.internet.email(), displayName: faker.string.alpha({length: {min: 10, max: 20}}), school: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), role: faker.helpers.arrayElement(Object.values(Role)), ...overrideResponse})
+
+export const getAdminOverviewResponseMock = (overrideResponse: Partial<Extract<AdminOverview, object>> = {}): AdminOverview => ({roles: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({role: faker.helpers.arrayElement(Object.values(Role)), count: faker.number.int()})), schools: faker.number.int(), pending: faker.number.int(), newAccounts: faker.number.int(), changes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), actor: faker.string.alpha({length: {min: 10, max: 20}}), target: faker.string.alpha({length: {min: 10, max: 20}}), previousRole: faker.helpers.arrayElement(Object.values(Role)), role: faker.helpers.arrayElement(Object.values(Role)), previousSchool: faker.string.alpha({length: {min: 10, max: 20}}), school: faker.string.alpha({length: {min: 10, max: 20}}), changedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', reason: faker.string.alpha({length: {min: 10, max: 20}})})), ...overrideResponse})
 
 export const getGetAvatarResponseMock = (): Blob => (new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]))
 
@@ -209,6 +215,8 @@ export const getListExamAppealsResponseMock = (overrideResponse: Partial<Extract
 
 export const getResolveExamAppealResponseMock = (overrideResponse: Partial<Extract<LearningReceipt, object>> = {}): LearningReceipt => ({id: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
+export const getListLecturerRequestsResponseMock = (overrideResponse?: LecturerRequest[]): LecturerRequest[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), userId: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.string.alpha({length: {min: 10, max: 20}}), school: faker.string.alpha({length: {min: 10, max: 20}}), message: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}}), reason: faker.string.alpha({length: {min: 10, max: 20}}), submittedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+
 
 export const getRegisterMockHandler = (overrideResponse?: AcceptedResponse | ((info: Parameters<HttpResponseResolver<PathParams, RegisterBody>>[0]) => Promise<AcceptedResponse> | AcceptedResponse), options?: RequestHandlerOptions) => {
   return http.post<PathParams, RegisterBody>('*/api/v1/auth/register', async (info: Parameters<HttpResponseResolver<PathParams, RegisterBody>>[0]) => {
@@ -321,6 +329,18 @@ export const getAssignRoleMockHandler = (overrideResponse?: UserResponse | ((inf
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getAssignRoleResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getAdminOverviewMockHandler = (overrideResponse?: AdminOverview | ((info: Parameters<HttpResponseResolver>[0]) => Promise<AdminOverview> | AdminOverview), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/admin/overview', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getAdminOverviewResponseMock(),
       { status: 200
       })
   }, options)
@@ -1010,6 +1030,38 @@ export const getResolveExamAppealMockHandler = (overrideResponse?: LearningRecei
       })
   }, options)
 }
+
+export const getListLecturerRequestsMockHandler = (overrideResponse?: LecturerRequest[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<LecturerRequest[]> | LecturerRequest[]), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/lecturer-requests', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getListLecturerRequestsResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getRequestLecturerAccessMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, LecturerApplication>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, LecturerApplication>('*/api/v1/lecturer-requests', async (info: Parameters<HttpResponseResolver<PathParams, LecturerApplication>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 201
+      })
+  }, options)
+}
+
+export const getReviewLecturerRequestMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ id: string }, LecturerDecision>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ id: string }, LecturerDecision>('*/api/v1/lecturer-requests/:id/review', async (info: Parameters<HttpResponseResolver<{ id: string }, LecturerDecision>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
 export const getOlympicPlatformAPIMock = () => [
   getRegisterMockHandler(),
   getVerifyEmailMockHandler(),
@@ -1021,6 +1073,7 @@ export const getOlympicPlatformAPIMock = () => [
   getGetCurrentUserMockHandler(),
   getListUsersMockHandler(),
   getAssignRoleMockHandler(),
+  getAdminOverviewMockHandler(),
   getGetAvatarMockHandler(),
   getMarkAllNotificationsSeenMockHandler(),
   getListPostsMockHandler(),
@@ -1077,5 +1130,8 @@ export const getOlympicPlatformAPIMock = () => [
   getGradeExamMockHandler(),
   getPublishExamMockHandler(),
   getListExamAppealsMockHandler(),
-  getResolveExamAppealMockHandler()
+  getResolveExamAppealMockHandler(),
+  getListLecturerRequestsMockHandler(),
+  getRequestLecturerAccessMockHandler(),
+  getReviewLecturerRequestMockHandler()
 ]

@@ -1,0 +1,46 @@
+paths:
+  /api/v1/admin/overview:
+    get:
+      operationId: adminOverview
+      security: [{ bearer: [] }]
+      description: Administrators only. Counts cover the entire directory. Latest 20 role and school changes are returned in descending order.
+      responses:
+        '200':
+          description: Private administration metrics and access audit
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOverview' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  schemas:
+    AdminOverview:
+      type: object
+      required: [roles, schools, pending, newAccounts, changes]
+      properties:
+        roles:
+          type: array
+          items:
+            type: object
+            required: [role, count]
+            properties:
+              role: { $ref: '#/components/schemas/Role' }
+              count: { type: integer }
+        schools: { type: integer, description: Number of distinct nonempty verified schools }
+        pending: { type: integer, description: Number of lecturer applications awaiting review }
+        newAccounts: { type: integer, description: Accounts created in the last seven days }
+        changes:
+          type: array
+          items: { $ref: '#/components/schemas/AccessChange' }
+    AccessChange:
+      type: object
+      required: [id, actor, target, previousRole, role, previousSchool, school, changedAt, reason]
+      properties:
+        id: { type: string }
+        actor: { type: string }
+        target: { type: string }
+        previousRole: { $ref: '#/components/schemas/Role' }
+        role: { $ref: '#/components/schemas/Role' }
+        previousSchool: { type: string }
+        school: { type: string }
+        changedAt: { type: string, format: date-time }
+        reason: { type: string }

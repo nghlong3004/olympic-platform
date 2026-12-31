@@ -19,6 +19,7 @@ import type {
 
 import type {
   AcceptedResponse,
+  AdminOverview,
   AssignRoleBody,
   CommunityNotice,
   CommunitySidebar,
@@ -51,6 +52,9 @@ import type {
   HonorTeam,
   HonorTransaction,
   LearningReceipt,
+  LecturerApplication,
+  LecturerDecision,
+  LecturerRequest,
   ListHonorTeamsParams,
   ListPostsParams,
   ListUsers200,
@@ -494,6 +498,113 @@ export const useAssignRole = <TError = ErrorResponse,
       > => {
       return useMutation(getAssignRoleMutationOptions(options), queryClient);
     }
+
+/**
+ * Administrators only. Counts cover the entire directory. Latest 20 role and school changes are returned in descending order.
+ * @summary Admin Overview
+ */
+export const adminOverview = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return request<AdminOverview>(
+      {url: `/api/v1/admin/overview`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getAdminOverviewQueryKey = () => {
+    const queryKey = [
+    `/api/v1/admin/overview`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof adminOverview>>, ErrorResponse>;
+    }
+
+
+export const getAdminOverviewQueryOptions = <TData = Awaited<ReturnType<typeof adminOverview>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOverview>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminOverviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminOverview>>> = ({ signal }) => adminOverview(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOverview>>, TError> }
+}
+
+export type AdminOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof adminOverview>>>
+export type AdminOverviewQueryError = ErrorResponse
+
+
+/**
+ * Administrators only. Counts cover the entire directory. Latest 20 role and school changes are returned in descending order.
+ * @summary Admin Overview
+ */
+export function useAdminOverview<TData = Awaited<ReturnType<typeof adminOverview>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminOverview>>,
+          TError,
+          Awaited<ReturnType<typeof adminOverview>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOverview>>, TError> }
+/**
+ * Administrators only. Counts cover the entire directory. Latest 20 role and school changes are returned in descending order.
+ * @summary Admin Overview
+ */
+export function useAdminOverview<TData = Awaited<ReturnType<typeof adminOverview>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminOverview>>,
+          TError,
+          Awaited<ReturnType<typeof adminOverview>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOverview>>, TError> }
+/**
+ * Administrators only. Counts cover the entire directory. Latest 20 role and school changes are returned in descending order.
+ * @summary Admin Overview
+ */
+export function useAdminOverview<TData = Awaited<ReturnType<typeof adminOverview>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOverview>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOverview>>, TError> }
+/**
+ * Administrators only. Counts cover the entire directory. Latest 20 role and school changes are returned in descending order.
+ * @summary Admin Overview
+ */
+export function useAdminOverview<TData = Awaited<ReturnType<typeof adminOverview>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOverview>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOverview>>, TError> } {
+
+  const queryOptions = getAdminOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOverview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 /**
  * @summary Get Avatar
@@ -5026,4 +5137,252 @@ export const useResolveExamAppeal = <TError = ErrorResponse,
         TContext
       > => {
       return useMutation(getResolveExamAppealMutationOptions(options), queryClient);
+    }
+
+/**
+ * Returns the current user's latest request. Administrators see the queue of pending requests instead.
+ * @summary List Lecturer Requests
+ */
+export const listLecturerRequests = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return request<LecturerRequest[]>(
+      {url: `/api/v1/lecturer-requests`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getListLecturerRequestsQueryKey = () => {
+    const queryKey = [
+    `/api/v1/lecturer-requests`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listLecturerRequests>>, ErrorResponse>;
+    }
+
+
+export const getListLecturerRequestsQueryOptions = <TData = Awaited<ReturnType<typeof listLecturerRequests>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLecturerRequests>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLecturerRequestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLecturerRequests>>> = ({ signal }) => listLecturerRequests(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLecturerRequests>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLecturerRequests>>, TError> }
+}
+
+export type ListLecturerRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof listLecturerRequests>>>
+export type ListLecturerRequestsQueryError = ErrorResponse
+
+
+/**
+ * Returns the current user's latest request. Administrators see the queue of pending requests instead.
+ * @summary List Lecturer Requests
+ */
+export function useListLecturerRequests<TData = Awaited<ReturnType<typeof listLecturerRequests>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLecturerRequests>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listLecturerRequests>>,
+          TError,
+          Awaited<ReturnType<typeof listLecturerRequests>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLecturerRequests>>, TError> }
+/**
+ * Returns the current user's latest request. Administrators see the queue of pending requests instead.
+ * @summary List Lecturer Requests
+ */
+export function useListLecturerRequests<TData = Awaited<ReturnType<typeof listLecturerRequests>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLecturerRequests>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listLecturerRequests>>,
+          TError,
+          Awaited<ReturnType<typeof listLecturerRequests>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLecturerRequests>>, TError> }
+/**
+ * Returns the current user's latest request. Administrators see the queue of pending requests instead.
+ * @summary List Lecturer Requests
+ */
+export function useListLecturerRequests<TData = Awaited<ReturnType<typeof listLecturerRequests>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLecturerRequests>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLecturerRequests>>, TError> }
+/**
+ * Returns the current user's latest request. Administrators see the queue of pending requests instead.
+ * @summary List Lecturer Requests
+ */
+export function useListLecturerRequests<TData = Awaited<ReturnType<typeof listLecturerRequests>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLecturerRequests>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLecturerRequests>>, TError> } {
+
+  const queryOptions = getListLecturerRequestsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listLecturerRequests>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Students can submit one pending request. This operation does not change roles or verified details.
+ * @summary Request Lecturer Access
+ */
+export const requestLecturerAccess = (
+    lecturerApplication: LecturerApplication,
+ signal?: AbortSignal
+) => {
+
+
+      return request<void>(
+      {url: `/api/v1/lecturer-requests`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: lecturerApplication, signal
+    },
+      );
+    }
+
+
+
+
+export const getRequestLecturerAccessMutationKey = () => ['requestLecturerAccess'] as const;
+
+export const getRequestLecturerAccessMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestLecturerAccess>>, TError,RequestLecturerAccessMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof requestLecturerAccess>>, TError,RequestLecturerAccessMutationVariables, TContext> => {
+
+const mutationKey = getRequestLecturerAccessMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestLecturerAccess>>, RequestLecturerAccessMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestLecturerAccess(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestLecturerAccessMutationResult = NonNullable<Awaited<ReturnType<typeof requestLecturerAccess>>>
+    export type RequestLecturerAccessMutationBody = LecturerApplication
+    export type RequestLecturerAccessMutationError = ErrorResponse
+    export type RequestLecturerAccessMutationVariables = {data: LecturerApplication}
+
+    /**
+ * Students can submit one pending request. This operation does not change roles or verified details.
+ * @summary Request Lecturer Access
+ */
+export const useRequestLecturerAccess = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestLecturerAccess>>, TError,RequestLecturerAccessMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof requestLecturerAccess>>,
+        TError,
+        RequestLecturerAccessMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestLecturerAccessMutationOptions(options), queryClient);
+    }
+
+/**
+ * Admin only. Approval assigns lecturer access and the verified school, audits the change and revokes existing sessions atomically.
+ * @summary Review Lecturer Request
+ */
+export const reviewLecturerRequest = (
+    id: string,
+    lecturerDecision: LecturerDecision,
+ signal?: AbortSignal
+) => {
+
+
+      return request<void>(
+      {url: `/api/v1/lecturer-requests/${id}/review`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: lecturerDecision, signal
+    },
+      );
+    }
+
+
+
+
+export const getReviewLecturerRequestMutationKey = () => ['reviewLecturerRequest'] as const;
+
+export const getReviewLecturerRequestMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewLecturerRequest>>, TError,ReviewLecturerRequestMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof reviewLecturerRequest>>, TError,ReviewLecturerRequestMutationVariables, TContext> => {
+
+const mutationKey = getReviewLecturerRequestMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewLecturerRequest>>, ReviewLecturerRequestMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewLecturerRequest(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewLecturerRequestMutationResult = NonNullable<Awaited<ReturnType<typeof reviewLecturerRequest>>>
+    export type ReviewLecturerRequestMutationBody = LecturerDecision
+    export type ReviewLecturerRequestMutationError = ErrorResponse
+    export type ReviewLecturerRequestMutationVariables = {id: string;data: LecturerDecision}
+
+    /**
+ * Admin only. Approval assigns lecturer access and the verified school, audits the change and revokes existing sessions atomically.
+ * @summary Review Lecturer Request
+ */
+export const useReviewLecturerRequest = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewLecturerRequest>>, TError,ReviewLecturerRequestMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewLecturerRequest>>,
+        TError,
+        ReviewLecturerRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewLecturerRequestMutationOptions(options), queryClient);
     }

@@ -15,7 +15,11 @@ type Store interface {
 	Rotate(context.Context, domain.Session, []byte, []byte) (domain.User, error)
 	Current(context.Context, domain.Session) (domain.User, error)
 	Revoke(context.Context, domain.Session) error
-	ListUsers(context.Context, string) ([]domain.User, error)
+	AdminOverview(context.Context, domain.Session) (domain.AdminOverview, error)
+	ListUsers(context.Context, string, string) ([]domain.User, error)
+	LecturerRequests(context.Context, domain.User) ([]domain.LecturerRequest, error)
+	ApplyForTeaching(context.Context, domain.Session, string, string) error
+	ReviewLecturer(context.Context, domain.Session, string, bool, string) error
 	AssignRole(ctx context.Context, actor domain.Session, target, role string, school *string, reason string) (domain.User, error)
 }
 

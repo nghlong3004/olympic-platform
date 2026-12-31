@@ -106,7 +106,7 @@ func (s Store) ResetPassword(ctx context.Context, email string, digest, hash []b
 func (s Store) Credentials(ctx context.Context, email string) (domain.User, []byte, error) {
 	var u domain.User
 	var hash []byte
-	err := s.DB.QueryRow(ctx, `SELECT id,email,display_name,role,password_hash FROM identity_users WHERE email=$1`, email).Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role, &hash)
+	err := s.DB.QueryRow(ctx, `SELECT id,email,display_name,role,school,password_hash FROM identity_users WHERE email=$1`, email).Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role, &u.School, &hash)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = domain.ErrCredentials
 	}
@@ -135,10 +135,10 @@ func (s Store) Rotate(ctx context.Context, sess domain.Session, old, next []byte
 	defer tx.Rollback(ctx)
 	var u domain.User
 	var digest []byte
-	err = tx.QueryRow(ctx, `SELECT u.id,u.email,u.display_name,u.role,s.refresh_digest
+	err = tx.QueryRow(ctx, `SELECT u.id,u.email,u.display_name,u.role,u.school,s.refresh_digest
 		FROM identity_sessions s JOIN identity_users u ON u.id=s.user_id
 		WHERE s.id=$1 AND s.user_id=$2 AND s.expires_at>now() FOR UPDATE OF s`, sess.ID, sess.UserID).
-		Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role, &digest)
+		Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role, &u.School, &digest)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.User{}, domain.ErrSession
 	}
@@ -163,9 +163,9 @@ func (s Store) Rotate(ctx context.Context, sess domain.Session, old, next []byte
 
 func (s Store) Current(ctx context.Context, sess domain.Session) (domain.User, error) {
 	var u domain.User
-	err := s.DB.QueryRow(ctx, `SELECT u.id,u.email,u.display_name,u.role FROM identity_sessions s
+	err := s.DB.QueryRow(ctx, `SELECT u.id,u.email,u.display_name,u.role,u.school FROM identity_sessions s
 		JOIN identity_users u ON s.user_id=u.id WHERE s.id=$1 AND u.id=$2 AND s.expires_at>now()`, sess.ID, sess.UserID).
-		Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role)
+		Scan(&u.ID, &u.Email, &u.DisplayName, &u.Role, &u.School)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = domain.ErrSession
 	}
@@ -177,8 +177,8 @@ func (s Store) Revoke(ctx context.Context, sess domain.Session) error {
 	return err
 }
 
-func (s Store) ListUsers(ctx context.Context, term string) ([]domain.User, error) {
-	rows, err := directory.New(s.DB).SearchAccounts(ctx, term)
+func (s Store) ListUsers(ctx context.Context, term, role string) ([]domain.User, error) {
+	rows, err := directory.New(s.DB).SearchAccounts(ctx, directory.SearchAccountsParams{Term: term, FilterRole: role})
 	if err != nil {
 		return nil, err
 	}
@@ -195,6 +195,28 @@ func (s Store) AssignRole(ctx context.Context, sess domain.Session, target, role
 		return domain.User{}, err
 	}
 	defer tx.Rollback(ctx)
+	user, err := lockedTarget(ctx, tx, sess, target)
+	if err != nil {
+		return domain.User{}, err
+	}
+	previous := user.Role
+	user, err = s.setRole(ctx, tx, sess, user, role, school, reason)
+	if err != nil {
+		return domain.User{}, err
+	}
+	if previous != role {
+		status := "rejected"
+		if role == "lecturer" {
+			status = "approved"
+		}
+		_, err = tx.Exec(ctx, `UPDATE identity_lecturer_requests SET status=$2,reviewer=$3,reviewed_at=now(),reason=$4 WHERE applicant=$1 AND status='pending'`, target, status, sess.UserID, "Quản trị viên đã cập nhật vai trò trực tiếp.")
+		if err != nil {
+			return domain.User{}, err
+		}
+	}
+	return user, tx.Commit(ctx)
+}
+func lockedTarget(ctx context.Context, tx pgx.Tx, sess domain.Session, target string) (domain.User, error) {
 	// Consistent lock order also serializes two admins trying to demote each other.
 	rows, err := tx.Query(ctx, `SELECT id,email,display_name,role,school FROM identity_users
 		WHERE id IN ($1,$2) ORDER BY id FOR UPDATE`, sess.UserID, target)
@@ -227,6 +249,10 @@ func (s Store) AssignRole(ctx context.Context, sess domain.Session, target, role
 	if user.ID == "" {
 		return domain.User{}, domain.ErrNotFound
 	}
+	return user, nil
+}
+func (s Store) setRole(ctx context.Context, tx pgx.Tx, sess domain.Session, user domain.User, role string, school *string, reason string) (domain.User, error) {
+	target := user.ID
 	next := user.School
 	if school != nil {
 		next = *school
@@ -235,28 +261,28 @@ func (s Store) AssignRole(ctx context.Context, sess domain.Session, target, role
 		return domain.User{}, domain.ErrInput
 	}
 	if user.Role != role || next != user.School {
-		if _, err = tx.Exec(ctx, `UPDATE identity_users SET role=$2,school=$3 WHERE id=$1`, target, role, next); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE identity_users SET role=$2,school=$3 WHERE id=$1`, target, role, next); err != nil {
 			var conflict *pgconn.PgError
 			if errors.As(err, &conflict) && conflict.ConstraintName == "team_membership_role" {
 				return domain.User{}, domain.ErrMembership
 			}
 			return domain.User{}, err
 		}
-		if _, err = tx.Exec(ctx, `DELETE FROM identity_sessions WHERE user_id=$1`, target); err != nil {
+		if _, err := tx.Exec(ctx, `DELETE FROM identity_sessions WHERE user_id=$1`, target); err != nil {
 			return domain.User{}, err
 		}
-		if _, err = tx.Exec(ctx, `INSERT INTO identity_role_changes(actor_id,user_id,previous_role,new_role,previous_school,new_school,reason) VALUES($1,$2,$3,$4,$5,$6,$7)`, actor.ID, target, user.Role, role, user.School, next, reason); err != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO identity_role_changes(actor_id,user_id,previous_role,new_role,previous_school,new_school,reason) VALUES($1,$2,$3,$4,$5,$6,$7)`, sess.UserID, target, user.Role, role, user.School, next, reason); err != nil {
 			return domain.User{}, err
 		}
 		if user.Role != role && s.RoleChanged != nil {
-			if err = s.RoleChanged(ctx, tx); err != nil {
+			if err := s.RoleChanged(ctx, tx); err != nil {
 				return domain.User{}, err
 			}
 		}
 		user.Role = role
 		user.School = next
 	}
-	return user, tx.Commit(ctx)
+	return user, nil
 }
 
 func (s Store) Prune(ctx context.Context) error {

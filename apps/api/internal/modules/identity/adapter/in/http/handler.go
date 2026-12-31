@@ -62,6 +62,10 @@ func (h Handler) Mount(r *gin.Engine) {
 	a.POST("/refresh", h.refresh)
 	a.POST("/logout", h.logout)
 	a.GET("/me", h.me)
+	v1.GET("/lecturer-requests", h.lecturerRequests)
+	v1.POST("/lecturer-requests", h.applyForTeaching)
+	v1.POST("/lecturer-requests/:id/review", h.reviewLecturer)
+	v1.GET("/admin/overview", h.overview)
 	v1.GET("/admin/users", h.listUsers)
 	v1.PATCH("/admin/users/:id/role", h.assignRole)
 }
@@ -93,6 +97,8 @@ func fail(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, domain.ErrNameTaken):
 		httpserver.Problem(c, 409, "name_taken")
+	case errors.Is(err, domain.ErrRequestConflict):
+		httpserver.Problem(c, 409, "lecturer_request_changed")
 	case errors.Is(err, domain.ErrMembership):
 		httpserver.Problem(c, 409, "team_membership_role")
 	case errors.Is(err, domain.ErrInput):
@@ -234,7 +240,7 @@ func (h Handler) me(c *gin.Context) {
 	c.JSON(http.StatusOK, user(u))
 }
 func (h Handler) listUsers(c *gin.Context) {
-	users, err := h.Service.ListUsers(c.Request.Context(), bearer(c), c.Query("q"))
+	users, err := h.Service.ListUsers(c.Request.Context(), bearer(c), c.Query("q"), c.Query("role"))
 	if err != nil {
 		fail(c, err)
 		return
@@ -268,4 +274,65 @@ func (h Handler) Features(r *gin.Engine) *gin.RouterGroup {
 		c.Set("role", u.Role)
 		c.Next()
 	})
+}
+
+func (h Handler) lecturerRequests(c *gin.Context) {
+	list, err := h.Service.LecturerRequests(c.Request.Context(), bearer(c))
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	out := make([]contract.LecturerRequest, 0, len(list))
+	for _, r := range list {
+		out = append(out, contract.LecturerRequest{Id: r.ID, UserId: r.UserID, Name: r.Name, Email: r.Email, School: r.School, Message: r.Message, Status: r.Status, Reason: r.Reason, SubmittedAt: r.SubmittedAt})
+	}
+	c.JSON(http.StatusOK, out)
+}
+func (h Handler) applyForTeaching(c *gin.Context) {
+	var form contract.LecturerApplication
+	if !decode(c, &form) {
+		return
+	}
+	if err := h.Service.ApplyForTeaching(c.Request.Context(), bearer(c), form.School, form.Message); err != nil {
+		fail(c, err)
+		return
+	}
+	c.Status(http.StatusCreated)
+}
+func (h Handler) reviewLecturer(c *gin.Context) {
+	var form struct {
+		Approve *bool  `json:"approve"`
+		Reason  string `json:"reason"`
+	}
+	if !decode(c, &form) {
+		return
+	}
+	if form.Approve == nil {
+		fail(c, domain.ErrInput)
+		return
+	}
+	if err := h.Service.ReviewLecturer(c.Request.Context(), bearer(c), c.Param("id"), *form.Approve, form.Reason); err != nil {
+		fail(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
+func (h Handler) overview(c *gin.Context) {
+	data, err := h.Service.AdminOverview(c.Request.Context(), bearer(c))
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	out := contract.AdminOverview{Schools: data.Schools, Pending: data.Pending, NewAccounts: data.NewAccounts, Changes: make([]contract.AccessChange, 0, len(data.Changes))}
+	for _, r := range data.Roles {
+		out.Roles = append(out.Roles, struct {
+			Count int           `json:"count"`
+			Role  contract.Role `json:"role"`
+		}{r.Count, contract.Role(r.Role)})
+	}
+	for _, change := range data.Changes {
+		out.Changes = append(out.Changes, contract.AccessChange{Id: change.ID, Actor: change.Actor, Target: change.Target, PreviousRole: contract.Role(change.PreviousRole), Role: contract.Role(change.Role), PreviousSchool: change.PreviousSchool, School: change.School, Reason: change.Reason, ChangedAt: change.ChangedAt})
+	}
+	c.JSON(http.StatusOK, out)
 }

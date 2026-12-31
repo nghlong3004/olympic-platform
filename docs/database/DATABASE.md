@@ -1,6 +1,6 @@
 # Đề cương dữ liệu PostgreSQL
 
-[Các migration Goose](../../apps/api/db/migrations) là nguồn schema triển khai. 00001 tạo tài khoản và phiên. 00002–00004 thêm ôn luyện, thi, cộng đồng, giải và sổ điểm. 00005–00008 bổ sung nhật ký phân quyền, lưu minh chứng, quản lý đội và chuyển khiếu nại. Bảng miền bên dưới mô tả mô hình khái niệm.
+[Các migration Goose](../../apps/api/db/migrations) là nguồn schema triển khai. 00001 tạo tài khoản và phiên. 00002–00004 thêm ôn luyện, thi, cộng đồng, giải và sổ điểm. 00005–00008 bổ sung nhật ký phân quyền, lưu minh chứng, quản lý đội và chuyển khiếu nại. 00009 bổ sung hồ sơ và 00010 thêm yêu cầu cấp quyền giảng viên. Bảng miền bên dưới mô tả mô hình khái niệm.
 
 Trước khi nâng cấp từ 00001, kiểm tra tên trùng bằng truy vấn sau. Nếu có kết quả, xử lý với chủ tài khoản trước khi chạy 00003. Ràng buộc duy nhất sẽ dừng migration để bảo vệ dữ liệu.
 
@@ -14,6 +14,7 @@ Trong `apps/api`, dùng `sqlc generate` (v1.31.1) sau khi sửa truy vấn danh 
 ## Xác thực và phân quyền
 
 - `identity_users` chỉ chứa người đã xác minh email, mật khẩu băm bcrypt, một vai trò hiện tại cho mỗi tài khoản. `identity_role_changes` lưu người thao tác, người được đổi quyền, quyền cũ/mới và thời gian; API chỉ cho admin đổi quyền người khác. Đổi vai trò, ghi lịch sử và thu hồi các phiên của người được đổi nằm trong cùng giao dịch.
+- `identity_lecturer_requests` lưu đề nghị, trường, người xét và phản hồi. Chỉ tài khoản sinh viên được gửi. Duyệt đề nghị, cấp quyền, cập nhật trường, ghi nhật ký, gửi thông báo và thu hồi phiên nằm trong một giao dịch. Thay đổi vai trò trực tiếp trong danh bạ cũng kết thúc yêu cầu đang chờ.
 - `identity_sessions` lưu mã phiên, người dùng, hạn tuyệt đối và HMAC của refresh token hiện tại. Khi làm mới, khóa dòng phiên và thay digest. Dùng lại token cũ đã ký hợp lệ sẽ thu hồi cả phiên đó. JWT truy cập chỉ hợp lệ nếu phiên còn tồn tại.
 - `identity_challenges` có khóa `(email,purpose)`, không lưu OTP thô. Thao tác tiêu thụ khóa dòng, tính cả lần sai, xóa mã thành công trong cùng giao dịch với tạo tài khoản hoặc đặt lại mật khẩu. `identity_limits` giới hạn theo HMAC của IP và email. Tiến trình API dọn các dòng hết hạn mỗi 15 phút.
 

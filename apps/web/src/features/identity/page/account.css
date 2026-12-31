@@ -1,0 +1,130 @@
+@reference "../../../index.css";
+.account-shell {
+	margin-inline: auto;
+	max-width: var(--oh-layout-reading);
+}
+.account-shell .account-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--oh-space-4);
+}
+.account-shell .account-header .portrait {
+	width: var(--oh-space-16);
+	height: var(--oh-space-16);
+	font-size: var(--oh-font-display);
+}
+.account-header div {
+	flex: 1 1 12rem;
+}
+.account-shell dl {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	margin: 0;
+	gap: var(--oh-space-3);
+}
+.account-shell dt {
+	margin: 0;
+	align-self: center;
+}
+.account-shell .identity-actions {
+	display: flex;
+	gap: var(--oh-space-2);
+	flex-wrap: wrap;
+}
+.account-shell .identity-actions :last-child {
+	margin-inline-start: auto;
+}
+.lecture-application {
+	border-top: 1px solid var(--oh-line);
+}
+.lecture-application summary {
+	display: flex;
+	align-items: center;
+	gap: var(--oh-space-2);
+	cursor: pointer;
+	font-weight: var(--oh-weight-action);
+	color: var(--oh-brand);
+	padding-block: var(--oh-space-4);
+}
+.lecture-application summary::after {
+	content: "+";
+	margin-inline-start: auto;
+	font-size: var(--oh-font-display);
+}
+.lecture-application[open] summary::after {
+	content: "−";
+}
+.lecture-application textarea {
+	display: block;
+	margin-block-start: var(--oh-space-2);
+}
+.account-shell .danger-link {
+	color: var(--oh-danger);
+	justify-self: start;
+}
+@variant max-md {
+	.account-shell .identity-actions :last-child {
+		margin: 0;
+	}
+	.account-shell dl {
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+	.account-shell dd + dt {
+		margin-top: var(--oh-space-3);
+	}
+}
+
+.workspace .directory-search {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+	gap: var(--oh-space-2);
+}
+.workspace .users li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+.workspace .users .roles {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+.workspace .users .roles input,
+.workspace .users .roles select {
+	width: 100%;
+}
+.users .roles input[aria-label="Lý do cập nhật"] {
+	grid-column: 1 / span 2;
+	grid-row: 2;
+}
+.users .roles button {
+	grid-column: 3;
+	grid-row: 1;
+}
+.users .roles [role="alert"] {
+	grid-column: 1 / -1;
+}
+@variant max-xl {
+	.workspace .users li {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@variant max-md {
+	.workspace .directory-search {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.workspace .directory-search input[type="search"] {
+		grid-column: 1 / -1;
+	}
+	.workspace .directory-search select[aria-label] {
+		width: 100%;
+	}
+	.workspace .users .roles {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.users .roles button,
+	.users .roles input[aria-label="Lý do cập nhật"] {
+		grid-column: auto;
+		grid-row: auto;
+	}
+}

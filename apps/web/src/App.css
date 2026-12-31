@@ -55,6 +55,9 @@
 .workspace a {
 	max-width: 100%;
 }
+#root {
+	container: navigation / inline-size;
+}
 .site-header {
 	position: relative;
 	z-index: var(--oh-layer-header);
@@ -94,9 +97,11 @@
 	min-height: var(--oh-header-height);
 	gap: var(--oh-space-3);
 }
-@media (min-width: 48rem) {
-	.bar nav svg {
-		display: none;
+@media (width >= 48rem) {
+	@container navigation (width >= 46rem) {
+		.bar nav svg {
+			display: none;
+		}
 	}
 }
 .brand-mark {
@@ -206,11 +211,11 @@ input[aria-invalid="true"] {
 	position: relative;
 }
 .password input {
-	padding-right: var(--oh-action-inset);
+	padding-inline-end: var(--oh-action-inset);
 }
 .password button {
 	position: absolute;
-	right: var(--oh-space-half);
+	inset-inline-end: var(--oh-space-half);
 	top: var(--oh-space-half);
 }
 
@@ -538,7 +543,7 @@ dd + dt {
 	gap: var(--oh-space-1);
 }
 
-@media (max-width: 75rem) {
+@container navigation (width <= 75rem) {
 	.bar nav a {
 		font-size: var(--oh-font-size);
 		padding-inline: var(--oh-space-2);
@@ -548,6 +553,8 @@ dd + dt {
 	.split {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+@container navigation (width < 64rem) {
 	.bar {
 		gap: var(--oh-space-1);
 	}
@@ -561,7 +568,7 @@ dd + dt {
 		display: none;
 	}
 }
-@variant max-md {
+@variant compact-nav {
 	.bar nav {
 		position: fixed;
 		inset: auto 0 0;
@@ -578,6 +585,9 @@ dd + dt {
 		padding: var(--oh-space-2) 0;
 		font-size: var(--oh-font-small);
 	}
+	.bar {
+		grid-template-columns: auto 1fr auto;
+	}
 	.workspace,
 	.standalone {
 		padding-block: var(--oh-space-5)
@@ -585,9 +595,6 @@ dd + dt {
 	}
 	.workspace.exam-view {
 		padding-bottom: var(--oh-space-5);
-	}
-	.bar {
-		grid-template-columns: auto 1fr auto;
 	}
 	.workspace .section-tabs a {
 		padding: var(--oh-space-1-5) var(--oh-space-2);

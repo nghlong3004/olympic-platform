@@ -17,6 +17,8 @@ export const roleNames = {
 }
 
 const messages: Record<string, string> = {
+	lecturer_request_changed:
+		'Yêu cầu đã được gửi hoặc xử lý. Hãy tải lại trang.',
 	award_revoked: 'Thành tích đã bị thu hồi.',
 	duplicate_award: 'Thành tích này đã được ghi nhận.',
 	invalid_learning_input: 'Kiểm tra lại thông tin đề bài.',
@@ -246,10 +248,12 @@ export function createAuth(
 		reset: (data: Credentials & { otp: string }) =>
 			endSession('reset-password', data),
 		me: () => authorized<User>('/auth/me'),
-		users: (term = '') =>
+		users: (term = '', role = '') =>
 			authorized<{ users: User[] }>(
 				'/admin/users',
-				term ? { params: { q: term } } : {},
+				term || role
+					? { params: { q: term || undefined, role: role || undefined } }
+					: {},
 			),
 		changeRole: (id: string, data: AssignRoleBody) =>
 			authorized<User>(`/admin/users/${encodeURIComponent(id)}/role`, {

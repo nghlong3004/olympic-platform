@@ -5,6 +5,17 @@
 
 /* Shared values for CSS, Tailwind utilities and component themes. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Keep the tablet navigation at 48rem even with a scrollbar. Handle a zoomed root separately. */
+@custom-variant compact-nav {
+	@media (width < 48rem) {
+		@slot;
+	}
+	@media (width >= 48rem) {
+		@container navigation (width < 46rem) {
+			@slot;
+		}
+	}
+}
 @theme {
 	--breakpoint-md: 48rem;
 	--breakpoint-lg: 64rem;
@@ -341,8 +352,8 @@
 	}
 }
 
-/* Student workspace, scoped separately from account forms and landing. */
-body:has(.workspace) {
+/* Shared workspace and account surfaces. */
+body:has(.workspace, .standalone) {
 	--oh-bg: #f3f7fc;
 	--oh-line: #d8e3ef;
 	--oh-input-border: #b7c9dd;
@@ -364,13 +375,20 @@ body:has(.workspace) {
 	--oh-book-green: linear-gradient(145deg, #2b939a, #114757);
 	--oh-book-amber: linear-gradient(145deg, #d0793e, #813729);
 	--oh-paper: #fff9ef;
+	--oh-auth-sky: linear-gradient(
+		var(--oh-landing-sky) 10%,
+		#e1f2ff 32%,
+		#fff1d9 68%,
+		#ffac74 94%
+	);
+	--oh-shadow-auth: 0 24px 74px #1237611f, 0 3px 10px #12376108;
 	--oh-scene: var(--oh-landing-horizon);
 	--oh-orb: var(--oh-landing-sun);
 	--oh-fade: #e9f5ff;
 	--oh-scene-filter: none;
 	--oh-shadow-card: 0 4px 14px #11366405;
 }
-[data-theme="dark"] body:has(.workspace) {
+[data-theme="dark"] body:has(.workspace, .standalone) {
 	--oh-bg: #09192f;
 	--oh-surface: #102743;
 	--oh-line: #264362;
@@ -380,6 +398,8 @@ body:has(.workspace) {
 	--oh-brand: var(--oh-landing-blue);
 	--oh-soft: #1b3959;
 	--oh-button-bg: #2269bf;
+	--oh-auth-sky: var(--oh-landing-night-sky);
+	--oh-shadow-auth: 0 24px 74px #040f2970;
 	--oh-scene: var(--oh-landing-night-sky);
 	--oh-orb: var(--oh-landing-starlight);
 	--oh-fade: #102848;

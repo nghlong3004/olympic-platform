@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation, useRouter } from '@tanstack/react-router'
 import {
 	ArrowLeft,
 	ArrowRight,
@@ -7,6 +7,11 @@ import {
 	EyeOff,
 	KeyRound,
 	MailCheck,
+	Mail,
+	LockKeyhole,
+	UserRound,
+	GraduationCap,
+	BookOpen,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm, useFormContext } from 'react-hook-form'
@@ -37,10 +42,21 @@ function Password({ creating }: { creating: boolean }) {
 	const [visible, setVisible] = useState(false)
 	return (
 		<div>
-			<label htmlFor="password">{creating ? 'Mật khẩu mới' : 'Mật khẩu'}</label>
-			<div className="password">
+			<div className="auth-label">
+				<label htmlFor="password">
+					{creating ? 'Mật khẩu mới' : 'Mật khẩu'}
+				</label>
+				{!creating && (
+					<Link className="forgot" search={true} to="/forgot-password">
+						Quên mật khẩu?
+					</Link>
+				)}
+			</div>
+			<div className="password auth-field">
+				<LockKeyhole className="icon-default" aria-hidden="true" />
 				<Input
 					id="password"
+					placeholder={creating ? 'Tạo mật khẩu' : 'Nhập mật khẩu'}
 					type={visible ? 'text' : 'password'}
 					autoComplete={creating ? 'new-password' : 'current-password'}
 					aria-invalid={!!errors.password}
@@ -91,7 +107,11 @@ function Verify({
 		formState: { errors, isSubmitting },
 	} = form
 	const [error, setError] = useState('')
-	const [waiting, setWaiting] = useState(60)
+	const [sentAt, setSentAt] = useState(Date.now)
+	const [now, tick] = useState(Date.now)
+	const elapsed = Math.floor((now - sentAt) / 1000)
+	const waiting = Math.max(0, 60 - elapsed)
+	const expired = elapsed >= 600
 	const [sending, setSending] = useState(false)
 	const [resent, setResent] = useState(false)
 	const reset = mode === 'forgot'
@@ -101,10 +121,10 @@ function Verify({
 		setFocus('otp')
 	}, [setFocus])
 	useEffect(() => {
-		if (!waiting) return
-		const timer = window.setTimeout(() => setWaiting(waiting - 1), 1000)
-		return () => window.clearTimeout(timer)
-	}, [waiting])
+		if (expired) return
+		const timer = window.setInterval(() => tick(Date.now()), 1000)
+		return () => window.clearInterval(timer)
+	}, [expired])
 
 	async function resend() {
 		setSending(true)
@@ -113,7 +133,8 @@ function Verify({
 		try {
 			await challenge.resend()
 			form.resetField('otp')
-			setWaiting(60)
+			setSentAt(Date.now())
+			tick(Date.now())
 			setResent(true)
 			toast.success('Đã yêu cầu gửi lại mã.')
 		} catch (err) {
@@ -155,6 +176,16 @@ function Verify({
 					<div>
 						<label htmlFor="otp">Mã xác thực</label>
 						<Input
+							placeholder="000000"
+							onPaste={(e) => {
+								const code = e.clipboardData
+									.getData('text')
+									.replace(/[\s-]/g, '')
+								if (/^\d{6}$/.test(code)) {
+									e.preventDefault()
+									form.setValue('otp', code, { shouldValidate: true })
+								}
+							}}
 							id="otp"
 							inputMode="numeric"
 							autoComplete="one-time-code"
@@ -168,12 +199,15 @@ function Verify({
 							{errors.otp?.message}
 						</small>
 					</div>
+					{expired && (
+						<p role="alert">Mã đã hết hạn. Hãy yêu cầu gửi lại mã.</p>
+					)}
 					{reset && <Password creating />}
 					{resent && (
 						<p role="status">Đã gửi lại yêu cầu. Hãy kiểm tra hộp thư.</p>
 					)}
 					{error && <p role="alert">{error}</p>}
-					<Button className="primary" type="submit">
+					<Button className="primary" type="submit" disabled={expired}>
 						{isSubmitting
 							? 'Đang xác thực…'
 							: reset
@@ -212,6 +246,15 @@ export function AuthForm({ mode }: { mode: Mode }) {
 	const [error, setError] = useState('')
 	const [complete, setComplete] = useState(false)
 	const signup = mode === 'register'
+	const { history } = useRouter()
+	const { searchStr } = useLocation()
+	const params = new URLSearchParams(searchStr)
+	const teaching = params.get('intent') === 'teach'
+	function chooseRole(teacher: boolean) {
+		if (teacher) params.set('intent', 'teach')
+		else params.delete('intent')
+		history.replace('/register' + (params.size ? '?' + params : ''))
+	}
 	const login = mode === 'login'
 	const submit = handleSubmit(async ({ displayName, email, password }) => {
 		setError('')
@@ -268,24 +311,50 @@ export function AuthForm({ mode }: { mode: Mode }) {
 			<h1>{titles[mode]}</h1>
 			<p className="intro">
 				{login
-					? 'Tiếp tục ôn luyện cùng HUMG Olympic.'
+					? 'Dành cho sinh viên và giảng viên.'
 					: signup
-						? 'Dùng email của bạn để nhận mã xác thực.'
+						? teaching
+							? 'Xác thực email, sau đó gửi yêu cầu để quản trị viên duyệt quyền giảng viên.'
+							: 'Dùng email của bạn để nhận mã xác thực.'
 						: 'Nhập email đã đăng ký để nhận mã đặt lại mật khẩu.'}
 			</p>
+			{signup && (
+				<div className="intent">
+					<button
+						type="button"
+						aria-pressed={!teaching}
+						onClick={() => chooseRole(false)}
+					>
+						<GraduationCap className="icon-default" />
+						Sinh viên
+					</button>
+					<button
+						type="button"
+						aria-pressed={teaching}
+						onClick={() => chooseRole(true)}
+					>
+						<BookOpen className="icon-default" />
+						Giảng viên
+					</button>
+				</div>
+			)}
 			<form onSubmit={submit} noValidate>
 				<fieldset disabled={isSubmitting}>
 					{signup && (
 						<div>
 							<label htmlFor="displayName">Tên hiển thị</label>
-							<Input
-								id="displayName"
-								autoComplete="name"
-								required
-								aria-invalid={!!errors.displayName}
-								aria-describedby="name-error"
-								{...register('displayName')}
-							/>
+							<div className="auth-field">
+								<UserRound className="icon-default" aria-hidden="true" />
+								<Input
+									id="displayName"
+									placeholder="Họ và tên"
+									autoComplete="name"
+									required
+									aria-invalid={!!errors.displayName}
+									aria-describedby="name-error"
+									{...register('displayName')}
+								/>
+							</div>
 							<small id="name-error" className="error">
 								{errors.displayName?.message}
 							</small>
@@ -293,28 +362,27 @@ export function AuthForm({ mode }: { mode: Mode }) {
 					)}
 					<div>
 						<label htmlFor="email">Email</label>
-						<Input
-							type="email"
-							id="email"
-							autoComplete={login ? 'username' : 'email'}
-							autoCapitalize="none"
-							spellCheck={false}
-							required
-							maxLength={254}
-							aria-invalid={!!errors.email}
-							aria-describedby="email-error"
-							{...register('email')}
-						/>
+						<div className="auth-field">
+							<Mail className="icon-default" aria-hidden="true" />
+							<Input
+								type="email"
+								placeholder="ten@truong.edu.vn"
+								id="email"
+								autoComplete={login ? 'username' : 'email'}
+								autoCapitalize="none"
+								spellCheck={false}
+								required
+								maxLength={254}
+								aria-invalid={!!errors.email}
+								aria-describedby="email-error"
+								{...register('email')}
+							/>
+						</div>
 						<small id="email-error" className="error">
 							{errors.email?.message}
 						</small>
 					</div>
 					{(login || signup) && <Password creating={signup} />}
-					{login && (
-						<Link className="forgot" search={true} to="/forgot-password">
-							Quên mật khẩu?
-						</Link>
-					)}
 					{error && <p role="alert">{error}</p>}
 					<Button type="submit" className="primary">
 						{isSubmitting

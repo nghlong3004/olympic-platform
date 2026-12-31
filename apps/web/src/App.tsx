@@ -11,13 +11,14 @@ import {
 } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Toaster } from 'sonner'
-import { PageSkeleton } from '@/components/ui/skeleton'
+import { PageSkeleton, Skeleton } from '@/components/ui/skeleton'
 import { Navigation } from './app/Navigation'
 import { routes } from './app/routes'
 import { Workspace } from './app/Workspace'
 import {
 	Account,
 	AuthForm,
+	AuthScene,
 	refreshSession,
 	useSession,
 	useSessionStartup,
@@ -29,13 +30,9 @@ function Layout() {
 	const user = useSession()
 	useSessionStartup()
 	const { pathname } = useLocation()
-	const standalone = [
-		'/login',
-		'/register',
-		'/forgot-password',
-		'/account',
-		'/admin/users',
-	].includes(pathname)
+	const standalone = ['/login', '/register', '/forgot-password'].includes(
+		pathname,
+	)
 	return (
 		<SessionQueries key={user && user !== 'offline' ? user.id : 'guest'}>
 			<Navigation user={user === 'offline' ? null : (user ?? null)} />
@@ -59,7 +56,13 @@ function Layout() {
 				}
 			>
 				{user === undefined && pathname !== '/' ? (
-					<PageSkeleton path={pathname} />
+					['/login', '/register', '/forgot-password'].includes(pathname) ? (
+						<AuthScene>
+							<Skeleton shape="form" />
+						</AuthScene>
+					) : (
+						<PageSkeleton path={pathname} />
+					)
 				) : user === 'offline' && pathname !== '/' ? (
 					<div className="panel">
 						<h1>Chưa thể kết nối</h1>
@@ -97,7 +100,21 @@ function SessionQueries({ children }: { children: React.ReactNode }) {
 
 function StartPage() {
 	const user = useSession()
-	if (user && user !== 'offline') return <Navigate to="/home" replace />
+	if (user && user !== 'offline')
+		return (
+			<Navigate
+				to={
+					user.role === 'lecturer'
+						? '/manage/contests'
+						: user.role === 'school_representative'
+							? '/manage/claims'
+							: user.role === 'admin'
+								? '/manage/overview'
+								: '/home'
+				}
+				replace
+			/>
+		)
 	return <LandingPage />
 }
 
@@ -116,16 +133,27 @@ function Page({ screen }: { screen: Screen }) {
 	if (screen === 'account' || screen === 'admin') {
 		if (!user) return <Navigate to="/login" replace />
 		return (
-			<div className={screen === 'admin' ? 'panel wide' : 'panel'}>
+			<div
+				className={
+					screen === 'admin' ? 'surface stack' : 'surface stack account-shell'
+				}
+			>
 				<Account key={user.id} session={user} admin={screen === 'admin'} />
 			</div>
 		)
 	}
 	if (user) {
-		const next = new URLSearchParams(window.location.search).get('returnTo')
+		const params = new URLSearchParams(window.location.search)
+		if (
+			screen === 'register' &&
+			params.get('intent') === 'teach' &&
+			user.role === 'student'
+		)
+			return <Navigate to="/account" search={{ request: 'lecturer' }} replace />
+		const next = params.get('returnTo')
 		if (
 			next &&
-			/^\/(?:home|posts|practice|sets|contests|exam|results|users|honors|teams|claims|notifications|collection|points|manage)(?:\/[a-zA-Z0-9_-]+)*(?:\?[a-zA-Z0-9_&=%+.-]+)?$/.test(
+			/^\/(?:account|home|posts|practice|sets|contests|exam|results|users|honors|teams|claims|notifications|collection|points|manage)(?:\/[a-zA-Z0-9_-]+)*(?:\?[a-zA-Z0-9_&=%+.-]+)?$/.test(
 				next,
 			)
 		) {
@@ -138,6 +166,12 @@ function Page({ screen }: { screen: Screen }) {
 				/>
 			)
 		}
+		if (screen === 'login' && user.role === 'admin')
+			return <Navigate to="/manage/overview" replace />
+		if (screen === 'login' && user.role === 'lecturer')
+			return <Navigate to="/manage/contests" replace />
+		if (screen === 'login' && user.role === 'school_representative')
+			return <Navigate to="/manage/claims" replace />
 		if (
 			screen === 'login' &&
 			(user.role === 'student' || user.role === 'team_leader')
@@ -146,9 +180,9 @@ function Page({ screen }: { screen: Screen }) {
 		return <Navigate to="/account" replace />
 	}
 	return (
-		<div className="panel">
+		<AuthScene>
 			<AuthForm key={screen} mode={screen} />
-		</div>
+		</AuthScene>
 	)
 }
 
