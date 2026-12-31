@@ -4,7 +4,12 @@ import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/identity'
 import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
-import { news, Publication, OlympiadSchedule } from '@/features/university'
+import {
+	news,
+	Publication,
+	OlympiadSchedule,
+	milestones,
+} from '@/features/university'
 import { Landscape } from './Landscape'
 import { PreviewCarousel } from './PreviewCarousel'
 import { papers } from '@/features/materials'
@@ -119,13 +124,63 @@ function PracticeExample() {
 	)
 }
 
+function Competition() {
+	return (
+		<OlympiadSchedule>
+			{(index) => (
+				<PreviewCarousel
+					key={index}
+					title="Lịch trình"
+					nextLabel="Mốc tiếp theo"
+					initialIndex={index}
+					delay={5500}
+					slides={milestones.map(({ label, title, detail }) => ({
+						id: label,
+						label,
+						content: (
+							<>
+								<p className="example-prompt">{title}</p>
+								<p className="preview-body">{detail}</p>
+							</>
+						),
+					}))}
+				/>
+			)}
+		</OlympiadSchedule>
+	)
+}
+
 function Ranking() {
+	return (
+		<PreviewCarousel
+			title="Theo môn"
+			nextLabel="Môn tiếp theo"
+			slides={subjects.map(([subject, name]) => ({
+				id: subject,
+				content: (active) => (
+					<Leaders subject={subject} name={name} active={active} />
+				),
+			}))}
+		/>
+	)
+}
+
+function Leaders({
+	subject,
+	name,
+	active,
+}: {
+	subject: keyof typeof warmups
+	name: string
+	active: boolean
+}) {
 	const session = useSession()
 	const query = useGetIndividualStandings(
-		{ size: 3 },
-		{ query: { enabled: session === null } },
+		{ size: 3, subject },
+		{ query: { enabled: session === null && active, staleTime: 60_000 } },
 	)
 	const leaders = query.data?.items
+	if (!active && !query.data) return null
 	if (query.isPending && session !== 'offline')
 		return <Skeleton shape="preview" />
 	if (query.isError)
@@ -140,9 +195,9 @@ function Ranking() {
 	const rows = leaders?.length ? leaders : sampleRanking
 	return (
 		<>
-			<div className="preview-bar">
-				<strong>Đại số tuyến tính</strong>
-				<small>{leaders?.length ? 'Rating' : 'Rating minh họa'}</small>
+			<div className="ranking-subject">
+				<p className="example-prompt">{name}</p>
+				{!leaders?.length && <small>Rating minh họa</small>}
 			</div>
 			<ol>
 				{rows.map(({ id, name, score }) => (
@@ -223,6 +278,9 @@ function Awards() {
 				id: item.id,
 				content: (
 					<article className="award-preview">
+						<p className="award-year">
+							{item.date.slice(0, 4)} <span>{item.subject}</span>
+						</p>
 						<p className="example-prompt">{item.title}</p>
 						<p className="preview-body">{item.summary}</p>
 						<div className="news-links">
@@ -242,7 +300,7 @@ const chapters = [
 		name: 'Thử sức với',
 		accent: 'đề thi thật',
 		detail:
-			'Chọn môn và thử một câu trắc nghiệm rút gọn từ đề Olympic Toán sinh viên 2026.',
+			'Chọn môn và giải một câu trắc nghiệm phỏng theo đề Olympic Toán sinh viên 2026.',
 		scene: 'alpine',
 		preview: PracticeExample,
 		to: '/practice',
@@ -254,7 +312,7 @@ const chapters = [
 		accent: 'sinh viên 2027',
 		detail: '',
 		scene: 'valley',
-		preview: OlympiadSchedule,
+		preview: Competition,
 		to: '/contests',
 		action: 'Xem lịch thi',
 	},
@@ -262,7 +320,8 @@ const chapters = [
 		label: 'Xếp hạng',
 		name: 'Ai đang',
 		accent: 'dẫn đầu?',
-		detail: 'So sánh điểm Rating theo môn. Những bạn bằng điểm sẽ cùng hạng.',
+		detail:
+			'Xem điểm Rating theo môn. Những bạn bằng điểm cùng giữ một thứ hạng.',
 		scene: 'reflection',
 		preview: Ranking,
 		to: '/honors/ranking',
@@ -280,9 +339,9 @@ const chapters = [
 	},
 	{
 		label: 'Vinh danh',
-		name: 'Dấu ấn',
-		accent: 'Olympic HUMG',
-		detail: 'Cùng nhìn lại thành tích của sinh viên và đội tuyển qua các năm.',
+		name: 'Cột mốc',
+		accent: 'đáng nhớ',
+		detail: 'Nhìn lại những mùa Olympic của các đội tuyển HUMG.',
 		scene: 'cabin',
 		preview: Awards,
 		to: '/honors',
@@ -299,29 +358,24 @@ export function FeatureExplorer() {
 		>
 			<div className="trail-chapters">
 				{chapters.map(
-					(
-						{
-							label,
-							name,
-							accent,
-							detail,
-							scene,
-							preview: Preview,
-							to,
-							action,
-						},
-						index,
-					) => (
+					({
+						label,
+						name,
+						accent,
+						detail,
+						scene,
+						preview: Preview,
+						to,
+						action,
+					}) => (
 						<section
 							className="trail-chapter"
+							aria-label={label}
 							key={to}
 							id={to.slice(1).replace('/', '-')}
 						>
 							<Landscape scene={scene} />
 							<div className="trail-copy">
-								<span className="chapter-number">
-									0{index + 1} / {label}
-								</span>
 								<h2>
 									{name} <em>{accent}</em>
 								</h2>

@@ -151,7 +151,9 @@ test.describe('mobile exploration', () => {
 			'aria-pressed',
 			'true',
 		)
-		await demo.getByText('Trường Đại học Quảng Nam').scrollIntoViewIfNeeded()
+		await demo
+			.getByText('Trường Đại học Quảng Nam', { exact: true })
+			.scrollIntoViewIfNeeded()
 		await expect(page.locator('.landing-sky .night-sky')).toHaveCSS(
 			'opacity',
 			'1',
@@ -389,8 +391,8 @@ test('each mobile preview has a heading, a full destination and room for interac
 	await expect(subject).toHaveAttribute('aria-pressed', 'true')
 	await cards.getByRole('button', { name: 'C. 2', exact: true }).click()
 	await expect(cards.getByRole('status')).toContainText('Chính xác')
-	await cards.locator('summary').first().click()
-	await expect(cards.getByText(/Các trường đăng ký danh sách/)).toBeVisible()
+	await cards.getByRole('button', { name: '12/03' }).click()
+	await expect(cards.getByText('Hạn đăng ký đội tuyển')).toBeVisible()
 	const fits = () =>
 		cards.evaluateAll((nodes) =>
 			nodes.every((node) => node.scrollWidth <= node.clientWidth),
@@ -414,12 +416,14 @@ test('illustrations stay separate from official destinations', async ({
 		'Giải tích',
 	])
 	await expect(page.locator('.landing')).not.toContainText('Tiếng Anh')
-	await expect(page.locator('.olympiad-schedule summary')).toHaveCount(1)
+	await expect(
+		page.locator('.olympiad-schedule .preview-steps button'),
+	).toHaveCount(4)
 	await expect(
 		page.getByRole('link', { name: /Phỏng theo bài B.5a/ }),
 	).toHaveAttribute('href', '/study/2026/dai-so-b.pdf#page=2')
-	await page.locator('.olympiad-schedule summary').first().press('Enter')
-	await expect(page.getByText(/Các trường đăng ký danh sách/)).toBeVisible()
+	await page.getByRole('button', { name: '29/03' }).press('Enter')
+	await expect(page.getByText('Tập trung tại Quảng Nam')).toBeVisible()
 	await expect(
 		page.locator('#honors').getByRole('link', { name: /HUMG · 11\/04\/2026/ }),
 	).toHaveAttribute('href', /humg.edu.vn\/tin-tuc\/.*-9290$/)
@@ -556,7 +560,7 @@ test('mobile hero copy stays together above full photos and desktop alternates p
 		const geometry = await page.locator('.trail-chapter').evaluateAll((nodes) =>
 			nodes.map((node) => {
 				const photo = node.querySelector('picture img')
-				const copy = node.querySelector('.chapter-number, .landing-inner h2')
+				const copy = node.querySelector('.trail-copy h2, .landing-inner h2')
 				if (!photo || !copy) throw new Error('Missing photo or copy')
 				const frame = photo.getBoundingClientRect()
 				return {
@@ -591,19 +595,19 @@ test('mobile hero copy stays together above full photos and desktop alternates p
 	await page.setViewportSize({ width: 820, height: 1180 })
 	await checkScenes()
 	await page.setViewportSize({ width: 320, height: 568 })
-	await page.locator('.olympiad-schedule summary').first().press('Enter')
+	await page.getByRole('button', { name: '29/03' }).press('Enter')
 	await page.locator('.landing-faq summary').first().press('Enter')
 	await checkScenes()
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await expect(sections.first().locator('img')).toHaveCSS('object-fit', 'cover')
-	for (const index of [0, 1]) {
+	for (const index of [0, 1, 2, 3, 4]) {
 		await expect(previews.nth(index)).toHaveCSS(
 			'background-color',
 			'rgba(0, 0, 0, 0)',
 		)
 		await expect(previews.nth(index)).toHaveCSS('box-shadow', 'none')
 	}
-	await expect(previews.nth(2)).toHaveCSS('background-color', 'rgb(18, 37, 62)')
+	await expect(previews.locator('.preview-carousel')).toHaveCount(5)
 	const positions = await previews.evaluateAll((nodes) =>
 		nodes.map((node) => node.getBoundingClientRect().left < innerWidth / 2),
 	)
@@ -681,6 +685,66 @@ test('the national schedule changes at Vietnam midnight and stays separate from 
 	await expect(page).toHaveURL(/\/contests$/)
 	await expect(event.getByText('Đang diễn ra')).toBeVisible()
 	await expect(event.getByRole('button', { name: 'Đăng ký' })).toHaveCount(0)
+	await event.getByText('Các mốc cần nhớ').click()
+	await expect(event.locator('dt')).toHaveCount(4)
+	await expect(event.getByText('Tổng kết và trao giải')).toBeVisible()
 	await page.getByLabel('Môn', { exact: true }).selectOption('ENG')
 	await expect(event).toHaveCount(0)
+})
+
+test('milestones advance under the pointer, pause on selection and follow motion preferences', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 })
+	await page.clock.install({ time: new Date('2027-01-03T02:00:00Z') })
+	await page.goto('/')
+	const schedule = page.getByRole('region', { name: 'Lịch trình' })
+	await schedule.evaluate((el) =>
+		el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+	)
+	await schedule.hover()
+	await expect(schedule.locator('.is-running')).toHaveCount(1)
+	const date = (name: string) => schedule.getByRole('button', { name })
+	await expect(date('12/03')).toHaveAttribute('aria-pressed', 'true')
+	await page.clock.fastForward(5600)
+	await expect(date('29/03')).toHaveAttribute('aria-pressed', 'true')
+	await expect(schedule.getByText('Tập trung tại Quảng Nam')).toBeVisible()
+	await date('03/04').click()
+	await page.clock.fastForward(12000)
+	await expect(date('03/04')).toHaveAttribute('aria-pressed', 'true')
+	await expect(schedule.locator('.is-running')).toHaveCount(0)
+	await schedule.getByRole('button', { name: 'Tiếp tục tự chuyển' }).click()
+	await page.clock.fastForward(5600)
+	await expect(date('12/03')).toHaveAttribute('aria-pressed', 'true')
+	await page.emulateMedia({ reducedMotion: 'reduce' })
+	await expect(
+		schedule.getByRole('button', { name: 'Tạm dừng tự chuyển' }),
+	).toHaveCount(0)
+	await page.clock.fastForward(11000)
+	await expect(date('12/03')).toHaveAttribute('aria-pressed', 'true')
+	await date('30/03').press('Enter')
+	await expect(schedule.getByText('Khai mạc kỳ thi')).toBeVisible()
+})
+
+test('ranking previews switch subjects without mixing standings', async ({
+	page,
+}) => {
+	await page.route('**/rankings/individual*', (route) => {
+		const subject = new URL(route.request().url()).searchParams.get('subject')
+		return route.fulfill({
+			json: {
+				items: [
+					{ id: '1', name: subject === 'CAL' ? 'Minh' : 'Anh', score: 1500 },
+				],
+			},
+		})
+	})
+	await page.goto('/')
+	const ranking = page.locator('#honors-ranking')
+	const active = ranking.locator('.preview-slide[aria-hidden="false"]')
+	await expect(active).toContainText('Anh')
+	await ranking.getByRole('button', { name: 'Môn tiếp theo' }).click()
+	await expect(active).toContainText('Giải tích')
+	await expect(active).toContainText('Minh')
+	await expect(active).not.toContainText('Anh')
 })

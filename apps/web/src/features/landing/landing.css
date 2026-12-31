@@ -686,22 +686,6 @@
 	margin: 0;
 	gap: var(--oh-space-5);
 }
-.chapter-number {
-	display: flex;
-	align-items: center;
-	gap: var(--oh-space-3);
-	color: var(--oh-landing-blue);
-	font-size: var(--oh-font-small);
-	font-weight: var(--oh-weight-action);
-	letter-spacing: 0.09em;
-	text-transform: uppercase;
-}
-.chapter-number::before {
-	content: "";
-	width: var(--oh-space-8);
-	height: var(--oh-space-half);
-	background: currentColor;
-}
 .trail-copy > p,
 .landing-finish p {
 	font-size: var(--oh-landing-body);
@@ -769,12 +753,6 @@
 	.landscape-photo::after {
 		display: none;
 	}
-	.landing .chapter-number {
-		color: var(--oh-landing-ink);
-	}
-	.landing :is(h2, .chapter-number) {
-		text-shadow: 0 1px 10px var(--oh-landing-sky);
-	}
 	.trail-copy,
 	.trail-chapter > .landing-inner {
 		width: min(100%, 40rem);
@@ -818,25 +796,35 @@
 		transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
 	@supports (interpolate-size: allow-keywords) {
-		.landing-faq details,
-		.contest-list details {
+		.landing-faq details {
 			interpolate-size: allow-keywords;
 		}
-		.landing-faq details::details-content,
-		.contest-list details::details-content {
+		.landing-faq details::details-content {
 			block-size: 0;
 			overflow: clip;
 			transition:
 				block-size 230ms ease-out,
 				content-visibility 230ms allow-discrete;
 		}
-		.landing-faq details[open]::details-content,
-		.contest-list details[open]::details-content {
+		.landing-faq details[open]::details-content {
 			block-size: auto;
 		}
 	}
 	@supports (animation-timeline: view()) {
-		.trail-copy,
+		.trail-copy {
+			view-timeline-name: --chapter;
+		}
+		.trail-copy > * {
+			animation: landing-rise linear backwards;
+			animation-timeline: --chapter;
+			animation-range: entry 0% entry 35%;
+		}
+		.trail-copy > p {
+			animation-range: entry 8% entry 42%;
+		}
+		.trail-copy > .feature-example {
+			animation-range: entry 16% entry 54%;
+		}
 		.landing-finish .landing-inner {
 			animation: landing-rise linear backwards;
 			animation-timeline: view();

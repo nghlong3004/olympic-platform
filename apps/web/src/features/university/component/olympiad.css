@@ -1,29 +1,74 @@
 .olympiad-schedule {
 	display: grid;
-	gap: var(--oh-space-2);
 	grid-template-columns: minmax(0, 1fr);
+	gap: var(--oh-space-4);
 	font-variant-numeric: tabular-nums;
+	container-type: inline-size;
+}
+.olympiad-overview {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--oh-space-3);
+	flex-wrap: wrap;
 }
 .olympiad-phase {
 	display: flex;
-	gap: 0.3em;
 	align-items: baseline;
+	gap: 0.28em;
 	line-height: 1.2;
 	font-weight: var(--oh-weight-action);
-	font-size: clamp(1.6rem, 4vw, 2.6rem);
+	font-size: var(--oh-font-section);
 }
 .olympiad-phase b {
-	font-size: clamp(3.6rem, 8vw, 6.5rem);
-	line-height: 1.1;
-	letter-spacing: -0.06em;
+	font-size: 2rem;
+	line-height: 1;
+	letter-spacing: -0.055em;
 	color: var(--oh-brand);
 }
 .landing .olympiad-phase b {
+	font:
+		italic 500 clamp(4.25rem, 17cqi, 6.25rem) / 0.95 Newsreader,
+		serif;
 	color: var(--oh-landing-blue);
 }
-.olympiad-dates {
-	font-weight: var(--oh-weight-action);
+.olympiad-target,
+.olympiad-venue p {
+	font-size: var(--oh-font-small);
+	color: var(--oh-muted);
+}
+.olympiad-venue strong {
 	font-size: var(--oh-font-section);
+}
+@container (width < 26rem) {
+	.olympiad-overview {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+	.olympiad-phase {
+		font-size: var(--oh-font-small);
+	}
+	.landing .olympiad-phase b {
+		font-size: clamp(3.5rem, 16cqi, 4.25rem);
+	}
+	.olympiad-venue strong {
+		font-size: var(--oh-font-small);
+	}
+	.olympiad-venue p,
+	.olympiad-target {
+		font-size: 0.8125rem;
+	}
+}
+@container (width < 19rem) {
+	.olympiad-links span {
+		display: none;
+	}
+	.olympiad-venue strong {
+		font-size: 0.8125rem;
+	}
+	.olympiad-overview {
+		grid-template-columns: auto 1fr;
+	}
 }
 .olympiad-schedule summary {
 	cursor: pointer;
@@ -32,14 +77,19 @@
 }
 .olympiad-schedule dl div {
 	display: grid;
-	grid-template-columns: auto 1fr;
+	grid-template-columns: 8em 1fr;
 	gap: var(--oh-space-3);
 	padding-block: var(--oh-space-2);
 }
 .olympiad-schedule dt {
-	width: 7.8em;
-	white-space: nowrap;
 	font-weight: var(--oh-weight-action);
+	color: var(--oh-brand);
+}
+@container (width < 30rem) {
+	.olympiad-schedule dl div {
+		grid-template-columns: 1fr;
+		gap: var(--oh-space-1);
+	}
 }
 .olympiad-links {
 	display: flex;
@@ -59,28 +109,4 @@
 }
 .olympiad-banner h2 {
 	font-size: var(--oh-font-display);
-}
-.workspace .olympiad-banner .olympiad-phase {
-	font-size: var(--oh-font-section);
-}
-.workspace .olympiad-banner .olympiad-phase b {
-	font-size: 2rem;
-}
-@media (width >= 52rem) {
-	.olympiad-banner .olympiad-schedule {
-		grid-template-columns: 1fr auto;
-		align-items: center;
-		gap: 0 var(--oh-space-4);
-	}
-	.olympiad-banner .olympiad-phase {
-		grid-area: 1 / 2 / 3 / 3;
-		justify-self: end;
-	}
-	.olympiad-banner .olympiad-target {
-		grid-area: 3 / 2;
-		justify-self: end;
-	}
-	.olympiad-banner :is(details, .olympiad-links) {
-		grid-column: 1 / -1;
-	}
 }
