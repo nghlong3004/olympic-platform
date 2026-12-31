@@ -346,27 +346,65 @@
 		max-width: 52%;
 	}
 }
-@media (max-width: 47.999rem), (max-aspect-ratio: 1 / 1) {
+@media (max-width: 47.999rem), (max-aspect-ratio: 1 / 1),
+	(max-height: 26.999rem) {
+	.landing {
+		--photo-tint: color-mix(in srgb, var(--oh-landing-sky) 71%, transparent);
+	}
+	[data-theme="dark"] .landing {
+		--photo-tint: color-mix(in srgb, var(--oh-landing-sky) 50%, transparent);
+	}
+	[data-theme="dark"] .landing-finish {
+		--photo-tint: color-mix(in srgb, var(--oh-landing-sky) 67%, transparent);
+	}
+	.landing-hero {
+		--hero-inset: max(6rem, 35svh);
+	}
 	.night-sky {
 		mask-image: linear-gradient(black 9%, #0003 18%, transparent 40%);
 	}
 	.summit-art {
-		height: 55%;
-		mask-image: linear-gradient(transparent, black 31%);
+		height: 100%;
+		mask-image: linear-gradient(transparent, black 25%);
 	}
 	.summit-art img {
 		mask-image: none;
-		object-position: 74% 35%;
+		object-position: 79% 35%;
+	}
+	.summit-art::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			transparent min(27%, var(--hero-inset) - 4rem),
+			var(--photo-tint) var(--hero-inset)
+				calc(100% - var(--oh-bottom-clearance)),
+			transparent
+		);
+	}
+	.landing-hero > .landing-inner {
+		padding-block: var(--hero-inset) max(20svh, var(--oh-bottom-clearance));
+		text-shadow: 0 1px 10px var(--oh-landing-sky);
+	}
+	.landing-hero .landing-actions {
+		text-shadow: none;
 	}
 	.sky-dawn {
-		width: 82vw;
-		transform: translate(12vw, 51svh);
+		display: none;
+	}
+}
+@media (max-height: 26.999rem) {
+	.landing-hero {
+		--hero-inset: var(--oh-space-12);
+	}
+	.landing-hero h1 {
+		font-size: clamp(1.75rem, 8svh, 2.125rem);
+	}
+	.sky-clouds {
+		display: none;
 	}
 }
 @variant max-md {
-	.landing-hero > .landing-inner {
-		padding-block: max(6rem, 11svh) max(46svh, 90vw);
-	}
 	.landing-hero p {
 		margin-block: var(--oh-space-4) var(--oh-space-5);
 		max-width: 44ch;
@@ -566,21 +604,51 @@
 @media (max-width: 47.999rem), (max-aspect-ratio: 1 / 1),
 	(max-height: 26.999rem) {
 	.trail-chapter {
-		--photo-height: clamp(13rem, min(38svh, 69vw), 27rem);
-		padding: var(--photo-height) var(--oh-layout-inset) var(--oh-space-10);
-		min-height: auto;
-		align-items: start;
+		--copy-inset: clamp(4rem, 18svh, 14rem);
+		--oh-muted: color-mix(
+			in srgb,
+			var(--oh-landing-ink) 85%,
+			var(--oh-landing-sky)
+		);
+		--oh-line: color-mix(in srgb, currentColor 20%, transparent);
+		padding-block: var(--copy-inset)
+			calc(var(--oh-bottom-clearance) + env(safe-area-inset-bottom));
+	}
+	.landing #practice {
+		--focal-point: 58% center;
+	}
+	.landing #honors {
+		--focal-point: 83% center;
+	}
+	:where([data-theme="light"]) .trail-chapter:not(.landing-finish) {
+		--oh-landing-blue: color-mix(
+			in srgb,
+			var(--oh-brand) 45%,
+			var(--oh-landing-ink)
+		);
+		--oh-success: color-mix(
+			in srgb,
+			var(--oh-landing-ink) 55%,
+			var(--oh-ocean-accent)
+		);
 	}
 	.trail-chapter .landscape-photo {
-		height: calc(var(--photo-height) + var(--oh-space-8));
 		mask-image: linear-gradient(
 			transparent,
-			black 18% 64%,
-			transparent var(--photo-height)
+			black var(--oh-space-16) calc(100% - var(--oh-space-16)),
+			transparent
 		);
 	}
 	.landscape-photo::after {
-		display: none;
+		background: linear-gradient(
+			transparent,
+			var(--photo-tint) var(--copy-inset)
+				calc(100% - var(--oh-bottom-clearance)),
+			transparent
+		);
+	}
+	.trail-chapter :is(h2, .chapter-number) {
+		text-shadow: 0 1px 10px var(--oh-landing-sky);
 	}
 	.trail-copy,
 	.trail-chapter > .landing-inner {

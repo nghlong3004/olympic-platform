@@ -276,7 +276,7 @@ test('the header, sky and cards switch together without waiting for color transi
 				saved: localStorage.getItem('olympic-theme'),
 				header: style('.site-header', '::before').backgroundColor,
 				landing: style('.landing').backgroundColor,
-				card: style('.feature-example').backgroundColor,
+				previewText: style('.feature-example').color,
 				stars: style('.night-sky').opacity,
 				transitions: document
 					.getAnimations()
@@ -294,7 +294,7 @@ test('the header, sky and cards switch together without waiting for color transi
 			saved: theme,
 			header: frame.landing,
 			landing: dark ? 'rgb(9, 23, 45)' : 'rgb(232, 245, 255)',
-			card: dark ? 'rgb(18, 37, 62)' : 'rgb(255, 255, 255)',
+			previewText: dark ? 'rgb(232, 245, 255)' : 'rgb(9, 40, 88)',
 			stars: dark ? '1' : '0',
 			transitions: [],
 		})
@@ -438,4 +438,59 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 			)
 			.toMatch(/(night|stars)-1920/)
 	}
+})
+
+test('mobile content overlays each full scene and desktop keeps alternating panels', async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' })
+	await page.setViewportSize({ width: 390, height: 844 })
+	await page.goto('/')
+	const sections = page.locator('.landing-hero, .trail-chapter')
+	const previews = page.locator('.feature-example')
+	await expect(sections).toHaveCount(8)
+	const checkScenes = async () => {
+		const covered = await sections.evaluateAll((nodes) =>
+			nodes.map((section) => {
+				const photo = section
+					.querySelector('picture img')
+					?.getBoundingClientRect()
+				const bounds = section.getBoundingClientRect()
+				return (
+					!!photo &&
+					Math.abs(photo.top - bounds.top) < 1 &&
+					Math.abs(photo.bottom - bounds.bottom) < 1 &&
+					photo.width === bounds.width
+				)
+			}),
+		)
+		expect(covered.every(Boolean)).toBe(true)
+		expect(
+			await previews.evaluateAll((nodes) =>
+				nodes.every((node) => {
+					const style = getComputedStyle(node)
+					return (
+						style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+						style.boxShadow === 'none' &&
+						style.borderTopWidth === '0px'
+					)
+				}),
+			),
+		).toBe(true)
+	}
+	await checkScenes()
+	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
+	await page.setViewportSize({ width: 320, height: 640 })
+	await page.locator('.contest-list summary').first().press('Enter')
+	await page.locator('.landing-faq summary').first().press('Enter')
+	await checkScenes()
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await expect(previews.first()).toHaveCSS(
+		'background-color',
+		'rgb(18, 37, 62)',
+	)
+	const positions = await previews.evaluateAll((nodes) =>
+		nodes.map((node) => node.getBoundingClientRect().left < innerWidth / 2),
+	)
+	expect(positions).toEqual([true, false, true, false, true])
 })

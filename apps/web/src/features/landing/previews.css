@@ -204,6 +204,23 @@
 	min-height: 3.5rem;
 	color: var(--oh-landing-blue);
 }
+@media (max-width: 47.999rem), (max-aspect-ratio: 1 / 1),
+	(max-height: 26.999rem) {
+	.feature-example {
+		background: transparent;
+		border: 0;
+		box-shadow: none;
+		padding: 0;
+		margin-top: var(--oh-space-4);
+	}
+	.preview-bar strong span {
+		width: auto;
+		background: transparent;
+	}
+	.example-options button[aria-pressed="false"] {
+		background: color-mix(in srgb, var(--oh-surface) 75%, transparent);
+	}
+}
 @media (max-width: 27rem) {
 	.preview-bar strong {
 		font-size: var(--oh-font-size);
