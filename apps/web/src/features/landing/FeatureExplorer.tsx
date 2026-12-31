@@ -286,7 +286,8 @@ function Awards() {
 const chapters = [
 	{
 		label: 'Ôn luyện',
-		name: 'Thử sức với một câu hỏi',
+		name: 'Một câu',
+		accent: 'khởi động',
 		detail: 'Chọn môn và trả lời ngay, không cần đăng nhập.',
 		scene: 'alpine',
 		preview: PracticeExample,
@@ -295,7 +296,8 @@ const chapters = [
 	},
 	{
 		label: 'Cuộc thi',
-		name: 'Chọn kỳ thi tiếp theo',
+		name: 'Kỳ thi',
+		accent: 'tiếp theo',
 		detail: 'Chọn một kỳ thi để xem hình thức và hạn đăng ký.',
 		scene: 'valley',
 		preview: Schedule,
@@ -304,7 +306,8 @@ const chapters = [
 	},
 	{
 		label: 'Xếp hạng',
-		name: 'Bạn đang ở đâu?',
+		name: 'Ai đang',
+		accent: 'dẫn đầu?',
 		detail: 'So sánh điểm Rating theo môn. Những bạn bằng điểm sẽ cùng hạng.',
 		scene: 'reflection',
 		preview: Ranking,
@@ -313,7 +316,8 @@ const chapters = [
 	},
 	{
 		label: 'Cộng đồng',
-		name: 'Một bài toán, nhiều cách giải',
+		name: 'Một bài,',
+		accent: 'nhiều cách giải',
 		detail: 'Hỏi về bước bạn còn vướng hoặc chia sẻ lời giải của mình.',
 		scene: 'boats',
 		preview: Community,
@@ -322,7 +326,8 @@ const chapters = [
 	},
 	{
 		label: 'Vinh danh',
-		name: 'Dấu ấn Olympic HUMG',
+		name: 'Dấu ấn',
+		accent: 'Olympic HUMG',
 		detail: 'Cùng nhìn lại thành tích của sinh viên và đội tuyển qua các năm.',
 		scene: 'cabin',
 		preview: Awards,
@@ -341,12 +346,21 @@ export function FeatureExplorer() {
 			<div className="trail-chapters">
 				{chapters.map(
 					(
-						{ label, name, detail, scene, preview: Preview, to, action },
+						{
+							label,
+							name,
+							accent,
+							detail,
+							scene,
+							preview: Preview,
+							to,
+							action,
+						},
 						index,
 					) => (
 						<section
 							className="trail-chapter"
-							key={name}
+							key={to}
 							id={to.slice(1).replace('/', '-')}
 						>
 							<Landscape scene={scene} />
@@ -354,7 +368,9 @@ export function FeatureExplorer() {
 								<span className="chapter-number">
 									0{index + 1} / {label}
 								</span>
-								<h2>{name}</h2>
+								<h2>
+									{name} <em>{accent}</em>
+								</h2>
 								<p>{detail}</p>
 								<div className="feature-example">
 									<Preview />

@@ -80,7 +80,7 @@ test('explore by keyboard and expand answers independently', async ({
 	page,
 }) => {
 	await page.goto('/')
-	await page.getByRole('link', { name: 'Khám phá' }).press('Enter')
+	await page.getByRole('link', { name: 'Làm thử một câu' }).press('Enter')
 	const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
 	await expect(demo).toBeInViewport()
 	await page.keyboard.press('Tab')
@@ -113,7 +113,7 @@ test.describe('mobile exploration', () => {
 
 	test('touch choices respond immediately without motion', async ({ page }) => {
 		await page.goto('/')
-		await page.getByRole('link', { name: 'Khám phá' }).tap()
+		await page.getByRole('link', { name: 'Làm thử một câu' }).tap()
 		const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
 		await demo.getByRole('button', { name: /B\. .*2, 3/ }).tap()
 		await expect(demo.getByText(/Chính xác/)).toBeVisible()
@@ -456,11 +456,21 @@ test('mobile copy meets each uncropped photo and desktop keeps alternating panel
 	const previews = page.locator('.feature-example')
 	await expect(sections).toHaveCount(8)
 	const checkScenes = async () => {
+		const hero = sections.first()
+		await expect(hero.getByRole('link').first()).toHaveAttribute(
+			'href',
+			'#kham-pha',
+		)
+		const title = await hero.locator('h1').boundingBox()
+		const photo = await hero.locator('img').boundingBox()
+		expect(
+			title && photo && title.y < photo.y && title.y + title.height > photo.y,
+		).toBeTruthy()
 		const geometry = await sections.evaluateAll((nodes) =>
 			nodes.map((node) => {
 				const photo = node.querySelector('picture img')
 				const copy = node.querySelector(
-					'h1, .chapter-number, .landing-inner h2',
+					'.landing-hero p, .chapter-number, .landing-inner h2',
 				)
 				if (!photo || !copy) throw new Error('Missing photo or copy')
 				const frame = photo.getBoundingClientRect()

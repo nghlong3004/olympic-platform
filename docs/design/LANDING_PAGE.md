@@ -13,7 +13,7 @@ Here the visitor is a student arriving at `/`. They can try a question without s
 | Area | Student question | Content and outcome |
 | --- | --- | --- |
 | Shared navigation | Where am I? | Four destinations, theme and sign-in. The translucent desktop header retreats on a downward scroll and returns on upward travel or keyboard focus. Keep the mobile bottom bar accessible. |
-| Introduction | Is this for me? | Registration and a shortcut to the worked example. Clouds drift above a layered mountain. |
+| Introduction | Is this for me? | The primary link jumps to the worked example. Registration is available alongside it. |
 | Feature tour | How does it work? | Five checkpoints link the worked example, competition schedule, rankings, student posts and verified achievements. Each has a public destination. |
 | Frequent questions | When do I need an account? | Independently expandable answers on guest access, registration, contests, results, practice and privacy. |
 | Registration and footer | What next? | Describe registration with email or Google, practice and competition. Link to registration, official schedules, the library, teams, feed, account help and university details. |
@@ -45,7 +45,7 @@ The final preview cycles through university stories. The public archive at `/hum
 
 ## Layout and movement
 
-Use Be Vietnam Pro and the shared light and dark palettes. The hero and its seven chapters use different mountain photographs. Load the hero eagerly at high priority and defer the rest. The photographs are scenery, separate from university news and student achievements. See [photo sources and credits](../../apps/web/src/features/landing/photos/README.md).
+Use Be Vietnam Pro for the interface. Accent selected title phrases with Newsreader Medium Italic. The local Latin and Vietnamese subsets come from [Fontsource](https://fontsource.org/fonts/newsreader) under the [SIL Open Font License](../../apps/web/public/licenses/newsreader.txt). Keep both shared palettes. The hero and its seven chapters use different mountain photographs. Load the hero eagerly at high priority and defer the rest. The photographs are scenery, separate from university news and student achievements. See [photo sources and credits](../../apps/web/src/features/landing/photos/README.md).
 
 - Preserve native scrolling, the opening sunrise, the starry night sky and the shared navigation. Fade the summit into the practice landscape on browsers with scroll timelines. Keep the layout usable with motion disabled.
 - [Landscape.tsx](../../apps/web/src/features/landing/Landscape.tsx) selects local WebP assets at two sizes. Each chapter owns a decorative photograph and keeps it out of keyboard navigation and accessible names.
