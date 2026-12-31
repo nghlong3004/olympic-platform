@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { auth } from '@/features/identity'
 
 const labels: Record<string, string> = {
+	'/lecturer-requests': 'Đã gửi yêu cầu xét duyệt.',
 	'/posts': 'Đã đăng bài.',
 	'/claims': 'Đã gửi hồ sơ thành tích.',
 	'/profile': 'Đã cập nhật hồ sơ.',

@@ -1,5 +1,8 @@
 
 export * from './acceptedResponse';
+export * from './accessChange';
+export * from './adminOverview';
+export * from './adminOverviewRolesItem';
 export * from './assignRoleBody';
 export * from './browserSession';
 export * from './communityNotice';
@@ -45,6 +48,9 @@ export * from './honorTeam';
 export * from './honorTransaction';
 export * from './learningQuestion';
 export * from './learningReceipt';
+export * from './lecturerApplication';
+export * from './lecturerDecision';
+export * from './lecturerRequest';
 export * from './listHonorTeamsParams';
 export * from './listPostsParams';
 export * from './listUsers200';

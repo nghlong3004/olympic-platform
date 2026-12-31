@@ -28,8 +28,12 @@ Từ `apps/api`, đặt biến môi trường `DATABASE_URL` (chuỗi kết nố
 | POST | `/auth/reset-password` | `{email,otp,password}` → `204`, thu hồi mọi phiên của tài khoản |
 | POST | `/auth/refresh` | `{}` + refresh cookie → phiên đã đổi refresh token |
 | POST | `/auth/logout` | `{}` + refresh cookie → `204`, thu hồi phiên và xóa cookie |
-| GET | `/auth/me` | Bearer access token → `{id,email,displayName,role}` |
-| GET | `/admin/users` | Chỉ `admin`, 100 tài khoản mới nhất → `{users:[...]}` |
+| GET | `/auth/me` | Bearer access token → `{id,email,displayName,role,school?}` |
+| GET | `/lecturer-requests` | Người dùng xem yêu cầu mới nhất của mình. Quản trị viên xem tối đa 100 yêu cầu chờ duyệt, cũ nhất trước. |
+| POST | `/lecturer-requests` | Sinh viên gửi `{school,message}`. Mỗi tài khoản chỉ có một yêu cầu chờ duyệt. |
+| POST | `/lecturer-requests/{id}/review` | Quản trị viên gửi `{approve,reason}`. Khi chấp thuận, tài khoản nhận quyền giảng viên và trường đã xác minh. |
+| GET | `/admin/overview` | Số tài khoản theo vai trò, số tài khoản mới trong 7 ngày, số trường, số yêu cầu chờ duyệt và 20 thay đổi phân quyền mới nhất. Chỉ quản trị viên được xem. |
+| GET | `/admin/users` | Chỉ `admin`, lọc bằng `q` và `role`, nhận tối đa 100 tài khoản mới nhất → `{users:[...]}` |
 | PATCH | `/admin/users/{id}/role` | Chỉ `admin`, `{role,reason,school?}` → thông tin người được đổi; không cho tự đổi quyền |
 
 - Mật khẩu tối thiểu 12 ký tự, tối đa 72 byte UTF-8; email ASCII được chuẩn hóa chữ thường, tối đa 254 ký tự. OTP gồm 6 chữ số, hạn 10 phút, tối đa 5 lần thử, gửi lại sau ít nhất 60 giây. Mỗi nhóm thao tác đăng ký, đăng nhập và khôi phục được giới hạn 10 lần/email và 60 lần/IP trong 15 phút. Hạn chế ở reverse proxy vẫn cần thiết khi mở dịch vụ ra Internet.

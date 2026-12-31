@@ -55,7 +55,7 @@
 	margin-inline-start: auto;
 	color: var(--oh-muted);
 }
-@variant max-md {
+@variant compact-nav {
 	.bar nav:has(.quick-launch) {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr)) var(--oh-space-12) repeat(

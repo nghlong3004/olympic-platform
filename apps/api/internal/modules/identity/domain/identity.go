@@ -48,3 +48,24 @@ type Session struct {
 	ID, UserID string
 	ExpiresAt  time.Time
 }
+
+var ErrRequestConflict = errors.New("lecturer request changed")
+
+type LecturerRequest struct {
+	ID, UserID, Name, Email, School, Message, Status, Reason string
+	SubmittedAt                                              time.Time
+}
+
+type RoleCount struct {
+	Role  string
+	Count int
+}
+type AccessChange struct {
+	ID, Actor, Target, PreviousRole, Role, PreviousSchool, School, Reason string
+	ChangedAt                                                             time.Time
+}
+type AdminOverview struct {
+	Roles                         []RoleCount
+	Schools, Pending, NewAccounts int
+	Changes                       []AccessChange
+}

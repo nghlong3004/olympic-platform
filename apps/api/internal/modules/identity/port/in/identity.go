@@ -22,6 +22,10 @@ type Identity interface {
 	Refresh(ctx context.Context, refresh string) (Login, error)
 	Logout(ctx context.Context, refresh string) error
 	Me(ctx context.Context, access string) (domain.User, error)
-	ListUsers(ctx context.Context, access, term string) ([]domain.User, error)
+	AdminOverview(context.Context, string) (domain.AdminOverview, error)
+	ListUsers(ctx context.Context, access, term, role string) ([]domain.User, error)
+	LecturerRequests(context.Context, string) ([]domain.LecturerRequest, error)
+	ApplyForTeaching(context.Context, string, string, string) error
+	ReviewLecturer(context.Context, string, string, bool, string) error
 	AssignRole(ctx context.Context, access, target, role string, school *string, reason string) (domain.User, error)
 }

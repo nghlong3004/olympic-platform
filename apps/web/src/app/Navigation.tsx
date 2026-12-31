@@ -21,7 +21,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { create } from 'zustand'
 import { MyAvatar } from '@/components/ui/avatar'
-import { auth, type User } from '@/features/identity'
+import { auth, roleNames, type User } from '@/features/identity'
 import { useCommunityNotices } from '@/generated/olympic'
 
 const useAppearance = create<{ dark: boolean; toggle: () => void }>((set) => ({
@@ -53,36 +53,43 @@ function Profile({ user }: { user: User }) {
 					align="end"
 					collisionPadding={12}
 				>
-					<DropdownMenu.Label>{user.displayName}</DropdownMenu.Label>
+					<DropdownMenu.Label>
+						{user.displayName}
+						<small>{roleNames[user.role]}</small>
+					</DropdownMenu.Label>
 					<DropdownMenu.Item asChild>
 						<a href={`/users/${user.id}`}>
 							<UserRound />
 							Hồ sơ
 						</a>
 					</DropdownMenu.Item>
-					<DropdownMenu.Item asChild>
-						<a href="/collection">
-							<FolderHeart />
-							Bộ sưu tập
-						</a>
-					</DropdownMenu.Item>
-					<DropdownMenu.Item asChild>
-						<a href="/points">
-							<History />
-							Lịch sử điểm
-						</a>
-					</DropdownMenu.Item>
-					<DropdownMenu.Item asChild>
-						<a href="/claims">
-							<Award />
-							Khai báo giải
-						</a>
-					</DropdownMenu.Item>
+					{(user.role === 'student' || user.role === 'team_leader') && (
+						<>
+							<DropdownMenu.Item asChild>
+								<a href="/collection">
+									<FolderHeart />
+									Bộ sưu tập
+								</a>
+							</DropdownMenu.Item>
+							<DropdownMenu.Item asChild>
+								<a href="/points">
+									<History />
+									Lịch sử điểm
+								</a>
+							</DropdownMenu.Item>
+							<DropdownMenu.Item asChild>
+								<a href="/claims">
+									<Award />
+									Khai báo giải
+								</a>
+							</DropdownMenu.Item>
+						</>
+					)}
 					{user.role === 'lecturer' && (
 						<DropdownMenu.Item asChild>
 							<a href="/manage/contests">
 								<ClipboardCheck />
-								Quản lý cuộc thi
+								Khu giảng dạy
 							</a>
 						</DropdownMenu.Item>
 					)}
@@ -96,7 +103,7 @@ function Profile({ user }: { user: User }) {
 					)}
 					{user.role === 'admin' && (
 						<DropdownMenu.Item asChild>
-							<a href="/manage/admin">
+							<a href="/manage/overview">
 								<Settings />
 								Quản trị
 							</a>
@@ -181,7 +188,18 @@ export function Navigation({ user }: { user: User | null }) {
 			}
 		>
 			<div className="bar">
-				<Link to={user ? '/home' : '/'} className="brand">
+				<Link
+					to={
+						user?.role === 'admin'
+							? '/manage/overview'
+							: user?.role === 'lecturer'
+								? '/manage/contests'
+								: user
+									? '/home'
+									: '/'
+					}
+					className="brand"
+				>
 					<img src="/mark.svg" className="brand-mark" alt="" />
 					HUMG<span>Olympic</span>
 				</Link>

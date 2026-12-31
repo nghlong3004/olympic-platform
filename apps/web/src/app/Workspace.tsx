@@ -1,8 +1,9 @@
+import { ManagementNav } from './ManagementNav'
 import { useLocation } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 import { PageSkeleton } from '@/components/ui/skeleton'
 import type { User } from '@/features/identity'
-import { Account } from '@/features/identity'
+import { Account, AdminHome, LecturerQueue } from '@/features/identity'
 
 const Community = lazy(() =>
 	import('@/features/community').then((m) => ({ default: m.CommunityPage })),
@@ -17,7 +18,13 @@ const Honors = lazy(() =>
 export function Workspace({ user }: { user: User | null }) {
 	const { pathname: path } = useLocation()
 	const admin =
-		['/manage/admin', '/manage/reports', '/manage/teams'].includes(path) ||
+		[
+			'/manage/overview',
+			'/manage/admin',
+			'/manage/lecturers',
+			'/manage/reports',
+			'/manage/teams',
+		].includes(path) ||
 		(path === '/manage/appeals' && user?.role !== 'lecturer')
 	const denied = admin
 		? user?.role !== 'admin'
@@ -54,35 +61,27 @@ export function Workspace({ user }: { user: User | null }) {
 				)}
 			</section>
 		)
+	const managed =
+		path.startsWith('/manage/') &&
+		(user?.role === 'admin' || user?.role === 'lecturer')
 	return (
-		<div className="stack">
-			{admin && (
-				<div className="cluster section-tabs">
-					{[
-						['/manage/admin', 'Người dùng'],
-						['/manage/reports', 'Báo cáo'],
-						['/manage/teams', 'Đội tuyển'],
-						['/manage/appeals', 'Khiếu nại'],
-					].map(([url, label]) => (
-						<a
-							key={url}
-							href={url}
-							aria-current={path === url ? 'page' : undefined}
-						>
-							{label}
-						</a>
-					))}
-				</div>
-			)}
-			<Suspense fallback={<PageSkeleton path={path} />}>
-				{user && path === '/manage/admin' ? (
-					<section className="surface">
-						<Account session={user} admin />
-					</section>
-				) : (
-					<Feature key={path} path={path} user={user} />
-				)}
-			</Suspense>
+		<div className={managed ? 'management-shell' : 'stack'}>
+			{managed && <ManagementNav user={user} />}
+			<div className="management-main stack">
+				<Suspense fallback={<PageSkeleton path={path} />}>
+					{user && path === '/manage/overview' ? (
+						<AdminHome />
+					) : user && path === '/manage/lecturers' ? (
+						<LecturerQueue session={user} />
+					) : user && path === '/manage/admin' ? (
+						<section className="surface stack">
+							<Account session={user} admin />
+						</section>
+					) : (
+						<Feature key={path} path={path} user={user} />
+					)}
+				</Suspense>
+			</div>
 		</div>
 	)
 }

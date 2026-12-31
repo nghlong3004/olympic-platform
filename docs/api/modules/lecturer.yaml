@@ -1,0 +1,101 @@
+paths:
+  /api/v1/lecturer-requests:
+    get:
+      operationId: listLecturerRequests
+      description: Returns the current user's latest request. Administrators see the queue of pending requests instead.
+      responses:
+        '200':
+          description: Private requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LecturerRequest'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: requestLecturerAccess
+      description: Students can submit one pending request. This operation does not change roles or verified details.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LecturerApplication'
+      responses:
+        '201':
+          description: Submitted for review
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/lecturer-requests/{id}/review:
+    post:
+      operationId: reviewLecturerRequest
+      description: Admin only. Approval assigns lecturer access and the verified school, audits the change and revokes existing sessions atomically.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LecturerDecision'
+      responses:
+        '204':
+          description: Recorded a decision for a pending request
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  schemas:
+    LecturerApplication:
+      type: object
+      additionalProperties: false
+      required: [school, message]
+      properties:
+        school:
+          type: string
+          minLength: 2
+          maxLength: 120
+        message:
+          type: string
+          minLength: 10
+          maxLength: 500
+    LecturerDecision:
+      type: object
+      additionalProperties: false
+      required: [approve, reason]
+      properties:
+        approve:
+          type: boolean
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    LecturerRequest:
+      type: object
+      required: [id, userId, name, email, school, message, status, reason, submittedAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        school:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+          description: pending, approved or rejected
+        reason:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time

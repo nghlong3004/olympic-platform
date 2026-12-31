@@ -260,6 +260,10 @@ paths:
     get:
       operationId: listUsers
       parameters:
+        - name: role
+          in: query
+          schema:
+            $ref: "#/components/schemas/Role"
         - name: q
           in: query
           schema:
@@ -326,6 +330,23 @@ paths:
           $ref: "#/components/responses/User"
         default:
           $ref: "#/components/responses/Error"
+  /api/v1/admin/overview:
+    get:
+      operationId: adminOverview
+      security:
+        - bearer: []
+      description: Administrators only. Counts cover the entire directory. Latest 20 role and school changes are returned in
+        descending order.
+      responses:
+        "200":
+          description: Private administration metrics and access audit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOverview"
+        default:
+          $ref: "#/components/responses/Error"
+      summary: Admin Overview
   /api/v1/avatars/{id}:
     get:
       operationId: getAvatar
@@ -1719,6 +1740,71 @@ paths:
       security:
         - bearer: []
       summary: Resolve Exam Appeal
+  /api/v1/lecturer-requests:
+    get:
+      operationId: listLecturerRequests
+      description: Returns the current user's latest request. Administrators see the queue of pending requests instead.
+      responses:
+        "200":
+          description: Private requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LecturerRequest"
+        default:
+          $ref: "#/components/responses/Error"
+      security:
+        - bearer: []
+      summary: List Lecturer Requests
+    post:
+      operationId: requestLecturerAccess
+      description: Students can submit one pending request. This operation does not change roles or verified details.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LecturerApplication"
+      responses:
+        "201":
+          description: Submitted for review
+        default:
+          $ref: "#/components/responses/Error"
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+        - $ref: "#/components/parameters/CSRF"
+      summary: Request Lecturer Access
+  /api/v1/lecturer-requests/{id}/review:
+    post:
+      operationId: reviewLecturerRequest
+      description: Admin only. Approval assigns lecturer access and the verified school, audits the change and revokes
+        existing sessions atomically.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/Origin"
+        - $ref: "#/components/parameters/CSRF"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LecturerDecision"
+      responses:
+        "204":
+          description: Recorded a decision for a pending request
+        default:
+          $ref: "#/components/responses/Error"
+      security:
+        - bearer: []
+      summary: Review Lecturer Request
 components:
   securitySchemes:
     bearer:
@@ -1884,6 +1970,72 @@ components:
           const: 900
         user:
           $ref: "#/components/schemas/User"
+    AdminOverview:
+      type: object
+      required:
+        - roles
+        - schools
+        - pending
+        - newAccounts
+        - changes
+      properties:
+        roles:
+          type: array
+          items:
+            type: object
+            required:
+              - role
+              - count
+            properties:
+              role:
+                $ref: "#/components/schemas/Role"
+              count:
+                type: integer
+        schools:
+          type: integer
+          description: Number of distinct nonempty verified schools
+        pending:
+          type: integer
+          description: Number of lecturer applications awaiting review
+        newAccounts:
+          type: integer
+          description: Accounts created in the last seven days
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessChange"
+    AccessChange:
+      type: object
+      required:
+        - id
+        - actor
+        - target
+        - previousRole
+        - role
+        - previousSchool
+        - school
+        - changedAt
+        - reason
+      properties:
+        id:
+          type: string
+        actor:
+          type: string
+        target:
+          type: string
+        previousRole:
+          $ref: "#/components/schemas/Role"
+        role:
+          $ref: "#/components/schemas/Role"
+        previousSchool:
+          type: string
+        school:
+          type: string
+        changedAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
     CommunityRef:
       type: object
       required:
@@ -3320,6 +3472,67 @@ components:
           description: Forward to the contest owner for review (admin only).
         message:
           type: string
+    LecturerApplication:
+      type: object
+      additionalProperties: false
+      required:
+        - school
+        - message
+      properties:
+        school:
+          type: string
+          minLength: 2
+          maxLength: 120
+        message:
+          type: string
+          minLength: 10
+          maxLength: 500
+    LecturerDecision:
+      type: object
+      additionalProperties: false
+      required:
+        - approve
+        - reason
+      properties:
+        approve:
+          type: boolean
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    LecturerRequest:
+      type: object
+      required:
+        - id
+        - userId
+        - name
+        - email
+        - school
+        - message
+        - status
+        - reason
+        - submittedAt
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        school:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+          description: pending, approved or rejected
+        reason:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
 servers:
   - url: /
 security: []

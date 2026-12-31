@@ -47,7 +47,7 @@ func testDB(t *testing.T) *pgxpool.Pool {
 			t.Error(err)
 		}
 	})
-	for _, name := range []string{"00001_identity", "00003_community", "00005_role_audit"} {
+	for _, name := range []string{"00001_identity", "00003_community", "00005_role_audit", "00010_lecturer_requests"} {
 		sql, err := os.ReadFile("../../db/migrations/" + name + ".sql")
 		if err != nil {
 			t.Fatal(err)
@@ -189,8 +189,59 @@ func TestIdentityFlow(t *testing.T) {
 	call(422, path, `{"role":"owner"}`, a, "")
 	call(404, "admin/users/"+uuid.NewString()+"/role", `{"role":"student","reason":"test"}`, a, "")
 	call(422, path, `{"role":"school_representative","reason":"test"}`, a, "")
+	const applicationPath = "lecturer-requests"
+	const applicationBody = `{"school":"PTIT","message":"Lecturer in applied algebra"}`
+	call(401, applicationPath, "", "", "")
+	call(403, applicationPath, applicationBody, a, "")
+	call(422, applicationPath, `{"school":"PTIT","message":"Too short"}`, otherAccess, "")
+	call(422, applicationPath, `{"role":"admin","school":"PTIT","message":"Lecturer in applied algebra"}`, otherAccess, "")
+	call(201, applicationPath, applicationBody, otherAccess, "")
+	call(409, applicationPath, applicationBody, otherAccess, "")
+	if user, err := service.Me(t.Context(), otherAccess); err != nil || user.Role != "student" || user.School != "" {
+		t.Fatal("application bypassed verification")
+	}
+	var queue []struct{ ID, Status, Message string }
+	pending := func() string {
+		t.Helper()
+		if err := json.Unmarshal(call(200, applicationPath, "", a, "").Body.Bytes(), &queue); err != nil || len(queue) != 1 || queue[0].Status != "pending" {
+			t.Fatal("missing pending application")
+		}
+		return applicationPath + "/" + queue[0].ID + "/review"
+	}
+	review := pending()
+	const accept = `{"approve":true,"reason":"Verified"}`
+	call(403, "admin/overview", "", otherAccess, "")
+	call(401, "admin/overview", "", "", "")
+	if !strings.Contains(call(200, "admin/overview", "", a, "").Body.String(), `"pending":1`) {
+		t.Fatal("missing pending request")
+	}
+	call(403, review, accept, otherAccess, "")
+	call(422, review, `{"approve":true,"reason":" "}`, a, "")
+	call(422, review, `{"reason":"missing decision"}`, a, "")
+	call(204, review, `{"approve":false,"reason":"Need department"}`, a, "")
+	call(409, review, accept, a, "")
+	if !strings.Contains(call(200, applicationPath, "", otherAccess, "").Body.String(), "Need department") {
+		t.Fatal("applicant missing reason")
+	}
+	call(201, applicationPath, applicationBody, otherAccess, "")
+	review = pending()
+	call(204, review, accept, a, "")
+	call(409, review, accept, a, "")
+	if call(200, applicationPath, "", a, "").Body.String() != "[]" {
+		t.Fatal("reviewed request still in queue")
+	}
 	call(200, path, `{"role":"lecturer","school":"PTIT","reason":"Verified"}`, a, "")
-	filtered := call(200, "admin/users?q=pti", "", a, "")
+	call(422, "admin/users?role=invalid", "", a, "")
+	overview := call(200, "admin/overview", "", a, "").Body.String()
+	for _, v := range []string{`"pending":0`, `"role":"lecturer"`, `"reason":"Verified"`, `"schools":1`} {
+		if !strings.Contains(overview, v) {
+			t.Errorf("missing %s from %s", v, overview)
+		}
+	}
+	if strings.Contains(call(200, "admin/users?role=admin", "", a, "").Body.String(), target.ID) {
+		t.Fatal("incorrect role filter")
+	}
+	filtered := call(200, "admin/users?q=pti&role=lecturer", "", a, "")
 	if !strings.Contains(filtered.Body.String(), target.ID) || strings.Contains(filtered.Body.String(), actor.ID) {
 		t.Fatal("school search failed")
 	}

@@ -199,7 +199,7 @@ func (s *Service) Me(ctx context.Context, access string) (domain.User, error) {
 	return s.store.Current(ctx, sess)
 }
 
-func (s *Service) ListUsers(ctx context.Context, access, term string) ([]domain.User, error) {
+func (s *Service) ListUsers(ctx context.Context, access, term, role string) ([]domain.User, error) {
 	u, err := s.Me(ctx, access)
 	if err != nil {
 		return nil, err
@@ -208,10 +208,10 @@ func (s *Service) ListUsers(ctx context.Context, access, term string) ([]domain.
 		return nil, domain.ErrForbidden
 	}
 	term = strings.TrimSpace(term)
-	if utf8.RuneCountInString(term) > 100 || strings.ContainsRune(term, 0) {
+	if (role != "" && !domain.ValidRole(role)) || utf8.RuneCountInString(term) > 100 || strings.ContainsRune(term, 0) {
 		return nil, domain.ErrInput
 	}
-	return s.store.ListUsers(ctx, term)
+	return s.store.ListUsers(ctx, term, role)
 }
 
 func (s *Service) AssignRole(ctx context.Context, access, target, role string, school *string, reason string) (domain.User, error) {
@@ -236,4 +236,61 @@ func (s *Service) AssignRole(ctx context.Context, access, target, role string, s
 		school = &name
 	}
 	return s.store.AssignRole(ctx, sess, id.String(), role, school, reason)
+}
+
+func (s *Service) LecturerRequests(ctx context.Context, access string) ([]domain.LecturerRequest, error) {
+	user, err := s.Me(ctx, access)
+	if err != nil {
+		return nil, err
+	}
+	return s.store.LecturerRequests(ctx, user)
+}
+func validText(value string, min, max int) bool {
+	n := utf8.RuneCountInString(value)
+	return n >= min && n <= max && !strings.ContainsRune(value, 0)
+}
+func (s *Service) ApplyForTeaching(ctx context.Context, access, school, message string) error {
+	sess, err := s.tokens.ReadAccess(access)
+	if err != nil {
+		return err
+	}
+	school, message = strings.TrimSpace(school), strings.TrimSpace(message)
+	if !validText(school, 2, 120) || !validText(message, 10, 500) {
+		return domain.ErrInput
+	}
+	return s.store.ApplyForTeaching(ctx, sess, school, message)
+}
+func (s *Service) ReviewLecturer(ctx context.Context, access, id string, approve bool, reason string) error {
+	sess, err := s.tokens.ReadAccess(access)
+	if err != nil {
+		return err
+	}
+	reason = strings.TrimSpace(reason)
+	key, err := uuid.Parse(id)
+	if err != nil || !validText(reason, 1, 500) {
+		return domain.ErrInput
+	}
+	actor, err := s.store.Current(ctx, sess)
+	if err != nil {
+		return err
+	}
+	if !actor.CanListUsers() {
+		return domain.ErrForbidden
+	}
+	return s.store.ReviewLecturer(ctx, sess, key.String(), approve, reason)
+}
+
+func (s *Service) AdminOverview(ctx context.Context, access string) (domain.AdminOverview, error) {
+	sess, err := s.tokens.ReadAccess(access)
+	if err != nil {
+		return domain.AdminOverview{}, err
+	}
+	user, err := s.store.Current(ctx, sess)
+	if err != nil {
+		return domain.AdminOverview{}, err
+	}
+	if !user.CanListUsers() {
+		return domain.AdminOverview{}, domain.ErrForbidden
+	}
+	return s.store.AdminOverview(ctx, sess)
 }

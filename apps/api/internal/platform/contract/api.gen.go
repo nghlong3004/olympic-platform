@@ -6,6 +6,7 @@ package contract
 import (
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/oapi-codegen/runtime"
@@ -333,6 +334,36 @@ const (
 func (e RespondHonorTagParamsXCSRFProtection) Valid() bool {
 	switch e {
 	case RespondHonorTagParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RequestLecturerAccessParamsXCSRFProtection.
+const (
+	RequestLecturerAccessParamsXCSRFProtectionN1 RequestLecturerAccessParamsXCSRFProtection = "1"
+)
+
+// Valid indicates whether the value is a known member of the RequestLecturerAccessParamsXCSRFProtection enum.
+func (e RequestLecturerAccessParamsXCSRFProtection) Valid() bool {
+	switch e {
+	case RequestLecturerAccessParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReviewLecturerRequestParamsXCSRFProtection.
+const (
+	ReviewLecturerRequestParamsXCSRFProtectionN1 ReviewLecturerRequestParamsXCSRFProtection = "1"
+)
+
+// Valid indicates whether the value is a known member of the ReviewLecturerRequestParamsXCSRFProtection enum.
+func (e ReviewLecturerRequestParamsXCSRFProtection) Valid() bool {
+	switch e {
+	case ReviewLecturerRequestParamsXCSRFProtectionN1:
 		return true
 	default:
 		return false
@@ -682,6 +713,37 @@ func (e GetReadiness200JSONResponseBodyStatus) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// AccessChange defines model for AccessChange.
+type AccessChange struct {
+	Actor          string    `json:"actor"`
+	ChangedAt      time.Time `json:"changedAt"`
+	Id             string    `json:"id"`
+	PreviousRole   Role      `json:"previousRole"`
+	PreviousSchool string    `json:"previousSchool"`
+	Reason         string    `json:"reason"`
+	Role           Role      `json:"role"`
+	School         string    `json:"school"`
+	Target         string    `json:"target"`
+}
+
+// AdminOverview defines model for AdminOverview.
+type AdminOverview struct {
+	Changes []AccessChange `json:"changes"`
+
+	// NewAccounts Accounts created in the last seven days
+	NewAccounts int `json:"newAccounts"`
+
+	// Pending Number of lecturer applications awaiting review
+	Pending int `json:"pending"`
+	Roles   []struct {
+		Count int  `json:"count"`
+		Role  Role `json:"role"`
+	} `json:"roles"`
+
+	// Schools Number of distinct nonempty verified schools
+	Schools int `json:"schools"`
 }
 
 // BrowserSession defines model for BrowserSession.
@@ -1084,6 +1146,33 @@ type LearningReceipt struct {
 	Id string `json:"id"`
 }
 
+// LecturerApplication defines model for LecturerApplication.
+type LecturerApplication struct {
+	Message string `json:"message"`
+	School  string `json:"school"`
+}
+
+// LecturerDecision defines model for LecturerDecision.
+type LecturerDecision struct {
+	Approve bool   `json:"approve"`
+	Reason  string `json:"reason"`
+}
+
+// LecturerRequest defines model for LecturerRequest.
+type LecturerRequest struct {
+	Email   string `json:"email"`
+	Id      string `json:"id"`
+	Message string `json:"message"`
+	Name    string `json:"name"`
+	Reason  string `json:"reason"`
+	School  string `json:"school"`
+
+	// Status pending, approved or rejected
+	Status      string    `json:"status"`
+	SubmittedAt time.Time `json:"submittedAt"`
+	UserId      string    `json:"userId"`
+}
+
 // NewComment defines model for NewComment.
 type NewComment struct {
 	Body string `json:"body"`
@@ -1405,7 +1494,8 @@ type Empty = map[string]any
 
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
-	Q *string `form:"q,omitempty" json:"q,omitempty"`
+	Role *Role   `form:"role,omitempty" json:"role,omitempty"`
+	Q    *string `form:"q,omitempty" json:"q,omitempty"`
 }
 
 // AssignRoleJSONBody defines body for AssignRole for application/json ContentType.
@@ -1613,6 +1703,24 @@ type RespondHonorTagParams struct {
 
 // RespondHonorTagParamsXCSRFProtection defines parameters for RespondHonorTag.
 type RespondHonorTagParamsXCSRFProtection string
+
+// RequestLecturerAccessParams defines parameters for RequestLecturerAccess.
+type RequestLecturerAccessParams struct {
+	Origin          Origin                                     `json:"Origin"`
+	XCSRFProtection RequestLecturerAccessParamsXCSRFProtection `json:"X-CSRF-Protection"`
+}
+
+// RequestLecturerAccessParamsXCSRFProtection defines parameters for RequestLecturerAccess.
+type RequestLecturerAccessParamsXCSRFProtection string
+
+// ReviewLecturerRequestParams defines parameters for ReviewLecturerRequest.
+type ReviewLecturerRequestParams struct {
+	Origin          Origin                                     `json:"Origin"`
+	XCSRFProtection ReviewLecturerRequestParamsXCSRFProtection `json:"X-CSRF-Protection"`
+}
+
+// ReviewLecturerRequestParamsXCSRFProtection defines parameters for ReviewLecturerRequest.
+type ReviewLecturerRequestParamsXCSRFProtection string
 
 // ResolveExamAppealParams defines parameters for ResolveExamAppeal.
 type ResolveExamAppealParams struct {
@@ -1888,6 +1996,12 @@ type SubmitExamJSONRequestBody = ExamDraft
 // RespondHonorTagJSONRequestBody defines body for RespondHonorTag for application/json ContentType.
 type RespondHonorTagJSONRequestBody = HonorTag
 
+// RequestLecturerAccessJSONRequestBody defines body for RequestLecturerAccess for application/json ContentType.
+type RequestLecturerAccessJSONRequestBody = LecturerApplication
+
+// ReviewLecturerRequestJSONRequestBody defines body for ReviewLecturerRequest for application/json ContentType.
+type ReviewLecturerRequestJSONRequestBody = LecturerDecision
+
 // ResolveExamAppealJSONRequestBody defines body for ResolveExamAppeal for application/json ContentType.
 type ResolveExamAppealJSONRequestBody = ExamResponse
 
@@ -1944,6 +2058,9 @@ type SaveSetJSONRequestBody = SavePracticeSet
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// AdminOverview Admin Overview
+	// (GET /api/v1/admin/overview)
+	AdminOverview(c *gin.Context)
 	// ListUsers List Users
 	// (GET /api/v1/admin/users)
 	ListUsers(c *gin.Context, params ListUsersParams)
@@ -2028,6 +2145,15 @@ type ServerInterface interface {
 	// RespondHonorTag Respond Honor Tag
 	// (POST /api/v1/honors/{id}/tag)
 	RespondHonorTag(c *gin.Context, id string, params RespondHonorTagParams)
+	// ListLecturerRequests List Lecturer Requests
+	// (GET /api/v1/lecturer-requests)
+	ListLecturerRequests(c *gin.Context)
+	// RequestLecturerAccess Request Lecturer Access
+	// (POST /api/v1/lecturer-requests)
+	RequestLecturerAccess(c *gin.Context, params RequestLecturerAccessParams)
+	// ReviewLecturerRequest Review Lecturer Request
+	// (POST /api/v1/lecturer-requests/{id}/review)
+	ReviewLecturerRequest(c *gin.Context, id string, params ReviewLecturerRequestParams)
 	// ListExamAppeals List Exam Appeals
 	// (GET /api/v1/manage/appeals)
 	ListExamAppeals(c *gin.Context)
@@ -2162,6 +2288,19 @@ type ServerInterfaceWrapper struct {
 
 type MiddlewareFunc func(c *gin.Context)
 
+// AdminOverview operation middleware
+func (siw *ServerInterfaceWrapper) AdminOverview(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.AdminOverview(c)
+}
+
 // ListUsers operation middleware
 func (siw *ServerInterfaceWrapper) ListUsers(c *gin.Context) {
 
@@ -2170,6 +2309,14 @@ func (siw *ServerInterfaceWrapper) ListUsers(c *gin.Context) {
 
 	// Parameter object where we will unmarshal all parameters from the context
 	var params ListUsersParams
+
+	// ------------- Optional query parameter "role" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "role", c.Request.URL.Query(), &params.Role, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter role: %w", err), http.StatusBadRequest)
+		return
+	}
 
 	// ------------- Optional query parameter "q" -------------
 
@@ -3613,6 +3760,158 @@ func (siw *ServerInterfaceWrapper) RespondHonorTag(c *gin.Context) {
 	}
 
 	siw.Handler.RespondHonorTag(c, id, params)
+}
+
+// ListLecturerRequests operation middleware
+func (siw *ServerInterfaceWrapper) ListLecturerRequests(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListLecturerRequests(c)
+}
+
+// RequestLecturerAccess operation middleware
+func (siw *ServerInterfaceWrapper) RequestLecturerAccess(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RequestLecturerAccessParams
+
+	headers := c.Request.Header
+
+	// ------------- Required header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin Origin
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for Origin, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uri"})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter Origin: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.Origin = Origin
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter Origin is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required header parameter "X-CSRF-Protection" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-CSRF-Protection")]; found {
+		var XCSRFProtection RequestLecturerAccessParamsXCSRFProtection
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for X-CSRF-Protection, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-CSRF-Protection", valueList[0], &XCSRFProtection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter X-CSRF-Protection: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.XCSRFProtection = XCSRFProtection
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter X-CSRF-Protection is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.RequestLecturerAccess(c, params)
+}
+
+// ReviewLecturerRequest operation middleware
+func (siw *ServerInterfaceWrapper) ReviewLecturerRequest(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", c.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter id: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ReviewLecturerRequestParams
+
+	headers := c.Request.Header
+
+	// ------------- Required header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin Origin
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for Origin, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uri"})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter Origin: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.Origin = Origin
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter Origin is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required header parameter "X-CSRF-Protection" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-CSRF-Protection")]; found {
+		var XCSRFProtection ReviewLecturerRequestParamsXCSRFProtection
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for X-CSRF-Protection, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-CSRF-Protection", valueList[0], &XCSRFProtection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter X-CSRF-Protection: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.XCSRFProtection = XCSRFProtection
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter X-CSRF-Protection is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ReviewLecturerRequest(c, id, params)
 }
 
 // ListExamAppeals operation middleware
@@ -5738,6 +6037,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/api/v1/auth/me", wrapper.GetCurrentUser)
 	router.GET(options.BaseURL+"/api/v1/admin/users", wrapper.ListUsers)
 	router.PATCH(options.BaseURL+"/api/v1/admin/users/:id/role", wrapper.AssignRole)
+	router.GET(options.BaseURL+"/api/v1/admin/overview", wrapper.AdminOverview)
 	router.GET(options.BaseURL+"/api/v1/avatars/:id", wrapper.GetAvatar)
 	router.POST(options.BaseURL+"/api/v1/notifications/seen", wrapper.MarkAllNotificationsSeen)
 	router.GET(options.BaseURL+"/api/v1/posts", wrapper.ListPosts)
@@ -5795,4 +6095,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/api/v1/manage/contests/:id/publish", wrapper.PublishExam)
 	router.GET(options.BaseURL+"/api/v1/manage/appeals", wrapper.ListExamAppeals)
 	router.POST(options.BaseURL+"/api/v1/manage/appeals/:id", wrapper.ResolveExamAppeal)
+	router.GET(options.BaseURL+"/api/v1/lecturer-requests", wrapper.ListLecturerRequests)
+	router.POST(options.BaseURL+"/api/v1/lecturer-requests", wrapper.RequestLecturerAccess)
+	router.POST(options.BaseURL+"/api/v1/lecturer-requests/:id/review", wrapper.ReviewLecturerRequest)
 }

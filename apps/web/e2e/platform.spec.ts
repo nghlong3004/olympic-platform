@@ -137,7 +137,7 @@ test('lecturer can access their appeals but not the directory', async ({
 	page,
 }) => {
 	await login(page, 'mai', '/manage/contests')
-	await page.getByText('Khiếu nại được chuyển đến').click()
+	await page.getByRole('link', { name: 'Khiếu nại được chuyển đến' }).click()
 	await expect(page.getByText('Không có khiếu nại chờ xử lý.')).toBeVisible()
 	await page.goto('/manage/admin')
 	await expect(page.getByRole('alert')).toHaveText(
@@ -232,4 +232,37 @@ test('keep the discussion subject through guest sign-in', async ({ page }) => {
 	await enterCredentials(page, 'vy')
 	await expect(page.getByLabel(/Loại bài/)).toHaveValue('Thảo luận')
 	await expect(page.getByLabel('Môn *')).toHaveValue('ENG')
+})
+
+test('admin opens a role-filtered directory and can navigate from a small screen', async ({
+	page,
+}) => {
+	await page.goto('/login')
+	await enterCredentials(page, 'admin')
+	await expect(
+		page.getByRole('heading', { name: 'Tổng quan quản trị' }),
+	).toBeVisible()
+	await page.getByRole('link', { name: /^Giảng viên \d+/ }).click()
+	await expect(page.getByLabel('Lọc theo vai trò')).toHaveValue('lecturer')
+	await expect(page.getByLabel('Vai trò của mai@example.test')).toBeVisible()
+	await expect(page.getByLabel('Vai trò của dragon@example.test')).toHaveCount(
+		0,
+	)
+	await page.setViewportSize({ width: 320, height: 724 })
+	await expect
+		.poll(() =>
+			page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+		)
+		.toBe(true)
+	await page
+		.getByRole('combobox', { name: 'Công cụ quản lý' })
+		.selectOption('/manage/overview')
+	await expect(
+		page.getByRole('heading', { name: 'Nhật ký phân quyền' }),
+	).toBeVisible()
+	expect(
+		await page.evaluate(
+			() => document.documentElement.scrollWidth <= innerWidth,
+		),
+	).toBe(true)
 })

@@ -12,11 +12,17 @@ import (
 const searchAccounts = `-- name: SearchAccounts :many
 SELECT id::text AS id, email, display_name, role, school
 FROM identity_users
-WHERE strpos(lower(display_name), lower($1::text)) > 0
+WHERE (strpos(lower(display_name), lower($1::text)) > 0
    OR strpos(lower(school), lower($1::text)) > 0
-   OR strpos(lower(email), lower($1::text)) > 0
+   OR strpos(lower(email), lower($1::text)) > 0)
+  AND ($2::text = '' OR role = $2::text)
 ORDER BY created_at DESC, id LIMIT 100
 `
+
+type SearchAccountsParams struct {
+	Term       string
+	FilterRole string
+}
 
 type SearchAccountsRow struct {
 	ID          string
@@ -26,8 +32,8 @@ type SearchAccountsRow struct {
 	School      string
 }
 
-func (q *Queries) SearchAccounts(ctx context.Context, term string) ([]SearchAccountsRow, error) {
-	rows, err := q.db.Query(ctx, searchAccounts, term)
+func (q *Queries) SearchAccounts(ctx context.Context, arg SearchAccountsParams) ([]SearchAccountsRow, error) {
+	rows, err := q.db.Query(ctx, searchAccounts, arg.Term, arg.FilterRole)
 	if err != nil {
 		return nil, err
 	}

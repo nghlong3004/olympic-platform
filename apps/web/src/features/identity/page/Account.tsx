@@ -1,7 +1,19 @@
+import { MyAvatar } from '@/components/ui/avatar'
+import { TeachingApplication } from './LecturerAccess'
+import './account.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, LogOut, Users } from 'lucide-react'
+import {
+	ArrowLeft,
+	ArrowRight,
+	BookOpen,
+	ClipboardCheck,
+	LogOut,
+	Pencil,
+	Users,
+} from 'lucide-react'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Skeleton } from '@/components/ui/skeleton'
 import { auth, messageFor, roleNames, type User } from '../api/auth'
@@ -24,6 +36,14 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 		},
 		onSuccess(changed) {
 			setReason('')
+			void client.invalidateQueries({ queryKey: ['admin-overview'] })
+			void client.invalidateQueries({
+				queryKey: ['users', viewerId],
+				predicate: (q) => {
+					const filter = q.queryKey[2] as { role: string; term: string }
+					return Boolean(filter.role || filter.term)
+				},
+			})
 			toast.success('Đã cập nhật vai trò.')
 			client.setQueriesData<{ users: User[] }>(
 				{ queryKey: ['users', viewerId] },
@@ -100,10 +120,15 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 }
 
 function UserList({ id }: { id: string }) {
-	const [term, setTerm] = useState('')
+	const initial = new URLSearchParams(location.search).get('role') ?? ''
+	const [filter, setFilter] = useState({
+		term: '',
+		role: Object.hasOwn(roleNames, initial) ? initial : '',
+	})
+	const { register, handleSubmit } = useForm({ defaultValues: filter })
 	const list = useQuery({
-		queryKey: ['users', id, term],
-		queryFn: () => auth.users(term),
+		queryKey: ['users', id, filter],
+		queryFn: () => auth.users(filter.term, filter.role),
 	})
 	return (
 		<>
@@ -117,19 +142,28 @@ function UserList({ id }: { id: string }) {
 			</p>
 			<form
 				className="directory-search"
-				onSubmit={(e) => {
-					e.preventDefault()
-					setTerm(String(new FormData(e.currentTarget).get('q')).trim())
-				}}
+				onSubmit={handleSubmit((values) =>
+					setFilter({ ...values, term: values.term.trim() }),
+				)}
 			>
 				<input
-					name="q"
+					{...register('term')}
 					type="search"
 					aria-label="Tìm người dùng"
 					maxLength={100}
 					placeholder="Tên, email hoặc trường"
 				/>
-				<button type="submit">Tìm kiếm</button>
+				<select aria-label="Lọc theo vai trò" {...register('role')}>
+					<option value="">Tất cả vai trò</option>
+					{Object.entries(roleNames).map(([k, v]) => (
+						<option value={k} key={k}>
+							{v}
+						</option>
+					))}
+				</select>
+				<button type="submit" className="primary">
+					Tìm kiếm
+				</button>
 			</form>
 			{list.isPending ? (
 				<Skeleton shape="rows" />
@@ -201,7 +235,17 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 
 	return (
 		<>
-			<h1>Tài khoản của bạn</h1>
+			<div className="account-header">
+				<MyAvatar user={session} />
+				<div>
+					<h1>Tài khoản của bạn</h1>
+					<p>{roleNames[session.role]}</p>
+				</div>
+				<a className="secondary" href={`/users/${session.id}`}>
+					Xem hồ sơ
+					<ArrowRight className="icon-small" />
+				</a>
+			</div>
 			{profile.isPending ? (
 				<Skeleton shape="form" />
 			) : profile.isError ? (
@@ -213,39 +257,55 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 				</>
 			) : (
 				<>
-					<div className="stack">
-						<a href={`/users/${session.id}`}>Xem hồ sơ</a>
-						{session.role === 'student' && (
-							<>
-								<p>
-									Chọn môn học, đặt mục tiêu mỗi ngày và chọn ảnh đại diện. Bạn
-									có thể thay đổi sau trong hồ sơ.
-								</p>
-								<a className="primary" href={`/users/${session.id}?edit=1`}>
-									Thiết lập hồ sơ
-								</a>
-								<a href="/home">Đến bảng tin</a>
-							</>
-						)}
-					</div>
 					<dl>
 						<dt>Tên hiển thị</dt>
 						<dd>{profile.data.displayName}</dd>
 						<dt>Email</dt>
 						<dd>{profile.data.email}</dd>
-						<dt>Vai trò</dt>
-						<dd>{roleNames[profile.data.role]}</dd>
+						<dt>Trường đã xác minh</dt>
+						<dd>{profile.data.school || 'Chưa xác minh'}</dd>
 					</dl>
-					{isAdmin && (
-						<Link className="primary" to="/admin/users">
-							<Users className="icon-default" /> Quản lý người dùng
-						</Link>
+					<div className="identity-actions">
+						{isAdmin && (
+							<Link className="primary" to="/manage/admin">
+								<Users className="icon-default" />
+								Quản lý người dùng
+							</Link>
+						)}
+						{session.role === 'lecturer' && (
+							<a className="primary" href="/manage/contests">
+								<BookOpen className="icon-default" />
+								Khu giảng dạy
+							</a>
+						)}
+						{session.role === 'school_representative' && (
+							<a className="primary" href="/manage/claims">
+								<ClipboardCheck className="icon-default" />
+								Duyệt thành tích
+							</a>
+						)}
+						<a
+							className={session.role === 'student' ? 'primary' : 'secondary'}
+							href={`/users/${session.id}?edit=1`}
+						>
+							<Pencil className="icon-small" />
+							Thiết lập hồ sơ
+						</a>
+						{(session.role === 'student' || session.role === 'team_leader') && (
+							<a href="/home">
+								Đến bảng tin
+								<ArrowRight className="icon-small" />
+							</a>
+						)}
+					</div>
+					{session.role === 'student' && (
+						<TeachingApplication session={session} />
 					)}
 				</>
 			)}
 			{error && <p role="alert">{error}</p>}
 			<button
-				className="secondary"
+				className="danger-link"
 				type="button"
 				disabled={busy}
 				onClick={signOut}
