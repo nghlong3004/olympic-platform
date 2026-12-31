@@ -114,6 +114,17 @@ func TestExamLifecycle(t *testing.T) {
 	call("", "/sets", "", "", 200)
 	call("1", "/questions", "", "", 403)
 	call("2", "/questions", "", "", 200)
+	call("1", "/questions/page", "", "", 403)
+	call("2", "/questions/page?page=0", "", "", 422)
+	call("2", "/questions/page?subject=invalid", "", "", 422)
+	call("2", "/questions/page?pending=maybe", "", "", 422)
+	var page contract.QuestionPage
+	if err := json.Unmarshal([]byte(call("2", "/questions/page?subject=ALG&available=true&recent=Q3,Q2", "", "", 200)), &page); err != nil || len(page.Questions) != 3 || page.Questions[0].Id != "Q3" || page.Questions[0].Answer == nil {
+		t.Fatal("unexpected question page", page, err)
+	}
+	if err := json.Unmarshal([]byte(call("2", "/questions/page?search=nonexistent", "", "", 200)), &page); err != nil || page.Total != 0 || len(page.Questions) != 0 {
+		t.Fatal("expected empty search", err, page)
+	}
 	call("1", "/contests", "", "", 200)
 	call("2", "/manage/contests", "", "", 200)
 	if s := call("1", "/results/C2", "", "", 200); strings.Contains(s, "score") || strings.Contains(s, "solution") {

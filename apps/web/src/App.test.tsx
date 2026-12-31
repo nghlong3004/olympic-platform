@@ -51,7 +51,9 @@ afterEach(() => {
 	requests.request.mockReset()
 })
 
-it('registers with an email code, reads the account and logs out', async () => {
+it('registers with an email code, reads the account and logs out', {
+	timeout: 15000,
+}, async () => {
 	requests.post
 		.mockResolvedValueOnce({ data: {} })
 		.mockRejectedValueOnce({
@@ -91,7 +93,8 @@ it('registers with an email code, reads the account and logs out', async () => {
 	await screen.findByText('Mã xác thực không đúng hoặc đã hết hạn.')
 	input('Mã xác thực', '112233')
 	click('Xác thực và đăng nhập')
-	await screen.findByText(student.displayName)
+	// Account is a separate lazy route after verification.
+	await screen.findByText(student.displayName, {}, { timeout: 4000 })
 	expect(requests.post).toHaveBeenLastCalledWith(
 		'/auth/verify-email',
 		{ email: student.email, password, otp: '112233' },
@@ -111,7 +114,9 @@ it('registers with an email code, reads the account and logs out', async () => {
 	)
 })
 
-it('resets a password using an OTP, logs in and shows the admin list', async () => {
+it('resets a password using an OTP, logs in and shows the admin list', {
+	timeout: 15000,
+}, async () => {
 	const admin = {
 		...student,
 		id: '2',
@@ -171,7 +176,11 @@ it('resets a password using an OTP, logs in and shows the admin list', async () 
 	input('Mật khẩu', password)
 	click('Đăng nhập')
 	fireEvent.click(
-		await screen.findByRole('link', { name: 'Quản lý người dùng' }),
+		await screen.findByRole(
+			'link',
+			{ name: 'Quản lý người dùng' },
+			{ timeout: 4000 },
+		),
 	)
 	await waitFor(() =>
 		expect(requests.get).toHaveBeenCalledWith(

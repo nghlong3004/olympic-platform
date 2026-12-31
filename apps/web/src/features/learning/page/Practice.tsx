@@ -6,11 +6,12 @@ import type {
 	LearningQuestion,
 	PracticeFeedback,
 	PracticeSet,
-	SetList,
+	PracticeCatalog,
+	QuestionList,
 } from '@/generated/model'
 import { api } from '@/lib/api'
 import { Answer, Load } from '../component/controls'
-import { filterMistakes, quickQuestions } from '../lib/roadmap'
+import { filterMistakes } from '../lib/roadmap'
 import {
 	invalidateProgress,
 	login,
@@ -30,63 +31,105 @@ type PracticeProps = {
 	run: boolean
 }
 
-export function Practice(props: PracticeProps) {
+export function Practice({ id, user, run }: PracticeProps) {
 	const { searchStr } = useLocation()
-	if (!props.id && new URLSearchParams(searchStr).get('view') === 'notes')
-		return (
-			<Library
-				user={props.user}
-				data={{ completed: false, sets: [], mistakes: [] }}
-			/>
-		)
-	return <PracticeContent {...props} searchStr={searchStr} />
+	const params = new URLSearchParams(searchStr)
+	if (!id) {
+		if (params.get('view') === 'notes')
+			return <Library user={user} data={{ sets: [], mistakes: [] }} />
+		if (params.get('view') === 'mistakes')
+			return <Round mode="mistakes" user={user} params={params} library />
+		return <Catalog user={user} />
+	}
+	if (run && (id === 'quick' || id === 'daily' || id === 'mistakes'))
+		return <Round mode={id} params={params} user={user} />
+	return <SetContent id={id} run={run} user={user} params={params} />
 }
 
-function PracticeContent({
+function Catalog({ user }: { user: Viewer }) {
+	const query = useLoad<PracticeCatalog>('/practice/catalog', user)
+	return (
+		<Load query={query}>
+			{(data) => (
+				<Library user={user} data={{ sets: data.sets, mistakes: [] }} />
+			)}
+		</Load>
+	)
+}
+
+function NoQuestions() {
+	return (
+		<p className="surface">
+			Chưa có câu hỏi phù hợp. <Link to="/practice">Về thư viện</Link>
+		</p>
+	)
+}
+
+function Round({
+	mode,
+	user,
+	params,
+	library,
+}: {
+	mode: 'daily' | 'quick' | 'mistakes'
+	user: Viewer
+	params: URLSearchParams
+	library?: boolean
+}) {
+	const count =
+		mode === 'quick' && params.get('count') === '10' ? '&count=10' : ''
+	const query = useLoad<QuestionList>(
+		`/practice/round?mode=${mode}${count}`,
+		user,
+	)
+	return (
+		<Load query={query} waitForRefresh={!library}>
+			{({ questions }) => {
+				if (library)
+					return (
+						<Library user={user} data={{ sets: [], mistakes: questions }} />
+					)
+				const items =
+					mode === 'mistakes'
+						? filterMistakes(
+								questions,
+								params.get('subject') || '',
+								params.get('topic') || '',
+								params.get('search') || '',
+							)
+						: questions
+				if (!items.length && mode !== 'mistakes') return <NoQuestions />
+				return (
+					<Runner
+						key={mode + params.toString()}
+						back="/practice"
+						id={mode}
+						questions={items}
+					/>
+				)
+			}}
+		</Load>
+	)
+}
+
+function SetContent({
 	id,
 	user,
 	run,
-	searchStr,
-}: PracticeProps & { searchStr: string }) {
-	const query = useLoad<SetList>('/sets', user)
+	params,
+}: PracticeProps & { params: URLSearchParams }) {
+	const query = useLoad<PracticeSet>(`/sets/${encodeURIComponent(id)}`, user)
 	return (
 		<Load query={query} waitForRefresh={run}>
-			{(data) => {
-				if (!id) return <Library data={data} user={user} />
-				const set = data.sets.find((s) => s.id === id)
-				if (!run)
-					return set ? (
-						<Detail set={set} user={user} />
-					) : (
-						<p>Không tìm thấy bộ đề.</p>
-					)
-				const params = new URLSearchParams(searchStr)
-				const resume = set && params.get('resume') === '1'
-				const questions =
-					id === 'quick'
-						? quickQuestions(data.sets, params.get('count') === '10' ? 10 : 5)
-						: id === 'daily'
-							? data.daily
-								? [data.daily]
-								: []
-							: id === 'mistakes'
-								? filterMistakes(
-										data.mistakes,
-										params.get('subject') || '',
-										params.get('topic') || '',
-										params.get('search') || '',
-									)
-								: resume
-									? set.questions.filter(
-											(q) => q.state !== 'correct' && q.kind !== 'essay',
-										)
-									: (set?.questions ?? [])
-				if (!questions.length && id !== 'mistakes')
-					return (
-						<p className="surface">
-							Chưa có câu hỏi phù hợp. <Link to="/practice">Về thư viện</Link>
-						</p>
-					)
+			{(set) => {
+				if (!run) return <Detail set={set} user={user} />
+				const resume = params.get('resume') === '1'
+				const questions = resume
+					? set.questions.filter(
+							(q) => q.state !== 'correct' && q.kind !== 'essay',
+						)
+					: set.questions
+				if (!questions.length) return <NoQuestions />
 				const back = resume
 					? `/practice?view=roadmap&subject=${set.subject}${params.get('saved') === '1' ? '&saved=1' : ''}`
 					: '/practice'

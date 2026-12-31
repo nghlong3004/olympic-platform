@@ -9,10 +9,12 @@ import (
 )
 
 var (
-	Invalid   = errors.New("invalid_input")
-	Forbidden = errors.New("forbidden")
-	Locked    = errors.New("rename_locked")
-	Taken     = errors.New("name_taken")
+	Missing         = errors.New("not_found")
+	AlreadyReported = errors.New("already_reported")
+	Invalid         = errors.New("invalid_input")
+	Forbidden       = errors.New("forbidden")
+	Locked          = errors.New("rename_locked")
+	Taken           = errors.New("name_taken")
 )
 
 type Actor struct{ ID, Role string }

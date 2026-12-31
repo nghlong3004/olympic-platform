@@ -14,7 +14,7 @@ import {
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/identity'
-import { useListHonorRankings, useListPosts } from '@/generated/olympic'
+import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
 import { Laurel } from '@/components/ui/marks'
 import { news, Publication } from '@/features/university'
 import { contests, problems, sampleRanking } from './examples'
@@ -121,10 +121,11 @@ function Schedule() {
 
 function Ranking() {
 	const session = useSession()
-	const query = useListHonorRankings({ query: { enabled: session === null } })
-	const leaders = query.data
-		?.filter((row) => row.metric === 'Rating' && row.subject === 'ALG')
-		.slice(0, 3)
+	const query = useGetIndividualStandings(
+		{ size: 3 },
+		{ query: { enabled: session === null } },
+	)
+	const leaders = query.data?.items
 	if (query.isPending && session !== 'offline')
 		return <Skeleton shape="preview" />
 	if (query.isError)

@@ -87,7 +87,7 @@ test('home reflects daily progress and resumes at the next question without relo
 	await expect(challenge.getByText('Đã hoàn thành')).toBeVisible()
 	const loading = Promise.withResolvers<void>()
 	await page.route(
-		'**/api/v1/sets',
+		'**/api/v1/sets/S1',
 		async (route) => {
 			await loading.promise
 			await route.continue()

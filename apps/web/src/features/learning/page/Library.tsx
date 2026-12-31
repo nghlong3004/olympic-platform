@@ -16,7 +16,11 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { EmptyState } from '@/components/ui/empty-state'
-import type { FeedPost, PracticeSet, SetList } from '@/generated/model'
+import type {
+	FeedPost,
+	PracticeSummary,
+	LearningQuestion,
+} from '@/generated/model'
 import { Load, Select } from '../component/controls'
 import { QuestionForm } from '../component/QuestionForm'
 import { filterMistakes, progress, roadmap } from '../lib/roadmap'
@@ -36,7 +40,13 @@ const views = [
 	['mistakes', 'Câu sai', ListRestart],
 ] as const
 
-export function Library({ data, user }: { data: SetList; user: Viewer }) {
+export function Library({
+	data,
+	user,
+}: {
+	data: { sets: PracticeSummary[]; mistakes: LearningQuestion[] }
+	user: Viewer
+}) {
 	const { searchStr } = useLocation()
 	const { history } = useRouter()
 	const params = new URLSearchParams(searchStr)
@@ -277,7 +287,7 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 	)
 }
 
-function SetRow({ set: s, user }: { set: PracticeSet; user: Viewer }) {
+function SetRow({ set: s, user }: { set: PracticeSummary; user: Viewer }) {
 	const save = useCommand()
 	const { correct, total } = progress(s.questions)
 	return (
@@ -344,7 +354,7 @@ function Roadmap({
 	subject,
 	saved,
 }: {
-	sets: PracticeSet[]
+	sets: PracticeSummary[]
 	user: Viewer
 	subject: string
 	saved: boolean

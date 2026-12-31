@@ -17,16 +17,16 @@ import type {
 	HonorAward,
 	HonorCollection,
 	HonorPerson,
-	HonorRanking,
 	HonorTeam,
 	HonorTransaction,
-	SetList,
+	PracticeCatalog,
 } from '@/generated/model'
 import { api } from '@/lib/api'
 import { Choice, type Props, Resource } from '../component/common'
 import { useFilters } from '../hook/useFilters'
 import { date, signed, subjects } from '../lib/format'
 import { teamStandings } from '../lib/teamStandings'
+import { Ranking } from './Ranking'
 import { Claims } from './Claims'
 import { Collection } from './Collection'
 import '../honors.css'
@@ -278,7 +278,7 @@ function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
 					</Link>
 				)}
 				{t.setIds.length > 0 && (
-					<Resource<SetList> user={user} url="/sets">
+					<Resource<PracticeCatalog> user={user} url="/practice/catalog">
 						{({ sets }) => (
 							<div className="cluster">
 								{sets
@@ -404,98 +404,8 @@ function Standings({ user }: Pick<Props, 'user'>) {
 					{(items) => <TeamRanking items={items} />}
 				</Resource>
 			) : (
-				<Resource<HonorRanking[]> url="/rankings" user={user}>
-					{(items) => <Ranking items={items} user={user} />}
-				</Resource>
+				<Ranking user={user} />
 			)}
-		</>
-	)
-}
-function Ranking({
-	items,
-	user,
-}: {
-	items: HonorRanking[]
-	user: Props['user']
-}) {
-	const { value, set } = useFilters()
-	const school = value('school'),
-		subject = value('subject', 'ALG'),
-		metric = value('metric', 'Rating')
-	const rows = items.filter(
-		(r) =>
-			r.metric === metric &&
-			(!school || r.school === school) &&
-			(metric !== 'Rating' || r.subject === subject),
-	)
-	const mine = rows.findIndex((r) => r.id === user?.id)
-	const above =
-		mine < 0 ? -1 : rows.findIndex((r) => r.score === rows[mine].score) - 1
-	let rank = 0
-	return (
-		<>
-			<div className="surface cluster honor-filters">
-				<Choice
-					label="Điểm"
-					values={['Rating', 'Honor', 'XP']}
-					value={metric}
-					onChange={set('metric')}
-				/>
-				{metric === 'Rating' && (
-					<Choice
-						label="Môn"
-						values={Object.keys(subjects)}
-						value={subject}
-						onChange={set('subject')}
-					/>
-				)}
-				<Choice
-					label="Trường"
-					values={[...new Set(items.map((i) => i.school).filter(Boolean))]}
-					value={school}
-					onChange={set('school')}
-					all
-				/>
-			</div>
-			{mine >= 0 && (
-				<div className="surface cluster honor-pin">
-					<strong>
-						#{above + 2} · {rows[mine].name} · {rows[mine].score} {metric}
-					</strong>
-					{rows[mine].score === rows[0].score
-						? 'Bạn đang dẫn đầu'
-						: 'Cách người ngay trên ' +
-							(rows[above].score - rows[mine].score) +
-							' điểm'}
-				</div>
-			)}
-			{!rows.length && <p>Chưa có dữ liệu xếp hạng.</p>}
-			<div className="surface honor-table">
-				<div className="honor-row muted">
-					<small>Hạng</small>
-					<small>Thành viên · Trường</small>
-					<small>Điểm</small>
-					<small>+/−</small>
-				</div>
-				{rows.map((r, i) => {
-					if (i === 0 || rows[i - 1].score !== r.score) rank = i + 1
-					return (
-						<div className="honor-row" data-self={user?.id === r.id} key={r.id}>
-							<b data-rank={rank}>#{rank}</b>
-							<div>
-								<Link from="/" href={'/users/' + r.id}>
-									<Avatar value={r.avatar} name={r.name} />
-									{r.name}
-								</Link>{' '}
-								{r.title}
-								<div className="muted">{r.school}</div>
-							</div>
-							<strong>{r.score}</strong>
-							<span className="badge">{signed(r.delta)}</span>
-						</div>
-					)
-				})}
-			</div>
 		</>
 	)
 }

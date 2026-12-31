@@ -625,6 +625,45 @@ func (e ReportPostParamsXCSRFProtection) Valid() bool {
 	}
 }
 
+// Defines values for GetPracticeRoundParamsMode.
+const (
+	Daily    GetPracticeRoundParamsMode = "daily"
+	Mistakes GetPracticeRoundParamsMode = "mistakes"
+	Quick    GetPracticeRoundParamsMode = "quick"
+)
+
+// Valid indicates whether the value is a known member of the GetPracticeRoundParamsMode enum.
+func (e GetPracticeRoundParamsMode) Valid() bool {
+	switch e {
+	case Daily:
+		return true
+	case Mistakes:
+		return true
+	case Quick:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetPracticeRoundParamsCount.
+const (
+	N10 GetPracticeRoundParamsCount = 10
+	N5  GetPracticeRoundParamsCount = 5
+)
+
+// Valid indicates whether the value is a known member of the GetPracticeRoundParamsCount enum.
+func (e GetPracticeRoundParamsCount) Valid() bool {
+	switch e {
+	case N10:
+		return true
+	case N5:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CheckAnswerParamsXCSRFProtection.
 const (
 	CheckAnswerParamsXCSRFProtectionN1 CheckAnswerParamsXCSRFProtection = "1"
@@ -670,6 +709,27 @@ func (e CreateQuestionParamsXCSRFProtection) Valid() bool {
 	}
 }
 
+// Defines values for GetQuestionPageParamsSubject.
+const (
+	GetQuestionPageParamsSubjectALG GetQuestionPageParamsSubject = "ALG"
+	GetQuestionPageParamsSubjectCAL GetQuestionPageParamsSubject = "CAL"
+	GetQuestionPageParamsSubjectENG GetQuestionPageParamsSubject = "ENG"
+)
+
+// Valid indicates whether the value is a known member of the GetQuestionPageParamsSubject enum.
+func (e GetQuestionPageParamsSubject) Valid() bool {
+	switch e {
+	case GetQuestionPageParamsSubjectALG:
+		return true
+	case GetQuestionPageParamsSubjectCAL:
+		return true
+	case GetQuestionPageParamsSubjectENG:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReviewContributionParamsXCSRFProtection.
 const (
 	ReviewContributionParamsXCSRFProtectionN1 ReviewContributionParamsXCSRFProtection = "1"
@@ -679,6 +739,48 @@ const (
 func (e ReviewContributionParamsXCSRFProtection) Valid() bool {
 	switch e {
 	case ReviewContributionParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetIndividualStandingsParamsMetric.
+const (
+	Honor  GetIndividualStandingsParamsMetric = "Honor"
+	Rating GetIndividualStandingsParamsMetric = "Rating"
+	XP     GetIndividualStandingsParamsMetric = "XP"
+)
+
+// Valid indicates whether the value is a known member of the GetIndividualStandingsParamsMetric enum.
+func (e GetIndividualStandingsParamsMetric) Valid() bool {
+	switch e {
+	case Honor:
+		return true
+	case Rating:
+		return true
+	case XP:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetIndividualStandingsParamsSubject.
+const (
+	GetIndividualStandingsParamsSubjectALG GetIndividualStandingsParamsSubject = "ALG"
+	GetIndividualStandingsParamsSubjectCAL GetIndividualStandingsParamsSubject = "CAL"
+	GetIndividualStandingsParamsSubjectENG GetIndividualStandingsParamsSubject = "ENG"
+)
+
+// Valid indicates whether the value is a known member of the GetIndividualStandingsParamsSubject enum.
+func (e GetIndividualStandingsParamsSubject) Valid() bool {
+	switch e {
+	case GetIndividualStandingsParamsSubjectALG:
+		return true
+	case GetIndividualStandingsParamsSubjectCAL:
+		return true
+	case GetIndividualStandingsParamsSubjectENG:
 		return true
 	default:
 		return false
@@ -1308,6 +1410,15 @@ type PaperItem struct {
 // Password At most 72 UTF-8 bytes.
 type Password = string
 
+// PersonalStanding defines model for PersonalStanding.
+type PersonalStanding struct {
+	// Gap Points to the next higher distinct score. Zero for first place.
+	Gap   int `json:"gap"`
+	Page  int `json:"page"`
+	Rank  int `json:"rank"`
+	Score int `json:"score"`
+}
+
 // PostAuthor defines model for PostAuthor.
 type PostAuthor struct {
 	// Avatar Initial (empty string), owl, mountain, star or current photo token. Profile edits also accept a 160x160 JPEG data URL up to 64 KiB.
@@ -1371,6 +1482,11 @@ type PostReport struct {
 	Title      string `json:"title"`
 }
 
+// PracticeCatalog defines model for PracticeCatalog.
+type PracticeCatalog struct {
+	Sets []PracticeSummary `json:"sets"`
+}
+
 // PracticeFeedback defines model for PracticeFeedback.
 type PracticeFeedback struct {
 	Correct  bool     `json:"correct"`
@@ -1383,6 +1499,13 @@ type PracticeFeedback struct {
 type PracticeInput struct {
 	Answer string `json:"answer"`
 	Daily  bool   `json:"daily"`
+}
+
+// PracticeProgress defines model for PracticeProgress.
+type PracticeProgress struct {
+	Id    string `json:"id"`
+	Kind  string `json:"kind"`
+	State string `json:"state"`
 }
 
 // PracticeSet defines model for PracticeSet.
@@ -1406,6 +1529,19 @@ type PracticeSetDraft struct {
 	Questions []string `json:"questions"`
 	Subject   string   `json:"subject"`
 	Topic     string   `json:"topic"`
+}
+
+// PracticeSummary defines model for PracticeSummary.
+type PracticeSummary struct {
+	Goal      string             `json:"goal"`
+	Id        string             `json:"id"`
+	Minutes   int                `json:"minutes"`
+	Name      string             `json:"name"`
+	Questions []PracticeProgress `json:"questions"`
+	Saved     bool               `json:"saved"`
+	Source    string             `json:"source"`
+	Subject   string             `json:"subject"`
+	Topic     string             `json:"topic"`
 }
 
 // Problem defines model for Problem.
@@ -1496,6 +1632,14 @@ type QuestionOption struct {
 	Text string `json:"text"`
 }
 
+// QuestionPage defines model for QuestionPage.
+type QuestionPage struct {
+	Pending   int                `json:"pending"`
+	Questions []LearningQuestion `json:"questions"`
+	Size      int                `json:"size"`
+	Total     int                `json:"total"`
+}
+
 // QuestionReview defines model for QuestionReview.
 type QuestionReview struct {
 	Approve bool   `json:"approve"`
@@ -1533,6 +1677,28 @@ type SetList struct {
 	Daily     *LearningQuestion  `json:"daily,omitempty"`
 	Mistakes  []LearningQuestion `json:"mistakes"`
 	Sets      []PracticeSet      `json:"sets"`
+}
+
+// Standing defines model for Standing.
+type Standing struct {
+	Avatar string `json:"avatar"`
+	Delta  int    `json:"delta"`
+	Id     string `json:"id"`
+	Name   string `json:"name"`
+	Rank   int    `json:"rank"`
+	School string `json:"school"`
+	Score  int    `json:"score"`
+	Title  string `json:"title"`
+}
+
+// StandingPage defines model for StandingPage.
+type StandingPage struct {
+	Items   []Standing        `json:"items"`
+	Page    int               `json:"page"`
+	Schools []string          `json:"schools"`
+	Self    *PersonalStanding `json:"self,omitempty"`
+	Size    int               `json:"size"`
+	Total   int               `json:"total"`
 }
 
 // SubmissionAppeal defines model for SubmissionAppeal.
@@ -2015,6 +2181,20 @@ type ReportPostParams struct {
 // ReportPostParamsXCSRFProtection defines parameters for ReportPost.
 type ReportPostParamsXCSRFProtection string
 
+// GetPracticeRoundParams defines parameters for GetPracticeRound.
+type GetPracticeRoundParams struct {
+	Mode GetPracticeRoundParamsMode `form:"mode" json:"mode"`
+
+	// Count Used for quick practice only.
+	Count *GetPracticeRoundParamsCount `form:"count,omitempty" json:"count,omitempty"`
+}
+
+// GetPracticeRoundParamsMode defines parameters for GetPracticeRound.
+type GetPracticeRoundParamsMode string
+
+// GetPracticeRoundParamsCount defines parameters for GetPracticeRound.
+type GetPracticeRoundParamsCount int
+
 // CheckAnswerParams defines parameters for CheckAnswer.
 type CheckAnswerParams struct {
 	IdempotencyKey  *string                          `json:"Idempotency-Key,omitempty"`
@@ -2044,6 +2224,23 @@ type CreateQuestionParams struct {
 // CreateQuestionParamsXCSRFProtection defines parameters for CreateQuestion.
 type CreateQuestionParamsXCSRFProtection string
 
+// GetQuestionPageParams defines parameters for GetQuestionPage.
+type GetQuestionPageParams struct {
+	Page    *int                          `form:"page,omitempty" json:"page,omitempty"`
+	Subject *GetQuestionPageParamsSubject `form:"subject,omitempty" json:"subject,omitempty"`
+	Search  *string                       `form:"search,omitempty" json:"search,omitempty"`
+	Pending *bool                         `form:"pending,omitempty" json:"pending,omitempty"`
+
+	// Available Exclude questions reserved for unpublished contests when choosing a paper.
+	Available *bool `form:"available,omitempty" json:"available,omitempty"`
+
+	// Recent Up to twenty comma-separated question IDs to prioritize within the authorized results.
+	Recent *string `form:"recent,omitempty" json:"recent,omitempty"`
+}
+
+// GetQuestionPageParamsSubject defines parameters for GetQuestionPage.
+type GetQuestionPageParamsSubject string
+
 // ReviewContributionParams defines parameters for ReviewContribution.
 type ReviewContributionParams struct {
 	IdempotencyKey  *string                                 `json:"Idempotency-Key,omitempty"`
@@ -2053,6 +2250,23 @@ type ReviewContributionParams struct {
 
 // ReviewContributionParamsXCSRFProtection defines parameters for ReviewContribution.
 type ReviewContributionParamsXCSRFProtection string
+
+// GetIndividualStandingsParams defines parameters for GetIndividualStandings.
+type GetIndividualStandingsParams struct {
+	Metric *GetIndividualStandingsParamsMetric `form:"metric,omitempty" json:"metric,omitempty"`
+
+	// Subject Rating only. Defaults to ALG for Rating.
+	Subject *GetIndividualStandingsParamsSubject `form:"subject,omitempty" json:"subject,omitempty"`
+	School  *string                              `form:"school,omitempty" json:"school,omitempty"`
+	Page    *int                                 `form:"page,omitempty" json:"page,omitempty"`
+	Size    *int                                 `form:"size,omitempty" json:"size,omitempty"`
+}
+
+// GetIndividualStandingsParamsMetric defines parameters for GetIndividualStandings.
+type GetIndividualStandingsParamsMetric string
+
+// GetIndividualStandingsParamsSubject defines parameters for GetIndividualStandings.
+type GetIndividualStandingsParamsSubject string
 
 // ResolveReportParams defines parameters for ResolveReport.
 type ResolveReportParams struct {
@@ -2410,9 +2624,15 @@ type ServerInterface interface {
 	// ReportPost Report Post
 	// (POST /api/v1/posts/{id}/reports)
 	ReportPost(c *gin.Context, id string, params ReportPostParams)
+	// GetPracticeCatalog Get Practice Catalog
+	// (GET /api/v1/practice/catalog)
+	GetPracticeCatalog(c *gin.Context)
 	// GetDailyPractice Get Daily Practice
 	// (GET /api/v1/practice/daily)
 	GetDailyPractice(c *gin.Context)
+	// GetPracticeRound Get Practice Round
+	// (GET /api/v1/practice/round)
+	GetPracticeRound(c *gin.Context, params GetPracticeRoundParams)
 	// CheckAnswer Check Answer
 	// (POST /api/v1/practice/{id}/check)
 	CheckAnswer(c *gin.Context, id string, params CheckAnswerParams)
@@ -2428,12 +2648,18 @@ type ServerInterface interface {
 	// CreateQuestion Create Question
 	// (POST /api/v1/questions)
 	CreateQuestion(c *gin.Context, params CreateQuestionParams)
+	// GetQuestionPage Get Question Page
+	// (GET /api/v1/questions/page)
+	GetQuestionPage(c *gin.Context, params GetQuestionPageParams)
 	// ReviewContribution Review Contribution
 	// (POST /api/v1/questions/{id}/review)
 	ReviewContribution(c *gin.Context, id string, params ReviewContributionParams)
 	// ListHonorRankings List Honor Rankings
 	// (GET /api/v1/rankings)
 	ListHonorRankings(c *gin.Context)
+	// GetIndividualStandings Get Individual Standings
+	// (GET /api/v1/rankings/individual)
+	GetIndividualStandings(c *gin.Context, params GetIndividualStandingsParams)
 	// ListReports List Reports
 	// (GET /api/v1/reports)
 	ListReports(c *gin.Context)
@@ -2452,6 +2678,9 @@ type ServerInterface interface {
 	// CreatePracticeSet Create Practice Set
 	// (POST /api/v1/sets)
 	CreatePracticeSet(c *gin.Context, params CreatePracticeSetParams)
+	// GetPracticeSet Get Practice Set
+	// (GET /api/v1/sets/{id})
+	GetPracticeSet(c *gin.Context, id string)
 	// SaveSet Save Set
 	// (POST /api/v1/sets/{id})
 	SaveSet(c *gin.Context, id string, params SaveSetParams)
@@ -5637,6 +5866,19 @@ func (siw *ServerInterfaceWrapper) ReportPost(c *gin.Context) {
 	siw.Handler.ReportPost(c, id, params)
 }
 
+// GetPracticeCatalog operation middleware
+func (siw *ServerInterfaceWrapper) GetPracticeCatalog(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetPracticeCatalog(c)
+}
+
 // GetDailyPractice operation middleware
 func (siw *ServerInterfaceWrapper) GetDailyPractice(c *gin.Context) {
 
@@ -5648,6 +5890,41 @@ func (siw *ServerInterfaceWrapper) GetDailyPractice(c *gin.Context) {
 	}
 
 	siw.Handler.GetDailyPractice(c)
+}
+
+// GetPracticeRound operation middleware
+func (siw *ServerInterfaceWrapper) GetPracticeRound(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetPracticeRoundParams
+
+	// ------------- Required query parameter "mode" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "mode", c.Request.URL.Query(), &params.Mode, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter mode: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "count" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "count", c.Request.URL.Query(), &params.Count, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter count: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetPracticeRound(c, params)
 }
 
 // CheckAnswer operation middleware
@@ -5930,6 +6207,73 @@ func (siw *ServerInterfaceWrapper) CreateQuestion(c *gin.Context) {
 	siw.Handler.CreateQuestion(c, params)
 }
 
+// GetQuestionPage operation middleware
+func (siw *ServerInterfaceWrapper) GetQuestionPage(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetQuestionPageParams
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "page", c.Request.URL.Query(), &params.Page, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter page: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "subject" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "subject", c.Request.URL.Query(), &params.Subject, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter subject: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "search" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "search", c.Request.URL.Query(), &params.Search, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter search: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "pending" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "pending", c.Request.URL.Query(), &params.Pending, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter pending: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "available" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "available", c.Request.URL.Query(), &params.Available, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter available: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "recent" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "recent", c.Request.URL.Query(), &params.Recent, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter recent: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetQuestionPage(c, params)
+}
+
 // ReviewContribution operation middleware
 func (siw *ServerInterfaceWrapper) ReviewContribution(c *gin.Context) {
 
@@ -6034,6 +6378,65 @@ func (siw *ServerInterfaceWrapper) ListHonorRankings(c *gin.Context) {
 	}
 
 	siw.Handler.ListHonorRankings(c)
+}
+
+// GetIndividualStandings operation middleware
+func (siw *ServerInterfaceWrapper) GetIndividualStandings(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetIndividualStandingsParams
+
+	// ------------- Optional query parameter "metric" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "metric", c.Request.URL.Query(), &params.Metric, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter metric: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "subject" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "subject", c.Request.URL.Query(), &params.Subject, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter subject: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "school" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "school", c.Request.URL.Query(), &params.School, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter school: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "page", c.Request.URL.Query(), &params.Page, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter page: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "size" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "size", c.Request.URL.Query(), &params.Size, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter size: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetIndividualStandings(c, params)
 }
 
 // ListReports operation middleware
@@ -6338,6 +6741,31 @@ func (siw *ServerInterfaceWrapper) CreatePracticeSet(c *gin.Context) {
 	siw.Handler.CreatePracticeSet(c, params)
 }
 
+// GetPracticeSet operation middleware
+func (siw *ServerInterfaceWrapper) GetPracticeSet(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", c.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter id: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetPracticeSet(c, id)
+}
+
 // SaveSet operation middleware
 func (siw *ServerInterfaceWrapper) SaveSet(c *gin.Context) {
 
@@ -6560,15 +6988,20 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/api/v1/manage/claims", wrapper.ReviewQueue)
 	router.GET(options.BaseURL+"/api/v1/claims/:id/evidence", wrapper.GetHonorEvidence)
 	router.POST(options.BaseURL+"/api/v1/claims/:id/review", wrapper.ReviewHonorClaim)
+	router.GET(options.BaseURL+"/api/v1/rankings/individual", wrapper.GetIndividualStandings)
 	router.GET(options.BaseURL+"/api/v1/rankings", wrapper.ListHonorRankings)
 	router.GET(options.BaseURL+"/api/v1/points", wrapper.ListHonorPoints)
 	router.GET(options.BaseURL+"/api/v1/collection", wrapper.GetHonorCollection)
 	router.POST(options.BaseURL+"/api/v1/collection", wrapper.EquipHonorItems)
 	router.GET(options.BaseURL+"/api/v1/sets", wrapper.ListSets)
 	router.POST(options.BaseURL+"/api/v1/sets", wrapper.CreatePracticeSet)
+	router.GET(options.BaseURL+"/api/v1/sets/:id", wrapper.GetPracticeSet)
 	router.POST(options.BaseURL+"/api/v1/sets/:id", wrapper.SaveSet)
+	router.GET(options.BaseURL+"/api/v1/practice/catalog", wrapper.GetPracticeCatalog)
+	router.GET(options.BaseURL+"/api/v1/practice/round", wrapper.GetPracticeRound)
 	router.GET(options.BaseURL+"/api/v1/practice/daily", wrapper.GetDailyPractice)
 	router.POST(options.BaseURL+"/api/v1/practice/:id/check", wrapper.CheckAnswer)
+	router.GET(options.BaseURL+"/api/v1/questions/page", wrapper.GetQuestionPage)
 	router.GET(options.BaseURL+"/api/v1/questions", wrapper.ReviewQuestions)
 	router.POST(options.BaseURL+"/api/v1/questions", wrapper.CreateQuestion)
 	router.POST(options.BaseURL+"/api/v1/questions/:id/review", wrapper.ReviewContribution)

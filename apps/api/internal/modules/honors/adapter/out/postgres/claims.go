@@ -96,13 +96,13 @@ func (s Store) Submit(ctx context.Context, user string, c domain.Claim) (string,
 			slog.Warn("failed to remove rolled-back evidence object", "object", object)
 		}
 	}
-	return id, err
+	return id, translate(err)
 }
 
 const authorized = `(viewer.role='admin' OR (viewer.role='school_representative' AND viewer.school<>'' AND viewer.school=c.school))`
 
 func (s Store) Review(ctx context.Context, user, id string, r domain.Review) error {
-	return pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		l := ledger{ctx, tx}
 		if e := l.lock("publication"); e != nil {
 			return e
@@ -162,12 +162,13 @@ func (s Store) Review(ctx context.Context, user, id string, r domain.Review) err
 		}
 		return l.notify(author, message, "/claims?sent="+id)
 	})
+	return translate(err)
 }
 func (s Store) Evidence(ctx context.Context, user, id string) (string, error) {
 	var evidence string
 	e := s.DB.QueryRow(ctx, `SELECT e.evidence FROM honors_evidence e JOIN honors_claims c ON c.id=e.claim_id JOIN identity_users viewer ON viewer.id=$1 WHERE c.id=$2 AND (c.author=$1 OR `+authorized+")", user, id).Scan(&evidence)
 	if e != nil {
-		return "", e
+		return "", translate(e)
 	}
 	if key, ok := strings.CutPrefix(evidence, "s3:"); ok {
 		if s.Objects == nil || !strings.HasPrefix(key, "evidence/") {
@@ -219,5 +220,5 @@ func (s Store) Collection(ctx context.Context, user string, save *domain.Equipme
  coalesce(' · Mất '||to_char(lost AT TIME ZONE 'Asia/Ho_Chi_Minh','DD/MM/YYYY HH24:MI'),'') FROM honors_titles WHERE user_id=$1 ORDER BY id DESC)
  FROM honors_profiles WHERE user_id=$1`, user).Scan(&c.Equipped.Title, &c.Equipped.Frame, &c.Equipped.Badges, &c.History)
 	})
-	return c, e
+	return c, translate(e)
 }

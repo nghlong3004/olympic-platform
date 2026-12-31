@@ -1,9 +1,11 @@
+import { useQuestionBrowser } from '../lib/useQuestionBrowser'
 import { useState, Suspense } from 'react'
 import { ChevronDown, Copy, FileInput, Plus, Search, Inbox } from 'lucide-react'
 import { DocumentDialog } from '@/features/documents'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { LearningQuestion, QuestionDraft } from '@/generated/model'
 import { Select } from './controls'
+import { BankMore, BankStatus, BankSearch } from './QuestionBrowser'
 import { QuestionForm } from './QuestionForm'
 import { ReviewDecision } from './ReviewDecision'
 import { kinds, subjects, useCommand } from '../lib/shared'
@@ -18,37 +20,25 @@ type Batch = {
 	topic?: string
 }
 const pageSize = 20
-export function Questions({ questions }: { questions: LearningQuestion[] }) {
+export function Questions() {
 	const [editing, edit] = useState<Draft>()
 	const [batch, stage] = useState<Batch>()
 	const [reader, open] = useState(false)
 	const [recent, pin] = useState<string[]>([])
-	const [term, search] = useState('')
 	const [subject, filter] = useState('')
 	const [pending, toggle] = useState(false)
-	const [limit, more] = useState(pageSize)
-	const query = term.trim().toLocaleLowerCase('vi')
-	const filtered = questions.filter(
-		(q) =>
-			q.pending === pending &&
-			(!subject || q.subject === subject) &&
-			(!query ||
-				`${q.text} ${q.topic}`.toLocaleLowerCase('vi').includes(query)),
-	)
-	const byID = new Map(filtered.map((q) => [q.id, q]))
-	const pinned = recent.flatMap((id) => {
-		const q = byID.get(id)
-		if (!q) return []
-		byID.delete(id)
-		return [q]
+	const bank = useQuestionBrowser({
+		subject,
+		pending,
+		recent,
+		enabled: !editing && !batch,
 	})
-	const list = [...pinned, ...byID.values()]
+	const { search, questions: list } = bank
 	function created(id: string) {
 		pin((ids) => [id, ...ids.slice(0, pageSize - 1)])
 		toggle(false)
 		search('')
 		filter('')
-		more(pageSize)
 	}
 	function fromText(value: string) {
 		const { heading, items } = parseQuestions(value)
@@ -104,15 +94,13 @@ export function Questions({ questions }: { questions: LearningQuestion[] }) {
 					className="secondary"
 					onClick={() => {
 						toggle(!pending)
-						more(pageSize)
+
 						search('')
 						filter('')
 					}}
 				>
 					<Inbox className="icon-default" />
-					{pending
-						? 'Về kho'
-						: `Chờ duyệt (${questions.filter((q) => q.pending).length})`}
+					{pending ? 'Về kho' : `Chờ duyệt (${bank.pending ?? '…'})`}
 				</button>
 			</div>
 			{reader && (
@@ -123,40 +111,25 @@ export function Questions({ questions }: { questions: LearningQuestion[] }) {
 			<div className="cluster bank-filter">
 				<div className="study-search">
 					<Search className="icon-default" />
-					<input
-						type="search"
-						aria-label="Tìm câu hỏi"
-						placeholder="Tìm câu hỏi, chuyên đề"
-						value={term}
-						onChange={(e) => {
-							search(e.target.value)
-							more(pageSize)
-						}}
-					/>
+					<BankSearch bank={bank} />
 				</div>
 				<Select
 					label="Môn"
 					value={subject}
 					change={(v) => {
 						filter(v)
-						more(pageSize)
 					}}
 					all="Mọi môn"
 					options={subjects}
 				/>
 			</div>
-			{list.length ? (
+			<BankStatus bank={bank} />
+			{list.length > 0 && (
 				<p className="muted">
-					{list.length} câu hỏi {pending ? 'chờ duyệt' : 'trong kho'}
-				</p>
-			) : (
-				<p className="surface">
-					{pending && !query && !subject
-						? 'Không có câu hỏi chờ duyệt.'
-						: 'Không có câu hỏi phù hợp.'}
+					{bank.total} câu hỏi {pending ? 'chờ duyệt' : 'trong kho'}
 				</p>
 			)}
-			{list.slice(0, limit).map((q) => (
+			{list.map((q) => (
 				<QuestionCard
 					key={q.id}
 					q={q}
@@ -167,15 +140,7 @@ export function Questions({ questions }: { questions: LearningQuestion[] }) {
 					}}
 				/>
 			))}
-			{list.length > limit && (
-				<button
-					type="button"
-					className="secondary"
-					onClick={() => more(limit + pageSize)}
-				>
-					Xem thêm {Math.min(pageSize, list.length - limit)} câu
-				</button>
-			)}
+			<BankMore bank={bank} />
 		</section>
 	)
 }

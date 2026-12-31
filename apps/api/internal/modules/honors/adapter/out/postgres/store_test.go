@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors/application"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors/domain"
 )
 
@@ -68,6 +69,36 @@ func TestTransactions(t *testing.T) {
 		exec(string(data))
 	}
 	s := Store{DB: db}
+	t.Run("individual standings", func(t *testing.T) {
+		exec(`insert into honors_points(user_id,actor,metric,subject,source,source_key,before_score,delta)
+  select id,id,'Rating','ENG','test','standings',1200,30 from identity_users where id=any($1::text[]::uuid[])`, []string{users[0], users[4]})
+		f := application.StandingFilter{Metric: "Rating", Subject: "ENG", Page: 1, Size: 1}
+		p, err := s.Standings(ctx, users[5], f)
+		must(err)
+		if len(p.Items) != 1 || p.Items[0].ID != users[0] || p.Total != 3 || p.Self == nil || p.Self.Gap != 30 || p.Self.Rank != 3 || p.Self.Page != 3 {
+			t.Fatal("off-page position", p, p.Self)
+		}
+		f.Page = 2
+		p, err = s.Standings(ctx, users[4], f)
+		must(err)
+		if len(p.Items) != 1 || p.Items[0].ID != users[4] || p.Items[0].Rank != 1 || p.Self == nil || p.Self.Gap != 0 || p.Self.Page != 2 {
+			t.Fatal("tied page", p, p.Self)
+		}
+		f.Page = 1
+		f.School = "PTIT"
+		p, err = s.Standings(ctx, "", f)
+		must(err)
+		if p.Self != nil || p.Total == 0 || len(p.Schools) == 0 {
+			t.Fatal("guest", p)
+		}
+		f.School = "not-in-scope"
+		p, err = s.Standings(ctx, users[0], f)
+		must(err)
+		if p.Total != 0 || p.Self != nil || len(p.Items) != 0 {
+			t.Fatal("out of scope", p)
+		}
+		exec("delete from honors_points where source_key='standings'")
+	})
 	user, admin, rep := users[0], users[2], users[3]
 	parallel := func(fn func() error) {
 		ch := make(chan error, 2)

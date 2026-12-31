@@ -13,7 +13,7 @@ type setRow struct {
 	ids []string
 }
 
-func scanSet(row pgx.CollectableRow) (setRow, error) {
+func scanSet(row pgx.Row) (setRow, error) {
 	var r setRow
 	set := &r.set
 	err := row.Scan(&set.ID, &set.Name, &set.Subject, &set.Topic, &set.Source, &set.Goal, &set.Minutes, &r.ids, &set.Saved)
@@ -36,7 +36,7 @@ func (s Store) Library(ctx context.Context, user string) (a.Library, error) {
 	if err != nil {
 		return l, err
 	}
-	sets, err := pgx.CollectRows(rows, scanSet)
+	sets, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (setRow, error) { return scanSet(row) })
 	if err != nil {
 		return l, err
 	}

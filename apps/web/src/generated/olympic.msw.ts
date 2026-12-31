@@ -65,13 +65,16 @@ import type {
   PostReaction,
   PostReceipt,
   PostReport,
+  PracticeCatalog,
   PracticeFeedback,
   PracticeInput,
+  PracticeSet,
   PracticeSetDraft,
   ProfileEdit,
   PublicProfile,
   QuestionDraft,
   QuestionList,
+  QuestionPage,
   QuestionReview,
   RegisterBody,
   ReportDecision,
@@ -80,6 +83,7 @@ import type {
   SavePracticeSet,
   SessionResponse,
   SetList,
+  StandingPage,
   StartGoogleSignInBody,
   SubmissionAppeal,
   TeamChange,
@@ -176,6 +180,8 @@ export const getGetHonorEvidenceResponseMock = (overrideResponse: Partial<Extrac
 
 export const getReviewHonorClaimResponseMock = (overrideResponse: Partial<Extract<HonorRecord, object>> = {}): HonorRecord => ({id: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
+export const getGetIndividualStandingsResponseMock = (overrideResponse: Partial<Extract<StandingPage, object>> = {}): StandingPage => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), avatar: faker.string.alpha({length: {min: 10, max: 20}}), school: faker.string.alpha({length: {min: 10, max: 20}}), title: faker.string.alpha({length: {min: 10, max: 20}}), score: faker.number.int(), delta: faker.number.int(), rank: faker.number.int()})), schools: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), total: faker.number.int(), page: faker.number.int(), size: faker.number.int(), self: faker.helpers.arrayElement([{rank: faker.number.int(), score: faker.number.int(), gap: faker.number.int(), page: faker.number.int()}, undefined]), ...overrideResponse})
+
 export const getListHonorRankingsResponseMock = (overrideResponse?: HonorRanking[]): HonorRanking[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({avatar: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), school: faker.string.alpha({length: {min: 10, max: 20}}), title: faker.string.alpha({length: {min: 10, max: 20}}), metric: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), score: faker.number.int(), delta: faker.number.int()})))
 
 export const getListHonorPointsResponseMock = (overrideResponse?: HonorTransaction[]): HonorTransaction[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({metric: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), source: faker.string.alpha({length: {min: 10, max: 20}}), date: faker.string.alpha({length: {min: 10, max: 20}}), before: faker.number.int(), delta: faker.number.int(), after: faker.number.int()})))
@@ -188,11 +194,19 @@ export const getListSetsResponseMock = (overrideResponse: Partial<Extract<SetLis
 
 export const getCreatePracticeSetResponseMock = (overrideResponse: Partial<Extract<LearningReceipt, object>> = {}): LearningReceipt => ({id: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
+export const getGetPracticeSetResponseMock = (overrideResponse: Partial<Extract<PracticeSet, object>> = {}): PracticeSet => ({id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), topic: faker.string.alpha({length: {min: 10, max: 20}}), source: faker.string.alpha({length: {min: 10, max: 20}}), goal: faker.string.alpha({length: {min: 10, max: 20}}), minutes: faker.number.int(), questions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({reserved: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), previouslySeen: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), id: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), topic: faker.string.alpha({length: {min: 10, max: 20}}), kind: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}}), options: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}})})), hint: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), state: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), answer: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), solution: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), tolerance: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}), undefined]), rubric: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), pending: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), points: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}), undefined])})), saved: faker.datatype.boolean(), ...overrideResponse})
+
 export const getSaveSetResponseMock = (overrideResponse: Partial<Extract<LearningReceipt, object>> = {}): LearningReceipt => ({id: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+
+export const getGetPracticeCatalogResponseMock = (overrideResponse: Partial<Extract<PracticeCatalog, object>> = {}): PracticeCatalog => ({sets: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), topic: faker.string.alpha({length: {min: 10, max: 20}}), source: faker.string.alpha({length: {min: 10, max: 20}}), goal: faker.string.alpha({length: {min: 10, max: 20}}), minutes: faker.number.int(), questions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), kind: faker.string.alpha({length: {min: 10, max: 20}}), state: faker.string.alpha({length: {min: 10, max: 20}})})), saved: faker.datatype.boolean()})), ...overrideResponse})
+
+export const getGetPracticeRoundResponseMock = (overrideResponse: Partial<Extract<QuestionList, object>> = {}): QuestionList => ({questions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({reserved: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), previouslySeen: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), id: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), topic: faker.string.alpha({length: {min: 10, max: 20}}), kind: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}}), options: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}})})), hint: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), state: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), answer: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), solution: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), tolerance: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}), undefined]), rubric: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), pending: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), points: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}), undefined])})), ...overrideResponse})
 
 export const getGetDailyPracticeResponseMock = (overrideResponse: Partial<Extract<DailyPractice, object>> = {}): DailyPractice => ({daily: faker.helpers.arrayElement([{id: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), topic: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}})}, undefined]), completed: faker.datatype.boolean(), resume: faker.helpers.arrayElement([{id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}})}, undefined]), ...overrideResponse})
 
 export const getCheckAnswerResponseMock = (overrideResponse: Partial<Extract<PracticeFeedback, object>> = {}): PracticeFeedback => ({correct: faker.datatype.boolean(), solution: faker.string.alpha({length: {min: 10, max: 20}}), xp: faker.number.int(), rewards: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+
+export const getGetQuestionPageResponseMock = (overrideResponse: Partial<Extract<QuestionPage, object>> = {}): QuestionPage => ({questions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({reserved: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), previouslySeen: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), id: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), topic: faker.string.alpha({length: {min: 10, max: 20}}), kind: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}}), options: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}})})), hint: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), state: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), answer: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), solution: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), tolerance: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}), undefined]), rubric: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), pending: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), points: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}), undefined])})), total: faker.number.int(), pending: faker.number.int(), size: faker.number.int(), ...overrideResponse})
 
 export const getReviewQuestionsResponseMock = (overrideResponse: Partial<Extract<QuestionList, object>> = {}): QuestionList => ({questions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({reserved: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), previouslySeen: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), id: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), topic: faker.string.alpha({length: {min: 10, max: 20}}), kind: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}}), options: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}})})), hint: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), state: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), answer: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), solution: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), tolerance: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}), undefined]), rubric: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), pending: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), points: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}), undefined])})), ...overrideResponse})
 
@@ -792,6 +806,18 @@ export const getReviewHonorClaimMockHandler = (overrideResponse?: HonorRecord | 
   }, options)
 }
 
+export const getGetIndividualStandingsMockHandler = (overrideResponse?: StandingPage | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StandingPage> | StandingPage), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/rankings/individual', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetIndividualStandingsResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
 export const getListHonorRankingsMockHandler = (overrideResponse?: HonorRanking[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<HonorRanking[]> | HonorRanking[]), options?: RequestHandlerOptions) => {
   return http.get('*/api/v1/rankings', async (info: Parameters<HttpResponseResolver>[0]) => {
 
@@ -864,6 +890,18 @@ export const getCreatePracticeSetMockHandler = (overrideResponse?: LearningRecei
   }, options)
 }
 
+export const getGetPracticeSetMockHandler = (overrideResponse?: PracticeSet | ((info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => Promise<PracticeSet> | PracticeSet), options?: RequestHandlerOptions) => {
+  return http.get<{ id: string }>('*/api/v1/sets/:id', async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetPracticeSetResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
 export const getSaveSetMockHandler = (overrideResponse?: LearningReceipt | ((info: Parameters<HttpResponseResolver<{ id: string }, SavePracticeSet>>[0]) => Promise<LearningReceipt> | LearningReceipt), options?: RequestHandlerOptions) => {
   return http.post<{ id: string }, SavePracticeSet>('*/api/v1/sets/:id', async (info: Parameters<HttpResponseResolver<{ id: string }, SavePracticeSet>>[0]) => {
 
@@ -871,6 +909,30 @@ export const getSaveSetMockHandler = (overrideResponse?: LearningReceipt | ((inf
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getSaveSetResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getGetPracticeCatalogMockHandler = (overrideResponse?: PracticeCatalog | ((info: Parameters<HttpResponseResolver>[0]) => Promise<PracticeCatalog> | PracticeCatalog), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/practice/catalog', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetPracticeCatalogResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getGetPracticeRoundMockHandler = (overrideResponse?: QuestionList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<QuestionList> | QuestionList), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/practice/round', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetPracticeRoundResponseMock(),
       { status: 200
       })
   }, options)
@@ -895,6 +957,18 @@ export const getCheckAnswerMockHandler = (overrideResponse?: PracticeFeedback | 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getCheckAnswerResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getGetQuestionPageMockHandler = (overrideResponse?: QuestionPage | ((info: Parameters<HttpResponseResolver>[0]) => Promise<QuestionPage> | QuestionPage), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/questions/page', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetQuestionPageResponseMock(),
       { status: 200
       })
   }, options)
@@ -1207,15 +1281,20 @@ export const getOlympicPlatformAPIMock = () => [
   getReviewQueueMockHandler(),
   getGetHonorEvidenceMockHandler(),
   getReviewHonorClaimMockHandler(),
+  getGetIndividualStandingsMockHandler(),
   getListHonorRankingsMockHandler(),
   getListHonorPointsMockHandler(),
   getGetHonorCollectionMockHandler(),
   getEquipHonorItemsMockHandler(),
   getListSetsMockHandler(),
   getCreatePracticeSetMockHandler(),
+  getGetPracticeSetMockHandler(),
   getSaveSetMockHandler(),
+  getGetPracticeCatalogMockHandler(),
+  getGetPracticeRoundMockHandler(),
   getGetDailyPracticeMockHandler(),
   getCheckAnswerMockHandler(),
+  getGetQuestionPageMockHandler(),
   getReviewQuestionsMockHandler(),
   getCreateQuestionMockHandler(),
   getReviewContributionMockHandler(),

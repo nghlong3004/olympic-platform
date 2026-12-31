@@ -19,6 +19,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/bootstrap"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/contract"
 )
 
@@ -103,7 +104,7 @@ func TestCommunity(t *testing.T) {
 			c.Set("role", role)
 		}
 	})
-	Mount(r.Group(""), db)
+	Mount(r.Group(""), bootstrap.Community(db))
 	call := func(who, method, url, body string, status int) string {
 		t.Helper()
 		w := httptest.NewRecorder()

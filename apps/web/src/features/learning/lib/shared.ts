@@ -58,8 +58,13 @@ export function useNow(server: string) {
 }
 export function useLoad<T>(url: string, user?: Viewer) {
 	return useQuery({
-		queryKey: ['learning', url, user?.id],
-		...(url === '/sets' || url.startsWith('/posts?') ? recentList : {}),
+		queryKey:
+			url.startsWith('/sets/') || url.startsWith('/practice/round?')
+				? ['learning', 'practice', url, user?.id]
+				: ['learning', url, user?.id],
+		...(url === '/practice/catalog' || url.startsWith('/posts?')
+			? recentList
+			: {}),
 		queryFn: () => api.get<T>(url),
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
@@ -70,7 +75,8 @@ export function useLoad<T>(url: string, user?: Viewer) {
 export function invalidateProgress(client: QueryClient) {
 	for (const queryKey of [
 		getGetDailyPracticeQueryKey(),
-		['learning', '/sets'],
+		['learning', '/practice/catalog'],
+		['learning', 'practice'],
 		['community'],
 		['honors'],
 	]) {
@@ -95,7 +101,12 @@ export function useCommand() {
 				invalidateProgress(client)
 			if (url.startsWith('/exams/') && url.endsWith('/start')) return
 			if (url.startsWith('/sets/'))
-				return client.invalidateQueries({ queryKey: ['learning', '/sets'] })
+				return Promise.all([
+					client.invalidateQueries({
+						queryKey: ['learning', '/practice/catalog'],
+					}),
+					client.invalidateQueries({ queryKey: ['learning', 'practice', url] }),
+				])
 			return client.invalidateQueries({ queryKey: ['learning'] })
 		},
 	})

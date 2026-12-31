@@ -1,3 +1,4 @@
+import { useQuestionBrowser } from '../lib/useQuestionBrowser'
 import { useNavigate, Link, useLocation } from '@tanstack/react-router'
 import {
 	BookOpen,
@@ -16,9 +17,9 @@ import type {
 	ExamSpec,
 	LearningQuestion,
 	PracticeSetDraft,
-	QuestionList,
 } from '@/generated/model'
 import { Load } from '../component/controls'
+import { BankMore, BankStatus, BankSearch } from '../component/QuestionBrowser'
 import { Questions } from '../component/Questions'
 import {
 	format,
@@ -75,22 +76,9 @@ function Dashboard() {
 
 function Editor({ tab }: { tab: 'set' | 'questions' | 'contest' }) {
 	const navigate = useNavigate()
-	const query = useLoad<QuestionList>('/questions')
-	return (
-		<Load query={query}>
-			{({ questions }) => {
-				if (tab === 'set') return <SetBuilder questions={questions} />
-				if (tab === 'contest')
-					return (
-						<Builder
-							questions={questions.filter((q) => !q.pending)}
-							done={() => navigate({ to: '/manage/contests' })}
-						/>
-					)
-				return <Questions questions={questions} />
-			}}
-		</Load>
-	)
+	if (tab === 'set') return <SetBuilder />
+	if (tab === 'questions') return <Questions />
+	return <Builder done={() => navigate({ to: '/manage/contests' })} />
 }
 
 function Overview({ list }: { list: ContestList }) {
@@ -233,13 +221,8 @@ function Overview({ list }: { list: ContestList }) {
 		</>
 	)
 }
-function Builder({
-	questions,
-	done,
-}: {
-	questions: LearningQuestion[]
-	done: () => void
-}) {
+function Builder({ done }: { done: () => void }) {
+	const [chosen, choose] = useState<LearningQuestion[]>([])
 	const [step, move] = useState(1)
 	const [points, update] = useState<Record<string, number>>({})
 	const { register, watch, handleSubmit } = useForm<ExamSpec>({
@@ -253,10 +236,13 @@ function Builder({
 	})
 	const command = useCommand()
 	const spec = watch()
-	const list = questions.filter(
-		(q) => q.subject === spec.subject && !q.reserved,
-	)
-	const selected = list.filter((q) => points[q.id] !== undefined)
+	const bank = useQuestionBrowser({
+		subject: spec.subject,
+		available: true,
+		enabled: step === 2,
+	})
+	const list = bank.questions
+	const selected = chosen.filter((q) => q.subject === spec.subject)
 	const seen = selected.filter((q) => q.previouslySeen).length
 	const paper = selected.map((q) => ({ id: q.id, points: points[q.id] }))
 	const total = paper.reduce((n, p) => n + p.points, 0)
@@ -391,7 +377,12 @@ function Builder({
 							</p>
 						</>
 					)}
-					{!list.length && <p>Hãy thêm câu hỏi cùng môn vào ngân hàng.</p>}
+					{step === 2 && (
+						<>
+							<BankSearch bank={bank} />
+							<BankStatus bank={bank} />
+						</>
+					)}
 					{seen > 0 && spec.rated && (
 						<p className="surface" role="status">
 							{seen} câu đã chọn có thể đã được sinh viên biết trước qua ôn
@@ -408,8 +399,13 @@ function Builder({
 										checked={points[q.id] !== undefined}
 										onChange={(e) => {
 											const next = { ...points }
-											if (e.target.checked) next[q.id] = 1
-											else delete next[q.id]
+											if (e.target.checked) {
+												next[q.id] = 1
+												choose((old) => [...old, q])
+											} else {
+												delete next[q.id]
+												choose((old) => old.filter((item) => item.id !== q.id))
+											}
 											update(next)
 										}}
 									/>{' '}
@@ -447,6 +443,7 @@ function Builder({
 								))}
 						</div>
 					))}
+					{step === 2 && <BankMore bank={bank} />}
 					<strong>
 						{paper.length} câu · Tổng {Math.round(total * 100) / 100} điểm
 					</strong>
@@ -497,18 +494,16 @@ function Builder({
 		</form>
 	)
 }
-function SetBuilder({ questions }: { questions: LearningQuestion[] }) {
+function SetBuilder() {
 	const navigate = useNavigate()
 	const command = useCommand()
 	const { register, handleSubmit, watch } = useForm<PracticeSetDraft>({
 		defaultValues: { subject: 'ALG', minutes: 10 },
 	})
 	const subject = watch('subject')
-	const [ids, select] = useState<string[]>([])
-	const list = questions.filter(
-		(q) => q.subject === subject && !q.pending && !q.reserved,
-	)
-	const selected = ids.filter((id) => list.some((q) => q.id === id))
+	const [chosen, select] = useState<LearningQuestion[]>([])
+	const bank = useQuestionBrowser({ subject, available: true })
+	const selected = chosen.filter((q) => q.subject === subject).map((q) => q.id)
 	return (
 		<form
 			className="surface stack teach-form"
@@ -563,10 +558,9 @@ function SetBuilder({ questions }: { questions: LearningQuestion[] }) {
 			<p className="muted">
 				Chỉ hiển thị câu đã duyệt và không thuộc kỳ thi chưa công bố.
 			</p>
-			{!list.length && (
-				<p>Chưa có câu phù hợp. Hãy thêm câu trong ngân hàng.</p>
-			)}
-			{list.map((q) => (
+			<BankSearch bank={bank} />
+			<BankStatus bank={bank} />
+			{bank.questions.map((q) => (
 				<label key={q.id}>
 					<input
 						type="checkbox"
@@ -574,14 +568,15 @@ function SetBuilder({ questions }: { questions: LearningQuestion[] }) {
 						onChange={(e) =>
 							select(
 								e.target.checked
-									? [...ids, q.id]
-									: ids.filter((id) => id !== q.id),
+									? [...chosen, q]
+									: chosen.filter((item) => item.id !== q.id),
 							)
 						}
 					/>{' '}
 					{q.text}
 				</label>
 			))}
+			<BankMore bank={bank} />
 			<button
 				className="primary"
 				type="submit"
