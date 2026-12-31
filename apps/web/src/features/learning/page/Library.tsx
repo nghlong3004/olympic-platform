@@ -104,6 +104,7 @@ export function Library({
 		<div className="stack library">
 			<header className="page-heading">
 				<h1>
+					<LibraryBig className="icon-large" />
 					{params.get('view') === 'mock' ? 'Chọn bộ đề thi thử' : 'Ôn luyện'}
 				</h1>
 				<div className="cluster">

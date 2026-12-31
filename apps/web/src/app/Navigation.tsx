@@ -151,6 +151,7 @@ export function Navigation({ user }: { user: User | null }) {
 		let anchor = window.scrollY
 		function followScroll() {
 			const y = Math.max(0, window.scrollY)
+			element?.toggleAttribute('data-scrolled', y > 8)
 			if (y > 0 && Math.abs(y - anchor) < 12) return
 			element?.toggleAttribute(
 				'data-retreat',
@@ -158,10 +159,12 @@ export function Navigation({ user }: { user: User | null }) {
 			)
 			anchor = y
 		}
+		followScroll()
 		window.addEventListener('scroll', followScroll, { passive: true })
 		return () => {
 			window.removeEventListener('scroll', followScroll)
 			element.removeAttribute('data-retreat')
+			element.removeAttribute('data-scrolled')
 		}
 	}, [pathname])
 	const exam = pathname.startsWith('/exam/')

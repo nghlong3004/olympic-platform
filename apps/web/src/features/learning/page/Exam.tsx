@@ -192,6 +192,11 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 					<Timer className="icon-default" />
 					{countdown(remaining)}
 				</strong>
+				<progress
+					aria-label="Số câu đã trả lời"
+					max={v.questions.length}
+					value={count}
+				/>
 			</div>
 			{!online && (
 				<p role="alert">

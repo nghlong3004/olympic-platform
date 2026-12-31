@@ -89,10 +89,20 @@
 	justify-items: stretch;
 }
 
+.honor-switch {
+	padding: var(--oh-space-1);
+	background: var(--oh-surface);
+	width: fit-content;
+	border-radius: var(--oh-radius-card);
+	border: 1px solid var(--oh-line);
+}
+.honor-switch .secondary {
+	border-color: transparent;
+}
 .honor-switch .secondary[aria-current] {
-	color: var(--oh-brand);
-	background: var(--oh-soft);
-	border-color: var(--oh-brand);
+	background: var(--oh-coast-tint);
+	color: var(--oh-ocean-accent);
+	border-color: transparent;
 }
 .honor-row {
 	padding-block: var(--oh-space-3);
@@ -279,5 +289,29 @@
 	}
 	.rank-person > :first-child {
 		display: none;
+	}
+}
+.rank-table th {
+	color: var(--oh-muted);
+}
+.rank-table .honor-row[data-self="true"] {
+	box-shadow: inset var(--oh-border-accent) 0 var(--oh-ocean-accent);
+	background: var(--oh-coast-tint);
+}
+.rank-table .honor-row td:nth-child(3) {
+	font-weight: var(--oh-weight-heading);
+}
+@media (max-width: 47.999rem) {
+	.honor-switch {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		width: 100%;
+	}
+	.honor-switch .secondary:is(a, button) {
+		width: 100%;
+	}
+	.honor-filters.surface,
+	.rank-table.surface {
+		padding: var(--oh-space-3);
 	}
 }

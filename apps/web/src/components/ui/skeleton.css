@@ -24,7 +24,7 @@
 .skeleton span {
 	display: block;
 	height: var(--oh-space-3);
-	background: color-mix(in srgb, var(--oh-muted) 19%, transparent);
+	background: color-mix(in srgb, var(--oh-muted) 15%, transparent);
 	border-radius: var(--oh-radius-control);
 }
 .skeleton .skeleton-title {
@@ -59,7 +59,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
 	.skeleton > div {
-		animation: skeleton-pulse 1s ease-in-out infinite alternate;
+		animation: skeleton-pulse 1.4s ease-in-out infinite alternate;
 	}
 }
 @variant max-lg {

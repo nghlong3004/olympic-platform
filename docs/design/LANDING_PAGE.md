@@ -16,7 +16,7 @@ Here the visitor is a student arriving at `/`. They can try a question without s
 | Introduction | Is this for me? | Registration and a shortcut to the worked example. Clouds drift above a layered mountain. |
 | Feature tour | How does it work? | Five checkpoints link the worked example, competition schedule, rankings, student posts and verified achievements. Each has a public destination. |
 | Frequent questions | When do I need an account? | Independently expandable answers on guest access, registration, contests, results, practice and privacy. |
-| Registration and footer | What next? | Outline the three steps from email verification to competition. Link to registration, official schedules, the library, teams, feed, account help and university details. |
+| Registration and footer | What next? | Describe registration with email or Google, practice and competition. Link to registration, official schedules, the library, teams, feed, account help and university details. |
 
 Keep the shell responsible for navigation. Each section owns its interaction and stays mounted when the visitor moves on. Preserve answers when revisiting a question. The map records reading position only. It never changes academic progress or awards.
 
@@ -45,12 +45,12 @@ The final preview cycles through university stories. The public archive at `/hum
 
 ## Layout and movement
 
-Use Be Vietnam Pro, navy ink and a warm accent for the route. A diffuse sunrise sits behind the summit and the valley. The split-circle control changes the whole site to a night palette. Keep the text area shaded and the route behind the content. Keep decorative graphics out of the accessibility tree.
+Use Be Vietnam Pro, navy text, blue actions and teal section labels. The coastal city and campus are original illustrations. They do not depict the real location of HUMG. Keep decorative graphics out of the accessibility tree.
 
-- As the introduction leaves the viewport, lift and fade the text while the summit dissolves into the valley. Reverse the transition on upward scroll. Keep keyboard focus visible.
-- Use native scrolling. Draw one thin curve from the peak through the five previews, questions and registration. Reveal the accent stroke by updating a single clip. Only measure the landscape and the sections when their layout changes.
-- On wide screens alternate the copy and route. In portrait or short viewports guide the line along the edges. Keep the global mobile navigation at the bottom.
-- Keep the existing theme preference and toggle. Daylight brings a warm sun and drifting clouds. Twilight covers the sky as the sun sinks behind the mountains. Scattered stars twinkle at night.
+- On the first screen, place the sunrise behind the mountain and leave the account links and four primary destinations immediately available. Keep the header clear at the top and use a translucent background as content moves underneath.
+- Use native scrolling. Move from the summit through mist, across a bay and bridge, between towers, into the campus square and through the gate. Daylight progresses towards sunset. The dark theme moves from twilight to night independently of the selected section.
+- [Journey.tsx](../../apps/web/src/features/landing/Journey.tsx) maps the sections to accessible links. Keep these in the same order as the poses in [camera.ts](../../apps/web/src/features/landing/camera.ts). Update measured offsets after layout changes, including FAQ expansion. Interpolate between adjacent poses in either direction. Keep the active marker separate from the academic progress data.
+- On wide screens alternate the text and landmark positions. On portrait screens frame the landmarks above the text, keep the jump links near the first screen’s lower edge and reserve the bottom bar for global navigation.
 - Resolve each flight path before takeoff. A jet and its fading contrail use the same path, timing and direction. Choose a different path only after the jet leaves the screen. Ignore animation events from the wing light.
 - Show real ranking rows and recent public posts when available. With an empty ranking, label the sample scores. With an empty feed, offer writing tips. Practice examples, the sample schedule and university stories never update student records.
-- With reduced motion keep the landscape still, disable the crossfade and skip smooth jumps. Preserve all navigation and example interactions.
+- With reduced motion switch directly between static scenes and skip smooth jumps. Preserve all navigation and example interactions.

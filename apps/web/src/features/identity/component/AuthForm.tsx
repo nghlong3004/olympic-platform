@@ -106,7 +106,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 			<h1>{titles[mode]}</h1>
 			<p className="intro">
 				{login
-					? 'Dành cho sinh viên và giảng viên.'
+					? 'Tiếp tục hành trình Olympic của bạn.'
 					: signup
 						? teaching
 							? 'Xác thực email, sau đó gửi yêu cầu để quản trị viên duyệt quyền giảng viên.'

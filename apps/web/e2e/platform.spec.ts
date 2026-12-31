@@ -44,6 +44,8 @@ test('public reading, practice, saved exam answers and server grading', async ({
 	await button(page, 'Thi thử').click()
 	const choice = page.getByRole('radio', { name: /C\. 16/ })
 	await expect(choice).toBeVisible()
+	const answered = page.getByRole('progressbar', { name: 'Số câu đã trả lời' })
+	await expect(answered).toHaveJSProperty('value', 0)
 	const saved = page.waitForResponse(
 		(r) => r.request().method() === 'PUT' && r.url().endsWith('/exams/mock-S1'),
 	)
@@ -67,6 +69,7 @@ test('public reading, practice, saved exam answers and server grading', async ({
 	await expect(page.getByText('Đã lưu', { exact: true })).toBeVisible()
 	await page.reload()
 	await expect(choice).toBeChecked()
+	await expect(answered).toHaveJSProperty('value', 1)
 	await button(page, 'Nộp bài').click()
 	await expect(page.getByText(/Thi thử · Không tính/)).toBeVisible()
 	await page.goto('/manage/admin')

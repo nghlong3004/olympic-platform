@@ -8,6 +8,7 @@
 	padding-inline-end: var(--oh-space-12);
 	box-shadow: var(--oh-shadow-panel);
 	min-height: var(--oh-space-16);
+	border-radius: var(--oh-radius-card);
 }
 .toaster [data-sonner-toast] [data-title] {
 	line-height: var(--oh-leading-body);

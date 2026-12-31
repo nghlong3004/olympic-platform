@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" fill="none">
+  <title>Vịnh biển và khu đô thị</title>
+  <defs>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#81dcd9"/><stop offset="1" stop-color="#2164a3"/>
+    </linearGradient>
+    <linearGradient id="shore" x2="0" y2="1">
+      <stop stop-color="#3675ab"/><stop offset="1" stop-color="#102f5b"/>
+    </linearGradient>
+    <pattern id="blocks" width="64" height="69" patternUnits="userSpaceOnUse">
+      <path fill="#325e95" d="M0 69V35h8v34h4V21h12v48h3V2h14v67h2V28h14v41z"/>
+      <path stroke="#ffd4a3" stroke-width="3" stroke-dasharray="4 4" d="M17 32v26M31 19v48m6-49v23m12-7v22"/>
+    </pattern>
+    <g id="span">
+      <path stroke="#fce6ca" stroke-width="1.5" d="M-127 0 0-107 127 0M-96 0 0-95 96 0M-63 0 0-81 63 0M-33 0 0-68 33 0"/>
+      <path fill="#204971" d="M-13 21-3-117H4L14 21H6L0-72-6 21Z"/>
+      <path fill="#ffeccd" d="M-13 21-4-117H0L-9 21Z"/>
+      <path stroke="#163967" stroke-width="5" d="M-17 21h34"/>
+    </g>
+  </defs>
+  <path fill="#8baece" d="m0 44 114 67 82-23 70 30 87-55 35 21 60-32 134 68 63-31 58 27 127-68 83 44 33-14 45 14 68-36 32 10 109-48v176H0z"/>
+  <path fill="url(#water)" d="M0 145h1200v135H0z"/>
+  <path fill="url(#blocks)" d="M0 123h1200v36H0z"/>
+  <path fill="#437ea3" d="M0 148q420 18 642 8t558-4v7L0 170z"/>
+  <path stroke="#ccffff" opacity=".65" stroke-width="2" d="M172 188h214m-76-8h105m-16 23h256m-122 34h120m34-55h135m-52 35h240m-436-15h150"/>
+  <use href="#span" x="450" y="201"/><use href="#span" x="710" y="201"/>
+  <path stroke="#173966" stroke-width="7" d="M0 201h1200"/>
+  <path stroke="#fffacd" stroke-dasharray="4 8" stroke-width="2" d="M0 197h1200"/>
+  <path fill="url(#blocks)" d="M60 152h256v55H60zm804 4h336v51H864z"/>
+  <path fill="url(#shore)" d="M0 114q166 3 343 101l92 12 75 53H0zm1200-44q-166 116-375 156l-160 54h535z"/>
+  <path fill="#0c284c" d="M0 164q123 10 346 116H0zm1200 6-300 110h300z"/>
+</svg>

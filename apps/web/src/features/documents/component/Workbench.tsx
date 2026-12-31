@@ -83,18 +83,18 @@ function Cover() {
 				r="31"
 				fill="var(--oh-surface)"
 				fillOpacity=".85"
-				stroke="var(--oh-landing-stroke)"
+				stroke="var(--oh-ocean-accent)"
 				strokeWidth="8"
 			/>
 			<path
 				d="M192 128l23 23"
-				stroke="var(--oh-landing-stroke)"
+				stroke="var(--oh-ocean-accent)"
 				strokeWidth="12"
 				strokeLinecap="round"
 			/>
 			<path
 				d="M49 24v16m-8-8h16m171 33v10m-5-5h10"
-				stroke="var(--oh-landing-stroke)"
+				stroke="var(--oh-ocean-accent)"
 				strokeWidth="3"
 				strokeLinecap="round"
 			/>

@@ -8,7 +8,8 @@ import {
 } from 'lucide-react'
 import { FeatureExplorer } from './FeatureExplorer'
 import { Sky } from './Sky'
-import { Summit, Valley } from './Summit'
+import { Journey } from './Journey'
+import { Summit } from './Summit'
 
 const questions = [
 	{
@@ -29,7 +30,7 @@ const questions = [
 	{
 		title: 'Tạo tài khoản cần những gì?',
 		answer:
-			'Chuẩn bị một địa chỉ email bạn có thể truy cập. Nhập tên hiển thị, email và mật khẩu, rồi dùng mã gửi về hộp thư để xác thực.',
+			'Dùng tài khoản Google hoặc đăng ký bằng email. Nếu chọn email, hãy nhập mã xác thực được gửi đến hộp thư của bạn.',
 	},
 	{
 		title: 'Làm sao để luyện lại câu sai?',
@@ -48,14 +49,18 @@ function Introduction() {
 		<section className="landing-hero">
 			<Summit />
 			<div className="landing-inner">
+				<div className="hero-kicker">
+					<span />
+					Trường Đại học Mỏ – Địa chất
+				</div>
 				<h1>
 					Chinh phục kỳ thi
 					<br />
-					Olympic sinh viên
+					<span>Olympic sinh viên</span>
 				</h1>
 				<p>
-					Thử một câu, luyện theo chuyên đề và học cách giải từ các đội tuyển
-					Trường Đại học Mỏ – Địa chất.
+					Luyện đề theo môn, tham gia các kỳ thi và chia sẻ cách giải cùng cộng
+					đồng HUMG.
 				</p>
 				<div className="landing-actions">
 					<Link className="landing-cta" to="/register">
@@ -72,13 +77,17 @@ function Introduction() {
 
 function Finish() {
 	return (
-		<section id="dang-ky" className="trail-chapter landing-finish">
+		<section
+			tabIndex={-1}
+			id="dang-ky"
+			className="trail-chapter landing-finish"
+		>
 			<div className="landing-inner">
-				<h2>Sẵn sàng thử sức?</h2>
+				<h2>Bắt đầu từ hôm nay</h2>
 				<ol className="start-steps">
-					<li>Xác thực email để tạo tài khoản.</li>
-					<li>Chọn bộ đề theo môn và luyện từng câu.</li>
-					<li>Thi thử trước khi đăng ký kỳ thi chính thức.</li>
+					<li>Đăng ký bằng email hoặc Google.</li>
+					<li>Chọn môn và làm bộ đề đầu tiên.</li>
+					<li>Theo dõi tiến bộ và đăng ký thi.</li>
 				</ol>
 				<div className="landing-actions">
 					<Link className="landing-cta" to="/register">
@@ -95,7 +104,7 @@ function Finish() {
 
 function Questions() {
 	return (
-		<section id="hoi-dap" className="trail-chapter landing-faq">
+		<section tabIndex={-1} id="hoi-dap" className="trail-chapter landing-faq">
 			<div className="landing-inner">
 				<h2>Câu hỏi thường gặp</h2>
 				<div>
@@ -116,9 +125,9 @@ function Questions() {
 
 export function LandingPage() {
 	return (
-		<div className="landing" id="dau-trang">
+		<div className="landing" id="dau-trang" tabIndex={-1}>
 			<Sky />
-			<Valley />
+			<Journey />
 			<Introduction />
 			<div className="landing-journey">
 				<FeatureExplorer />

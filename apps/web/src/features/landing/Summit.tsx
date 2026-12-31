@@ -40,12 +40,3 @@ export function Summit() {
 		</div>
 	)
 }
-
-export function Valley() {
-	return (
-		<div className="landing-valley" aria-hidden="true">
-			<div className="valley-range" />
-			<div className="valley-pines" />
-		</div>
-	)
-}

@@ -5,6 +5,7 @@
 	color: var(--oh-landing-ground);
 }
 .landing {
+	overflow-x: clip;
 	position: relative;
 	isolation: isolate;
 	background: var(--oh-landing-sky);
@@ -38,7 +39,8 @@
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	min-height: calc(100svh - var(--oh-header-height));
+	min-height: 100svh;
+	padding-top: var(--oh-header-height);
 }
 .landing-hero > .landing-inner {
 	width: 100%;
@@ -114,21 +116,9 @@
 	z-index: -2;
 	background: var(--oh-landing-horizon);
 }
-.valley-range,
 .night-sky {
 	position: absolute;
 	inset: 0;
-}
-.valley-range {
-	bottom: -4%;
-	background:
-		url("./valley.svg") center bottom / 100% min(100%, 60vw) no-repeat;
-}
-.valley-pines {
-	position: absolute;
-	inset: auto 0 0;
-	height: 28.125vw;
-	background: url("./pines.svg") center bottom / 100% auto no-repeat;
 }
 .sky-twilight {
 	z-index: -1;
@@ -232,25 +222,26 @@
 	background-size: 25rem;
 }
 .sky-flight {
+	margin-top: var(--oh-header-height);
 	/* Isolate the narrow animated contrails from the static sky. */
 	transform: translateZ(0);
 	position: absolute;
 	inset: 0;
-	height: clamp(68px, 12svh, 150px);
+	height: clamp(52px, 9svh, 108px);
 }
 .cloud {
 	position: absolute;
-	width: clamp(8rem, 16vw, 18rem);
+	width: clamp(7rem, 16vw, 18rem);
 	aspect-ratio: 5;
 	background: url("./cloud.svg") center / contain no-repeat;
 }
 .cloud-high {
-	top: 12%;
+	top: 1%;
 	left: 20%;
 	opacity: 0.82;
 }
 .cloud-low {
-	top: 45%;
+	top: 16%;
 	left: 72%;
 	width: clamp(6rem, 11vw, 13rem);
 	opacity: 0.72;
@@ -276,9 +267,6 @@
 [data-theme="dark"] .summit-terrain {
 	filter: brightness(0.68) saturate(0.85);
 }
-[data-theme="dark"] .valley-range {
-	filter: brightness(0.68);
-}
 @keyframes twinkle {
 	0%,
 	100% {
@@ -298,6 +286,7 @@
 }
 @keyframes summit-exit {
 	to {
+		transform: translateY(26%) scale(1.44);
 		opacity: 0;
 	}
 }
@@ -353,8 +342,7 @@
 			opacity 520ms 650ms;
 	}
 	.cloud,
-	.summit-terrain,
-	.valley-range {
+	.summit-terrain {
 		transition:
 			filter 1050ms,
 			opacity 920ms;
@@ -413,7 +401,7 @@
 		.landing-valley {
 			animation: valley-enter ease-out both;
 			animation-timeline: --descent;
-			animation-range: exit 0% exit 72%;
+			animation-range: exit 0% exit 64%;
 		}
 		.sky-dawn {
 			animation: dawn-descent ease-in-out both;
@@ -512,7 +500,7 @@
 	display: grid;
 	gap: var(--oh-space-5);
 	align-content: center;
-	min-height: 17rem;
+	min-height: 11rem;
 }
 .feature-example strong,
 .feature-example p[role="status"] {
@@ -614,7 +602,7 @@
 }
 @variant max-md {
 	.landing-hero > .landing-inner {
-		padding-block: max(6rem, 11svh) max(46svh, 90vw);
+		padding-block: max(5.5rem, 10svh) max(36svh, 70vw);
 	}
 	.landing-hero p {
 		margin-block: var(--oh-space-4) var(--oh-space-5);
@@ -624,6 +612,7 @@
 		width: min(455%, max(395%, 220svh));
 	}
 	.sky-flight {
+		margin-top: var(--oh-header-height);
 		height: 5rem;
 	}
 	.cloud-high {
@@ -687,16 +676,16 @@
 
 [data-theme="dark"] .landing-journey {
 	color: var(--oh-landing-light);
-	--oh-focus: var(--oh-landing-highlight);
+	--oh-focus: var(--oh-brand);
 	--oh-landing-ground: var(--oh-landing-night);
 	--oh-landing-sheet: color-mix(
 		in srgb,
 		var(--oh-landing-panel) 85%,
 		transparent
 	);
-	--oh-landing-blue: var(--oh-landing-highlight);
+	--oh-landing-blue: var(--oh-brand);
 	--oh-success: var(--oh-landing-correct);
-	--oh-honor: var(--oh-landing-highlight);
+	--oh-honor: var(--oh-rank-gold);
 }
 
 .preview-bar,
@@ -716,7 +705,7 @@
 	display: flex;
 	align-items: center;
 	min-height: 100svh;
-	padding: max(6rem, 10svh) var(--oh-layout-inset);
+	padding: clamp(5rem, 11svh, 9rem) var(--oh-layout-inset);
 	isolation: isolate;
 }
 .trail-chapter::after {
@@ -724,7 +713,6 @@
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	background: var(--oh-landing-shade);
 	pointer-events: none;
 }
 
@@ -832,31 +820,18 @@
 }
 @media (max-width: 47.999rem), (max-aspect-ratio: 1 / 1),
 	(max-height: 26.999rem) {
-	.valley-range {
-		background-size: 205% 100%;
-		background-position: 84% bottom;
-	}
-	.landing-valley .valley-pines {
-		height: 36%;
-		background-size: 145% auto;
-	}
 	.trail-chapter {
-		padding: max(15rem, 32svh) var(--oh-layout-inset) var(--oh-bottom-clearance);
+		min-height: auto;
+		padding-block: var(--scene-window) 3rem;
 		align-items: start;
 	}
-	.trail-chapter::after {
-		background: var(--oh-landing-mobile-shade);
-		mask-image: linear-gradient(to right, #000b, black 5%, black 95%, #000b);
-	}
+
 	.trail-copy,
 	.trail-chapter > .landing-inner {
 		width: 100%;
 		gap: var(--oh-space-4);
 	}
-	.landing-finish::after {
-		background: var(--oh-landing-finish-shade);
-		mask-image: none;
-	}
+
 	.trail-chapter :is(a, button, summary) {
 		scroll-margin-top: var(--oh-bottom-clearance);
 	}
@@ -949,7 +924,7 @@
 	height: clamp(5rem, 12vw, 12rem);
 	background:
 		linear-gradient(transparent, var(--oh-landing-night) 99%),
-		url("./pines.svg") center bottom / 100% 100% no-repeat;
+		url("./pines.svg") center bottom / cover no-repeat;
 	pointer-events: none;
 }
 .landing-footer .landing-inner:first-child {
@@ -997,9 +972,5 @@
 			var(--oh-bottom-clearance) +
 			env(safe-area-inset-bottom)
 		);
-	}
-	.landing .landing-finish {
-		min-height: auto;
-		padding-block: max(10rem, 22svh) 10rem;
 	}
 }

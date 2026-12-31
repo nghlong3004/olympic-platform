@@ -17,6 +17,7 @@ import { useSession } from '@/features/identity'
 import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
 import { Laurel } from '@/components/ui/marks'
 import { news, Publication } from '@/features/university'
+import { stops } from './camera'
 import { contests, problems, sampleRanking } from './examples'
 
 function PracticeExample() {
@@ -265,41 +266,38 @@ function Awards() {
 
 const chapters = [
 	{
-		name: 'Ôn theo chuyên đề',
-		detail:
-			'Chọn môn và thử một câu ngay tại đây. Bạn sẽ nhận được gợi ý khi trả lời sai và lời giải khi trả lời đúng.',
+		name: 'Thử sức với một câu hỏi',
+		detail: 'Chọn môn và trả lời ngay. Nếu chưa đúng, bạn sẽ nhận được gợi ý.',
 		preview: PracticeExample,
 		to: '/practice',
 		action: 'Bắt đầu ôn luyện',
 	},
 	{
-		name: 'Kỳ thi sắp diễn ra',
-		detail:
-			'Mở từng kỳ thi để xem hình thức thi và hạn đăng ký. Lịch chính thức có trong mục Cuộc thi.',
+		name: 'Chọn thử thách tiếp theo',
+		detail: 'Xem thời lượng và hạn đăng ký trước khi chọn kỳ thi.',
 		preview: Schedule,
 		to: '/contests',
 		action: 'Xem lịch thi',
 	},
 	{
-		name: 'Theo dõi thứ hạng',
+		name: 'Bạn đang ở đâu?',
 		detail:
-			'So sánh Rating với các bạn cùng môn sau kỳ thi tính điểm. Những người bằng điểm sẽ cùng hạng.',
+			'So sánh điểm Rating với các bạn cùng môn sau mỗi kỳ thi tính điểm.',
 		preview: Ranking,
 		to: '/honors/ranking',
 		action: 'Xem bảng xếp hạng',
 	},
 	{
-		name: 'Học cùng cộng đồng',
+		name: 'Cùng nhau tiến bộ',
 		detail:
-			'Đọc cách bạn bè giải một câu khó, trao đổi dưới bài viết và luyện tiếp với bộ đề đính kèm.',
+			'Đặt câu hỏi, chia sẻ cách giải và luyện tiếp với bộ đề bạn bè gửi.',
 		preview: Community,
 		to: '/home',
 		action: 'Đến bảng tin',
 	},
 	{
-		name: 'Dấu ấn Olympic HUMG',
-		detail:
-			'Đọc tin từ Trường Đại học Mỏ – Địa chất về các đội tuyển Olympic qua từng năm.',
+		name: 'Những gương mặt xuất sắc',
+		detail: 'Gặp gỡ sinh viên và các đội tuyển qua những câu chuyện từ HUMG.',
 		preview: Awards,
 		to: '/honors',
 		action: 'Xem vinh danh',
@@ -318,12 +316,13 @@ export function FeatureExplorer() {
 					({ name, detail, preview: Preview, to, action }, index) => (
 						<section
 							className="trail-chapter"
+							tabIndex={-1}
 							key={name}
-							id={to.slice(1).replace('/', '-')}
+							id={stops[index + 1][0]}
 						>
 							<div className="trail-copy">
 								<span className="chapter-number">
-									Chặng 0{index + 1} / 0{chapters.length}
+									0{index + 1} / {stops[index + 1][1]}
 								</span>
 								<h2>{name}</h2>
 								<p>{detail}</p>

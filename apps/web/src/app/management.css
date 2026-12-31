@@ -16,6 +16,7 @@
 	font-weight: var(--oh-weight-heading);
 	padding: var(--oh-space-3);
 	border-bottom: var(--oh-border-width) solid var(--oh-line);
+	color: var(--oh-ocean-accent);
 }
 .management-nav nav {
 	display: grid;
@@ -52,6 +53,8 @@
 	grid-template-columns: auto minmax(0, 1fr);
 	column-gap: var(--oh-space-3);
 	padding: var(--oh-space-4);
+	border-top: var(--oh-border-accent) solid var(--oh-brand);
+	align-content: center;
 }
 .teach-summary svg {
 	grid-row: span 2;
@@ -132,7 +135,7 @@
 	}
 	.teach-summary > div {
 		grid-template-columns: minmax(0, 1fr);
-		padding: var(--oh-space-2);
+		padding: var(--oh-space-3) var(--oh-space-2);
 		align-content: start;
 		text-align: center;
 	}
@@ -202,7 +205,7 @@
 	grid-column: span 2;
 	width: 100%;
 	height: var(--oh-space-2);
-	accent-color: var(--oh-brand);
+	accent-color: var(--oh-ocean-accent);
 }
 .access-log details {
 	border-block-start: 1px solid var(--oh-line);
@@ -239,5 +242,45 @@
 	.review-link svg:last-child {
 		grid-column: 3;
 		grid-row: 1 / span 2;
+	}
+}
+.management-nav a[aria-current] {
+	font-weight: var(--oh-weight-action);
+	box-shadow: inset 3px 0 currentColor;
+}
+.management-shell .management-nav select {
+	background-color: var(--oh-coast-tint);
+	color: var(--oh-ocean-accent);
+	border-color: var(--oh-line);
+	font-weight: var(--oh-weight-action);
+}
+.teach-summary > div:nth-child(2) {
+	border-top-color: var(--oh-ocean-accent);
+}
+.review-link > svg:first-child,
+.teach-summary > div:nth-child(2) svg {
+	color: var(--oh-ocean-accent);
+}
+.teach-summary > div:nth-child(3) {
+	border-top-color: var(--oh-rank-master);
+}
+.teach-summary > div:nth-child(3) svg {
+	color: var(--oh-rank-master);
+}
+.review-link.surface {
+	background: var(--oh-coast-tint);
+}
+.role-stats strong {
+	color: var(--oh-brand);
+}
+@variant max-md {
+	.management-main .page-heading > .primary {
+		flex: 1 0 100%;
+	}
+	.teach-summary > div strong {
+		font-size: var(--oh-font-section);
+	}
+	.teach-list .cluster:has(.secondary) .secondary {
+		flex: auto;
 	}
 }
