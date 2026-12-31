@@ -28,11 +28,11 @@ test('guests can explore the platform and return from the feed', async ({
 		page.getByRole('link', { name: /Trường Đại học Mỏ/ }),
 	).toHaveAttribute('href', 'https://humg.edu.vn/')
 	const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
-	await demo.getByRole('button', { name: /A\. .*1, 6/ }).click()
+	await demo.getByRole('button', { name: 'A. 2' }).click()
 	await expect(
 		demo.locator('.trail-chapter').first().getByRole('status'),
-	).toContainText('Tổng hai nghiệm bằng 5')
-	const answer = demo.getByRole('button', { name: /B\. .*2, 3/ })
+	).toContainText('tích đường chéo chính')
+	const answer = demo.getByRole('button', { name: 'B. −2' })
 	await answer.click()
 	await expect(
 		demo.locator('.trail-chapter').first().getByRole('status'),
@@ -84,10 +84,15 @@ test('explore by keyboard and expand answers independently', async ({
 	const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
 	await expect(demo).toBeInViewport()
 	await page.keyboard.press('Tab')
+	await expect(
+		demo.getByRole('button', { name: 'Tạm dừng tự chuyển' }).first(),
+	).toBeFocused()
+	await page.keyboard.press('Tab')
+	await page.keyboard.press('Tab')
 	const change = demo.getByRole('button', { name: 'Đổi câu' })
 	await expect(change).toBeFocused()
 	await change.press('Space')
-	await expect(demo.getByText(/Đạo hàm của f/)).toBeVisible()
+	await expect(demo.getByText(/Ma trận A có 4 cột/)).toBeVisible()
 	const first = page.getByText('Chưa có tài khoản, mình làm được gì?')
 	const second = page.getByText('Đăng ký dự thi thế nào?')
 	await first.press('Enter')
@@ -115,8 +120,37 @@ test.describe('mobile exploration', () => {
 		await page.goto('/')
 		await page.getByRole('link', { name: 'Làm thử một câu' }).tap()
 		const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
-		await demo.getByRole('button', { name: /B\. .*2, 3/ }).tap()
+		await demo.getByRole('button', { name: 'B. −2' }).tap()
 		await expect(demo.getByText(/Chính xác/)).toBeVisible()
+		const deck = demo.getByRole('region', { name: 'Câu hỏi mẫu' })
+		const swipe = (from: number, to: number) =>
+			deck.locator('.preview-track').evaluate(
+				(node, [start, end]) => {
+					const point = (x: number) =>
+						new Touch({ identifier: 1, target: node, clientX: x, clientY: 140 })
+					node.dispatchEvent(
+						new TouchEvent('touchstart', {
+							bubbles: true,
+							touches: [point(start)],
+						}),
+					)
+					node.dispatchEvent(
+						new TouchEvent('touchend', {
+							bubbles: true,
+							changedTouches: [point(end)],
+						}),
+					)
+				},
+				[from, to],
+			)
+		await swipe(70, 230)
+		await expect(deck.locator('.preview-bar')).toContainText('8/8')
+		await swipe(230, 70)
+		await expect(deck.locator('.preview-bar')).toContainText('1/8')
+		await expect(deck.getByRole('button', { name: 'B. −2' })).toHaveAttribute(
+			'aria-pressed',
+			'true',
+		)
 		await demo.getByText('Lịch thi minh họa').scrollIntoViewIfNeeded()
 		await expect(page.locator('.landing-sky .night-sky')).toHaveCSS(
 			'opacity',
@@ -167,13 +201,15 @@ test('sample answers persist across questions and the empty feed offers tips', a
 	await page.goto('/')
 	const change = page.getByRole('button', { name: 'Đổi câu' })
 	await change.click()
-	const twelve = page.getByRole('button', { name: 'C. 12' })
-	await twelve.click()
-	await expect(page.getByText(/3 × 2² = 12/)).toBeVisible()
+	const one = page.getByRole('button', { name: 'A. 1', exact: true })
+	await one.click()
+	await expect(page.getByText(/4 − 3 = 1/)).toBeVisible()
 	await change.click()
-	await change.click()
-	await change.click()
-	await expect(twelve).toHaveAttribute('aria-pressed', 'true')
+	await page
+		.locator('#practice')
+		.getByRole('button', { name: 'Nội dung trước' })
+		.click()
+	await expect(one).toHaveAttribute('aria-pressed', 'true')
 	await page
 		.locator('#home')
 		.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
@@ -340,7 +376,8 @@ test('each mobile preview has a heading, a full destination and room for interac
 	await page.setViewportSize({ width: 320, height: 740 })
 	await page.goto('/')
 	const cards = page.locator('.feature-example')
-	await expect(cards.locator('.preview-bar strong svg')).toHaveCount(5)
+	await expect(cards.locator('.preview-bar strong')).toHaveCount(5)
+	await expect(cards.locator('.preview-bar strong svg')).toHaveCount(0)
 	const actions = cards.locator('.preview-action')
 	expect(
 		await actions.evaluateAll((links) =>
@@ -350,7 +387,7 @@ test('each mobile preview has a heading, a full destination and room for interac
 	const subject = cards.getByRole('button', { name: 'Giải tích', exact: true })
 	await subject.click()
 	await expect(subject).toHaveAttribute('aria-pressed', 'true')
-	await cards.getByRole('button', { name: 'C. 12' }).click()
+	await cards.getByRole('button', { name: 'C. 1/3' }).click()
 	await expect(cards.getByRole('status')).toContainText('Chính xác')
 	await cards.locator('summary').first().click()
 	await expect(cards.getByText(/Đăng ký đến hết ngày 14/)).toBeVisible()
@@ -372,9 +409,18 @@ test('illustrations stay separate from official destinations', async ({
 }) => {
 	await page.goto('/')
 	const subjects = page.getByRole('group', { name: 'Chọn môn làm thử' })
-	await subjects.getByRole('button', { name: 'Tiếng Anh' }).click()
-	await page.getByRole('button', { name: 'A. were' }).click()
-	await expect(page.getByText(/dùng để đưa ra lời khuyên/)).toBeVisible()
+	await expect(subjects.getByRole('button')).toHaveText([
+		'Đại số tuyến tính',
+		'Giải tích',
+	])
+	await expect(page.locator('.landing')).not.toContainText('Tiếng Anh')
+	await expect(page.locator('.contest-list summary')).toHaveCount(2)
+	await expect(
+		page.getByRole('link', { name: /Phỏng theo Olympic/ }),
+	).toHaveAttribute(
+		'href',
+		/www\.vms\.org\.vn\/storage\/attachments\/OTSH2024_.*\.pdf#page=19$/,
+	)
 	await page.locator('.contest-list summary').first().press('Enter')
 	await expect(page.getByText(/Đăng ký đến hết ngày 14/)).toBeVisible()
 	await expect(
@@ -561,4 +607,54 @@ test('mobile hero copy stays together above full photos and desktop alternates p
 		nodes.map((node) => node.getBoundingClientRect().left < innerWidth / 2),
 	)
 	expect(positions).toEqual([true, false, true, false, true])
+})
+
+test('visible previews advance, pause for answers and respect reduced motion', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 })
+	await page.clock.install()
+	await page.route('**/posts', (route) => route.fulfill({ json: [] }))
+	await page.goto('/')
+	const questions = page.getByRole('region', { name: 'Câu hỏi mẫu' })
+	const community = page.getByRole('region', { name: 'Gợi ý chia sẻ' })
+	const stories = page.getByRole('region', { name: 'Tin từ HUMG' })
+	// Let the intersection observer see the new viewport before jumping the clock.
+	const afterPaint = () =>
+		page.evaluate(
+			() =>
+				new Promise<void>((done) =>
+					requestAnimationFrame(() => requestAnimationFrame(() => done())),
+				),
+		)
+	const active = (area: typeof questions) =>
+		area.locator('.preview-slide[aria-hidden="false"]')
+	for (const area of [community, stories, questions]) {
+		await area.evaluate((el) =>
+			el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+		)
+		await expect(area).toBeInViewport({ ratio: 0.6 })
+		await afterPaint()
+		const first = await active(area).innerText()
+		await page.clock.fastForward(area === questions ? 15100 : 8100)
+		await expect(active(area)).not.toHaveText(first)
+		await expect(area.locator('.preview-bar')).toContainText('2/')
+	}
+	await questions.getByRole('button', { name: 'A. 1', exact: true }).click()
+	await expect(questions.getByRole('status')).toContainText('Chính xác')
+	await page.clock.fastForward(16000)
+	await expect(questions.locator('.preview-bar')).toContainText('2/8')
+	await questions.getByRole('button', { name: 'Tiếp tục tự chuyển' }).click()
+	await page.mouse.move(1, 1)
+	await afterPaint()
+	await page.clock.fastForward(16000)
+	await expect(questions.locator('.preview-bar')).toContainText('3/8')
+	await page.emulateMedia({ reducedMotion: 'reduce' })
+	await expect(
+		questions.getByRole('button', { name: 'Tạm dừng tự chuyển' }),
+	).toHaveCount(0)
+	await page.clock.fastForward(16000)
+	await expect(questions.locator('.preview-bar')).toContainText('3/8')
+	await questions.getByRole('button', { name: 'Đổi câu' }).click()
+	await expect(questions.locator('.preview-bar')).toContainText('4/8')
 })
