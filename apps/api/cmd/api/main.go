@@ -36,11 +36,23 @@ type config struct {
 	DatabaseURL    string `env:"DATABASE_URL,required,notEmpty"`
 	Origin         string `env:"WEB_ORIGIN" envDefault:"http://localhost:5173"`
 	JWTSecret      string `env:"JWT_SECRET"`
+	ClientID       string `env:"CLIENT_ID"`
 	GoogleClientID string `env:"GOOGLE_CLIENT_ID"`
 	SMTPAddr       string `env:"SMTP_ADDR" envDefault:"127.0.0.1:1025"`
 	SMTPFrom       string `env:"SMTP_FROM" envDefault:"no-reply@olympic.test"`
 	SMTPUser       string `env:"SMTP_USER"`
 	SMTPPassword   string `env:"SMTP_PASSWORD"`
+}
+
+func (c config) googleID() (string, error) {
+	id := c.ClientID
+	if id == "" {
+		id = c.GoogleClientID
+	}
+	if id != "" && !regexp.MustCompile(`^[a-zA-Z0-9_-]{1,200}\.apps\.googleusercontent\.com$`).MatchString(id) {
+		return "", errors.New("CLIENT_ID or GOOGLE_CLIENT_ID must be a Google web client ID")
+	}
+	return id, nil
 }
 
 func secureOrigin(origin string) (bool, error) {
@@ -93,11 +105,12 @@ func run(ctx context.Context, log *slog.Logger) error {
 	store := postgres.Store{DB: pool, RoleChanged: awards.ReconcileLeader}
 	key := []byte(cfg.JWTSecret)
 	var provider outport.Google
-	if cfg.GoogleClientID != "" {
-		if !regexp.MustCompile(`^[a-zA-Z0-9_-]{1,200}\.apps\.googleusercontent\.com$`).MatchString(cfg.GoogleClientID) {
-			return errors.New("GOOGLE_CLIENT_ID must be a Google web client ID")
-		}
-		provider = google.New(ctx, cfg.GoogleClientID)
+	googleID, err := cfg.googleID()
+	if err != nil {
+		return err
+	}
+	if googleID != "" {
+		provider = google.New(ctx, googleID)
 	}
 	service, err := application.New(store, token.New(key), mailer, key, provider)
 	if err != nil {

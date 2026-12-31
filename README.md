@@ -71,8 +71,8 @@ Mở `http://localhost:5173` trong trình duyệt và đăng ký. Đọc OTP ở
 
 ### Bật đăng nhập Google
 
-1. Trong [Google Auth Platform](https://console.cloud.google.com/auth/clients), cấu hình màn hình đồng ý và tạo OAuth Client ID loại **Web application**. Thêm đúng origin của web vào **Authorized JavaScript origins**, ví dụ `http://localhost:5173` cho môi trường phát triển. Nếu ứng dụng đang ở trạng thái Testing, thêm người dùng thử.
-2. Đặt `GOOGLE_CLIENT_ID` bằng giá trị kết thúc bằng `.apps.googleusercontent.com` trong `.env` khi chạy Compose hoặc trong môi trường của tiến trình API. Chỉ cần ID công khai. Không đưa Client Secret vào web. Khởi động lại API và kiểm tra trạng thái tại `/manage/overview`.
+1. Trong [Google Auth Platform](https://console.cloud.google.com/auth/clients), cấu hình màn hình đồng ý và tạo OAuth Client ID loại **Web application**. Thêm đúng origin của web vào **Authorized JavaScript origins**, gồm `http://localhost` và `http://localhost:5173` khi chạy cục bộ. Để trống **Authorized redirect URIs** vì thư viện Google Identity Services trả kết quả qua JavaScript trong cửa sổ bật lên. Nếu ứng dụng đang ở trạng thái Testing, thêm người dùng thử.
+2. Đặt `CLIENT_ID` (hoặc `GOOGLE_CLIENT_ID` nếu chưa đặt `CLIENT_ID`) bằng giá trị kết thúc bằng `.apps.googleusercontent.com` trong `.env` khi chạy Compose hoặc trong môi trường của tiến trình API. Chỉ cần ID công khai. API và web đều không sử dụng `CLIENT_SECRET`. Khởi động lại API và kiểm tra trạng thái tại `/manage/overview`.
 3. Mở `/login` hoặc `/register`. Tài khoản mới dùng Gmail hoặc Google Workspace nhận quyền sinh viên. Người đã có tài khoản cần đăng nhập bằng mật khẩu và mở **Tài khoản → Liên kết Google** với email trùng khớp. Với địa chỉ khác, xác thực qua OTP tại web trước khi liên kết.
 
 Khi bỏ trống biến này, website giữ đăng nhập bằng email và không gọi Google. Xem [hướng dẫn của Google](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) và [cách API xác thực](docs/api/API.md#xác-thực-và-phân-quyền).

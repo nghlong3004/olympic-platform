@@ -34,6 +34,7 @@ async function mockGoogle(page: Page) {
   button.textContent="${googleLabel}"
   button.dataset.nonce=settings.nonce
   button.dataset.id=settings.client_id
+  button.dataset.text=options.text
   button.addEventListener("click",()=>settings.callback({credential:"${credential}"}))
   node.append(button)
  }
@@ -92,6 +93,7 @@ test('Google uses a fresh challenge after an error and keeps the return URL', as
 	await page.goto('/login?returnTo=%2Fpractice')
 	const button = page.getByRole('button', { name: googleLabel })
 	await expect(button).toHaveAttribute('data-id', client)
+	await expect(button).toHaveAttribute('data-text', 'signin_with')
 	const nonce = await button.getAttribute('data-nonce')
 	await button.click()
 	await expect(page.getByRole('alert')).toContainText('đăng nhập bằng mật khẩu')

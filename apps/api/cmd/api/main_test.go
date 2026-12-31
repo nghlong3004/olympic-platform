@@ -16,3 +16,23 @@ func TestConfigurationErrorsDoNotExposeCredentials(t *testing.T) {
 		}
 	}
 }
+
+func TestGoogleClientID(t *testing.T) {
+	const id = "123-web.apps.googleusercontent.com"
+	for _, tc := range []struct {
+		cfg  config
+		want string
+	}{
+		{config{}, ""},
+		{config{ClientID: id}, id},
+		{config{GoogleClientID: id}, id},
+		{config{ClientID: id, GoogleClientID: "other.apps.googleusercontent.com"}, id},
+	} {
+		if got, err := tc.cfg.googleID(); err != nil || got != tc.want {
+			t.Fatalf("client configuration got %q, %v", got, err)
+		}
+	}
+	if got, err := (config{ClientID: "invalid-value"}).googleID(); err == nil || got != "" || strings.Contains(err.Error(), "invalid-value") {
+		t.Fatal("invalid ID exposed or accepted")
+	}
+}
