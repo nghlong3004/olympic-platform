@@ -264,8 +264,13 @@ test('open a study note and a team member from public standings', async ({
 	await expect(
 		page.getByRole('link', { name: /Mình ghi lại lỗi sai/ }),
 	).toBeVisible()
-	await page.getByRole('searchbox').fill('không tồn tại')
+	await page.getByRole('searchbox').fill(randomUUID())
 	await expect(page.getByText('Chưa có tài liệu phù hợp.')).toBeVisible()
+	await page.getByRole('searchbox').fill('đạo hàm không tồn tại')
+	await expect(
+		page.getByRole('link', { name: 'Đạo hàm và tích phân', exact: true }),
+	).toBeVisible()
+	await expect(page.getByText('Chưa có ghi chép phù hợp.')).toBeVisible()
 	await page.getByRole('searchbox').fill('đổi biến')
 	await page.getByRole('link', { name: 'Đọc bài' }).click()
 	await expect(page).toHaveURL(/posts\/P2$/)
