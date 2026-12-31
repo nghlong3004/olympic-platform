@@ -91,7 +91,15 @@ function Schedule({
 				</Link>
 			) : (
 				<>
-					<h1>Lịch thi</h1>
+					<header className="page-heading">
+						<h1>
+							<CalendarDays className="icon-large" />
+							Lịch thi
+						</h1>
+						<span className="muted" role="status">
+							{list.length} kỳ thi
+						</span>
+					</header>
 					<div className="surface contest-filters">
 						<Select
 							label="Môn"
@@ -153,7 +161,7 @@ function Schedule({
 				</EmptyState>
 			)}
 			{list.map((c) => (
-				<article key={c.id} className="surface stack">
+				<article key={c.id} className="surface stack contest-summary">
 					<div className="cluster">
 						<Status contest={c} now={now} />
 						<span>{c.spec.rated ? 'Có tính Rating' : 'Không xếp hạng'}</span>

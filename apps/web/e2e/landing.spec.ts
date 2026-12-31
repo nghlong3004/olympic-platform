@@ -111,6 +111,25 @@ test.describe('mobile exploration', () => {
 		colorScheme: 'dark',
 	})
 
+	test('mobile journey supports direct access without animated travel', async ({
+		page,
+	}) => {
+		await page.goto('/')
+		const jump = page.getByRole('link', { name: 'Đến chặng Cộng đồng' })
+		await expect(jump).toBeInViewport()
+		await jump.tap()
+		await expect(page.locator('#home h2')).toBeInViewport()
+		await expect(page.locator('[data-plane="campus"]')).toHaveCSS(
+			'opacity',
+			'1',
+		)
+		expect(
+			await page
+				.locator('.journey-view')
+				.evaluate((el) => el.getAnimations({ subtree: true }).length),
+		).toBe(0)
+	})
+
 	test('touch choices respond immediately without motion', async ({ page }) => {
 		await page.goto('/')
 		await page.getByRole('link', { name: 'Khám phá' }).tap()
@@ -315,4 +334,64 @@ test('a failed session check leaves examples available but guards account access
 	await expect(
 		page.getByRole('heading', { name: 'Chưa thể kết nối' }),
 	).toBeVisible()
+})
+
+test('the coastal journey tracks section links, reverse scroll and resizing without horizontal drift', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await page.goto('/')
+	const navigation = page.getByRole('navigation', {
+		name: 'Các chặng khám phá',
+	})
+	const bridge = navigation.getByRole('link', { name: 'Đến chặng Kỳ thi' })
+	await bridge.click()
+	await expect(bridge).toHaveAttribute('aria-current', 'location')
+	await expect(page.locator('#contests')).toBeFocused()
+	await expect(page.locator('[data-plane="bridge"]')).toHaveCSS('opacity', '1')
+	await expect(page.locator('#contests h2')).toBeInViewport()
+	await navigation.getByRole('link', { name: 'Đến chặng Đăng ký' }).click()
+	await expect(page.locator('[data-plane="gate"]')).toHaveCSS('opacity', '1')
+	await expect(page.locator('#dang-ky h2')).toBeInViewport()
+	for (const width of [320, 390, 768, 1440, 1920]) {
+		await page.setViewportSize({ width, height: 844 })
+		await page
+			.locator('#practice')
+			.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+		await expect(navigation.locator('[aria-current]')).toHaveAttribute(
+			'href',
+			'#practice',
+		)
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBe(width)
+	}
+})
+
+test('mobile scenery follows the next chapter without covering the registration steps', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 })
+	await page.goto('/')
+	const view = page.locator('.journey-view')
+	await page
+		.locator('#contests')
+		.evaluate((el) =>
+			window.scrollBy({
+				top: el.getBoundingClientRect().top - 320,
+				behavior: 'instant',
+			}),
+		)
+	await expect
+		.poll(() =>
+			view.evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+		)
+		.toBe(320)
+	const finish = page.locator('#dang-ky')
+	await finish.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+	await expect(finish.locator('h2')).toBeInViewport()
+	const heading = await finish.locator('h2').boundingBox()
+	await expect
+		.poll(() => view.evaluate((el) => el.getBoundingClientRect().bottom - 32))
+		.toBeLessThanOrEqual((heading?.y ?? 0) + 1)
 })

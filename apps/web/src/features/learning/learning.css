@@ -8,11 +8,11 @@
 	border: var(--oh-border-width) solid var(--oh-line);
 }
 .study-hero::after {
-	background-position: 36% bottom;
+	background-position: 53% bottom;
 	mask-image: linear-gradient(90deg, transparent 33%, black 79%);
 }
 .study-hero > strong {
-	color: var(--oh-brand);
+	color: var(--oh-ocean-accent);
 }
 .study-hero h2 {
 	font-size: var(--oh-font-display);
@@ -21,6 +21,9 @@
 .study-hero div strong {
 	color: var(--oh-hero-reward-text);
 	font-size: var(--oh-font-small);
+	background: var(--oh-coast-tint);
+	border-radius: var(--oh-radius-pill);
+	padding: var(--oh-space-1) var(--oh-space-2);
 }
 .study-options {
 	display: grid;
@@ -42,13 +45,16 @@
 	border: var(--oh-border-width) solid var(--oh-line);
 	padding: var(--oh-space-3-5);
 	border-radius: var(--oh-radius-inset);
+	min-height: var(--oh-control-large);
+	background: var(--oh-input-bg);
 }
 .study-options input {
 	flex-shrink: 0;
 }
 .study-options label:has(:checked) {
-	border-color: var(--oh-brand);
 	background: var(--oh-soft);
+	border-color: var(--oh-brand);
+	box-shadow: inset 3px 0 var(--oh-brand);
 }
 .study-text {
 	white-space: pre-wrap;
@@ -60,6 +66,8 @@
 	z-index: var(--oh-layer-clock);
 	justify-content: space-between;
 	box-shadow: var(--oh-shadow-card);
+	border-top: var(--oh-border-accent) solid var(--oh-ocean-accent);
+	padding-block: var(--oh-space-3);
 }
 .study-grid {
 	display: grid;
@@ -97,7 +105,9 @@
 		translate: 0 46%;
 	}
 	.study-hero::after {
-		background-size: auto var(--oh-bottom-clearance);
+		background-size: cover;
+		height: var(--oh-bottom-clearance);
+		top: auto;
 		background-position: center bottom;
 		mask-image: none;
 	}
@@ -175,7 +185,7 @@
 	background: var(--oh-book-green);
 }
 .book-cover[data-subject="ENG"] {
-	background: var(--oh-book-amber);
+	background: var(--oh-book-indigo);
 }
 .book-cover::before,
 .book-cover::after {
@@ -225,7 +235,7 @@
 }
 .study-note small,
 .set-copy small {
-	color: var(--oh-brand);
+	color: var(--oh-ocean-accent);
 	font-weight: var(--oh-weight-action);
 	margin: 0;
 }
@@ -360,5 +370,106 @@
 @variant max-md {
 	.contest-filters {
 		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.study-hero.stack {
+	gap: var(--oh-space-3);
+}
+.study-tools.surface,
+.contest-filters.surface {
+	padding: var(--oh-space-3);
+	background: var(--oh-surface);
+}
+.set-row .book-cover {
+	box-shadow: var(--oh-shadow-action);
+}
+.set-row .set-action {
+	gap: var(--oh-space-3);
+}
+
+.study-clock strong:last-of-type {
+	font-size: var(--oh-font-section);
+}
+.study-clock [role="status"] {
+	font-size: var(--oh-font-small);
+	color: var(--oh-muted);
+}
+.study-clock progress {
+	flex: 1 0 100%;
+	height: var(--oh-space-1);
+	display: block;
+}
+@variant max-md {
+	.study-room .study-clock {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--oh-space-1) var(--oh-space-2);
+	}
+	.study-clock strong:last-of-type {
+		grid-column: 2;
+		grid-row: 1;
+		justify-self: end;
+	}
+	.study-clock progress {
+		grid-column: 1 / -1;
+	}
+	.study-clock [role="status"] {
+		justify-self: end;
+	}
+	.set-row .set-action .secondary {
+		flex: 1;
+	}
+	.contest-summary h2 {
+		font-size: var(--oh-font-section);
+	}
+	.study-tools.surface .study-search {
+		grid-column: 1 / -1;
+	}
+	.study-tools.surface .secondary {
+		grid-column: 1 / -1;
+		grid-row: auto;
+		width: 100%;
+	}
+}
+.set-row .set-action progress {
+	display: block;
+	margin-top: var(--oh-space-2);
+}
+.set-row .set-action .cluster {
+	justify-content: space-between;
+}
+.contest-summary .meta-item {
+	font-size: var(--oh-font-small);
+	color: var(--oh-muted);
+}
+.contest-summary .cluster:first-child {
+	font-size: var(--oh-font-small);
+	color: var(--oh-muted);
+}
+.contest-summary .cluster:first-child strong {
+	color: var(--oh-ocean-accent);
+}
+.contest-summary.stack {
+	gap: var(--oh-space-3);
+}
+.contest-summary h2 {
+	font-size: var(--oh-font-display);
+}
+.contest-summary > p:not(.study-text) {
+	color: var(--oh-muted);
+}
+@media (min-width: 23rem) and (max-width: 47.999rem) {
+	.contest-filters,
+	.study-tools.surface {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.study-tools.surface select {
+		grid-column: auto;
+	}
+	.study-tools.surface select:only-of-type {
+		grid-column: 1 / -1;
+	}
+	.contest-filters label {
+		justify-content: center;
 	}
 }

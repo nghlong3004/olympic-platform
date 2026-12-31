@@ -75,13 +75,15 @@
 		width: var(--oh-space-12);
 		height: var(--oh-space-12);
 		border-radius: 50%;
-		background: var(--oh-landing-stroke);
-		color: var(--oh-landing-night);
-		box-shadow: 0 0 0 var(--oh-space-1) var(--oh-landing-ground);
+		background: var(--oh-landing-blue);
+		color: var(--oh-landing-ground);
+		box-shadow:
+			0 0 0 var(--oh-space-1) var(--oh-landing-ground),
+			var(--oh-shadow-action);
 		transform: translateY(calc(-1 * var(--oh-space-3)));
 	}
 	.quick-launch:hover:not(:disabled) {
-		color: var(--oh-landing-night);
+		color: var(--oh-landing-ground);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {

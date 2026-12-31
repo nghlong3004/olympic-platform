@@ -61,7 +61,7 @@
 	--oh-weight-body: 400;
 	--oh-weight-medium: 500;
 	--oh-weight-action: 600;
-	--oh-tracking-heading: -0.02em;
+	--oh-tracking-heading: -0.027em;
 	--oh-tracking-code: 0.35em;
 	--oh-leading-action: 1.4;
 	--oh-leading-reading: 1.7;
@@ -92,9 +92,9 @@
 	--oh-radius-circle: 50%;
 	--oh-radius-inset: 12px;
 	--oh-radius-chip: 8px;
-	--oh-radius-control: 10px;
+	--oh-radius-control: 12px;
 	--oh-radius-card: var(--oh-radius-control);
-	--oh-radius-dialog: var(--oh-radius-inset);
+	--oh-radius-dialog: var(--oh-space-5);
 	--oh-radius-pill: 999px;
 	--oh-shadow-tab: inset 0 -3px;
 	--oh-shadow-panel: var(--oh-shadow-card), 0 12px 44px #17213f08;
@@ -106,7 +106,7 @@
 	--oh-layout-inset: clamp(var(--oh-space-4), 7vw, 8rem);
 	--oh-layout-width: 1440px;
 	--oh-layout-reading: 775px;
-	--oh-layout-gap: 22px;
+	--oh-layout-gap: var(--oh-space-6);
 	--oh-card-padding: var(--oh-space-6);
 	--oh-control-height: 44px;
 	--oh-border-accent: 3px;
@@ -133,7 +133,7 @@
 	--oh-column-min: 300px;
 	--oh-roster-max: 360px;
 	--oh-filter-min: 125px;
-	--oh-cover-height: 124px;
+	--oh-cover-height: clamp(8rem, 15vw, 12rem);
 	--oh-progress-height: 10px;
 	--oh-grid-cell: 50px;
 	--oh-grid-max: 40dvh;
@@ -148,6 +148,8 @@
 	/* Shared palette */
 	--oh-navy: #0a2d67;
 	--oh-ocean: #235188;
+	--oh-ocean-accent: #086d78;
+	--oh-shadow-action: 0 6px 20px #133e8524;
 	--oh-blue: #246bc1;
 	--oh-blue-deep: #1a4e9a;
 	--oh-ice: #f1faff;
@@ -169,7 +171,7 @@
 	--oh-hero-text: var(--oh-navy);
 	--oh-hero-accent: var(--oh-ocean);
 	--oh-hero-reward: #ffe9db;
-	--oh-hero-reward-text: #853900;
+	--oh-hero-reward-text: var(--oh-ocean-accent);
 	--oh-hero-gradient: linear-gradient(
 		115deg,
 		var(--oh-hero-start),
@@ -251,24 +253,12 @@
 	--oh-panel-wash: none;
 	--oh-landing-bridge: #092858;
 	--oh-landing-stroke: #ff8a24;
-	--oh-landing-shade: radial-gradient(
-		ellipse 73% 56% at 15% 50%,
-		#f7fbff 24%,
-		#f7fbfff5 48%,
-		transparent 94%
-	);
-	--oh-landing-mobile-shade: linear-gradient(
-		transparent 12%,
-		#f7fbff 30% 86%,
-		transparent
-	);
-	--oh-landing-finish-shade: linear-gradient(
-		transparent 12%,
-		#f7fbff 30% 56%,
-		transparent 86%
-	);
 	--oh-landing-panel: #123361;
-	--oh-landing-highlight: #ffbd54;
+	--oh-coast-tint: color-mix(
+		in srgb,
+		var(--oh-ocean-accent) 10%,
+		var(--oh-surface)
+	);
 	--oh-landing-correct: #78e2b5;
 	--oh-landing-light: #e8f5ff;
 	--oh-landing-title: clamp(2rem, 4.8vw, 5rem);
@@ -291,7 +281,7 @@
 	--oh-header-bg: var(--oh-landing-sky);
 	--oh-header-ink: var(--oh-landing-ink);
 	--oh-header-accent: var(--oh-landing-blue);
-	--oh-header-border: #fff5;
+	--oh-header-border: #14365810;
 	--oh-nav-active-bg: color-mix(
 		in srgb,
 		var(--oh-brand) 10%,
@@ -318,22 +308,6 @@
 :root[data-theme="dark"],
 :root[data-dark] {
 	color-scheme: dark;
-	--oh-landing-shade: radial-gradient(
-		ellipse 69% 52% at 16% 50%,
-		#061d42f5 16%,
-		#061d42cd 52%,
-		transparent
-	);
-	--oh-landing-mobile-shade: linear-gradient(
-		transparent 12%,
-		#061d42ea 34% 78%,
-		transparent
-	);
-	--oh-landing-finish-shade: linear-gradient(
-		transparent 10%,
-		#061d42eb 33% 55%,
-		transparent 84%
-	);
 	--oh-landing-edge: #cce9ff33;
 	--oh-landing-bridge: #061b3b;
 	--oh-landing-stroke: #ffca71;
@@ -348,7 +322,7 @@
 	--oh-hero-text: var(--oh-ice);
 	--oh-hero-accent: #a6d8ff;
 	--oh-hero-reward: #512d1b;
-	--oh-hero-reward-text: var(--oh-peach);
+	--oh-hero-reward-text: var(--oh-ocean-accent);
 	--oh-bg: #091426;
 	--oh-surface: #12253e;
 	--oh-text: #edf4ff;
@@ -356,6 +330,8 @@
 	--oh-line: #2c415d;
 	--oh-input-border: #526a89;
 	--oh-brand: #91caff;
+	--oh-ocean-accent: #6de4d6;
+	--oh-shadow-action: 0 6px 20px #02091442;
 	--oh-brand-hover: #c1e3ff;
 	--oh-on-brand: #091426;
 	--oh-soft: #203b5c;
@@ -383,7 +359,7 @@
 		--oh-layout-inset: clamp(var(--oh-space-4), 5vw, var(--oh-space-8));
 		--oh-landing-title: clamp(1.875rem, 9.7vw, 3.75rem);
 		--oh-header-mark-size: 1.5rem;
-		--oh-card-padding: 17px;
+		--oh-card-padding: var(--oh-space-4);
 		--oh-layout-gap: var(--oh-space-4);
 	}
 }
@@ -395,14 +371,14 @@ body:has(.workspace, .standalone) {
 	--oh-card-bg: var(--oh-surface);
 	--oh-xp-fill: var(--oh-button-bg);
 	--oh-xp-track: var(--oh-soft);
-	--oh-radius-card: var(--oh-space-4);
+	--oh-radius-card: var(--oh-space-5);
 	--oh-progress-height: var(--oh-space-2);
 	--oh-title-size: clamp(1.45rem, 3vw, 1.875rem);
 	--oh-book-width: clamp(5.5rem, 9vw, 7.5rem);
 	--oh-book-type: 2rem;
 	--oh-book-blue: linear-gradient(145deg, #4584da, #103e82);
 	--oh-book-green: linear-gradient(145deg, #2b939a, #114757);
-	--oh-book-amber: linear-gradient(145deg, #d0793e, #813729);
+	--oh-book-indigo: linear-gradient(145deg, #736bc8, #383281);
 	--oh-paper: #fff9ef;
 	--oh-auth-sky: linear-gradient(
 		var(--oh-landing-sky) 10%,
@@ -412,9 +388,9 @@ body:has(.workspace, .standalone) {
 	);
 	--oh-shadow-auth: 0 24px 74px #1237611f, 0 3px 10px #12376108;
 	--oh-scene: var(--oh-landing-horizon);
-	--oh-fade: #e9f5ff;
+	--oh-fade: #e4f5fc;
 	--oh-scene-filter: none;
-	--oh-shadow-card: 0 4px 14px #11366405;
+	--oh-shadow-card: 0 3px 5px #17345d03, 0 9px 30px #17345d08;
 }
 [data-theme="dark"] body:has(.workspace, .standalone) {
 	--oh-button-bg: #2667c5;

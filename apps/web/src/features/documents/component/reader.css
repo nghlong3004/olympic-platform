@@ -11,17 +11,17 @@
 	font-weight: var(--oh-weight-body);
 	text-align: center;
 	padding: var(--oh-panel-padding) var(--oh-card-padding);
-	border: var(--oh-border-strong) dashed var(--oh-input-border);
-	border-radius: var(--oh-radius-inset);
-	background: color-mix(in srgb, var(--oh-soft) 40%, var(--oh-surface));
+	border: var(--oh-border-strong) dashed;
 	display: grid;
 	gap: var(--oh-space-3);
 	justify-items: center;
-}
-.reader-drop:hover,
-.reader-drop[data-drag] {
-	border-color: var(--oh-brand);
-	background: var(--oh-soft);
+	border-color: color-mix(
+		in srgb,
+		var(--oh-ocean-accent) 50%,
+		var(--oh-surface)
+	);
+	background: linear-gradient(145deg, var(--oh-coast-tint), var(--oh-soft));
+	border-radius: var(--oh-radius-card);
 }
 .reader-drop strong {
 	color: var(--oh-text);
@@ -55,9 +55,9 @@
 	width: var(--oh-control-height);
 	height: var(--oh-control-height);
 	padding: var(--oh-space-2-5);
-	background: var(--oh-soft);
-	color: var(--oh-brand);
 	border-radius: var(--oh-radius-inset);
+	background: var(--oh-coast-tint);
+	color: var(--oh-ocean-accent);
 }
 .reader-tips strong {
 	font-size: var(--oh-font-subheading);
@@ -75,6 +75,8 @@
 	justify-content: center;
 	gap: var(--oh-space-2);
 	font-size: var(--oh-font-small);
+	border-top: var(--oh-border-width) solid var(--oh-line);
+	padding-block-start: var(--oh-space-4);
 }
 .workbench svg {
 	flex-shrink: 0;
@@ -135,11 +137,11 @@
 	overscroll-behavior-x: contain;
 	height: clamp(18rem, 65dvh, 52rem);
 	padding: var(--oh-space-4);
-	background: color-mix(in srgb, var(--oh-line) 56%, var(--oh-bg));
+	background: color-mix(in srgb, var(--oh-muted) 18%, var(--oh-bg));
 }
 .reader-paper {
 	margin-inline: auto;
-	box-shadow: var(--oh-shadow-card);
+	box-shadow: var(--oh-shadow-dialog);
 }
 .reader-paper canvas {
 	display: block;
@@ -323,4 +325,28 @@ body:has(.reader-dialog[open]) {
 }
 .reader-window > .skeleton {
 	max-height: 100%;
+}
+.reader-controls {
+	font-variant-numeric: tabular-nums;
+}
+@variant max-md {
+	.reader-drop {
+		padding: var(--oh-space-5) var(--oh-space-3);
+	}
+	.reader-art {
+		width: 8rem;
+	}
+	.reader-tips {
+		gap: var(--oh-space-4);
+		margin: 0;
+	}
+	.reader-tips p {
+		font-size: var(--oh-font-small);
+	}
+}
+
+.reader-drop:hover,
+.reader-drop[data-drag] {
+	border-color: var(--oh-brand);
+	background: var(--oh-soft);
 }
