@@ -70,18 +70,24 @@
 	width: 100%;
 	height: auto;
 }
-.sky-sun {
+.sky-dawn {
 	position: absolute;
 	top: 0;
 	left: 0;
-	width: var(--sun-size, 18vw);
-	aspect-ratio: 1;
-	border-radius: 50%;
-	background: var(--oh-landing-sun);
+	width: var(--ridge-size, 56vw);
+	aspect-ratio: 1.85;
+	background: var(--oh-landing-dawn);
 	transform: translate(
-		calc(var(--sun-x, 67vw) - 50%),
-		calc(var(--sun-y, 55svh) - 50%)
+		calc(var(--ridge-x, 67vw) - 50%),
+		calc(var(--ridge-y, 55svh) - 50%)
 	);
+}
+.sky-dawn::before {
+	content: "";
+	position: absolute;
+	inset: 31% 18% 24% 0;
+	opacity: 0.52;
+	background: url("./mist.svg") center / 100% 100% no-repeat;
 }
 .landing-summit::after {
 	content: "";
@@ -260,7 +266,7 @@
 [data-theme="dark"] :is(.night-sky, .plane-sky) {
 	opacity: 1;
 }
-[data-theme="dark"] .sky-sun {
+[data-theme="dark"] .sky-dawn {
 	translate: 0 54svh;
 	opacity: 0;
 }
@@ -306,7 +312,7 @@
 		opacity: 0;
 	}
 }
-@keyframes sun-descent {
+@keyframes dawn-descent {
 	to {
 		transform: translate(calc(68vw - 50%), calc(44svh - 50%));
 	}
@@ -336,12 +342,12 @@
 			border-color 1100ms;
 	}
 
-	.sky-sun {
+	.sky-dawn {
 		transition:
 			translate 1350ms cubic-bezier(0.22, 0.65, 0.25, 1),
 			opacity 420ms 140ms;
 	}
-	[data-theme="dark"] .sky-sun {
+	[data-theme="dark"] .sky-dawn {
 		transition:
 			translate 1350ms cubic-bezier(0.4, 0, 0.3, 1),
 			opacity 520ms 650ms;
@@ -409,8 +415,8 @@
 			animation-timeline: --descent;
 			animation-range: exit 0% exit 72%;
 		}
-		.sky-sun {
-			animation: sun-descent ease-in-out both;
+		.sky-dawn {
+			animation: dawn-descent ease-in-out both;
 			animation-timeline: --descent;
 			animation-range: exit 0% exit 85%;
 		}
@@ -484,8 +490,7 @@
 	display: block;
 	font-variant-numeric: tabular-nums;
 }
-.contest-list p,
-.award-preview blockquote {
+.contest-list p {
 	padding: var(--oh-space-4);
 	background: var(--oh-landing-ground);
 	border-radius: var(--oh-radius-control);
@@ -822,9 +827,8 @@
 	color: var(--oh-honor);
 	stroke-width: 1.5;
 }
-.award-preview strong {
-	justify-content: center;
-	margin-block: var(--oh-space-2) var(--oh-space-4);
+.award-preview a {
+	justify-self: center;
 }
 @media (min-width: 48rem) and (aspect-ratio > 1 / 1) and (min-height: 27rem) {
 	.site-header.landing-header {
@@ -933,27 +937,6 @@
 	}
 }
 
-.activity {
-	width: 100%;
-}
-.activity dl {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(6rem, 45%), 1fr));
-	gap: var(--oh-space-3);
-	margin-top: var(--oh-space-3);
-}
-.activity dl div {
-	display: flex;
-	flex-direction: column-reverse;
-	border-top: var(--oh-border-width) solid var(--oh-landing-edge);
-	padding-top: var(--oh-space-2);
-	font-size: var(--oh-font-size);
-}
-.activity dd {
-	color: var(--oh-landing-blue);
-	font-size: var(--oh-font-display);
-	font-weight: var(--oh-weight-heading);
-}
 .start-steps {
 	display: grid;
 	gap: var(--oh-space-3);

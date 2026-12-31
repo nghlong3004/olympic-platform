@@ -1,85 +1,117 @@
-import { ManagementNav } from './ManagementNav'
-import { useLocation } from '@tanstack/react-router'
+import { UniversityNews } from '@/features/university'
+import { Link, Navigate, useLocation, useMatch } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 import { PageSkeleton } from '@/components/ui/skeleton'
-import type { User } from '@/features/identity'
-import { Account, AdminHome, LecturerQueue } from '@/features/identity'
+import {
+	Account,
+	AdminHome,
+	LecturerQueue,
+	useSession,
+	type User,
+} from '@/features/identity'
+import { LearningPage } from '@/features/learning'
+import { ManagementNav } from './ManagementNav'
+import { canVisit, homeFor, type WorkspaceRoute } from './routes'
 
-const Community = lazy(() =>
-	import('@/features/community').then((m) => ({ default: m.CommunityPage })),
-)
-const Learning = lazy(() =>
-	import('@/features/learning').then((m) => ({ default: m.LearningPage })),
-)
-const Honors = lazy(() =>
-	import('@/features/honors').then((m) => ({ default: m.HonorsPage })),
-)
+const features = {
+	community: lazy(async () => ({
+		default: (await import('@/features/community')).CommunityPage,
+	})),
+	honors: lazy(async () => ({
+		default: (await import('@/features/honors')).HonorsPage,
+	})),
+	learning: LearningPage,
+}
 
-export function Workspace({ user }: { user: User | null }) {
-	const { pathname: path } = useLocation()
-	const admin =
-		[
-			'/manage/overview',
-			'/manage/admin',
-			'/manage/lecturers',
-			'/manage/reports',
-			'/manage/teams',
-		].includes(path) ||
-		(path === '/manage/appeals' && user?.role !== 'lecturer')
-	const denied = admin
-		? user?.role !== 'admin'
-		: path === '/manage/claims'
-			? user?.role !== 'admin' && user?.role !== 'school_representative'
-			: path.startsWith('/manage/') && user?.role !== 'lecturer'
-	const privateRoute =
-		/^\/(manage|notifications|points|collection|claims|exam)(\/|$)/.test(
-			path,
-		) ||
-		path === '/posts/new' ||
-		path.startsWith('/practice/run/')
-	const Feature =
-		/^\/(home|posts|users|notifications|manage\/(reports|teams))/.test(path)
-			? Community
-			: /^\/(honors|teams|claims|collection|points|manage\/claims)/.test(path)
-				? Honors
-				: Learning
-	if ((!user && privateRoute) || denied)
+function Content({
+	feature,
+	user,
+	path,
+}: {
+	feature: WorkspaceRoute[1]
+	user: User | null
+	path: string
+}) {
+	switch (feature) {
+		case 'university':
+			return <UniversityNews />
+		case 'overview':
+			return <AdminHome />
+		case 'lecturers':
+			return user && <LecturerQueue session={user} />
+		case 'account':
+		case 'directory':
+			return (
+				user && (
+					<section
+						className={
+							feature === 'account'
+								? 'surface stack account-shell'
+								: 'surface stack'
+						}
+					>
+						<Account session={user} admin={feature === 'directory'} />
+					</section>
+				)
+			)
+		default: {
+			const Page = features[feature]
+			return <Page user={user} path={path} />
+		}
+	}
+}
+
+export function Workspace({ route }: { route: WorkspaceRoute }) {
+	const user = useSession()
+	const { pathname: path, searchStr } = useLocation()
+	const [pattern, feature, access] = route
+	const activePath = useMatch({
+		strict: false,
+		shouldThrow: false,
+		select: (match) => match.pathname,
+	})
+	// An outgoing route may still be mounted when the next location is published.
+	if (activePath !== path) return null
+	if (user === undefined || user === 'offline') return null
+	if (!canVisit(access, user?.role)) {
+		if (!user && (feature === 'account' || pattern === '/admin/users'))
+			return (
+				<Navigate to="/login" search={{ returnTo: path + searchStr }} replace />
+			)
 		return (
 			<section className="surface stack">
 				<h1>{user ? 'Truy cập bị từ chối' : 'Đăng nhập để tiếp tục'}</h1>
 				{user ? (
 					<>
 						<p role="alert">Bạn không có quyền xem nội dung này.</p>
-						<a href="/home">Về trang chủ</a>
+						<Link to={homeFor(user.role)}>Về trang chủ</Link>
 					</>
 				) : (
-					<a
-						href={`/login?returnTo=${encodeURIComponent(path + location.search)}`}
-					>
+					<Link to="/login" search={{ returnTo: path + searchStr }}>
 						Đăng nhập
-					</a>
+					</Link>
 				)}
 			</section>
 		)
+	}
 	const managed =
-		path.startsWith('/manage/') &&
+		pattern.startsWith('/manage/') &&
 		(user?.role === 'admin' || user?.role === 'lecturer')
+	const restart =
+		pattern === '/claims' ||
+		pattern === '/posts/new' ||
+		pattern === '/practice/run/$id'
 	return (
 		<div className={managed ? 'management-shell' : 'stack'}>
 			{managed && <ManagementNav user={user} />}
 			<div className="management-main stack">
 				<Suspense fallback={<PageSkeleton path={path} />}>
-					{user && path === '/manage/overview' ? (
-						<AdminHome />
-					) : user && path === '/manage/lecturers' ? (
-						<LecturerQueue session={user} />
-					) : user && path === '/manage/admin' ? (
-						<section className="surface stack">
-							<Account session={user} admin />
-						</section>
-					) : (
-						<Feature key={path} path={path} user={user} />
-					)}
+					<Content
+						key={restart ? path + searchStr : path}
+						feature={feature}
+						user={user}
+						path={path}
+					/>
 				</Suspense>
 			</div>
 		</div>

@@ -1,8 +1,9 @@
+import { Link, useNavigate } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { PostAuthor, PublicProfile } from '@/generated/model'
 import { Avatar } from '@/components/ui/avatar'
-import { filter, rank, subjects } from '../hook/shared'
+import { useFilters, rank, subjects } from '../hook/shared'
 
 export function Status({
 	query,
@@ -22,7 +23,7 @@ export function Status({
 				>
 					Thử lại
 				</button>
-				<a href="/home">Về trang chủ</a>
+				<Link to="/home">Về trang chủ</Link>
 			</div>
 		</div>
 	) : (
@@ -32,7 +33,7 @@ export function Status({
 export function Person({ person: p }: { person: PostAuthor }) {
 	const tier = rank(p.rating)
 	return (
-		<a href={`/users/${p.id}`} className="cm-person">
+		<Link from="/" href={`/users/${p.id}`} className="cm-person">
 			<span
 				className="cm-avatar"
 				data-scholar={p.frame === 'Học giả'}
@@ -47,7 +48,7 @@ export function Person({ person: p }: { person: PostAuthor }) {
 				</strong>
 				<small>{[p.title, p.school, tier].filter(Boolean).join(' · ')}</small>
 			</span>
-		</a>
+		</Link>
 	)
 }
 export function Subjects() {
@@ -66,6 +67,8 @@ export function Progress({
 	personal?: boolean
 	subject: string
 }) {
+	const { filter } = useFilters()
+	const navigate = useNavigate({ from: '/' })
 	const rating = p.ratings.find((r) => r.subject === subject)?.value ?? 1200
 	return (
 		<section className="surface stack">
@@ -73,7 +76,12 @@ export function Progress({
 			<select
 				aria-label="Môn đang xem"
 				value={subject}
-				onChange={(e) => location.assign(filter({ subject: e.target.value }))}
+				onChange={(e) =>
+					void navigate({
+						href: filter({ subject: e.target.value }),
+						resetScroll: false,
+					})
+				}
 			>
 				<Subjects />
 			</select>
@@ -110,17 +118,21 @@ export function Tabs({
 	active: string
 	tabs: Record<string, [string, LucideIcon]>
 }) {
+	const { filter } = useFilters()
 	return (
 		<div className="view-tabs">
 			{Object.entries(tabs).map(([key, [text, Icon]]) => (
-				<a
+				<Link
+					activeOptions={{ exact: true }}
+					from="/"
 					key={key}
 					aria-current={active === key ? 'page' : undefined}
+					resetScroll={false}
 					href={filter({ [name]: key, page: '' })}
 				>
 					<Icon className="icon-default" aria-hidden="true" />
 					{text}
-				</a>
+				</Link>
 			))}
 		</div>
 	)

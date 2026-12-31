@@ -215,10 +215,40 @@
 	--oh-landing-night: #081e41;
 	--oh-landing-edge: #1259bc30;
 	--oh-landing-twilight: linear-gradient(#4c588e, #e78080 46%, #ffb567 83%);
-	--oh-landing-horizon: linear-gradient(#e8f5ff, #fff1d9 52%, #ffac74 90%);
-	--oh-landing-night-sky: linear-gradient(#091931, #16386b 57%, #685387);
+	--oh-landing-horizon: linear-gradient(
+		#e8f5ff 2%,
+		#f4f4ee 31%,
+		#ffe7cb 57%,
+		#ffb584 82%,
+		#cf807b
+	);
+	--oh-landing-night-sky:
+		radial-gradient(ellipse at 19% 75%, #3a8caa66, transparent 47%),
+		linear-gradient(#09172d, #19396a 54%, #72558d 84%, #de8975);
 	--oh-landing-starlight: #fff5d9;
-	--oh-landing-sun: linear-gradient(#fff1a5, #ff9e46 65%, #f57737);
+	--oh-landing-dawn:
+		radial-gradient(
+			ellipse 46% 26% at 50% 56%,
+			#ffffec 2%,
+			#fff5cfe0 24%,
+			#ffdf9766 64%,
+			transparent
+		),
+		radial-gradient(
+			ellipse 50% 50% at 50% 50%,
+			#ffbf7380 30%,
+			#ffa36530 66%,
+			transparent
+		);
+	--oh-landing-afterglow: radial-gradient(
+		ellipse closest-side,
+		#94d9ff42,
+		#a9a7ff25 49%,
+		transparent
+	);
+	--oh-ridge-light: var(--oh-landing-dawn);
+	--oh-input-bg: var(--oh-surface);
+	--oh-panel-wash: none;
 	--oh-landing-bridge: #092858;
 	--oh-landing-stroke: #ff8a24;
 	--oh-landing-shade: radial-gradient(
@@ -249,14 +279,15 @@
 	--oh-landing-motion: 600ms cubic-bezier(0.2, 0.7, 0.16, 1);
 
 	/* Shared landing and workspace navigation. */
-	--oh-header-height: 76px;
-	--oh-header-mark-size: 1.75rem;
-	--oh-header-brand-size: var(--oh-font-display);
+	--oh-header-height: var(--oh-space-16);
+	--oh-header-mark-size: 1.625rem;
+	--oh-header-brand-size: 1.25rem;
+	--oh-header-link-size: 0.9375rem;
 	--oh-header-brand-weight: var(--oh-weight-heading);
 	--oh-header-link-weight: var(--oh-weight-medium);
 	--oh-header-icon-size: var(--oh-icon);
 	--oh-header-gap: var(--oh-space-1);
-	--oh-header-link-padding: var(--oh-space-4);
+	--oh-header-link-padding: var(--oh-space-3);
 	--oh-header-bg: var(--oh-landing-sky);
 	--oh-header-ink: var(--oh-landing-ink);
 	--oh-header-accent: var(--oh-landing-blue);
@@ -306,11 +337,11 @@
 	--oh-landing-edge: #cce9ff33;
 	--oh-landing-bridge: #061b3b;
 	--oh-landing-stroke: #ffca71;
-	--oh-landing-sky: #091931;
+	--oh-landing-sky: #09172d;
 	--oh-landing-ink: #f0f6fe;
 	--oh-landing-blue: var(--oh-brand);
-	--oh-landing-ground: #091931;
-	--oh-landing-sheet: #102c50;
+	--oh-landing-ground: #09172d;
+	--oh-landing-sheet: #132943;
 
 	--oh-hero-start: #152637;
 	--oh-hero-end: #153b5d;
@@ -318,16 +349,21 @@
 	--oh-hero-accent: #a6d8ff;
 	--oh-hero-reward: #512d1b;
 	--oh-hero-reward-text: var(--oh-peach);
-	--oh-bg: #111111;
-	--oh-surface: #222222;
-	--oh-text: #ededed;
-	--oh-muted: #9c9c9c;
-	--oh-line: #333333;
-	--oh-input-border: #858e99;
-	--oh-brand: #90caff;
+	--oh-bg: #091426;
+	--oh-surface: #12253e;
+	--oh-text: #edf4ff;
+	--oh-muted: #afc3de;
+	--oh-line: #2c415d;
+	--oh-input-border: #526a89;
+	--oh-brand: #91caff;
 	--oh-brand-hover: #c1e3ff;
-	--oh-on-brand: #111111;
-	--oh-soft: #18354f;
+	--oh-on-brand: #091426;
+	--oh-soft: #203b5c;
+	--oh-header-border: #afceff16;
+	--oh-nav-active-bg: #22456c96;
+	--oh-input-bg: #0d1d34;
+	--oh-panel-wash: linear-gradient(148deg, #779cff0f, transparent 50%);
+	--oh-ridge-light: var(--oh-landing-afterglow);
 	--oh-success: #5bd6ac;
 	--oh-warning: #ffca73;
 	--oh-danger: #ff9398;
@@ -343,7 +379,7 @@
 @variant max-md {
 	:root {
 		--oh-font-field: max(1rem, var(--oh-font-size));
-		--oh-header-height: var(--oh-space-16);
+		--oh-header-height: 56px;
 		--oh-layout-inset: clamp(var(--oh-space-4), 5vw, var(--oh-space-8));
 		--oh-landing-title: clamp(1.875rem, 9.7vw, 3.75rem);
 		--oh-header-mark-size: 1.5rem;
@@ -354,13 +390,6 @@
 
 /* Shared workspace and account surfaces. */
 body:has(.workspace, .standalone) {
-	--oh-bg: #f3f7fc;
-	--oh-line: #d8e3ef;
-	--oh-input-border: #b7c9dd;
-	--oh-text: var(--oh-landing-ink);
-	--oh-muted: #516985;
-	--oh-brand: var(--oh-landing-blue);
-	--oh-button-bg: var(--oh-landing-blue);
 	--oh-card-border: var(--oh-line);
 	--oh-field-border: var(--oh-input-border);
 	--oh-card-bg: var(--oh-surface);
@@ -383,26 +412,26 @@ body:has(.workspace, .standalone) {
 	);
 	--oh-shadow-auth: 0 24px 74px #1237611f, 0 3px 10px #12376108;
 	--oh-scene: var(--oh-landing-horizon);
-	--oh-orb: var(--oh-landing-sun);
 	--oh-fade: #e9f5ff;
 	--oh-scene-filter: none;
 	--oh-shadow-card: 0 4px 14px #11366405;
 }
 [data-theme="dark"] body:has(.workspace, .standalone) {
-	--oh-bg: #09192f;
-	--oh-surface: #102743;
-	--oh-line: #264362;
-	--oh-input-border: #48688a;
-	--oh-muted: #afc6de;
-	--oh-text: #ededed;
-	--oh-brand: var(--oh-landing-blue);
-	--oh-soft: #1b3959;
-	--oh-button-bg: #2269bf;
+	--oh-button-bg: #2667c5;
+	--oh-button-hover: #2058ad;
 	--oh-auth-sky: var(--oh-landing-night-sky);
 	--oh-shadow-auth: 0 24px 74px #040f2970;
 	--oh-scene: var(--oh-landing-night-sky);
-	--oh-orb: var(--oh-landing-starlight);
-	--oh-fade: #102848;
-	--oh-scene-filter: brightness(0.69) saturate(0.85);
-	--oh-shadow-card: none;
+	--oh-fade: #122948;
+	--oh-scene-filter: brightness(0.76) saturate(0.94);
+	--oh-shadow-card: 0 6px 24px #030e201a;
+}
+:root:not([data-theme="dark"], [data-dark]) body:has(.workspace, .standalone) {
+	--oh-bg: #f3f7fc;
+	--oh-line: #d8e3ef;
+	--oh-input-border: #b7c9dd;
+	--oh-text: var(--oh-landing-ink);
+	--oh-muted: #516985;
+	--oh-brand: var(--oh-landing-blue);
+	--oh-button-bg: var(--oh-landing-blue);
 }

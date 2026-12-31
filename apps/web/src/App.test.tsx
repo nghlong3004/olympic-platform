@@ -63,7 +63,10 @@ it('registers with an email code, reads the account and logs out', async () => {
 		data: path === '/notifications' ? [] : student,
 	}))
 	render(<App />)
-	fireEvent.click(await screen.findByRole('link', { name: 'Đăng ký' }))
+	// The first visit loads the auth chunk in a fresh test worker.
+	fireEvent.click(
+		await screen.findByRole('link', { name: 'Đăng ký' }, { timeout: 4000 }),
+	)
 	await screen.findByLabelText('Tên hiển thị')
 	input('Tên hiển thị', ` ${student.displayName} `)
 	input('Email', student.email)
@@ -100,6 +103,7 @@ it('registers with an email code, reads the account and logs out', async () => {
 	})
 	click('Đăng xuất')
 	await screen.findByRole('heading', { name: 'Đăng nhập' })
+	expect(window.location.search).toBe('')
 	expect(requests.post).toHaveBeenLastCalledWith(
 		'/auth/logout',
 		{},
@@ -136,7 +140,13 @@ it('resets a password using an OTP, logs in and shows the admin list', async () 
 						: { users: [student, admin] },
 	}))
 	render(<App />)
-	fireEvent.click(await screen.findByRole('link', { name: 'Quên mật khẩu?' }))
+	fireEvent.click(
+		await screen.findByRole(
+			'link',
+			{ name: 'Quên mật khẩu?' },
+			{ timeout: 4000 },
+		),
+	)
 	await screen.findByRole('heading', { name: 'Quên mật khẩu?' })
 	input('Email', student.email)
 	click('Gửi mã xác thực')

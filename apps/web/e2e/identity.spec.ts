@@ -67,6 +67,7 @@ test('verify registration, restore a session, log out and recover by email', asy
 	expect(renewed?.httpOnly).toBe(true)
 	expect(renewed?.value !== original?.value).toBe(true)
 	await click('Đăng xuất')
+	await expect(page).toHaveURL(/\/login$/)
 	await page.getByRole('link', { name: 'Quên mật khẩu?' }).click()
 	expect(await cookie()).toBeUndefined()
 	await input('Email').fill(email)

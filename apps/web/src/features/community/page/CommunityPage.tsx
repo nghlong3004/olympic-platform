@@ -1,24 +1,26 @@
+import { Spotlight } from '@/features/university'
+import { Suspense } from 'react'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
 	ArrowRight,
 	Bookmark,
 	CalendarDays,
 	ChartNoAxesCombined,
 	Clock3,
-	Trophy,
 	Map as MapIcon,
-	Medal,
 	MessagesSquare,
 	PenLine,
 	Search,
 } from 'lucide-react'
+import { Laurel } from '@/components/ui/marks'
 import { DailyChallenge } from '@/features/learning'
 import type { CommunitySidebar, PublicProfile } from '@/generated/model'
 import { Person, Progress, Status, Subjects, Tabs } from '../component/common'
 import {
 	date,
-	filter,
+	useFilters,
 	login,
-	param,
 	student,
 	subjects,
 	useRead,
@@ -33,7 +35,7 @@ import '../community.css'
 
 export function CommunityPage({ path, user }: Viewer & { path: string }) {
 	if (path === '/notifications')
-		return user ? <Notices user={user} /> : <Access user={user} />
+		return user ? <Notices /> : <Access user={user} />
 	if (path === '/manage/teams')
 		return user?.role === 'admin' ? (
 			<Teams user={user} />
@@ -65,15 +67,19 @@ function Access({ user }: Viewer) {
 			{user ? (
 				<>
 					<h1>Bạn không có quyền xem nội dung này</h1>
-					<a href="/home">Về trang chủ</a>
+					<Link to="/home">Về trang chủ</Link>
 				</>
 			) : (
-				<a href={login()}>Đăng nhập để tiếp tục</a>
+				<Link from="/" href={login()}>
+					Đăng nhập để tiếp tục
+				</Link>
 			)}
 		</section>
 	)
 }
 function Home({ user }: Viewer) {
+	const { param, filter } = useFilters()
+	const navigate = useNavigate({ from: '/' })
 	const feed = param('feed') || 'all'
 	const study = feed === 'study'
 	const selected = Object.hasOwn(subjects, param('course'))
@@ -95,7 +101,9 @@ function Home({ user }: Viewer) {
 		<div className="cm-home">
 			<div className="stack cm-main">
 				<div className="cm-daily stack">
-					<DailyChallenge user={user} />
+					<Suspense fallback={<Skeleton />}>
+						<DailyChallenge user={user} />
+					</Suspense>
 					{user && student(user) && me.data?.dailyGoal && (
 						<div className="surface stack">
 							<div className="cm-between">
@@ -111,10 +119,12 @@ function Home({ user }: Viewer) {
 								max={me.data.dailyGoal}
 							/>
 							<div className="cm-between">
-								<a href="/practice/run/quick">
+								<Link to="/practice/run/quick">
 									Luyện nhanh <ArrowRight className="icon-small" />
-								</a>
-								<a href={`/users/${user.id}?edit=1`}>Đổi mục tiêu</a>
+								</Link>
+								<Link from="/" href={`/users/${user.id}?edit=1`}>
+									Đổi mục tiêu
+								</Link>
 							</div>
 						</div>
 					)}
@@ -123,7 +133,11 @@ function Home({ user }: Viewer) {
 					<div className="cm-between">
 						<h1>{study ? 'Học cùng' : 'Bảng tin'}</h1>
 						{(!user || student(user)) && (
-							<a className="primary" href={user ? compose : login(compose)}>
+							<Link
+								from="/"
+								className="primary"
+								href={user ? compose : login(compose)}
+							>
 								{study ? (
 									<>
 										<MessagesSquare className="icon-default" />
@@ -135,7 +149,7 @@ function Home({ user }: Viewer) {
 										Chia sẻ kinh nghiệm
 									</>
 								)}
-							</a>
+							</Link>
 						)}
 					</div>
 					<Tabs
@@ -144,7 +158,7 @@ function Home({ user }: Viewer) {
 						tabs={{
 							all: ['Mới nhất', Clock3],
 							study: ['Học cùng', MessagesSquare],
-							honors: ['Vinh danh', Trophy],
+							honors: ['Vinh danh', Laurel],
 							saved: ['Đã lưu', Bookmark],
 						}}
 					/>
@@ -154,7 +168,23 @@ function Home({ user }: Viewer) {
 							Tìm và lọc bài viết
 						</summary>
 						<search>
-							<form className="stack surface" action="/home">
+							<form
+								className="stack surface"
+								action="/home"
+								key={filter({})}
+								onSubmit={(event) => {
+									event.preventDefault()
+									const fields = new FormData(event.currentTarget)
+									void navigate({
+										href: filter({
+											course: String(fields.get('course') || ''),
+											search: String(fields.get('search') || '').trim(),
+											page: '',
+										}),
+										resetScroll: false,
+									})
+								}}
+							>
 								<input type="hidden" name="feed" value={feed} />
 								<label>
 									Từ khóa
@@ -182,9 +212,13 @@ function Home({ user }: Viewer) {
 									<button className="primary" type="submit">
 										Tìm bài viết
 									</button>
-									<a href={filter({ course: '', search: '', page: '' })}>
+									<Link
+										from="/"
+										resetScroll={false}
+										href={filter({ course: '', search: '', page: '' })}
+									>
 										Xóa bộ lọc
-									</a>
+									</Link>
 								</div>
 							</form>
 						</search>
@@ -196,6 +230,7 @@ function Home({ user }: Viewer) {
 							</p>
 						</div>
 					)}
+					{feed === 'honors' && !param('search') && !selected && <Spotlight />}
 					{feed === 'saved' && !user ? (
 						<Access user={user} />
 					) : (
@@ -223,18 +258,19 @@ function Home({ user }: Viewer) {
 								Tiến độ của bạn
 							</h2>
 							<p>Đăng nhập để lưu bài và theo dõi điểm từng môn.</p>
-							<a className="secondary" href={login()}>
+							<Link from="/" className="secondary" href={login()}>
 								Đăng nhập
-							</a>
+							</Link>
 						</section>
 					)}
-					<a
+					<Link
+						from="/"
 						className="surface cm-road"
 						href={'/practice?view=roadmap&subject=' + subject}
 					>
 						<MapIcon className="icon-nav" /> Lộ trình học{' '}
 						<ArrowRight className="icon-default" />
-					</a>
+					</Link>
 				</aside>
 				<div className="cm-upcoming">
 					{data ? (
@@ -245,17 +281,17 @@ function Home({ user }: Viewer) {
 							</h2>
 							{data.contest.id ? (
 								<div>
-									<a href={`/contests/${data.contest.id}`}>
+									<Link from="/" href={`/contests/${data.contest.id}`}>
 										{data.contest.name}
-									</a>
+									</Link>
 									<p>{date(data.opensAt)}</p>
 								</div>
 							) : (
 								<p>Chưa có kỳ thi mới.</p>
 							)}
-							<a href="/contests">
+							<Link to="/contests">
 								Xem lịch thi <ArrowRight className="icon-default" />
-							</a>
+							</Link>
 						</section>
 					) : (
 						<Status query={side} />
@@ -264,7 +300,7 @@ function Home({ user }: Viewer) {
 				{data && (
 					<aside className="cm-leaders surface stack">
 						<h2 className="cluster">
-							<Medal className="icon-large" />
+							<Laurel className="icon-large" />
 							Dẫn đầu môn
 						</h2>
 						<p>{subjects[subject]}</p>
@@ -275,9 +311,9 @@ function Home({ user }: Viewer) {
 							</div>
 						))}
 						{!data.leaders.length && <p>Chưa có thứ hạng.</p>}
-						<a href={`/honors/ranking?subject=${subject}`}>
+						<Link from="/" href={`/honors/ranking?subject=${subject}`}>
 							Bảng xếp hạng <ArrowRight className="icon-default" />
-						</a>
+						</Link>
 					</aside>
 				)}
 			</div>

@@ -5,7 +5,12 @@ import {
 	Clock3,
 	Users,
 } from 'lucide-react'
-import { useRouter, useLocation } from '@tanstack/react-router'
+import {
+	useNavigate,
+	Link,
+	useRouter,
+	useLocation,
+} from '@tanstack/react-router'
 import { EmptyState } from '@/components/ui/empty-state'
 import type { ContestInfo, ContestList } from '@/generated/model'
 import { Load, Select } from '../component/controls'
@@ -81,9 +86,9 @@ function Schedule({
 	return (
 		<div className="stack">
 			{id ? (
-				<a href={`/contests${searchStr}`}>
+				<Link from="/" href={`/contests${searchStr}`}>
 					<ArrowLeft className="icon-default" /> Lịch thi
-				</a>
+				</Link>
 			) : (
 				<>
 					<h1>Lịch thi</h1>
@@ -134,13 +139,13 @@ function Schedule({
 					icon={CalendarDays}
 					action={
 						id || subject || level || status || registered ? (
-							<a href="/contests">
+							<Link to="/contests">
 								Xem tất cả kỳ thi <ArrowRight className="icon-default" />
-							</a>
+							</Link>
 						) : (
-							<a href="/practice">
+							<Link to="/practice">
 								Ôn luyện trong lúc chờ <ArrowRight className="icon-default" />
-							</a>
+							</Link>
 						)
 					}
 				>
@@ -204,9 +209,13 @@ function Schedule({
 							<Action c={c} now={now} user={user} />
 						</>
 					) : (
-						<a className="secondary" href={`/contests/${c.id}${searchStr}`}>
+						<Link
+							from="/"
+							className="secondary"
+							href={`/contests/${c.id}${searchStr}`}
+						>
 							Xem chi tiết <ArrowRight className="icon-default" />
-						</a>
+						</Link>
 					)}
 				</article>
 			))}
@@ -222,20 +231,21 @@ function Action({
 	now: number
 	user: Viewer
 }) {
+	const navigate = useNavigate()
 	const command = useCommand()
 	const state = phase(c, now)
 	if (c.published || state === 'Đã nộp')
 		return (
-			<a className="primary" href={`/results/${c.id}`}>
+			<Link from="/" className="primary" href={`/results/${c.id}`}>
 				{c.published ? 'Xem kết quả' : 'Xem biên nhận'}
-			</a>
+			</Link>
 		)
 	if (state === 'Đã đóng') return <p>Đã hết giờ</p>
 	if (!user)
 		return (
-			<a className="primary" href={login(`/contests/${c.id}`)}>
+			<Link from="/" className="primary" href={login(`/contests/${c.id}`)}>
 				Đăng nhập để đăng ký
-			</a>
+			</Link>
 		)
 	if (!student(user)) return <p>Cuộc thi dành cho sinh viên.</p>
 	if (!c.eligible) return <p>Chỉ dành cho sinh viên {c.spec.school}.</p>
@@ -280,9 +290,9 @@ function Action({
 	)
 	if (c.attempt)
 		return (
-			<a className="primary" href={`/exam/${c.id}`}>
+			<Link from="/" className="primary" href={`/exam/${c.id}`}>
 				Tiếp tục làm bài · {time}
-			</a>
+			</Link>
 		)
 	return (
 		<button
@@ -293,7 +303,10 @@ function Action({
 				if (confirm(`Thời gian còn lại ${time}. Bắt đầu thi?`))
 					command.mutate(
 						{ url: `/exams/${c.id}/start` },
-						{ onSuccess: () => location.assign(`/exam/${c.id}`) },
+						{
+							onSuccess: () =>
+								navigate({ to: '/exam/$id', params: { id: c.id } }),
+						},
 					)
 			}}
 		>

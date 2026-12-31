@@ -1,4 +1,5 @@
-import { useMutation } from '@tanstack/react-query'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import type { User } from '@/features/identity'
@@ -34,6 +35,8 @@ function initial(key: string, study: boolean): PostDraft {
 	return draft
 }
 export function Compose({ user }: { user: User }) {
+	const navigate = useNavigate()
+	const client = useQueryClient()
 	const study = param('kind') === 'discussion'
 	const key =
 		`community.draft.${user.id}` +
@@ -72,7 +75,15 @@ export function Compose({ user }: { user: User }) {
 			} catch {
 				/* Private browsing. */
 			}
-			location.assign(`/posts/${id}`)
+			void client.invalidateQueries({
+				queryKey: ['community'],
+				refetchType: 'none',
+			})
+			void client.invalidateQueries({
+				queryKey: ['learning'],
+				refetchType: 'none',
+			})
+			void navigate({ to: '/posts/$id', params: { id } })
 		},
 	})
 	if (!query.data) return <Status query={query} />
@@ -217,7 +228,7 @@ export function Compose({ user }: { user: User }) {
 							{!awards.length && (
 								<p>
 									Chưa có giải đã xác thực.{' '}
-									<a href="/claims">Khai báo thành tích</a>
+									<Link to="/claims">Khai báo thành tích</Link>
 								</p>
 							)}
 						</>
@@ -226,7 +237,7 @@ export function Compose({ user }: { user: User }) {
 						<button className="primary" type="submit">
 							Xem trước
 						</button>
-						<a href="/home">Về bảng tin</a>
+						<Link to="/home">Về bảng tin</Link>
 					</div>
 				</form>
 			)}

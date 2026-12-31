@@ -1,12 +1,6 @@
-import { useMutation } from '@tanstack/react-query'
-import {
-	ArrowLeft,
-	ArrowRight,
-	CheckCircle,
-	Lightbulb,
-	MessagesSquare,
-	Zap,
-} from 'lucide-react'
+import { useLocation, useNavigate, Link } from '@tanstack/react-router'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { ArrowLeft, CheckCircle, Lightbulb, MessagesSquare } from 'lucide-react'
 import { useState } from 'react'
 import type {
 	LearningQuestion,
@@ -29,74 +23,6 @@ import {
 import { Library } from './Library'
 import '../learning.css'
 
-export function DailyChallenge({ user }: { user: Viewer }) {
-	const query = useLoad<SetList>('/sets', user)
-	if (user && !student(user)) return null
-	return (
-		<Load query={query} shape="panel">
-			{({ daily: q, completed, sets }) => {
-				const partial =
-					user &&
-					sets.find(
-						(s) =>
-							s.questions.some(
-								(q) => q.state === 'correct' || q.state === 'wrong',
-							) &&
-							s.questions.some(
-								(q) => q.kind !== 'essay' && q.state !== 'correct',
-							),
-					)
-				return (
-					<>
-						<section className="study-hero landscape stack">
-							<strong className="cluster">
-								<Zap className="icon-default" fill="currentColor" />
-								Thử thách hôm nay
-							</strong>
-							{q ? (
-								<>
-									<div>
-										<small>
-											{subjects[q.subject]} · {q.topic}
-										</small>
-										<h2>{q.text}</h2>
-									</div>
-									<div className="cluster">
-										<a
-											className="primary cluster"
-											href={
-												user
-													? '/practice/run/daily'
-													: login('/practice/run/daily')
-											}
-										>
-											{completed ? 'Xem lại' : 'Giải ngay'}{' '}
-											<ArrowRight className="icon-default" />
-										</a>
-										<strong>
-											{completed ? 'Đã hoàn thành' : '+20 XP thưởng ngày'}
-										</strong>
-									</div>
-								</>
-							) : (
-								<p>Chưa có thử thách cho hôm nay.</p>
-							)}
-						</section>
-						{partial && (
-							<a
-								className="surface cluster"
-								href={`/practice/run/${partial.id}?resume=1`}
-							>
-								Tiếp tục luyện · {partial.name}
-								<ArrowRight className="icon-default" />
-							</a>
-						)}
-					</>
-				)
-			}}
-		</Load>
-	)
-}
 export function Practice({
 	id,
 	user,
@@ -106,6 +32,7 @@ export function Practice({
 	user: Viewer
 	run: boolean
 }) {
+	const { searchStr } = useLocation()
 	const query = useLoad<SetList>('/sets', user)
 	return (
 		<Load query={query}>
@@ -118,7 +45,7 @@ export function Practice({
 					) : (
 						<p>Không tìm thấy bộ đề.</p>
 					)
-				const params = new URLSearchParams(location.search)
+				const params = new URLSearchParams(searchStr)
 				const resume = set && params.get('resume') === '1'
 				const questions =
 					id === 'quick'
@@ -142,7 +69,7 @@ export function Practice({
 				if (!questions.length && id !== 'mistakes')
 					return (
 						<p className="surface">
-							Chưa có câu hỏi phù hợp. <a href="/practice">Về thư viện</a>
+							Chưa có câu hỏi phù hợp. <Link to="/practice">Về thư viện</Link>
 						</p>
 					)
 				const back = resume
@@ -155,10 +82,13 @@ export function Practice({
 }
 function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 	const command = useCommand()
-	const from = new URLSearchParams(location.search).get('from')
+	const navigate = useNavigate()
+	const { searchStr } = useLocation()
+	const from = new URLSearchParams(searchStr).get('from')
 	return (
 		<div className="stack study-focus">
-			<a
+			<Link
+				from="/"
 				href={
 					from
 						? `/posts/${encodeURIComponent(from)}`
@@ -167,7 +97,7 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 			>
 				<ArrowLeft className="icon-default" />{' '}
 				{from ? 'Quay lại bài viết' : 'Thư viện'}
-			</a>
+			</Link>
 			<section className="surface stack">
 				<small>
 					{subjects[s.subject]} · {s.topic} · {s.source}
@@ -180,9 +110,9 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 				</p>
 				{student(user) ? (
 					<div className="cluster">
-						<a className="primary" href={`/practice/run/${s.id}`}>
+						<Link from="/" className="primary" href={`/practice/run/${s.id}`}>
 							Luyện từng câu
-						</a>
+						</Link>
 						<button
 							type="button"
 							className="secondary"
@@ -191,7 +121,13 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 								if (confirm(`Bắt đầu thi thử trong ${s.minutes} phút?`))
 									command.mutate(
 										{ url: `/exams/mock-${s.id}/start` },
-										{ onSuccess: () => location.assign(`/exam/mock-${s.id}`) },
+										{
+											onSuccess: () =>
+												navigate({
+													to: '/exam/$id',
+													params: { id: 'mock-' + s.id },
+												}),
+										},
 									)
 							}}
 						>
@@ -210,19 +146,20 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 						>
 							{s.saved ? 'Bỏ lưu' : 'Lưu bộ đề'}
 						</button>
-						<a
+						<Link
+							from="/"
 							href={`/posts/new?kind=discussion&subject=${s.subject}&set=${encodeURIComponent(s.id)}`}
 						>
 							<MessagesSquare className="icon-default" />
 							Rủ bạn học cùng
-						</a>
+						</Link>
 						{command.error && <p role="alert">{command.error.message}</p>}
 					</div>
 				) : (
 					!user && (
-						<a className="primary" href={login(`/sets/${s.id}`)}>
+						<Link from="/" className="primary" href={login(`/sets/${s.id}`)}>
 							Đăng nhập để luyện
-						</a>
+						</Link>
 					)
 				)}
 			</section>
@@ -266,21 +203,21 @@ function Runner({
 					chấm được
 				</p>
 				<div className="cluster">
-					<a className="primary" href={back}>
+					<Link from="/" className="primary" href={back}>
 						{back === '/practice' ? 'Về thư viện' : 'Về lộ trình'}
-					</a>
-					<a className="secondary" href="/practice/run/mistakes">
+					</Link>
+					<Link className="secondary" to="/practice/run/mistakes">
 						Luyện câu sai
-					</a>
+					</Link>
 				</div>
 			</section>
 		)
 	return (
 		<div className="stack study-focus">
-			<a href={back}>
+			<Link from="/" href={back}>
 				<ArrowLeft className="icon-default" />{' '}
 				{back === '/practice' ? 'Ôn luyện' : 'Lộ trình'}
-			</a>
+			</Link>
 			<section className="surface stack">
 				<div className="cluster">
 					<strong>
@@ -316,7 +253,18 @@ function Exercise({
 }) {
 	const [answer, write] = useState('')
 	const [hint, toggle] = useState(false)
+	const client = useQueryClient()
 	const check = useMutation({
+		onSuccess: () => {
+			void client.invalidateQueries({
+				queryKey: ['learning', '/sets'],
+				refetchType: 'none',
+			})
+			void client.invalidateQueries({
+				queryKey: ['community'],
+				refetchType: 'none',
+			})
+		},
 		mutationFn: () =>
 			api.post<PracticeFeedback>(
 				`/practice/${q.id}/check`,

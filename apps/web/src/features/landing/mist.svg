@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" preserveAspectRatio="none">
+ <title>Sương sớm trên núi</title>
+ <defs>
+  <linearGradient id="haze">
+   <stop stop-color="#fff" stop-opacity="0"/>
+   <stop offset=".52" stop-color="#fff"/>
+   <stop offset="1" stop-color="#fffbe9" stop-opacity="0"/>
+  </linearGradient>
+ </defs>
+ <g fill="url(#haze)">
+  <path d="M36 74q120-2 178-9c55-6 58 2 98 2 44 0 73-5 130-1L640 78Z"/>
+  <path d="M158 46c146-1 180-8 226-7 50 0 60 6 150 7Z" opacity=".66"/>
+  <path d="M0 115q94 0 148-10c33-6 108-1 146 1 76 5 140 1 232 10Z"/>
+  <path d="M39 136q115-3 142-7 64-5 166 6Z" opacity=".72"/>
+ </g>
+</svg>

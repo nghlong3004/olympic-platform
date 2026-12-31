@@ -35,6 +35,8 @@ async function mockGoogle(page: Page) {
   button.dataset.nonce=settings.nonce
   button.dataset.id=settings.client_id
   button.dataset.text=options.text
+  button.dataset.theme=options.theme
+  button.dataset.shape=options.shape
   button.addEventListener("click",()=>settings.callback({credential:"${credential}"}))
   node.append(button)
  }
@@ -152,4 +154,82 @@ test('account owner explicitly links and unlinks Google', async ({ page }) => {
 	await page.getByLabel('Mật khẩu HUMG Olympic').fill('test-local-password')
 	await page.getByRole('button', { name: 'Gỡ liên kết Google' }).click()
 	await expect(summary).toHaveText(/Liên kết Google/)
+})
+
+test('Google follows the active theme and size without issuing a new challenge', async ({
+	page,
+}) => {
+	await mockGoogle(page)
+	await page.emulateMedia({ colorScheme: 'light' })
+	await page.goto('/login')
+	const button = page.getByRole('button', { name: googleLabel })
+	await expect(button).toHaveAttribute('data-theme', 'outline')
+	await expect(button).toHaveAttribute('data-shape', 'pill')
+	const challenge = await button.getAttribute('data-nonce')
+	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
+	await expect(button).toHaveAttribute('data-theme', 'filled_black')
+	await page.setViewportSize({ width: 320, height: 740 })
+	await expect(button).toHaveAttribute('data-nonce', challenge ?? '')
+	await expect(button).toBeInViewport()
+	const field = await page.getByLabel('Email', { exact: true }).boundingBox()
+	const slot = await page.locator('.google-button').boundingBox()
+	expect(slot?.width).toBeCloseTo(field?.width ?? 0, 0)
+	expect(slot?.x).toBeCloseTo(field?.x ?? 0, 0)
+	await page.getByRole('link', { name: 'Đăng ký', exact: true }).click()
+	await expect(button).toHaveAttribute('data-text', 'signup_with')
+	await expect(button).toHaveAttribute('data-theme', 'filled_black')
+})
+
+test('a delayed Google frame cannot move the form or cause a second layout pass', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1366, height: 840 })
+	const providersReady = Promise.withResolvers<void>()
+	await page.route(providers, async (r) => {
+		await providersReady.promise
+		await r.fulfill({
+			json: { googleClientId: client } satisfies LoginProviders,
+		})
+	})
+	await page.route('**/api/v1/auth/google/challenge', (r) =>
+		r.fulfill({ json: { nonce: 'layout-test' } satisfies GoogleChallenge }),
+	)
+	await page.route(sdk, (r) =>
+		r.fulfill({
+			contentType: 'application/javascript',
+			body: `
+ window.google={accounts:{id:{initialize:()=>{},renderButton: node=>{
+   // Google momentarily renders the placeholder and the iframe on separate lines.
+   const fallback=document.createElement('div')
+   fallback.style.height='40px'
+   node.append(fallback)
+   const iframe=document.createElement('iframe')
+   iframe.style.cssText='display:block;height:44px;width:100%;margin-block:-2px'
+   iframe.title='Google'
+   node.append(iframe)
+ }}}}
+ `,
+		}),
+	)
+	await page.goto('/login')
+	const email = page.getByLabel('Email', { exact: true })
+	await expect(email).toBeVisible()
+	await page.evaluate(() => document.fonts.ready)
+	const panel = page.locator('.auth-form')
+	const initial = await panel.boundingBox()
+	const start = await email.boundingBox()
+	providersReady.resolve()
+	const target = page.locator('.google-button')
+	await expect(target.locator('iframe')).toBeAttached()
+	await expect(target.locator('iframe')).toBeHidden()
+	expect((await target.boundingBox())?.height).toBe(40)
+	expect(await email.boundingBox()).toEqual(start)
+	expect(await panel.boundingBox()).toEqual(initial)
+	await target
+		.locator('div')
+		.first()
+		.evaluate((el) => el.remove())
+	await expect(target.locator('iframe')).toBeVisible()
+	expect(await email.boundingBox()).toEqual(start)
+	expect(await panel.boundingBox()).toEqual(initial)
 })

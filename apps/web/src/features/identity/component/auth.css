@@ -40,14 +40,14 @@ main.standalone:has(.auth-scene) {
 	translate: -63.6% 0;
 	filter: var(--oh-scene-filter);
 }
-.auth-sun {
+.auth-glow {
 	position: absolute;
 	bottom: max(19vw, 22svh);
-	left: 17%;
-	width: clamp(6rem, 13vw, 17rem);
-	aspect-ratio: 1;
-	border-radius: 50%;
-	background: var(--oh-orb);
+	left: 22%;
+	translate: -50% 28%;
+	width: clamp(20rem, 52vw, 66rem);
+	aspect-ratio: 2;
+	background: var(--oh-ridge-light);
 }
 [data-theme="dark"] .auth-terrain {
 	background: url("../../landing/stars.svg") repeat;
@@ -74,7 +74,7 @@ main.standalone:has(.auth-scene) {
 	color: var(--oh-brand);
 }
 .auth-form.panel {
-	background: var(--oh-surface);
+	background: var(--oh-surface) var(--oh-panel-wash);
 	border-color: var(--oh-line);
 	border-radius: var(--oh-landing-radius);
 	box-shadow: var(--oh-shadow-auth);
@@ -123,6 +123,7 @@ main.standalone:has(.auth-scene) {
 	pointer-events: none;
 }
 .auth-field input {
+	background: var(--oh-input-bg);
 	padding-inline-start: var(--oh-space-12);
 }
 .auth-field:focus-within > svg {
@@ -181,7 +182,7 @@ main.standalone:has(.auth-scene) {
 	.auth-terrain img {
 		width: 205%;
 	}
-	.auth-sun {
+	.auth-glow {
 		bottom: 19vw;
 	}
 }
@@ -189,7 +190,7 @@ main.standalone:has(.auth-scene) {
 	.auth-terrain img {
 		width: max(140%, 215svh);
 	}
-	.auth-sun {
+	.auth-glow {
 		bottom: max(14vw, 23svh);
 	}
 	.auth-story {
@@ -229,10 +230,10 @@ main.standalone:has(.auth-scene) {
 	.auth-scene .auth-terrain {
 		background: none;
 	}
-	.auth-sun {
-		left: 23%;
+	.auth-glow {
+		left: 36%;
 		bottom: calc(var(--oh-space-16) + 9svh);
-		width: clamp(4rem, 20vw, 6rem);
+		width: 92vw;
 	}
 	.auth-form.panel {
 		padding: clamp(var(--oh-space-4), 5.8vw, var(--oh-space-8));
@@ -285,4 +286,73 @@ main.standalone:has(.auth-scene) {
 [dir="rtl"] .auth-story svg {
 	transform: scaleX(-1);
 	margin-inline: 24% 0;
+}
+
+/* Mirror the controls during the session check and the auth chunk download. */
+.auth-skeleton {
+	--line-fill: color-mix(in srgb, var(--oh-muted) 15%, transparent);
+}
+.auth-skeleton .auth-heading-line {
+	width: 45%;
+	font-size: var(--oh-font-title);
+	line-height: var(--oh-leading-heading);
+	height: 1lh;
+	border-radius: var(--oh-radius-control);
+	background: var(--line-fill);
+}
+.auth-skeleton .intro {
+	height: 1lh;
+	width: 75%;
+	background: linear-gradient(
+		transparent 18%,
+		var(--line-fill) 18% 82%,
+		transparent 82%
+	);
+}
+.auth-skeleton .auth-divider {
+	height: 1lh;
+}
+.auth-skeleton .auth-field-line {
+	padding-block-start: calc(1lh + var(--oh-space-1-5));
+	background:
+		linear-gradient(var(--line-fill), var(--line-fill)) left center / 30%
+		var(--oh-space-3) no-repeat;
+	background-position: left var(--oh-space-1);
+}
+.auth-skeleton .auth-field-line.with-help {
+	padding-block-start: var(--oh-control-height);
+	background-position: left var(--oh-space-3);
+}
+.auth-skeleton .auth-field-line.creating {
+	padding-bottom: calc(
+		var(--oh-font-small) *
+		var(--oh-leading-body) +
+		var(--oh-space-1)
+	);
+}
+.auth-skeleton .auth-field-line::before,
+.auth-skeleton .auth-submit-line,
+.auth-skeleton .intent div,
+.auth-skeleton .switch::after {
+	content: "";
+	display: block;
+	height: var(--oh-control-large);
+	border-radius: var(--oh-radius-control);
+	background: var(--line-fill);
+}
+.auth-skeleton .auth-submit-line {
+	border-radius: var(--oh-radius-pill);
+}
+.auth-skeleton .intent div,
+.auth-skeleton .switch::after {
+	height: var(--oh-control-height);
+}
+.auth-skeleton .switch::after {
+	width: 52%;
+	margin: auto;
+	background: linear-gradient(
+		transparent 36%,
+		var(--line-fill) 36% 64%,
+		transparent 64%
+	);
 }

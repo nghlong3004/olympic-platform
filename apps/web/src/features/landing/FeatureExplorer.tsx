@@ -8,7 +8,6 @@ import {
 	ChevronLeft,
 	ChevronRight,
 	Lightbulb,
-	Medal,
 	MessagesSquare,
 	Trophy,
 } from 'lucide-react'
@@ -16,7 +15,9 @@ import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/identity'
 import { useListHonorRankings, useListPosts } from '@/generated/olympic'
-import { activity, awards, contests, problems, sampleRanking } from './examples'
+import { Laurel } from '@/components/ui/marks'
+import { news, Publication } from '@/features/university'
+import { contests, problems, sampleRanking } from './examples'
 
 function PracticeExample() {
 	const [index, setIndex] = useState(0)
@@ -237,48 +238,27 @@ function Community() {
 
 function Awards() {
 	const [index, setIndex] = useState(0)
-	const item = awards[index]
+	const item = news[index]
 	return (
 		<>
 			<div className="preview-bar">
-				<strong>
-					<Medal />
-					Thành tích minh họa
-				</strong>
+				<strong>Tin từ nhà trường</strong>
 				<button
 					type="button"
-					onClick={() => setIndex((index + 1) % awards.length)}
+					onClick={() => setIndex((index + 1) % news.length)}
 				>
 					Tiếp theo <ChevronRight />
 				</button>
 			</div>
 			<div aria-live="polite">
-				<figure className="award-preview preview-slide" key={item.name}>
-					<Medal aria-hidden="true" />
-					<figcaption>
-						<p className="example-prompt">{item.award}</p>
-						{item.level} · {item.name}
-					</figcaption>
-					<blockquote>“{item.quote}”</blockquote>
-				</figure>
+				<article className="award-preview preview-slide" key={item.id}>
+					<Laurel aria-hidden="true" />
+					<p className="example-prompt">{item.title}</p>
+					<p>{item.summary}</p>
+					<Publication item={item} />
+				</article>
 			</div>
 		</>
-	)
-}
-
-function Highlights() {
-	return (
-		<div className="activity">
-			<small>HUMG Olympic · Số liệu minh họa</small>
-			<dl>
-				{activity.map(({ label, value }) => (
-					<div key={label}>
-						<dt>{label}</dt>
-						<dd>{value}</dd>
-					</div>
-				))}
-			</dl>
-		</div>
 	)
 }
 
@@ -318,7 +298,7 @@ const chapters = [
 	{
 		name: 'Dấu ấn Olympic HUMG',
 		detail:
-			'Khám phá các giải cá nhân và tập thể đã được xác thực. Từ mỗi giải, bạn có thể tìm hiểu thêm về người đạt giải.',
+			'Đọc tin từ Trường Đại học Mỏ – Địa chất về các đội tuyển Olympic qua từng năm.',
 		preview: Awards,
 		to: '/honors',
 		action: 'Xem vinh danh',
@@ -349,7 +329,11 @@ export function FeatureExplorer() {
 								<div className="feature-example">
 									<Preview />
 								</div>
-								{to === '/honors/ranking' && <Highlights />}
+								{to === '/honors' && (
+									<Link to="/humg">
+										Tất cả tin HUMG <ArrowRight />
+									</Link>
+								)}
 								<Link to={to}>
 									{action}
 									<ArrowRight />

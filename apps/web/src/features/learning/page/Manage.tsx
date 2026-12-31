@@ -1,4 +1,4 @@
-import { useLocation } from '@tanstack/react-router'
+import { useNavigate, Link, useLocation } from '@tanstack/react-router'
 import {
 	BookOpen,
 	CalendarDays,
@@ -31,6 +31,7 @@ import {
 import { Status } from './Calendar'
 
 export function Manage() {
+	const navigate = useNavigate()
 	const { searchStr } = useLocation()
 	const tab = new URLSearchParams(searchStr).get('create')
 	const contests = useLoad<ContestList>('/manage/contests')
@@ -49,12 +50,16 @@ export function Manage() {
 								: 'Khu giảng dạy'}
 				</h1>
 				{creating ? (
-					<a href="/manage/contests">Về tổng quan</a>
+					<Link to="/manage/contests">Về tổng quan</Link>
 				) : (
-					<a className="primary" href="/manage/contests?create=contest">
+					<Link
+						from="/"
+						className="primary"
+						href="/manage/contests?create=contest"
+					>
 						<FilePlus2 className="icon-default" />
 						Tạo kỳ thi
-					</a>
+					</Link>
 				)}
 			</header>
 			{!creating ? (
@@ -77,7 +82,7 @@ export function Manage() {
 						) : tab === 'contest' ? (
 							<Builder
 								questions={questions.filter((q) => !q.pending)}
-								done={() => location.assign('/manage/contests')}
+								done={() => navigate({ to: '/manage/contests' })}
 							/>
 						) : (
 							<Questions questions={questions} />
@@ -165,10 +170,10 @@ function Overview({ list, waiting }: { list: ContestList; waiting?: number }) {
 								Xóa bộ lọc
 							</button>
 						) : (
-							<a href="/manage/contests?create=questions">
+							<Link from="/" href="/manage/contests?create=questions">
 								Mở ngân hàng câu hỏi
 								<ArrowRight className="icon-small" />
-							</a>
+							</Link>
 						)
 					}
 				>
@@ -213,10 +218,14 @@ function Overview({ list, waiting }: { list: ContestList; waiting?: number }) {
 								Mở đăng ký
 							</button>
 						) : (
-							<a className="secondary" href={`/manage/contests/${c.id}/grade`}>
+							<Link
+								from="/"
+								className="secondary"
+								href={`/manage/contests/${c.id}/grade`}
+							>
 								{c.published ? 'Xem kết quả' : 'Chấm và công bố'}
 								<ArrowRight className="icon-small" />
-							</a>
+							</Link>
 						)}
 					</div>
 				</article>
@@ -478,6 +487,7 @@ function Builder({
 	)
 }
 function SetBuilder({ questions }: { questions: LearningQuestion[] }) {
+	const navigate = useNavigate()
 	const command = useCommand()
 	const { register, handleSubmit, watch } = useForm<PracticeSetDraft>({
 		defaultValues: { subject: 'ALG', minutes: 10 },
@@ -495,7 +505,10 @@ function SetBuilder({ questions }: { questions: LearningQuestion[] }) {
 				if (confirm('Công khai bộ đề và lời giải sau khi luyện tập?'))
 					command.mutate(
 						{ url: '/sets', body: { ...data, questions: selected } },
-						{ onSuccess: (result) => location.assign(`/sets/${result.id}`) },
+						{
+							onSuccess: (result) =>
+								navigate({ to: '/sets/$id', params: { id: result.id } }),
+						},
 					)
 			})}
 		>

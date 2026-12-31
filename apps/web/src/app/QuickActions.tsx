@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import {
 	BookOpen,
 	ChevronRight,
@@ -105,11 +106,16 @@ export function QuickActions({ user }: { user: User | null }) {
 							</button>
 						</header>
 						{actions(user).map(([title, url, Icon]) => (
-							<a key={url} href={url} onClick={() => ref.current?.close()}>
+							<Link
+								from="/"
+								key={url}
+								href={url}
+								onClick={() => ref.current?.close()}
+							>
 								<Icon className="icon-nav" />
 								{title}
 								<ChevronRight className="icon-small" />
-							</a>
+							</Link>
 						))}
 					</div>
 				</dialog>,

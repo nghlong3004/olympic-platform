@@ -4,7 +4,7 @@
 	gap: var(--oh-space-3);
 	color: var(--oh-muted);
 	font-size: var(--oh-font-small);
-	margin-block: var(--oh-space-3);
+	margin-block: var(--oh-space-4);
 }
 .auth-divider::before,
 .auth-divider::after {
@@ -20,14 +20,30 @@
 	position: relative;
 	gap: var(--oh-space-2);
 }
+/* The official large button is 40px tall. Both the temporary button and
+   iframe can exist for one frame. Keep them inside one fixed slot. */
 .google-button,
 .google-placeholder {
 	width: min(100%, 400px);
-	min-height: 40px;
+	height: var(--oh-space-10);
+	margin-inline: auto;
+	border-radius: var(--oh-radius-pill);
 }
-.google-placeholder {
-	position: absolute;
-	border-radius: var(--oh-radius-control);
+.google-button {
+	color-scheme: light;
+	overflow: clip;
+	overflow-clip-margin: var(--oh-space-1);
+}
+.google-placeholder,
+.google-button[data-rendering],
+.google-button:empty {
+	background: color-mix(in srgb, var(--oh-muted) 14%, transparent);
+}
+.google-button[data-rendering] > * {
+	visibility: hidden;
+}
+[data-theme="dark"] .google-button:not(:empty, [data-rendering]) {
+	box-shadow: 0 0 0 var(--oh-border-width) var(--oh-input-border);
 }
 .google-button[inert] {
 	opacity: 0.65;
@@ -58,4 +74,8 @@
 }
 .google-settings input {
 	margin-top: var(--oh-space-2);
+}
+
+.auth-form:has(.auth-divider) .primary {
+	border-radius: var(--oh-radius-pill);
 }

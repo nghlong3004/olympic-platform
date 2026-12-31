@@ -26,7 +26,11 @@ function button(page: Page, name: string) {
 test('public reading, practice, saved exam answers and server grading', async ({
 	page,
 }) => {
-	page.on('dialog', (d) => d.accept())
+	page.on('dialog', (dialog) =>
+		dialog.message().includes('câu trả lời chưa lưu')
+			? dialog.dismiss()
+			: dialog.accept(),
+	)
 	await page.goto('/posts/P1')
 	await page.locator('a[href^="/sets/S1"]').first().click()
 	await expect(
@@ -39,10 +43,26 @@ test('public reading, practice, saved exam answers and server grading', async ({
 	await page.goto('/sets/S1')
 	await button(page, 'Thi thử').click()
 	const choice = page.getByRole('radio', { name: /C\. 16/ })
+	await expect(choice).toBeVisible()
 	const saved = page.waitForResponse(
 		(r) => r.request().method() === 'PUT' && r.url().endsWith('/exams/mock-S1'),
 	)
+	await page.route(
+		'**/api/v1/exams/mock-S1',
+		async (route) => {
+			if (route.request().method() === 'PUT') await route.abort()
+			else await route.continue()
+		},
+		{ times: 1 },
+	)
 	await choice.check()
+	await expect(page.getByText('Lỗi lưu bài')).toBeVisible()
+	const leave = page.waitForEvent('dialog', { timeout: 5000 })
+	await page.locator('.site-header .brand').click()
+	expect((await leave).message()).toContain('câu trả lời chưa lưu')
+	await expect(page).toHaveURL(/\/exam\/mock-S1$/)
+	await expect(choice).toBeChecked()
+	await button(page, 'Thử lưu lại').click()
 	expect((await saved).status()).toBe(200)
 	await expect(page.getByText('Đã lưu', { exact: true })).toBeVisible()
 	await page.reload()

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -33,7 +34,8 @@ export function Results({
 		<Load query={query}>
 			{(b) => (
 				<div className="stack">
-					<a
+					<Link
+						from="/"
 						href={
 							manage
 								? '/manage/contests'
@@ -43,7 +45,7 @@ export function Results({
 						}
 					>
 						<ArrowLeft className="icon-default" /> Quay lại
-					</a>
+					</Link>
 					<h1>{b.name}</h1>
 					{manage ? (
 						<Grading board={b} id={id} />
@@ -131,7 +133,9 @@ function Result({ board: b, id }: { board: ExamBoard; id: string }) {
 					{b.entries.map((entry) => (
 						<div key={entry.userId} className="cluster">
 							<strong>#{entry.rank}</strong>
-							<a href={`/users/${entry.userId}`}>{entry.name}</a>
+							<Link from="/" href={`/users/${entry.userId}`}>
+								{entry.name}
+							</Link>
 							{entry.score} điểm {entry.prize && `· Giải ${entry.prize}`}
 						</div>
 					))}
@@ -265,7 +269,7 @@ function AppealForm({ board, id }: { board: ExamBoard; id: string }) {
 				Gửi khiếu nại
 			</button>
 			{command.isSuccess && (
-				<a href="/notifications">Theo dõi phản hồi trong thông báo</a>
+				<Link to="/notifications">Theo dõi phản hồi trong thông báo</Link>
 			)}
 		</form>
 	)

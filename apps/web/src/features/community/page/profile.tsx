@@ -1,8 +1,9 @@
+import { Link, useNavigate } from '@tanstack/react-router'
+import { Laurel } from '@/components/ui/marks'
 import { useForm, useWatch } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
 	Camera,
-	Award,
 	FolderHeart,
 	History,
 	Newspaper,
@@ -20,7 +21,7 @@ import { Progress, Status, Subjects, Tabs } from '../component/common'
 import {
 	date,
 	rank,
-	param,
+	useFilters,
 	student,
 	subjects,
 	useRead,
@@ -31,6 +32,8 @@ import { PostList } from './posts'
 import { Memberships } from './teams'
 
 export function Profile({ id, user }: Viewer & { id: string }) {
+	const { param, filter } = useFilters()
+	const navigate = useNavigate({ from: '/' })
 	const query = useRead<PublicProfile>(
 		`/profiles/${encodeURIComponent(id)}`,
 		user,
@@ -88,7 +91,11 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 							close={() => {
 								edit(false)
 								if (param('edit'))
-									history.replaceState(history.state, '', location.pathname)
+									void navigate({
+										href: filter({ edit: '' }),
+										replace: true,
+										resetScroll: false,
+									})
 							}}
 						/>
 					)}
@@ -105,14 +112,14 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 					)}
 					{user?.id === id && (
 						<div className="cluster">
-							<a href="/collection">
+							<Link to="/collection">
 								<FolderHeart className="icon-default" />
 								Bộ sưu tập
-							</a>
-							<a href="/points">
+							</Link>
+							<Link to="/points">
 								<History className="icon-default" />
 								Lịch sử điểm
-							</a>
+							</Link>
 						</div>
 					)}
 				</section>
@@ -121,7 +128,7 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 					name="view"
 					active={tab}
 					tabs={{
-						awards: ['Thành tích', Award],
+						awards: ['Thành tích', Laurel],
 						posts: ['Bài viết', Newspaper],
 						results: ['Lịch sử thi', Trophy],
 					}}
@@ -131,7 +138,8 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 				) : tab === 'results' ? (
 					<>
 						{p.results.map((r) => (
-							<a
+							<Link
+								from="/"
 								key={r.id}
 								className="surface cm-between"
 								href={`/contests/${r.id}`}
@@ -140,21 +148,22 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 								<span>
 									{r.score} điểm {r.rank > 0 && `· Hạng ${r.rank}`}
 								</span>
-							</a>
+							</Link>
 						))}
 						{!p.results.length && <p>Chưa có kết quả công khai.</p>}
 					</>
 				) : (
 					<>
 						{p.awards.map((a) => (
-							<a
+							<Link
+								from="/"
 								key={a.id}
 								href={`/honors/${a.id}`}
 								className="surface cm-between"
 							>
 								{a.name}
 								<span className="badge">Đã xác thực</span>
-							</a>
+							</Link>
 						))}
 						{!p.awards.length && <p>Chưa có thành tích công khai.</p>}
 					</>

@@ -6,7 +6,7 @@ export function AuthScene({ children }: { children: ReactNode }) {
 	return (
 		<div className="auth-scene">
 			<div aria-hidden="true" className="auth-terrain">
-				<span className="auth-sun" />
+				<span className="auth-glow" />
 				<img alt="" width="2880" height="600" src={summit} />
 			</div>
 			<div className="auth-wrap">

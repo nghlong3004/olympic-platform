@@ -5,7 +5,7 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
 	server: {
 		port: 5173,
 		strictPort: true,
@@ -17,6 +17,7 @@ export default defineConfig({
 			output: {
 				codeSplitting: {
 					groups: [
+						{ name: 'icons', test: /node_modules\/lucide-react\// },
 						{ name: 'react-dom', test: /node_modules\/react-dom\// },
 						{ name: 'tanstack', test: /node_modules\/@tanstack\// },
 					],
@@ -28,6 +29,11 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		react(),
-		babel({ presets: [reactCompilerPreset()] }),
+		// Keep React Compiler for shipped code. Vite already transpiles development modules.
+		command === 'build' &&
+			babel({
+				presets: [reactCompilerPreset()],
+				exclude: [/node_modules/, /src[\\/]generated[\\/]/],
+			}),
 	],
-})
+}))

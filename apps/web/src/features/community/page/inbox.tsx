@@ -1,3 +1,4 @@
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -7,7 +8,10 @@ import type {
 	ReportDecision,
 	User,
 } from '@/generated/model'
-import { getCommunityNoticesQueryKey } from '@/generated/olympic'
+import {
+	getCommunityNoticesQueryKey,
+	useCommunityNotices,
+} from '@/generated/olympic'
 import { api } from '@/lib/api'
 import { Status } from '../component/common'
 import { date, length, useRead, useRefresh } from '../hook/shared'
@@ -47,7 +51,8 @@ function Review({ report: r }: { report: PostReport }) {
 				</small>
 			</div>
 			<h2>
-				<a
+				<Link
+					from="/"
 					href={
 						'/posts/' +
 						r.postId +
@@ -56,7 +61,7 @@ function Review({ report: r }: { report: PostReport }) {
 				>
 					{r.commentId ? 'Bình luận trong ' : ''}
 					{r.title}
-				</a>
+				</Link>
 			</h2>
 			<p>{r.reason}</p>
 			{r.decision ? (
@@ -94,29 +99,29 @@ function Review({ report: r }: { report: PostReport }) {
 		</article>
 	)
 }
-export function Notices({ user }: { user: User }) {
-	const query = useRead<CommunityNotice[]>('/notifications', user)
+export function Notices() {
+	const navigate = useNavigate({ from: '/' })
+	const query = useCommunityNotices<CommunityNotice[], Error>({
+		query: { staleTime: 15000 },
+	})
 	const client = useQueryClient()
 	const [unread, filter] = useState(false)
 	const all = useMutation({
 		mutationFn: () => api.post('/notifications/seen'),
 		onSuccess: () =>
-			Promise.all([
-				client.invalidateQueries({
-					queryKey: ['community', user.id, '/notifications'],
-				}),
-				client.invalidateQueries({ queryKey: getCommunityNoticesQueryKey() }),
-			]),
+			client.invalidateQueries({ queryKey: getCommunityNoticesQueryKey() }),
 	})
 	const open = useMutation({
 		mutationFn: (n: CommunityNotice) => api.post(`/notifications/${n.id}/seen`),
 		onSuccess: (_, n) => {
 			const url = new URL(n.route, location.origin)
-			location.assign(
-				url.origin === location.origin && url.protocol === location.protocol
-					? url.href
-					: '/home',
-			)
+			void client.invalidateQueries({ queryKey: getCommunityNoticesQueryKey() })
+			void navigate({
+				href:
+					url.origin === location.origin && !url.pathname.startsWith('//')
+						? url.pathname + url.search + url.hash
+						: '/home',
+			})
 		},
 	})
 	if (!query.data) return <Status query={query} />

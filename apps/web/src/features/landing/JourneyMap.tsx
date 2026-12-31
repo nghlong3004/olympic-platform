@@ -47,12 +47,12 @@ export function Trail() {
 			})
 			const compact =
 				getComputedStyle(layer).getPropertyValue('--compact').trim() === '1'
-			const sun = project(992, 258)
-			parent.style.setProperty('--sun-x', `${sun.x}px`)
-			parent.style.setProperty('--sun-y', `${sun.y}px`)
+			const ridge = project(965, 242)
+			parent.style.setProperty('--ridge-x', `${ridge.x}px`)
+			parent.style.setProperty('--ridge-y', `${ridge.y}px`)
 			parent.style.setProperty(
-				'--sun-size',
-				`${(mountain.width * 284) / 2880}px`,
+				'--ridge-size',
+				`${(mountain.width * 786) / 2880}px`,
 			)
 			const markers = chapters.map((chapter, index) => {
 				const rect = chapter.getBoundingClientRect()

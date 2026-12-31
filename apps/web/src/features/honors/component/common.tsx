@@ -1,7 +1,9 @@
+import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { User } from '@/features/identity'
+import { recentList } from '@/lib/query'
 import { api } from '@/lib/api'
 import { subjects } from '../lib/format'
 export type Props = { path: string; user: User | null }
@@ -16,6 +18,7 @@ export function Resource<T>({
 }) {
 	const query = useQuery({
 		queryKey: ['honors', url, user?.id, user?.role],
+		...(url === '/honors' ? recentList : {}),
 		queryFn: () => api.get<T>(url),
 		retry: false,
 	})
@@ -27,7 +30,7 @@ export function Resource<T>({
 					<button type="button" onClick={() => query.refetch()}>
 						Thử lại
 					</button>
-					<a href="/">Trang chủ</a>
+					<Link to="/">Trang chủ</Link>
 				</div>
 			</section>
 		)

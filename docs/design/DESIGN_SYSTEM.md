@@ -22,8 +22,16 @@ Khách truy cập `/` thấy trang giới thiệu. Logo dẫn về đây, còn m
 
 Các trang xác thực dùng chung màu, phong cảnh và tiêu đề với trang giới thiệu. Trên màn hình hẹp, ưu tiên biểu mẫu. Giữ bốn mục điều hướng, ẩn nút tạo nhanh trong lúc đăng nhập. Trong khu quản lý, menu bên chuyển thành hộp chọn trên màn hình nhỏ.
 
-[Cấu trúc trang giới thiệu](LANDING_PAGE.md) mô tả thứ tự nội dung, hành động chính và trạng thái của từng thành phần. Nền xanh nhạt, chữ xanh than và điểm nhấn cam trên đường nối các chặng lấy màu từ logo HUMG. Thanh đầu trang dùng chung màu, cỡ chữ và kích thước của trang giới thiệu. Căn logo, nội dung và nhóm thao tác bằng `--oh-layout-width` và `--oh-layout-inset`. Giữ nguyên kích thước biểu tượng khi chữ dài. Chuyển bộ lọc xuống hàng khi không đủ chỗ. Dùng minh họa đỉnh núi đi cùng lời mời tạo tài khoản, sau đó đặt phần trải nghiệm, hỏi đáp và thông tin trường. Luôn ghi rõ lịch thi và thành tích mẫu là minh họa. Không dùng số liệu hay logo của đơn vị khác làm dữ liệu của nền tảng.
+[Cấu trúc trang giới thiệu](LANDING_PAGE.md) mô tả thứ tự nội dung, hành động chính và trạng thái của từng thành phần. Nền xanh nhạt, chữ xanh than và điểm nhấn cam trên đường nối các chặng lấy màu từ logo HUMG. Thanh đầu trang dùng chung màu, cỡ chữ và kích thước của trang giới thiệu. Căn logo, nội dung và nhóm thao tác bằng `--oh-layout-width` và `--oh-layout-inset`. Giữ nguyên kích thước biểu tượng khi chữ dài. Chuyển bộ lọc xuống hàng khi không đủ chỗ. Dùng minh họa đỉnh núi đi cùng lời mời tạo tài khoản, sau đó đặt phần trải nghiệm, hỏi đáp và thông tin trường. Ghi rõ lịch thi mẫu là minh họa. Gắn nguồn và ngày đăng cho tin từ nhà trường, tách khỏi hồ sơ thành tích đã duyệt. Không dùng số liệu hay logo của đơn vị khác làm dữ liệu của nền tảng.
 
 ## Trạng thái chờ
 
 Trang giới thiệu hiển thị ngay khi ứng dụng khởi chạy. Bảng hạng và bài viết chờ xác định phiên trước khi gọi API. Dùng `Skeleton` cho từng khối dữ liệu và `PageSkeleton` khi tải màn hình. Giữ thông báo thao tác như lưu và nộp bài. Dùng `EmptyState` khi truy vấn thành công nhưng danh sách trống. Lỗi kết nối cần có cách thử lại.
+
+## Điều hướng và phản hồi
+
+Dùng chung thanh đầu trang cao 64 px trên máy tính, 56 px trên điện thoại, có thể cao hơn khi phóng to chữ. Nút tròn chia đôi chuyển sáng và tối. Biểu tượng vòng nguyệt quế đi cùng Vinh danh. Cảnh bình minh nằm sau núi, dùng chung tông màu với trang xác thực và khu ôn luyện.
+
+Giữ khung đăng nhập Google cao 40 px trong lúc chuyển từ hình chờ sang nút chính thức. Đo chiều rộng vùng chứa và chỉ vẽ lại khi chiều rộng hữu dụng hoặc giao diện sáng tối thay đổi. Kiểm tra cả lúc mạng chậm.
+
+Dùng Toaster của shadcn/ui với Sonner cho thông báo ngắn. Lỗi trường nhập và phản hồi làm bài vẫn hiện cạnh thao tác. Tránh hiện hai thông báo cho cùng một kết quả. Trên điện thoại chừa chỗ cho thanh điều hướng và vùng an toàn của thiết bị.
