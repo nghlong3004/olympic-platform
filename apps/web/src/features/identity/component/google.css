@@ -18,11 +18,11 @@
 	grid-template-columns: minmax(0, 1fr);
 	justify-items: center;
 	position: relative;
-	gap: var(--oh-space-2);
 }
 /* The official large button is 40px tall. Both the temporary button and
    iframe can exist for one frame. Keep them inside one fixed slot. */
 .google-button,
+.google-state,
 .google-placeholder {
 	width: min(100%, 400px);
 	height: var(--oh-space-10);
@@ -46,7 +46,29 @@
 	box-shadow: 0 0 0 var(--oh-border-width) var(--oh-input-border);
 }
 .google-button[inert] {
-	opacity: 0.65;
+	visibility: hidden;
+}
+.google-entry > .google-state {
+	position: absolute;
+	inset-block-start: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--oh-space-2);
+	min-height: 0;
+	color: var(--oh-text);
+	font-size: var(--oh-font-small);
+	line-height: var(--oh-leading-action);
+	font-weight: var(--oh-weight-action);
+	border: var(--oh-border-width) solid var(--oh-input-border);
+	background: var(--oh-surface);
+}
+.google-state svg {
+	flex-shrink: 0;
+}
+.google-entry button.google-state:hover {
+	background: var(--oh-soft);
+	color: var(--oh-brand);
 }
 .google-settings {
 	border-top: 1px solid var(--oh-line);

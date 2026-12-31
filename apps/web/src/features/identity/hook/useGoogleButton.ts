@@ -49,12 +49,17 @@ export function useGoogleButton(
 				if (!active) return
 				const { nonce } = await auth.googleChallenge()
 				if (!active) return
+				// A single-use challenge can only complete once, even if the SDK
+				// fires two callbacks before React commits the busy state.
+				let submitted = false
 				sdk.initialize({
 					client_id: clientId,
 					nonce,
 					auto_select: false,
 					callback: ({ credential }) => {
-						if (active) void onToken(credential)
+						if (!active || submitted) return
+						submitted = true
+						void onToken(credential)
 					},
 				})
 				let previous = ''

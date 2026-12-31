@@ -12,6 +12,14 @@
 .toaster [data-sonner-toast] [data-title] {
 	line-height: var(--oh-leading-body);
 }
+/* Toast content already has a surface, padding and an error icon. */
+.toaster [data-sonner-toast] [role="alert"] {
+	display: block;
+	padding: 0;
+	color: inherit;
+	font-size: inherit;
+	background: transparent;
+}
 .toaster [data-sonner-toast] [data-icon] {
 	color: var(--oh-brand);
 }
