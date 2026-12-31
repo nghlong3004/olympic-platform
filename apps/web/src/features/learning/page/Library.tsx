@@ -22,6 +22,9 @@ import type {
 	LearningQuestion,
 } from '@/generated/model'
 import { Load, Select } from '../component/controls'
+import { guides, guidePath } from '@/features/materials'
+import { useBookmarks, matchGuides } from '../lib/guides'
+import { GuideShelf } from '../component/GuideShelf'
 import { QuestionForm } from '../component/QuestionForm'
 import { filterMistakes, progress, roadmap } from '../lib/roadmap'
 import {
@@ -68,6 +71,8 @@ export function Library({
 	function url(changes: Record<string, string>) {
 		const next = new URLSearchParams(params)
 		next.delete('page')
+		next.delete('guide')
+		next.delete('set')
 		for (const [key, value] of Object.entries(changes)) {
 			if (value) next.set(key, value)
 			else next.delete(key)
@@ -108,11 +113,17 @@ export function Library({
 					{params.get('view') === 'mock' ? 'Chọn bộ đề thi thử' : 'Ôn luyện'}
 				</h1>
 				<div className="cluster">
+					{user?.role === 'lecturer' && (
+						<Link to="/manage/contests">
+							<ArrowLeft className="icon-small" />
+							Khu giảng dạy
+						</Link>
+					)}
 					<Link className="secondary" to="/documents">
 						<ScanText className="icon-small" />
 						Đọc PDF và ảnh
 					</Link>
-					{student(user) && !form && (
+					{!notes && student(user) && !form && (
 						<button
 							className="secondary"
 							type="button"
@@ -132,18 +143,20 @@ export function Library({
 			)}
 			{form && <QuestionForm done={() => show(false)} contribution />}
 			<nav className="view-tabs" aria-label="Ôn luyện">
-				{views.map(([key, label, Icon]) => (
-					<Link
-						activeOptions={{ exact: true }}
-						from="/"
-						key={key}
-						href={url({ view: key, subject: selected, saved: '' })}
-						aria-current={view === key ? 'page' : undefined}
-					>
-						<Icon className="icon-default" />
-						{label}
-					</Link>
-				))}
+				{views
+					.filter(([key]) => !user || student(user) || key !== 'mistakes')
+					.map(([key, label, Icon]) => (
+						<Link
+							activeOptions={{ exact: true }}
+							from="/"
+							key={key}
+							href={url({ view: key, subject: selected, saved: '' })}
+							aria-current={view === key ? 'page' : undefined}
+						>
+							<Icon className="icon-default" />
+							{label}
+						</Link>
+					))}
 			</nav>
 			<div className="surface study-tools cluster" data-view={view}>
 				{!planned && (
@@ -197,8 +210,30 @@ export function Library({
 					</button>
 				)}
 			</div>
+			{view === 'sets' &&
+				!saved &&
+				!query &&
+				!current &&
+				guides.some(matches) && (
+					<Link
+						from="/"
+						href={url({ view: 'notes' })}
+						className="surface guide-entry"
+					>
+						<BookOpen className="icon-large" />
+						<span>
+							<strong>Tài liệu ôn tập</strong>
+							<small>
+								{guides.filter(matches).length} chuyên đề · Ví dụ, bài tập và
+								PDF
+							</small>
+						</span>
+						<ArrowRight className="icon-default" />
+					</Link>
+				)}
 			{notes ? (
 				<Notes
+					key={user?.id}
 					user={user}
 					subject={subject}
 					saved={saved}
@@ -259,8 +294,7 @@ export function Library({
 							</Link>
 						) : !data.sets.length ? (
 							<Link from="/" href="/practice?view=notes">
-								Xem tài liệu từ cộng đồng{' '}
-								<ArrowRight className="icon-default" />
+								Xem tài liệu ôn tập <ArrowRight className="icon-default" />
 							</Link>
 						) : (
 							<Link to="/practice">
@@ -290,6 +324,7 @@ export function Library({
 
 function SetRow({ set: s, user }: { set: PracticeSummary; user: Viewer }) {
 	const save = useCommand()
+	const guide = guides.find((g) => g.setId === s.id)
 	const { correct, total } = progress(s.questions)
 	return (
 		<article className="surface set-row">
@@ -313,6 +348,11 @@ function SetRow({ set: s, user }: { set: PracticeSummary; user: Viewer }) {
 				</div>
 			</div>
 			<div className="set-action stack">
+				{guide && (
+					<Link from="/" href={guidePath(guide)}>
+						Đọc chuyên đề
+					</Link>
+				)}
 				{student(user) && total > 0 && (
 					<div>
 						<small>
@@ -460,6 +500,10 @@ function Notes({
 	user: Viewer
 }) {
 	const [search, setSearch] = useState(term)
+	const bookmarks = useBookmarks(user)
+	const visible = page
+		? []
+		: matchGuides(subject, term).filter((g) => !saved || bookmarks.has(g))
 	useEffect(() => {
 		const timer = setTimeout(() => setSearch(term), 300)
 		return () => clearTimeout(timer)
@@ -480,6 +524,9 @@ function Notes({
 	}
 	return (
 		<section className="stack">
+			{visible.length > 0 && (
+				<GuideShelf items={visible} bookmarks={bookmarks} user={user} />
+			)}
 			<header className="page-heading">
 				<h2>Ghi chép từ cộng đồng</h2>
 				{student(user) && (
@@ -493,7 +540,11 @@ function Notes({
 				{(items) => (
 					<>
 						{!items.length && (
-							<p className="surface">Chưa có tài liệu phù hợp.</p>
+							<p className="muted">
+								{visible.length
+									? 'Chưa có ghi chép phù hợp.'
+									: 'Chưa có tài liệu phù hợp.'}
+							</p>
 						)}
 						{items.map((p) => (
 							<article className="surface stack study-note" key={p.id}>

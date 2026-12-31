@@ -4,11 +4,17 @@ import { createPortal } from 'react-dom'
 import { Workbench } from './Workbench'
 
 type Props = {
+	title?: string
 	file?: File
 	onClose: () => void
 	onInsert?: (text: string) => string | undefined
 }
-export function DocumentDialog({ file, onClose, onInsert }: Props) {
+export function DocumentDialog({
+	file,
+	onClose,
+	onInsert,
+	title = file ? 'Xem minh chứng' : 'Tạo câu hỏi từ tài liệu',
+}: Props) {
 	const dialog = useRef<HTMLDialogElement>(null)
 	const dirty = useRef(false)
 	useLayoutEffect(() => {
@@ -27,7 +33,7 @@ export function DocumentDialog({ file, onClose, onInsert }: Props) {
 		<dialog
 			ref={dialog}
 			className="workspace reader-dialog"
-			aria-label={file ? 'Xem minh chứng' : 'Tạo câu hỏi từ tài liệu'}
+			aria-label={title}
 			onCancel={(e) => {
 				e.preventDefault()
 				close()
@@ -46,7 +52,7 @@ export function DocumentDialog({ file, onClose, onInsert }: Props) {
 			}}
 		>
 			<header>
-				<h2>{file ? 'Xem minh chứng' : 'Tạo câu hỏi từ tài liệu'}</h2>
+				<h2>{title}</h2>
 				<button
 					type="button"
 					className="icon-button"

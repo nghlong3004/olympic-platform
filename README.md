@@ -91,6 +91,21 @@ pnpm test
 pnpm build
 ```
 
+## Kho tài liệu Toán
+
+Mở **Ôn luyện → Tài liệu** tại `/practice?view=notes` hoặc **+ → Kho tài liệu** trên điện thoại. Bốn chuyên đề có sẵn ngay cả khi chưa nhập bộ đề hay có bài đăng cộng đồng.
+
+| Môn | Chuyên đề có ví dụ và lời giải | Phiếu phát cho lớp |
+| --- | --- | --- |
+| Đại số tuyến tính | [Ma trận và định thức](apps/web/public/study/ma-tran.pdf) | [Tải phiếu](apps/web/public/study/ma-tran-phieu.pdf) |
+| Đại số tuyến tính | [Hệ tuyến tính và không gian nghiệm](apps/web/public/study/khong-gian.pdf) | [Tải phiếu](apps/web/public/study/khong-gian-phieu.pdf) |
+| Giải tích | [Giới hạn và chuỗi số](apps/web/public/study/gioi-han.pdf) | [Tải phiếu](apps/web/public/study/gioi-han-phieu.pdf) |
+| Giải tích | [Đạo hàm và tích phân](apps/web/public/study/dao-ham.pdf) | [Tải phiếu](apps/web/public/study/dao-ham-phieu.pdf) |
+
+- **Sinh viên** có thể tìm không dấu, đọc ví dụ, xem gợi ý và làm lại bốn câu mỗi chuyên đề mà không cần đăng nhập. Câu tự luyện phỏng theo [kỷ yếu Olympic Toán học sinh viên 2024](https://www.vms.org.vn/storage/attachments/OTSH2024_Ky_yeu_1741825181.pdf), có liên kết đến từng trang nguồn. Đây là học liệu tự biên soạn. Điểm tự luyện chỉ hiện trong lần đọc đó. Dấu trang chuyên đề được lưu theo tài khoản trên trình duyệt hiện tại. Đăng nhập và luyện trong bộ đề để theo dõi tiến độ.
+- **Giảng viên** mở **Khu giảng dạy → Chuẩn bị bài cho lớp**, chọn chuyên đề và tải phiếu hai trang không kèm đáp án phần tự luyện. Có thể chọn một bộ đề cùng môn hoặc soạn bộ đề mới từ câu hỏi đủ điều kiện. Sau khi công khai bộ đề cùng môn, kiểm tra lựa chọn rồi sao chép liên kết và gửi cho lớp. Liên kết này công khai cả phần lời giải. Việc sao chép không gửi thông báo, đặt hạn nộp hay thu bài.
+- Sau khi sửa nội dung trong `apps/web/src/features/materials`, chạy `node scripts/study-pdf.mjs` từ `apps/web` với Node 24 và Chromium của Playwright. Kiểm tra bản đầy đủ ba trang và phiếu hai trang trong `public/study` trước khi commit.
+
 ## Đọc tài liệu, tách PDF và nhận dạng chữ
 
 Mở `/documents` qua **Ôn luyện → Đọc PDF và ảnh** hoặc menu **+** trên điện thoại. Trình đọc dùng [PDF.js](https://mozilla.github.io/pdf.js/), [pdf-lib](https://pdf-lib.js.org/) và [Tesseract.js](https://tesseract.projectnaptha.com/). Tệp, phần chữ trích xuất và ảnh từng trang được xử lý trong trình duyệt. Web phục vụ mã và dữ liệu nhận dạng từ cùng origin, chỉ tải khi dùng. Trình đọc không có API tải tệp lên.

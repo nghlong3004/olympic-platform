@@ -146,6 +146,9 @@ export function LandingPage() {
 					<div>
 						<h3>Khám phá</h3>
 						<Link to="/practice">Thư viện bộ đề</Link>
+						<Link from="/" href="/practice?view=notes">
+							Tài liệu ôn tập
+						</Link>
 						<Link to="/teams">Đội tuyển</Link>
 						<Link to="/humg">Tin Olympic HUMG</Link>
 						<Link to="/home">

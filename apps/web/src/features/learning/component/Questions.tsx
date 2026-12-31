@@ -1,6 +1,7 @@
 import { useQuestionBrowser } from '../lib/useQuestionBrowser'
 import { useState, Suspense } from 'react'
 import { ChevronDown, Copy, FileInput, Plus, Search, Inbox } from 'lucide-react'
+import type { Guide } from '@/features/materials'
 import { DocumentDialog } from '@/features/documents'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { LearningQuestion, QuestionDraft } from '@/generated/model'
@@ -20,13 +21,20 @@ type Batch = {
 	topic?: string
 }
 const pageSize = 20
-export function Questions() {
+export function Questions({
+	guide,
+	review = false,
+}: {
+	guide?: Guide
+	review?: boolean
+}) {
 	const [editing, edit] = useState<Draft>()
 	const [batch, stage] = useState<Batch>()
 	const [reader, open] = useState(false)
 	const [recent, pin] = useState<string[]>([])
-	const [subject, filter] = useState('')
-	const [pending, toggle] = useState(false)
+	const [subject, filter] = useState(guide?.subject ?? '')
+	const topic = subject === guide?.subject ? guide.topic : undefined
+	const [pending, toggle] = useState(review)
 	const bank = useQuestionBrowser({
 		subject,
 		pending,
@@ -38,7 +46,7 @@ export function Questions() {
 		pin((ids) => [id, ...ids.slice(0, pageSize - 1)])
 		toggle(false)
 		search('')
-		filter('')
+		filter(guide?.subject ?? '')
 	}
 	function fromText(value: string) {
 		const { heading, items } = parseQuestions(value)
@@ -46,7 +54,7 @@ export function Questions() {
 			return 'Chọn từ 1 đến 200 câu cho mỗi lần nhập.'
 		}
 		open(false)
-		stage({ items, heading, index: 0, subject: subject || 'ALG' })
+		stage({ items, heading, index: 0, subject: subject || 'ALG', topic })
 		window.scrollTo(0, 0)
 	}
 	if (batch)
@@ -77,7 +85,7 @@ export function Questions() {
 					className="primary"
 					onClick={() =>
 						edit({
-							source: { subject: subject || 'ALG' },
+							source: { subject: subject || 'ALG', topic },
 							title: 'Câu hỏi mới',
 						})
 					}

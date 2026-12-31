@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import {
 	BookOpen,
+	BookMarked,
 	ChevronRight,
 	ClipboardCheck,
 	FilePlus2,
@@ -29,12 +30,14 @@ function actions(user: User | null): Action[] {
 		return [
 			['Thử giải một câu', '/#kham-pha', Zap],
 			['Khám phá bộ đề', '/practice', BookOpen],
+			['Kho tài liệu', '/practice?view=notes', BookMarked],
 			['Đọc PDF và ảnh', '/documents', ScanText],
 			['Tạo tài khoản', '/register', UserPlus],
 		]
 	if (user.role === 'lecturer')
 		return [
 			['Ngân hàng câu hỏi', '/manage/contests?create=questions', FilePlus2],
+			['Kho tài liệu', '/practice?view=notes', BookMarked],
 			['Đọc PDF và ảnh', '/documents', ScanText],
 			['Tạo bộ đề', '/manage/contests?create=set', BookOpen],
 			['Tạo kỳ thi', '/manage/contests?create=contest', Trophy],
@@ -58,6 +61,7 @@ function actions(user: User | null): Action[] {
 		['Đặt câu hỏi', '/posts/new?kind=discussion', MessageSquarePlus],
 		['Luyện nhanh 5 câu', '/practice/run/quick', Zap],
 		['Luyện nhanh 10 câu', '/practice/run/quick?count=10', Zap],
+		['Kho tài liệu', '/practice?view=notes', BookMarked],
 		['Đọc PDF và ảnh', '/documents', ScanText],
 		['Chọn bộ đề thi thử', '/practice?view=mock', BookOpen],
 		['Khai báo thành tích', '/claims', Trophy],
