@@ -73,6 +73,12 @@ SMTP ngoài loopback bắt buộc STARTTLS với chứng chỉ hợp lệ. Mã �
 
 Middleware ghi đúng một bản ghi JSON kết thúc cho mỗi request qua Gin, kể cả `404`, `405`, panic và lỗi xác thực. Trường: `requestId`, `method`, mẫu route (không phải URL có dữ liệu người dùng), `status`, `durationUs`, `panic`, `errorCode`. Header `X-Request-ID` khớp log; lỗi RFC 9457 cũng trả cùng ID. Không ghi body, query, email, OTP, mật khẩu, `Cookie` hoặc `Authorization`. Log khởi động, tắt máy và bảo trì là sự kiện tiến trình riêng, không phải log request.
 
+## Ôn luyện và giảng dạy
+
+- `GET /api/v1/practice/daily` trả câu hỏi trong ngày theo giờ Việt Nam. Khi thư viện trống, phản hồi là `{"completed":false}`. Sinh viên và đội trưởng đang đăng nhập nhận thêm tiến độ của mình cùng bộ đề chưa xong vừa làm gần nhất nếu có. Trang chủ chỉ cần nội dung câu hỏi và đường dẫn tiếp tục luyện.
+- `GET /api/v1/sets` trả bộ đề đã phát hành, trạng thái luyện tập, gợi ý và sổ câu sai. `POST /api/v1/practice/{id}/check` yêu cầu cả `answer` và `daily`. Khi `daily` là `true`, máy chủ kiểm tra mã câu hỏi trong ngày. Với câu riêng từ kết quả thi đã công bố, chỉ người đã làm sai được luyện lại đến khi đúng.
+- `GET /api/v1/manage/contests` trả thêm `pendingQuestions` cho giảng viên. `GET /api/v1/questions` ghi rõ câu đang giữ cho đề chưa công bố (`reserved`) và câu sinh viên có thể biết trước (`previouslySeen`). Trình tạo kỳ thi cảnh báo khi chọn câu có thể đã biết cho đề tính Rating. Máy chủ kiểm tra lại câu đang giữ khi tạo kỳ thi hoặc phát hành bộ đề.
+
 ## Giao dịch và quyền truy cập
 
 - Các lệnh ôn luyện và thi nhận `Idempotency-Key` tối đa 128 byte. Khi gửi lại, giữ cùng người, phương thức, đường dẫn, khóa và byte nội dung để lấy kết quả đã lưu. Thay nội dung với cùng khóa trả 409. Bản lưu tự động dùng revision. Máy chủ quyết định thời hạn và tự nộp bài quá giờ.

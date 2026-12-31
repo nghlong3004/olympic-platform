@@ -2,12 +2,13 @@ package postgres
 
 import (
 	"context"
+	"strings"
+	"time"
+
 	"github.com/jackc/pgx/v5"
 	a "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/competition/application"
 	exam "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/competition/domain"
 	d "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/learning/domain"
-	"strings"
-	"time"
 )
 
 type Store struct{ Tx pgx.Tx }
@@ -132,9 +133,6 @@ func (s Store) New(ctx context.Context, c exam.Contest, paper []d.Question) (str
 	if _, e := s.Tx.Exec(ctx, "select pg_advisory_xact_lock(hashtext('learning:paper'))"); e != nil {
 		return "", e
 	}
-	if !c.Valid() || len(paper) == 0 || len(paper) > 200 {
-		return "", d.Invalid
-	}
 	var id string
 	e := s.Tx.QueryRow(ctx, `insert into contests(owner_id,name,subject,organizer,school,level,rules,rated,deadline,opens_at,closes_at,minutes,draft)
  select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13 where $9::timestamptz>clock_timestamp() returning id`,
@@ -146,12 +144,11 @@ func (s Store) New(ctx context.Context, c exam.Contest, paper []d.Question) (str
 		return "", e
 	}
 	for i, q := range paper {
-		if q.Points <= 0 || q.Points > 10000 || exam.Round(q.Points) != q.Points {
-			return "", d.Invalid
-		}
 		tag, e := s.Tx.Exec(ctx, `insert into contest_questions(contest_id,question_id,position,points)
  select $1,q.id,$2,$3 from learning_questions q where q.id=$4 and q.status='approved' and content->>'subject'=$5
- and (q.author=$6 or reviewer=$6 or exists(select from learning_sets where q.id=any(questions)))`, id, i, q.Points, q.ID, c.Subject, c.Owner)
+ and (q.author=$6 or reviewer=$6 or exists(select from learning_sets where questions @> array[q.id]))
+ and not exists(select from contest_questions x join contests c on c.id=x.contest_id
+  where x.question_id=q.id and not c.published)`, id, i, q.Points, q.ID, c.Subject, c.Owner)
 		if e != nil {
 			return "", e
 		}

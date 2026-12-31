@@ -2,6 +2,7 @@ package httpadapter
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"io"
@@ -10,31 +11,28 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
-	exams "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/competition"
 	examsapp "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/competition/application"
-	db "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/learning/adapter/out/postgres"
 	a "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/learning/application"
 	d "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/learning/domain"
 	dto "olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/contract"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/httpserver"
 )
 
-func Expire(ctx context.Context, pool *pgxpool.Pool) error { return exams.Expire(ctx, pool) }
+type Transactions interface {
+	Run(context.Context, a.Actor, a.RequestKey, func(a.Service, examsapp.Service) (any, error)) ([]byte, error)
+}
 
 type request struct {
 	context.Context
 	a.Actor
 	id    string
 	body  []byte
-	study db.Store
+	study a.Service
 	exam  examsapp.Service
 }
 type endpoint func(request) (any, error)
 
-func Mount(r *gin.RouterGroup, pool *pgxpool.Pool) {
+func Mount(r *gin.RouterGroup, tx Transactions) {
 	add := func(method, path, roles string, run endpoint) {
 		r.Handle(method, path, func(c *gin.Context) {
 			actor := a.Actor{ID: c.GetString("userID"), Role: c.GetString("role")}
@@ -50,7 +48,7 @@ func Mount(r *gin.RouterGroup, pool *pgxpool.Pool) {
 			}
 			ctx := c.Request.Context()
 			var body []byte
-			var key string
+			retry := a.RequestKey{Operation: method + " " + c.Request.URL.Path}
 			if method != "GET" {
 				var e error
 				body, e = io.ReadAll(http.MaxBytesReader(c.Writer, c.Request.Body, 5<<20))
@@ -58,10 +56,13 @@ func Mount(r *gin.RouterGroup, pool *pgxpool.Pool) {
 					fail(c, d.Invalid)
 					return
 				}
-				key = c.GetHeader("Idempotency-Key")
+				if key := c.GetHeader("Idempotency-Key"); key != "" {
+					digest := sha256.Sum256(body)
+					retry.Key, retry.Digest = key, digest[:]
+				}
 			}
-			result, e := db.Run(ctx, pool, actor.ID, method+" "+c.Request.URL.Path, key, body, func(tx pgx.Tx) (any, error) {
-				return run(request{ctx, actor, c.Param("id"), body, db.Store{Tx: tx}, exams.ForActor(tx, actor.ID, actor.Role)})
+			result, e := tx.Run(ctx, actor, retry, func(study a.Service, exam examsapp.Service) (any, error) {
+				return run(request{ctx, actor, c.Param("id"), body, study, exam})
 			})
 			if e != nil {
 				fail(c, e)
@@ -72,6 +73,7 @@ func Mount(r *gin.RouterGroup, pool *pgxpool.Pool) {
 	}
 	const students = "student team_leader"
 	add("GET", "/sets", "", library)
+	add("GET", "/practice/daily", "", daily)
 	add("POST", "/sets", "lecturer", createSet)
 	add("POST", "/sets/:id", students, save)
 	add("POST", "/practice/:id/check", students, check)
@@ -96,15 +98,6 @@ func Mount(r *gin.RouterGroup, pool *pgxpool.Pool) {
 	add("POST", "/manage/appeals/:id", "admin lecturer", respond)
 }
 func fail(c *gin.Context, e error) {
-	var p *pgconn.PgError
-	if errors.As(e, &p) {
-		switch p.Code {
-		case "23505", "40001", "40P01":
-			e = d.Conflict
-		case "23503", "23514", "22001", "22003", "22P02":
-			e = d.Invalid
-		}
-	}
 	switch {
 	case errors.Is(e, d.Invalid):
 		httpserver.Problem(c, 422, "invalid_learning_input")
@@ -112,7 +105,7 @@ func fail(c *gin.Context, e error) {
 		httpserver.Problem(c, 403, "forbidden")
 	case errors.Is(e, d.Conflict):
 		httpserver.Problem(c, 409, "learning_conflict")
-	case errors.Is(e, d.Missing), errors.Is(e, pgx.ErrNoRows):
+	case errors.Is(e, d.Missing):
 		httpserver.Problem(c, 404, "not_found")
 	default:
 		httpserver.Problem(c, 500, "learning_unavailable")
@@ -156,13 +149,28 @@ func question(q d.Question, hint, solution bool) dto.LearningQuestion {
 		v.Pending = &q.Pending
 		if hint {
 			v.Reserved = &q.Reserved
+			v.PreviouslySeen = &q.PreviouslySeen
 		}
 		v.Tolerance = &q.Tolerance
 	}
 	return v
 }
+func daily(r request) (any, error) {
+	v, err := r.study.DailyPreview(r)
+	if err != nil {
+		return nil, err
+	}
+	out := dto.DailyPractice{Completed: v.Completed}
+	if q := v.Daily; q != nil {
+		out.Daily = &dto.DailyPrompt{Id: q.ID, Subject: q.Subject, Topic: q.Topic, Text: q.Text}
+	}
+	if set := v.Resume; set != nil {
+		out.Resume = &dto.ResumePracticeSet{Id: set.ID, Name: set.Name}
+	}
+	return out, nil
+}
 func library(r request) (any, error) {
-	l, e := r.study.Library(r, r.ID)
+	l, e := r.study.Library(r)
 	if e != nil {
 		return nil, e
 	}
@@ -188,18 +196,18 @@ func save(r request) (any, error) {
 	if e != nil {
 		return nil, e
 	}
-	return receipt(r.id, r.study.Save(r, r.ID, r.id, v.Saved))
+	return receipt(r.id, r.study.Save(r, r.id, v.Saved))
 }
 func check(r request) (any, error) {
-	v, e := decode[dto.PracticeInput](r)
+	v, e := decode[dto.PracticeInput](r, "answer", "daily")
 	if e != nil {
 		return nil, e
 	}
-	f, e := a.Check(r, r.study, r.ID, r.id, v.Answer, v.Daily)
+	f, e := r.study.Check(r, r.id, v.Answer, v.Daily)
 	return dto.PracticeFeedback{Correct: f.Correct, Solution: f.Solution, Xp: f.XP, Rewards: append([]string{}, f.Rewards...)}, e
 }
 func bank(r request) (any, error) {
-	qs, e := r.study.Bank(r, r.ID)
+	qs, e := r.study.Bank(r)
 	out := dto.QuestionList{Questions: []dto.LearningQuestion{}}
 	for _, q := range qs {
 		out.Questions = append(out.Questions, question(q, true, true))
@@ -217,19 +225,19 @@ func createQuestion(r request) (any, error) {
 			q.Options = append(q.Options, d.Option{Code: o.Code, Text: o.Text})
 		}
 	}
-	return receipt(r.study.CreateQuestion(r, r.Actor, q))
+	return receipt(r.study.CreateQuestion(r, q))
 }
 func review(r request) (any, error) {
-	v, e := decode[dto.QuestionReview](r)
+	v, e := decode[dto.QuestionReview](r, "approve", "reason")
 	if e != nil {
 		return nil, e
 	}
-	return receipt(r.id, r.study.Review(r, r.ID, r.id, v.Reason, v.Approve))
+	return receipt(r.id, r.study.Review(r, r.id, v.Reason, v.Approve))
 }
 func createSet(r request) (any, error) {
 	v, e := decode[dto.PracticeSetDraft](r)
 	if e != nil {
 		return nil, e
 	}
-	return receipt(r.study.PublishSet(r, r.ID, a.Set{Name: v.Name, Subject: v.Subject, Topic: v.Topic, Goal: v.Goal, Minutes: v.Minutes}, v.Questions))
+	return receipt(r.study.PublishSet(r, a.Set{Name: v.Name, Subject: v.Subject, Topic: v.Topic, Goal: v.Goal, Minutes: v.Minutes}, v.Questions))
 }

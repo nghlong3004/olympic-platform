@@ -28,6 +28,7 @@ import type {
   ContestEnrollment,
   ContestList,
   Credentials,
+  DailyPractice,
   EmptyBody,
   ErrorResponse,
   ExamAppeals,
@@ -4119,6 +4120,113 @@ export const useSaveSet = <TError = ErrorResponse,
     }
 
 /**
+ * Today's practice prompt in Vietnam time. A signed-in learner also receives their completion state and the most recently practiced unfinished set, if any. The response omits answers, options and solutions.
+ * @summary Get Daily Practice
+ */
+export const getDailyPractice = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return request<DailyPractice>(
+      {url: `/api/v1/practice/daily`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetDailyPracticeQueryKey = () => {
+    const queryKey = [
+    `/api/v1/practice/daily`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getDailyPractice>>, ErrorResponse>;
+    }
+
+
+export const getGetDailyPracticeQueryOptions = <TData = Awaited<ReturnType<typeof getDailyPractice>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDailyPractice>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDailyPracticeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDailyPractice>>> = ({ signal }) => getDailyPractice(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDailyPractice>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDailyPractice>>, TError> }
+}
+
+export type GetDailyPracticeQueryResult = NonNullable<Awaited<ReturnType<typeof getDailyPractice>>>
+export type GetDailyPracticeQueryError = ErrorResponse
+
+
+/**
+ * Today's practice prompt in Vietnam time. A signed-in learner also receives their completion state and the most recently practiced unfinished set, if any. The response omits answers, options and solutions.
+ * @summary Get Daily Practice
+ */
+export function useGetDailyPractice<TData = Awaited<ReturnType<typeof getDailyPractice>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDailyPractice>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDailyPractice>>,
+          TError,
+          Awaited<ReturnType<typeof getDailyPractice>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDailyPractice>>, TError> }
+/**
+ * Today's practice prompt in Vietnam time. A signed-in learner also receives their completion state and the most recently practiced unfinished set, if any. The response omits answers, options and solutions.
+ * @summary Get Daily Practice
+ */
+export function useGetDailyPractice<TData = Awaited<ReturnType<typeof getDailyPractice>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDailyPractice>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDailyPractice>>,
+          TError,
+          Awaited<ReturnType<typeof getDailyPractice>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDailyPractice>>, TError> }
+/**
+ * Today's practice prompt in Vietnam time. A signed-in learner also receives their completion state and the most recently practiced unfinished set, if any. The response omits answers, options and solutions.
+ * @summary Get Daily Practice
+ */
+export function useGetDailyPractice<TData = Awaited<ReturnType<typeof getDailyPractice>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDailyPractice>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDailyPractice>>, TError> }
+/**
+ * Today's practice prompt in Vietnam time. A signed-in learner also receives their completion state and the most recently practiced unfinished set, if any. The response omits answers, options and solutions.
+ * @summary Get Daily Practice
+ */
+export function useGetDailyPractice<TData = Awaited<ReturnType<typeof getDailyPractice>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDailyPractice>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDailyPractice>>, TError> } {
+
+  const queryOptions = getGetDailyPracticeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDailyPractice>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Check Answer
  */
 export const checkAnswer = (
@@ -4601,6 +4709,7 @@ export function useOwnedContests<TData = Awaited<ReturnType<typeof ownedContests
 
 
 /**
+ * Each approved question must be available to this lecturer, belong to the subject and occur only once. A question reserved by an unpublished contest cannot be assigned to another contest.
  * @summary Create Contest
  */
 export const createContest = (
@@ -4654,7 +4763,10 @@ const {mutation: mutationOptions} = options ?
     export type CreateContestMutationError = ErrorResponse
     export type CreateContestMutationVariables = {data: ContestDraft}
 
-    /** @summary Create Contest */
+    /**
+ * Each approved question must be available to this lecturer, belong to the subject and occur only once. A question reserved by an unpublished contest cannot be assigned to another contest.
+ * @summary Create Contest
+ */
 export const useCreateContest = <TError = ErrorResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContest>>, TError,CreateContestMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<

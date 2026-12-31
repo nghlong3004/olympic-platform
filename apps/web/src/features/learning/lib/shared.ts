@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { getGetDailyPracticeQueryKey } from '@/generated/olympic'
+import {
+	type QueryClient,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { recentList } from '@/lib/query'
 import { api } from '@/lib/api'
@@ -60,6 +66,18 @@ export function useLoad<T>(url: string, user?: Viewer) {
 		retry: 1,
 	})
 }
+// Keep the active exercise stable and refresh its dependents on the next visit.
+export function invalidateProgress(client: QueryClient) {
+	for (const queryKey of [
+		getGetDailyPracticeQueryKey(),
+		['learning', '/sets'],
+		['community'],
+		['honors'],
+	]) {
+		void client.invalidateQueries({ queryKey, refetchType: 'none' })
+	}
+}
+
 export function useCommand() {
 	const client = useQueryClient()
 	return useMutation({
@@ -72,7 +90,14 @@ export function useCommand() {
 			body?: unknown
 			key?: string
 		}) => api.post<{ id: string }>(url, body ?? {}, key ?? crypto.randomUUID()),
-		onSuccess: () => client.invalidateQueries({ queryKey: ['learning'] }),
+		onSuccess: (_, { url }) => {
+			if (url === '/sets' || url.endsWith('/publish'))
+				invalidateProgress(client)
+			if (url.startsWith('/exams/') && url.endsWith('/start')) return
+			if (url.startsWith('/sets/'))
+				return client.invalidateQueries({ queryKey: ['learning', '/sets'] })
+			return client.invalidateQueries({ queryKey: ['learning'] })
+		},
 	})
 }
 export function validNumber(input: string) {

@@ -9,6 +9,9 @@ import (
 
 type Actor struct{ ID, Role string }
 
+func (a Actor) Lecturer() bool { return a.ID != "" && a.Role == "lecturer" }
+func (a Actor) Admin() bool    { return a.ID != "" && a.Role == "admin" }
+
 func (a Actor) Student() bool { return a.ID != "" && (a.Role == "student" || a.Role == "team_leader") }
 
 type Set struct {
@@ -24,22 +27,6 @@ type Library struct {
 	Completed bool
 }
 
-func (l Library) Find(id string) (d.Question, bool) {
-	for _, s := range l.Sets {
-		for _, q := range s.Questions {
-			if q.ID == id {
-				return q, true
-			}
-		}
-	}
-	for _, q := range l.Mistakes {
-		if q.ID == id {
-			return q, true
-		}
-	}
-	return d.Question{}, false
-}
-
 type Feedback struct {
 	Correct  bool
 	Solution string
@@ -47,20 +34,16 @@ type Feedback struct {
 	Rewards  []string
 }
 type PracticeStore interface {
-	Library(context.Context, string) (Library, error)
+	QuestionForPractice(context.Context, string, string, bool) (d.Question, error)
 	Record(context.Context, string, string, bool, bool) error
 	Reward(context.Context, string, d.Question, bool) (int, []string, error)
 }
 
-func Check(ctx context.Context, store PracticeStore, user, id, answer string, daily bool) (Feedback, error) {
+func check(ctx context.Context, store PracticeStore, user, id, answer string, daily bool) (Feedback, error) {
 	var f Feedback
-	l, e := store.Library(ctx, user)
+	q, e := store.QuestionForPractice(ctx, user, id, daily)
 	if e != nil {
 		return f, e
-	}
-	q, found := l.Find(id)
-	if !found || daily && (l.Daily == nil || l.Daily.ID != id) {
-		return f, d.Denied
 	}
 	if !q.Accepts(answer) {
 		return f, d.Invalid

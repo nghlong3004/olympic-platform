@@ -28,6 +28,8 @@ test('feed tabs, study tools and back navigation reuse the current document and 
 		'page',
 	)
 	await expect(page.getByRole('heading', { name: 'Bảng tin' })).toBeVisible()
+	expect(api).toContain('/practice/daily')
+	expect(api).not.toContain('/sets')
 	const nav = page.getByRole('navigation', { name: 'Điều hướng chính' })
 	await nav.getByRole('link', { name: 'Ôn luyện' }).click()
 	await page.getByRole('link', { name: 'Lộ trình', exact: true }).click()
@@ -41,6 +43,7 @@ test('feed tabs, study tools and back navigation reuse the current document and 
 	expect(documents).toEqual(['/home'])
 	expect(api.filter((url) => url === '/auth/refresh')).toHaveLength(1)
 	expect(api.filter((url) => url === '/sets')).toHaveLength(1)
+	expect(api.filter((url) => url === '/practice/daily')).toHaveLength(1)
 	expect(api.filter((url) => url === '/posts')).toHaveLength(2)
 	expect(api.filter((url) => url === '/community-sidebar')).toHaveLength(1)
 })

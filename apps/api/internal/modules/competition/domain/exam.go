@@ -21,6 +21,21 @@ func (c Contest) Valid() bool {
 		slices.Contains([]string{"Khoa", "Trường", "Liên trường", "Toàn quốc", "Quốc tế"}, c.Level) &&
 		!c.Deadline.IsZero() && !c.Deadline.After(c.Open) && c.Minutes > 0 && c.Minutes <= 10080 && c.Open.Add(time.Duration(c.Minutes)*time.Minute).Compare(c.Close) <= 0
 }
+
+func ValidPaper(paper []d.Question) bool {
+	if len(paper) == 0 || len(paper) > 200 {
+		return false
+	}
+	seen := make(map[string]bool, len(paper))
+	for _, q := range paper {
+		if q.ID == "" || seen[q.ID] || q.Points <= 0 || q.Points > 10000 || Round(q.Points) != q.Points {
+			return false
+		}
+		seen[q.ID] = true
+	}
+	return true
+}
+
 func (c Contest) Expiry(now time.Time) time.Time {
 	end := now.Add(time.Duration(c.Minutes) * time.Minute)
 	if !c.Close.IsZero() && c.Close.Before(end) {

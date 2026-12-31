@@ -12,6 +12,7 @@ import { api } from '@/lib/api'
 import { Answer, Load } from '../component/controls'
 import { filterMistakes, quickQuestions } from '../lib/roadmap'
 import {
+	invalidateProgress,
 	login,
 	student,
 	subjects,
@@ -23,19 +24,33 @@ import {
 import { Library } from './Library'
 import '../learning.css'
 
-export function Practice({
-	id,
-	user,
-	run,
-}: {
+type PracticeProps = {
 	id: string
 	user: Viewer
 	run: boolean
-}) {
+}
+
+export function Practice(props: PracticeProps) {
 	const { searchStr } = useLocation()
+	if (!props.id && new URLSearchParams(searchStr).get('view') === 'notes')
+		return (
+			<Library
+				user={props.user}
+				data={{ completed: false, sets: [], mistakes: [] }}
+			/>
+		)
+	return <PracticeContent {...props} searchStr={searchStr} />
+}
+
+function PracticeContent({
+	id,
+	user,
+	run,
+	searchStr,
+}: PracticeProps & { searchStr: string }) {
 	const query = useLoad<SetList>('/sets', user)
 	return (
-		<Load query={query}>
+		<Load query={query} waitForRefresh={run}>
 			{(data) => {
 				if (!id) return <Library data={data} user={user} />
 				const set = data.sets.find((s) => s.id === id)
@@ -255,16 +270,7 @@ function Exercise({
 	const [hint, toggle] = useState(false)
 	const client = useQueryClient()
 	const check = useMutation({
-		onSuccess: () => {
-			void client.invalidateQueries({
-				queryKey: ['learning', '/sets'],
-				refetchType: 'none',
-			})
-			void client.invalidateQueries({
-				queryKey: ['community'],
-				refetchType: 'none',
-			})
-		},
+		onSuccess: () => invalidateProgress(client),
 		mutationFn: () =>
 			api.post<PracticeFeedback>(
 				`/practice/${q.id}/check`,

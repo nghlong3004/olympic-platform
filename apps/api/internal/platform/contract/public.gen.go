@@ -12,6 +12,7 @@ var PublicRead = map[string]bool{
 	"/api/v1/teams":             true,
 	"/api/v1/rankings":          true,
 	"/api/v1/sets":              true,
+	"/api/v1/practice/daily":    true,
 	"/api/v1/contests":          true,
 	"/api/v1/results/:id":       true,
 }

@@ -877,6 +877,9 @@ type ContestInfo struct {
 type ContestList struct {
 	Contests []ContestInfo `json:"contests"`
 	Now      string        `json:"now"`
+
+	// PendingQuestions Available on the lecturer overview only. Counts contributions waiting for review.
+	PendingQuestions *int `json:"pendingQuestions,omitempty"`
 }
 
 // Credentials defines model for Credentials.
@@ -885,6 +888,21 @@ type Credentials struct {
 
 	// Password At most 72 UTF-8 bytes.
 	Password Password `json:"password"`
+}
+
+// DailyPractice defines model for DailyPractice.
+type DailyPractice struct {
+	Completed bool               `json:"completed"`
+	Daily     *DailyPrompt       `json:"daily,omitempty"`
+	Resume    *ResumePracticeSet `json:"resume,omitempty"`
+}
+
+// DailyPrompt defines model for DailyPrompt.
+type DailyPrompt struct {
+	Id      string `json:"id"`
+	Subject string `json:"subject"`
+	Text    string `json:"text"`
+	Topic   string `json:"topic"`
 }
 
 // Email defines model for Email.
@@ -1199,21 +1217,26 @@ type HonorTransaction struct {
 
 // LearningQuestion defines model for LearningQuestion.
 type LearningQuestion struct {
-	Answer    *string          `json:"answer,omitempty"`
-	Hint      *string          `json:"hint,omitempty"`
-	Id        string           `json:"id"`
-	Kind      string           `json:"kind"`
-	Options   []QuestionOption `json:"options"`
-	Pending   *bool            `json:"pending,omitempty"`
-	Points    *float64         `json:"points,omitempty"`
-	Reserved  *bool            `json:"reserved,omitempty"`
-	Rubric    *string          `json:"rubric,omitempty"`
-	Solution  *string          `json:"solution,omitempty"`
-	State     *string          `json:"state,omitempty"`
-	Subject   string           `json:"subject"`
-	Text      string           `json:"text"`
-	Tolerance *float64         `json:"tolerance,omitempty"`
-	Topic     string           `json:"topic"`
+	Answer  *string          `json:"answer,omitempty"`
+	Hint    *string          `json:"hint,omitempty"`
+	Id      string           `json:"id"`
+	Kind    string           `json:"kind"`
+	Options []QuestionOption `json:"options"`
+	Pending *bool            `json:"pending,omitempty"`
+	Points  *float64         `json:"points,omitempty"`
+
+	// PreviouslySeen Only in the lecturer bank. Students may already know this question through practice, a published exam or a student contribution.
+	PreviouslySeen *bool `json:"previouslySeen,omitempty"`
+
+	// Reserved Only in the lecturer bank. An unpublished contest already uses this question.
+	Reserved  *bool    `json:"reserved,omitempty"`
+	Rubric    *string  `json:"rubric,omitempty"`
+	Solution  *string  `json:"solution,omitempty"`
+	State     *string  `json:"state,omitempty"`
+	Subject   string   `json:"subject"`
+	Text      string   `json:"text"`
+	Tolerance *float64 `json:"tolerance,omitempty"`
+	Topic     string   `json:"topic"`
 }
 
 // LearningReceipt defines model for LearningReceipt.
@@ -1483,6 +1506,12 @@ type QuestionReview struct {
 type ReportDecision struct {
 	Hide   bool   `json:"hide"`
 	Reason string `json:"reason"`
+}
+
+// ResumePracticeSet defines model for ResumePracticeSet.
+type ResumePracticeSet struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Role defines model for Role.
@@ -2381,6 +2410,9 @@ type ServerInterface interface {
 	// ReportPost Report Post
 	// (POST /api/v1/posts/{id}/reports)
 	ReportPost(c *gin.Context, id string, params ReportPostParams)
+	// GetDailyPractice Get Daily Practice
+	// (GET /api/v1/practice/daily)
+	GetDailyPractice(c *gin.Context)
 	// CheckAnswer Check Answer
 	// (POST /api/v1/practice/{id}/check)
 	CheckAnswer(c *gin.Context, id string, params CheckAnswerParams)
@@ -5605,6 +5637,19 @@ func (siw *ServerInterfaceWrapper) ReportPost(c *gin.Context) {
 	siw.Handler.ReportPost(c, id, params)
 }
 
+// GetDailyPractice operation middleware
+func (siw *ServerInterfaceWrapper) GetDailyPractice(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetDailyPractice(c)
+}
+
 // CheckAnswer operation middleware
 func (siw *ServerInterfaceWrapper) CheckAnswer(c *gin.Context) {
 
@@ -6522,6 +6567,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/api/v1/sets", wrapper.ListSets)
 	router.POST(options.BaseURL+"/api/v1/sets", wrapper.CreatePracticeSet)
 	router.POST(options.BaseURL+"/api/v1/sets/:id", wrapper.SaveSet)
+	router.GET(options.BaseURL+"/api/v1/practice/daily", wrapper.GetDailyPractice)
 	router.POST(options.BaseURL+"/api/v1/practice/:id/check", wrapper.CheckAnswer)
 	router.GET(options.BaseURL+"/api/v1/questions", wrapper.ReviewQuestions)
 	router.POST(options.BaseURL+"/api/v1/questions", wrapper.CreateQuestion)

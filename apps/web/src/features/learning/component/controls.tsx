@@ -6,13 +6,21 @@ import { validNumber } from '../lib/shared'
 export function Load<T>({
 	query,
 	shape = 'rows',
+	waitForRefresh = false,
 	children,
 }: {
 	query: UseQueryResult<T>
+	waitForRefresh?: boolean
 	shape?: 'panel' | 'rows'
 	children: (v: T) => ReactNode
 }) {
-	if (query.isPending) return <Skeleton shape={shape} />
+	// A runner snapshots the first list it receives. Wait for an invalidated
+	// list to refresh before mounting it, then keep the active exercise intact.
+	if (
+		query.isPending ||
+		(waitForRefresh && query.isFetching && !query.isFetchedAfterMount)
+	)
+		return <Skeleton shape={shape} />
 	if (query.isError)
 		return (
 			<div className="surface stack" role="alert">

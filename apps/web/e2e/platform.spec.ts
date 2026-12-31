@@ -74,6 +74,38 @@ test('public reading, practice, saved exam answers and server grading', async ({
 		'Bạn không có quyền xem nội dung này.',
 	)
 })
+test('home reflects daily progress and resumes at the next question without reloading', async ({
+	page,
+}) => {
+	await login(page, 'an', '/home')
+	const challenge = page.locator('.cm-daily')
+	await challenge.getByRole('link', { name: 'Giải ngay' }).click()
+	await page.getByRole('radio', { name: /C\. 16/ }).check()
+	await button(page, 'Kiểm tra').click()
+	await expect(page.getByText(/Chính xác!/)).toBeVisible()
+	await page.locator('.site-header .brand').click()
+	await expect(challenge.getByText('Đã hoàn thành')).toBeVisible()
+	const loading = Promise.withResolvers<void>()
+	await page.route(
+		'**/api/v1/sets',
+		async (route) => {
+			await loading.promise
+			await route.continue()
+		},
+		{ times: 1 },
+	)
+	await challenge.getByRole('link', { name: /Tiếp tục luyện/ }).click()
+	try {
+		await expect(page.locator('main .skeleton')).toBeVisible()
+		await expect(page.getByRole('radio', { name: /C\. 16/ })).toHaveCount(0)
+	} finally {
+		loading.resolve()
+	}
+
+	await expect(page).toHaveURL(/practice\/run\/S1\?resume=1/)
+	await expect(page.getByText(/Tính định thức của ma trận/)).toBeVisible()
+})
+
 test('mobile registration, preview and publish a post', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 })
 	page.on('dialog', (d) => d.accept())
@@ -156,7 +188,13 @@ test('retry contests, switch theme and preserve layout on mobile and desktop', a
 test('lecturer can access their appeals but not the directory', async ({
 	page,
 }) => {
+	const banks: string[] = []
+	page.on('request', (r) => {
+		if (r.url().endsWith('/api/v1/questions')) banks.push(r.url())
+	})
 	await login(page, 'mai', '/manage/contests')
+	await expect(page.getByText('Câu chờ duyệt')).toBeVisible()
+	expect(banks).toHaveLength(0)
 	await page.getByRole('link', { name: 'Khiếu nại được chuyển đến' }).click()
 	await expect(page.getByText('Không có khiếu nại chờ xử lý.')).toBeVisible()
 	await page.goto('/manage/admin')

@@ -28,6 +28,13 @@ func contests(manage bool) endpoint {
 			return nil, e
 		}
 		out := dto.ContestList{Contests: []dto.ContestInfo{}, Now: stamp(now)}
+		if manage {
+			pending, err := r.study.PendingQuestions(r)
+			if err != nil {
+				return nil, err
+			}
+			out.PendingQuestions = &pending
+		}
 		for _, c := range list {
 			v := dto.ContestInfo{Id: c.ID, Spec: dto.ExamSpec{Name: c.Name, Subject: c.Subject, Organizer: c.Organizer, Level: c.Level, School: c.School, Rated: c.Rated, Minutes: c.Minutes, Rules: c.Rules, Open: stamp(c.Open), Close: stamp(c.Close), Deadline: stamp(c.Deadline)}, Published: c.Published, Draft: c.Draft, Eligible: c.Eligible, Registered: c.Registered, Count: c.Count, Total: c.Total, Choice: c.Choice, Number: c.Number, Essay: c.Essay, Pending: c.Pending}
 			if c.Attempt != "" {

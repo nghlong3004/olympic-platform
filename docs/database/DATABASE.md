@@ -1,6 +1,6 @@
 # Đề cương dữ liệu PostgreSQL
 
-[Các migration Goose](../../apps/api/db/migrations) là nguồn schema triển khai. 00001 tạo tài khoản và phiên. 00002–00004 thêm ôn luyện, thi, cộng đồng, giải và sổ điểm. 00005–00008 bổ sung nhật ký phân quyền, lưu minh chứng, quản lý đội và chuyển khiếu nại. 00009 bổ sung hồ sơ, 00010 thêm yêu cầu cấp quyền giảng viên và 00011 thêm liên kết Google. Bảng miền bên dưới mô tả mô hình khái niệm.
+[Các migration Goose](../../apps/api/db/migrations) là nguồn schema triển khai. 00001 tạo tài khoản và phiên. 00002–00004 thêm ôn luyện, thi, cộng đồng, giải và sổ điểm. 00005–00008 bổ sung nhật ký phân quyền, lưu minh chứng, quản lý đội và chuyển khiếu nại. 00009 bổ sung hồ sơ, 00010 thêm yêu cầu cấp quyền giảng viên và 00011 thêm liên kết Google. 00012 thêm chỉ mục GIN cho danh sách câu hỏi trong bộ đề, chỉ mục câu chờ duyệt và chỉ mục tra cứu đề thi theo câu. Bảng miền bên dưới mô tả mô hình khái niệm.
 
 Trước khi nâng cấp từ 00001, kiểm tra tên trùng bằng truy vấn sau. Nếu có kết quả, xử lý với chủ tài khoản trước khi chạy 00003. Ràng buộc duy nhất sẽ dừng migration để bảo vệ dữ liệu.
 
@@ -56,7 +56,7 @@ SELECT id, email FROM identity_users WHERE role = 'admin';
 2. Đội trưởng và thành viên cùng khai một giải. Hai hồ sơ có thể tồn tại nhưng chỉ một khoản Honor cho từng cặp giải chuẩn và người nhận. Không ghép chỉ theo tên sự kiện, cần xét đơn vị, năm, môn và nội dung.
 3. Thu hồi không xóa giao dịch cũ. Tạo khoản bù duy nhất liên kết tới khoản gốc. Không cấp lại cho cùng sự kiện trước khi xử lý trường hợp sửa giải.
 4. Công bố lại cùng phiên bản kết quả không ghi delta Rating lần hai. Tất cả thí sinh dùng cùng snapshot. Một thí sinh hợp lệ giữ nguyên Rating.
-5. Đúng cùng câu hai lần chỉ nhận thưởng lần đầu. Thưởng ngày có khóa riêng theo ngày Việt Nam. Không dùng thời gian client để ghi điểm.
+5. `practice_daily` có một câu cho mỗi ngày theo giờ Việt Nam. Khi có nhiều người mở cùng lúc, giao dịch đầu tiên ghi câu hỏi, các giao dịch khác đọc lại cùng lựa chọn. `practice_completed` có khóa theo ngày và người học. Đúng cùng câu hai lần chỉ nhận thưởng lần đầu. Thưởng ngày có khóa riêng theo ngày Việt Nam. Không dùng thời gian client để ghi điểm.
 6. Người từ chối gắn thẻ vẫn nhận Honor nếu là người được xác thực. Tệp minh chứng lưu riêng, chỉ tham chiếu object key có kiểm soát.
 
 Đặc tả chi tiết cần thêm khóa ngoại, unique index, query phổ biến, hành vi khi xóa, thời hạn lưu dữ liệu và test đồng thời. Không tự tạo bảng mới chỉ vì có một màn hình mới.

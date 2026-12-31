@@ -7,7 +7,7 @@ Web và API cùng một Git repository. API triển khai dưới dạng một ti
 | Module | Sở hữu | Ví dụ cổng vào |
 |---|---|---|
 | identity | Tài khoản, quyền, trường, đội và thành viên | GetProfile, CheckMembership |
-| learning | Chuyên đề, bộ đề, câu hỏi luyện, tiến độ | ListSets, CheckPracticeAnswer |
+| learning | Chuyên đề, bộ đề, câu hỏi luyện, tiến độ | ListSets, GetDailyPractice, CheckPracticeAnswer |
 | competition | Kỳ thi, phiên làm bài, nộp, chấm, công bố | SubmitExam, PublishResults |
 | community | Bài đăng, bình luận, tương tác, báo cáo | CreatePost, AddComment |
 | achievement | Giải, minh chứng, xét duyệt, gắn thẻ | VerifyAward, RevokeAward |
@@ -15,7 +15,7 @@ Web và API cùng một Git repository. API triển khai dưới dạng một ti
 
 ## Ánh xạ triển khai
 
-API có năm module. `honors` gộp achievement và gamification để cùng ghi giải và sổ điểm trong một giao dịch. `community` quản lý hồ sơ và đội tuyển. `learning` dùng chung HTTP adapter với `competition`, gọi dịch vụ thi với danh tính từ phiên. Các interface nhỏ đặt tại application khi chỉ có một nơi sử dụng. `cmd/api` kết nối dịch vụ, worker và callback cập nhật danh hiệu khi đổi quyền.
+API có năm module. `honors` gộp achievement và gamification để cùng ghi giải và sổ điểm trong một giao dịch. `community` quản lý hồ sơ và đội tuyển. `learning` dùng chung HTTP adapter với `competition`, gọi dịch vụ thi với danh tính từ phiên. `internal/bootstrap` tạo dịch vụ ôn luyện và thi trong cùng giao dịch. Dịch vụ kiểm tra vai trò trước khi gọi cổng lưu trữ. HTTP adapter chuyển đổi dữ liệu theo quyền xem, còn PostgreSQL adapter thực thi truy vấn và lưu kết quả để xử lý yêu cầu gửi lại. `cmd/api` kết nối dịch vụ, worker và callback cập nhật danh hiệu khi đổi quyền.
 
 Web tách các tính năng `identity`, `community`, `learning`, `honors`, `landing` và `university`. Mỗi nhóm xuất giao diện qua `index.ts`. Tin công khai của trường nằm trong `university`, tách khỏi dữ liệu vinh danh và điểm. Các thư mục page, component, hook, schema, api và lib được tạo theo nhu cầu.
 
