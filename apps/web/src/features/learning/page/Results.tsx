@@ -1,9 +1,11 @@
+import { ReviewDecision } from '../component/ReviewDecision'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import type {
+	ExamAppeal,
 	ExamAppeals,
 	ExamBoard,
 	ExamGrade,
@@ -282,7 +284,6 @@ function AppealForm({ board, id }: { board: ExamBoard; id: string }) {
 }
 export function Appeals({ admin }: { admin: boolean }) {
 	const query = useLoad<ExamAppeals>('/manage/appeals')
-	const command = useCommand()
 	return (
 		<div className="stack">
 			<h1>Khiếu nại bài thi</h1>
@@ -290,53 +291,7 @@ export function Appeals({ admin }: { admin: boolean }) {
 				{({ appeals }) =>
 					appeals.length ? (
 						appeals.map((a) => (
-							<article key={a.id} className="surface stack">
-								<h2>{a.name}</h2>
-								<p>
-									{a.student} · Mã bài {a.attempt}
-								</p>
-								<p>{a.question}</p>
-								<p>Bài làm của sinh viên — {a.answer || 'Bỏ trống'}</p>
-								<p>Nhận xét — {a.comment || 'Chưa có'}</p>
-								<p>Lý do khiếu nại — {a.reason}</p>
-								{a.referral ? (
-									<p>Ghi chú quản trị — {a.referral}</p>
-								) : (
-									admin && (
-										<button
-											type="button"
-											disabled={command.isPending}
-											onClick={() => {
-												const message = prompt(
-													'Lý do chuyển cho giảng viên phụ trách kỳ thi',
-												)
-												if (message?.trim())
-													command.mutate({
-														url: `/manage/appeals/${a.id}`,
-														body: { message, refer: true },
-													})
-											}}
-										>
-											Chuyển giảng viên xem lại
-										</button>
-									)
-								)}
-								<button
-									type="button"
-									className="primary"
-									disabled={command.isPending}
-									onClick={() => {
-										const message = prompt('Phản hồi cho sinh viên')
-										if (message?.trim())
-											command.mutate({
-												url: `/manage/appeals/${a.id}`,
-												body: { message },
-											})
-									}}
-								>
-									Phản hồi
-								</button>
-							</article>
+							<AppealCard key={a.id} appeal={a} admin={admin} />
 						))
 					) : (
 						<p>Không có khiếu nại chờ xử lý.</p>
@@ -346,6 +301,55 @@ export function Appeals({ admin }: { admin: boolean }) {
 		</div>
 	)
 }
+function AppealCard({
+	appeal: a,
+	admin,
+}: {
+	appeal: ExamAppeal
+	admin: boolean
+}) {
+	const [mode, choose] = useState<'refer' | 'respond'>()
+	return (
+		<article className="surface stack">
+			<h2>{a.name}</h2>
+			<p>
+				{a.student} · Mã bài {a.attempt}
+			</p>
+			<p>{a.question}</p>
+			<p>Bài làm của sinh viên — {a.answer || 'Bỏ trống'}</p>
+			<p>Nhận xét — {a.comment || 'Chưa có'}</p>
+			<p>Lý do khiếu nại — {a.reason}</p>
+			{a.referral && <p>Ghi chú quản trị — {a.referral}</p>}
+			{mode ? (
+				<ReviewDecision
+					id={a.id}
+					action={mode}
+					cancel={() => choose(undefined)}
+				/>
+			) : (
+				<div className="cluster">
+					{admin && !a.referral && (
+						<button
+							type="button"
+							className="secondary"
+							onClick={() => choose('refer')}
+						>
+							Chuyển giảng viên xem lại
+						</button>
+					)}
+					<button
+						className="primary"
+						type="button"
+						onClick={() => choose('respond')}
+					>
+						Phản hồi
+					</button>
+				</div>
+			)}
+		</article>
+	)
+}
+
 function Grading({ board: b, id }: { board: ExamBoard; id: string }) {
 	const [filter, change] = useState('')
 	const [selected, choose] = useState('')

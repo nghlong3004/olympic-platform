@@ -11,6 +11,7 @@
 | Giao diện | Tailwind CSS 4, shadcn/ui, Lucide React, Sonner | Cấu hình Tailwind, theme và alias trước khi thêm component |
 | Trạng thái | useState cho cục bộ, Zustand cho state chung có nhu cầu rõ | Không sao chép cache của Query |
 | Công thức và biểu đồ | KaTeX, MathLive, Recharts, Motion | Cài theo màn cần dùng |
+| Tài liệu | PDF.js, pdf-lib, Tesseract.js và mô hình vie/eng | Khi mở PDF, tách trang hoặc nhận dạng chữ trong trình duyệt |
 | API | Go 1.27.4, Gin, REST /api/v1, OpenAPI | Gin là HTTP adapter đi vào |
 | Lưu trữ | PostgreSQL 17, pgx/v5, sqlc, Goose | Viết migration và truy vấn khi có mô hình dữ liệu |
 | Xác thực | JWT access 15 phút + refresh 7 ngày trong HttpOnly cookie, RBAC và quyền trên tài nguyên | Xem [hợp đồng và cấu hình](../api/API.md); quyền tài nguyên bổ sung theo feature |

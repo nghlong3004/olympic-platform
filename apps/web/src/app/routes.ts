@@ -13,6 +13,7 @@ export function authModeFor(path: string) {
 const learners = ['student', 'team_leader'] as const
 type Access = 'public' | 'member' | readonly Role[]
 type Feature =
+	| 'documents'
 	| 'university'
 	| 'community'
 	| 'learning'
@@ -25,6 +26,7 @@ type Feature =
 // Route patterns, feature ownership and UI access stay together. The API
 // remains authoritative for roles and ownership of individual resources.
 export const routes = [
+	['/documents', 'documents', 'public'],
 	['/humg', 'university', 'public'],
 	['/home', 'community', 'public'],
 	['/posts/new', 'community', learners],

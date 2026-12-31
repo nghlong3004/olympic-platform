@@ -95,7 +95,7 @@ apps/web/src/
 ├── app/                 Providers, layouts, router
 ├── routes/              Khai báo đường dẫn nếu dùng file-based routing
 ├── features/            identity, learning, competition, community,
-│                        achievement, gamification
+│                        achievement, gamification, documents, university
 ├── components/ui/       Thành phần nền tảng
 ├── components/shared/   Thành phần dùng chung có ý nghĩa nghiệp vụ
 ├── lib/api/             HTTP client và ánh xạ lỗi
@@ -104,3 +104,5 @@ apps/web/src/
 ~~~
 
 Mỗi tính năng nằm trong `src/features/<name>/`. Mã bên ngoài chỉ import qua `index.ts` của tính năng. Mỗi feature đặt api, component, hook, schema và page cạnh nhau khi phát sinh. Route giữ bộ lọc có thể chia sẻ. Query quản lý server state. React Hook Form giữ state biểu mẫu. Dữ liệu tạm trong component ưu tiên useState. Zustand dành cho trạng thái giao diện thực sự cần chia sẻ.
+
+Tính năng `documents` cung cấp trang đọc và hộp thoại xem tài liệu qua `index.ts`. Web nạp PDF.js, pdf-lib và Tesseract.js theo thao tác, dùng Web Worker cho phân tích PDF, tách trang và nhận dạng. `readerAssets.ts` lấy phông chữ, WebAssembly và mô hình tiếng Việt, tiếng Anh từ các gói đã khóa phiên bản. Cùng một danh sách tệp được phục vụ ở `/reader/` trong Vite và bản build. Tài liệu và phần chữ chỉnh sửa chỉ tồn tại ở trình duyệt cho đến khi người dùng lưu câu hỏi hoặc gửi minh chứng qua tính năng tương ứng.

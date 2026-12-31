@@ -35,3 +35,7 @@ Dùng chung thanh đầu trang cao 64 px trên máy tính, 56 px trên điện t
 Giữ khung đăng nhập Google cao 40 px trong lúc chuyển từ hình chờ sang nút chính thức. Đo chiều rộng vùng chứa và chỉ vẽ lại khi chiều rộng hữu dụng hoặc giao diện sáng tối thay đổi. Kiểm tra cả lúc mạng chậm.
 
 Dùng Toaster của shadcn/ui với Sonner cho thông báo ngắn. Lỗi trường nhập và phản hồi làm bài vẫn hiện cạnh thao tác. Tránh hiện hai thông báo cho cùng một kết quả. Trên điện thoại chừa chỗ cho thanh điều hướng và vùng an toàn của thiết bị.
+
+## Đọc tài liệu
+
+Cho phép chọn hoặc kéo tệp vào khung trống. Giữ khung xem cố định và hiển thị skeleton khi mở tệp hay vẽ lại trang. Trên điện thoại đặt các công cụ dưới tài liệu. Phóng to chỉ cuộn trong khung xem. Khi nhận dạng, cho phép hủy và giữ lại kết quả trước nếu xảy ra lỗi. Hiện lỗi chọn tệp ngay trong khung và cho phép chọn lại. Kết quả nhận dạng có thể chỉnh sửa. Khi đóng hộp thoại, đưa tiêu điểm về nút đã mở nó.

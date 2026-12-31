@@ -27,7 +27,7 @@ import { useCommunityNotices } from '@/generated/olympic'
 
 const tabs = [
 	['/home', 'Trang chủ', HomeMark, /^\/(home|posts|users)/],
-	['/practice', 'Ôn luyện', StudyMark, /^\/(practice|sets)/],
+	['/practice', 'Ôn luyện', StudyMark, /^\/(practice|sets|documents)/],
 	['/contests', 'Cuộc thi', ContestMark, /^\/(contests|exam|results)/],
 	['/honors', 'Vinh danh', Laurel, /^\/(honors|teams|claims|humg)/],
 ] as const

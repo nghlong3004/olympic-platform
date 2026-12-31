@@ -27,6 +27,13 @@ trap cleanup EXIT
 compose up --build -d --wait web
 web="http://$(compose port web 80)"
 curl -fsS "$web/practice" | grep -q '<title>HUMG Olympic'
+curl -fsSI "$web/reader/ocr/worker.min.js" | grep -qi '^content-type: .*javascript'
+for language in vie eng; do
+    curl -fsS "$web/reader/ocr/lang/$language.traineddata.gz" | gzip -t
+done
+worker=$(compose exec -T web sh -c 'cd /usr/share/nginx/html && echo assets/pdf.worker*.mjs')
+curl -fsSI "$web/$worker" | grep -qi '^content-type: .*javascript'
+test "$(curl -s -o /dev/null -w '%{http_code}' "$web/reader/missing")" = 404
 test "$(compose ps --services)" = web
 compose stop web
 compose up --build -d --wait api

@@ -3,6 +3,7 @@ import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { readerAssets } from './readerAssets.ts'
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
@@ -12,6 +13,8 @@ export default defineConfig(({ command }) => ({
 		proxy: { '/api': 'http://127.0.0.1:8080' },
 	},
 	devtools: { enabled: false },
+	// Document workers are outside Vite's initial dependency scan.
+	optimizeDeps: { include: ['pdf-lib', 'tesseract.js'] },
 	build: {
 		rolldownOptions: {
 			output: {
@@ -27,6 +30,7 @@ export default defineConfig(({ command }) => ({
 	},
 	resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 	plugins: [
+		readerAssets(),
 		tailwindcss(),
 		react(),
 		// Keep React Compiler for shipped code. Vite already transpiles development modules.
