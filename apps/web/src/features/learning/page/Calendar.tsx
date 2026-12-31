@@ -11,6 +11,7 @@ import {
 	useRouter,
 	useLocation,
 } from '@tanstack/react-router'
+import { OlympiadSchedule } from '@/features/university'
 import { EmptyState } from '@/components/ui/empty-state'
 import type { ContestInfo, ContestList } from '@/generated/model'
 import { Load, Select } from '../component/controls'
@@ -97,9 +98,18 @@ function Schedule({
 							Lịch thi
 						</h1>
 						<span className="muted" role="status">
-							{list.length} kỳ thi
+							{list.length} kỳ thi trên hệ thống
 						</span>
 					</header>
+					{!registered &&
+						!status &&
+						(!level || level === 'Toàn quốc') &&
+						(!subject || subject === 'ALG' || subject === 'CAL') && (
+							<section className="surface stack olympiad-banner">
+								<h2>Olympic Toán học sinh viên 2027</h2>
+								<OlympiadSchedule />
+							</section>
+						)}
 					<div className="surface contest-filters">
 						<Select
 							label="Môn"
@@ -157,7 +167,7 @@ function Schedule({
 						)
 					}
 				>
-					Không có cuộc thi phù hợp.
+					Chưa có cuộc thi phù hợp trên hệ thống.
 				</EmptyState>
 			)}
 			{list.map((c) => (

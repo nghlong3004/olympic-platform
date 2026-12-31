@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { guides, type Guide } from '@/features/materials'
+import { guides, papers, type Guide } from '@/features/materials'
 import { subjects, type Viewer } from './shared'
 function normalize(text: string) {
 	return text
@@ -9,6 +9,25 @@ function normalize(text: string) {
 		.replace(/\p{M}/gu, '')
 		.replaceAll('đ', 'd')
 		.trim()
+}
+export function matchPapers(subject: string, term: string) {
+	const query = normalize(term).split(/\s+/)
+	return papers.filter((p) => {
+		const text = normalize(
+			'Đề thi Olympic Toán sinh viên 2026 ' +
+				subjects[p.subject] +
+				' ' +
+				p.title,
+		)
+		return (
+			(!subject || p.subject === subject) &&
+			query.every((word) =>
+				word === 'a' || word === 'b'
+					? word === p.group.toLowerCase()
+					: text.includes(word),
+			)
+		)
+	})
 }
 export function matchGuides(subject: string, term: string) {
 	const query = normalize(term)

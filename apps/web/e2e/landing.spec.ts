@@ -28,11 +28,11 @@ test('guests can explore the platform and return from the feed', async ({
 		page.getByRole('link', { name: /Trường Đại học Mỏ/ }),
 	).toHaveAttribute('href', 'https://humg.edu.vn/')
 	const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
-	await demo.getByRole('button', { name: 'A. 2' }).click()
+	await demo.getByRole('button', { name: 'A. 2ⁿ', exact: true }).click()
 	await expect(
 		demo.locator('.trail-chapter').first().getByRole('status'),
-	).toContainText('tích đường chéo chính')
-	const answer = demo.getByRole('button', { name: 'B. −2' })
+	).toContainText('Ghép mỗi tập con')
+	const answer = demo.getByRole('button', { name: 'B. 2ⁿ⁻¹' })
 	await answer.click()
 	await expect(
 		demo.locator('.trail-chapter').first().getByRole('status'),
@@ -92,7 +92,7 @@ test('explore by keyboard and expand answers independently', async ({
 	const change = demo.getByRole('button', { name: 'Đổi câu' })
 	await expect(change).toBeFocused()
 	await change.press('Space')
-	await expect(demo.getByText(/Ma trận A có 4 cột/)).toBeVisible()
+	await expect(demo.getByText(/Với đa thức q/)).toBeVisible()
 	const first = page.getByText('Chưa có tài khoản, mình làm được gì?')
 	const second = page.getByText('Đăng ký dự thi thế nào?')
 	await first.press('Enter')
@@ -120,9 +120,9 @@ test.describe('mobile exploration', () => {
 		await page.goto('/')
 		await page.getByRole('link', { name: 'Làm thử một câu' }).tap()
 		const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
-		await demo.getByRole('button', { name: 'B. −2' }).tap()
+		await demo.getByRole('button', { name: 'B. 2ⁿ⁻¹' }).tap()
 		await expect(demo.getByText(/Chính xác/)).toBeVisible()
-		const deck = demo.getByRole('region', { name: 'Câu hỏi mẫu' })
+		const deck = demo.getByRole('region', { name: 'Đề thi 2026' })
 		const swipe = (from: number, to: number) =>
 			deck.locator('.preview-track').evaluate(
 				(node, [start, end]) => {
@@ -147,11 +147,11 @@ test.describe('mobile exploration', () => {
 		await expect(deck.locator('.preview-bar')).toContainText('8/8')
 		await swipe(230, 70)
 		await expect(deck.locator('.preview-bar')).toContainText('1/8')
-		await expect(deck.getByRole('button', { name: 'B. −2' })).toHaveAttribute(
+		await expect(deck.getByRole('button', { name: 'B. 2ⁿ⁻¹' })).toHaveAttribute(
 			'aria-pressed',
 			'true',
 		)
-		await demo.getByText('Lịch thi minh họa').scrollIntoViewIfNeeded()
+		await demo.getByText('Trường Đại học Quảng Nam').scrollIntoViewIfNeeded()
 		await expect(page.locator('.landing-sky .night-sky')).toHaveCSS(
 			'opacity',
 			'1',
@@ -203,7 +203,7 @@ test('sample answers persist across questions and the empty feed offers tips', a
 	await change.click()
 	const one = page.getByRole('button', { name: 'A. 1', exact: true })
 	await one.click()
-	await expect(page.getByText(/4 − 3 = 1/)).toBeVisible()
+	await expect(page.getByText('X² + X − X²')).toBeVisible()
 	await change.click()
 	await page
 		.locator('#practice')
@@ -387,10 +387,10 @@ test('each mobile preview has a heading, a full destination and room for interac
 	const subject = cards.getByRole('button', { name: 'Giải tích', exact: true })
 	await subject.click()
 	await expect(subject).toHaveAttribute('aria-pressed', 'true')
-	await cards.getByRole('button', { name: 'C. 1/3' }).click()
+	await cards.getByRole('button', { name: 'C. 2', exact: true }).click()
 	await expect(cards.getByRole('status')).toContainText('Chính xác')
 	await cards.locator('summary').first().click()
-	await expect(cards.getByText(/Đăng ký đến hết ngày 14/)).toBeVisible()
+	await expect(cards.getByText(/Các trường đăng ký danh sách/)).toBeVisible()
 	const fits = () =>
 		cards.evaluateAll((nodes) =>
 			nodes.every((node) => node.scrollWidth <= node.clientWidth),
@@ -414,15 +414,12 @@ test('illustrations stay separate from official destinations', async ({
 		'Giải tích',
 	])
 	await expect(page.locator('.landing')).not.toContainText('Tiếng Anh')
-	await expect(page.locator('.contest-list summary')).toHaveCount(2)
+	await expect(page.locator('.olympiad-schedule summary')).toHaveCount(1)
 	await expect(
-		page.getByRole('link', { name: /Phỏng theo Olympic/ }),
-	).toHaveAttribute(
-		'href',
-		/www\.vms\.org\.vn\/storage\/attachments\/OTSH2024_.*\.pdf#page=19$/,
-	)
-	await page.locator('.contest-list summary').first().press('Enter')
-	await expect(page.getByText(/Đăng ký đến hết ngày 14/)).toBeVisible()
+		page.getByRole('link', { name: /Phỏng theo bài B.5a/ }),
+	).toHaveAttribute('href', '/study/2026/dai-so-b.pdf#page=2')
+	await page.locator('.olympiad-schedule summary').first().press('Enter')
+	await expect(page.getByText(/Các trường đăng ký danh sách/)).toBeVisible()
 	await expect(
 		page.locator('#honors').getByRole('link', { name: /HUMG · 11\/04\/2026/ }),
 	).toHaveAttribute('href', /humg.edu.vn\/tin-tuc\/.*-9290$/)
@@ -594,15 +591,19 @@ test('mobile hero copy stays together above full photos and desktop alternates p
 	await page.setViewportSize({ width: 820, height: 1180 })
 	await checkScenes()
 	await page.setViewportSize({ width: 320, height: 568 })
-	await page.locator('.contest-list summary').first().press('Enter')
+	await page.locator('.olympiad-schedule summary').first().press('Enter')
 	await page.locator('.landing-faq summary').first().press('Enter')
 	await checkScenes()
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await expect(sections.first().locator('img')).toHaveCSS('object-fit', 'cover')
-	await expect(previews.first()).toHaveCSS(
-		'background-color',
-		'rgb(18, 37, 62)',
-	)
+	for (const index of [0, 1]) {
+		await expect(previews.nth(index)).toHaveCSS(
+			'background-color',
+			'rgba(0, 0, 0, 0)',
+		)
+		await expect(previews.nth(index)).toHaveCSS('box-shadow', 'none')
+	}
+	await expect(previews.nth(2)).toHaveCSS('background-color', 'rgb(18, 37, 62)')
 	const positions = await previews.evaluateAll((nodes) =>
 		nodes.map((node) => node.getBoundingClientRect().left < innerWidth / 2),
 	)
@@ -616,7 +617,7 @@ test('visible previews advance, pause for answers and respect reduced motion', a
 	await page.clock.install()
 	await page.route('**/posts', (route) => route.fulfill({ json: [] }))
 	await page.goto('/')
-	const questions = page.getByRole('region', { name: 'Câu hỏi mẫu' })
+	const questions = page.getByRole('region', { name: 'Đề thi 2026' })
 	const community = page.getByRole('region', { name: 'Gợi ý chia sẻ' })
 	const stories = page.getByRole('region', { name: 'Tin từ HUMG' })
 	// Let the intersection observer see the new viewport before jumping the clock.
@@ -657,4 +658,29 @@ test('visible previews advance, pause for answers and respect reduced motion', a
 	await expect(questions.locator('.preview-bar')).toContainText('3/8')
 	await questions.getByRole('button', { name: 'Đổi câu' }).click()
 	await expect(questions.locator('.preview-bar')).toContainText('4/8')
+})
+
+test('the national schedule changes at Vietnam midnight and stays separate from platform entries', async ({
+	page,
+}) => {
+	await page.clock.install({ time: new Date('2027-03-28T16:59:30Z') })
+	await page.goto('/')
+	const event = page.getByRole('region', {
+		name: 'Lịch Olympic Toán sinh viên 2027',
+	})
+	await expect(event.getByText('Còn 1 ngày')).toBeVisible()
+	await expect(
+		event.getByRole('link', { name: /Thông báo số 1/ }),
+	).toHaveAttribute('href', /www\.vms\.org\.vn\/post\/thong-bao-so-1-.*2027$/)
+	await expect(
+		event.getByRole('link', { name: 'Thêm vào lịch' }),
+	).toHaveAttribute('download', 'Olympic-Toan-2027.ics')
+	await page.clock.fastForward(31000)
+	await expect(event.getByText('Đang diễn ra')).toBeVisible()
+	await page.getByRole('link', { name: 'Xem lịch thi', exact: true }).click()
+	await expect(page).toHaveURL(/\/contests$/)
+	await expect(event.getByText('Đang diễn ra')).toBeVisible()
+	await expect(event.getByRole('button', { name: 'Đăng ký' })).toHaveCount(0)
+	await page.getByLabel('Môn', { exact: true }).selectOption('ENG')
+	await expect(event).toHaveCount(0)
 })

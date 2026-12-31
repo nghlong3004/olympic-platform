@@ -115,3 +115,4 @@ export function guidePath(guide: Guide, set?: string) {
 }
 export const pdfPath = (guide: Guide, sheet = false) =>
 	`/study/${guide.id}${sheet ? '-phieu' : ''}.pdf`
+export { papers } from './papers.ts'

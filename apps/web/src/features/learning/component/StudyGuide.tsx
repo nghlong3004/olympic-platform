@@ -1,17 +1,8 @@
-import { useMutation } from '@tanstack/react-query'
+import { StudyPDF } from './StudyPDF'
 import { Link } from '@tanstack/react-router'
-import {
-	ArrowLeft,
-	ArrowRight,
-	Copy,
-	Download,
-	FileText,
-	Lightbulb,
-} from 'lucide-react'
-import { Suspense, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Copy, Download, Lightbulb } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { Skeleton } from '@/components/ui/skeleton'
-import { DocumentDialog } from '@/features/documents'
 import {
 	type Guide,
 	guidePath,
@@ -23,52 +14,6 @@ import { progress } from '../lib/roadmap'
 import { student, subjects, useLoad, type Viewer } from '../lib/shared'
 import { useBookmarks } from '../lib/guides'
 import { Formula, SaveGuide } from './GuideShelf'
-
-function GuidePDF({ guide }: { guide: Guide }) {
-	const path = pdfPath(guide)
-	const pdf = useMutation({
-		mutationFn: async () => {
-			const response = await fetch(path)
-			if (
-				!response.ok ||
-				!response.headers.get('content-type')?.includes('application/pdf')
-			)
-				throw Error('PDF unavailable')
-			return new File([await response.blob()], guide.id + '.pdf', {
-				type: 'application/pdf',
-			})
-		},
-	})
-	return (
-		<>
-			<button
-				type="button"
-				className="secondary"
-				disabled={pdf.isPending}
-				onClick={() => pdf.mutate()}
-			>
-				<FileText className="icon-small" />
-				Mở PDF
-			</button>
-			<a download href={path}>
-				<Download className="icon-small" />
-				Tải PDF
-			</a>
-			{pdf.isError && (
-				<p role="alert">Chưa mở được PDF. Hãy thử lại hoặc đọc bản bên dưới.</p>
-			)}
-			{pdf.data && (
-				<Suspense fallback={<Skeleton />}>
-					<DocumentDialog
-						title={guide.title}
-						file={pdf.data}
-						onClose={() => pdf.reset()}
-					/>
-				</Suspense>
-			)}
-		</>
-	)
-}
 
 function Prepare({
 	guide,
@@ -373,7 +318,7 @@ export function StudyGuide({
 							Tự luyện
 						</button>
 					)}
-					<GuidePDF guide={guide} />
+					<StudyPDF path={pdfPath(guide)} title={guide.title} />
 				</div>
 			</header>
 			{setId && !set && !catalog.isFetching && (

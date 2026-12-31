@@ -1,43 +1,43 @@
 import { Link } from '@tanstack/react-router'
-import {
-	ArrowRight,
-	ArrowUpRight,
-	Check,
-	ChevronRight,
-	Lightbulb,
-} from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Lightbulb } from 'lucide-react'
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/identity'
 import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
-import { news, Publication } from '@/features/university'
+import { news, Publication, OlympiadSchedule } from '@/features/university'
 import { Landscape } from './Landscape'
 import { PreviewCarousel } from './PreviewCarousel'
-import { mathSamples, proceedings } from '@/features/materials'
-import { contests, sampleRanking } from './examples'
+import { papers } from '@/features/materials'
+import { warmups } from './warmups'
+import { MathPrompt } from './MathPrompt'
+import { sampleRanking } from './examples'
 
 import './previews.css'
 
-const subjects = Object.keys(mathSamples) as (keyof typeof mathSamples)[]
+const subjects = [
+	['ALG', 'Đại số tuyến tính'],
+	['CAL', 'Giải tích'],
+] as const
 
 function PracticeExample() {
-	const [subject, setSubject] = useState(subjects[0])
+	const [subject, setSubject] = useState<keyof typeof warmups>('ALG')
+	const [hint, showHint] = useState('')
 	const [answers, setAnswers] = useState<Record<string, number>>({})
 	return (
 		<PreviewCarousel
-			title="Câu hỏi mẫu"
+			title="Đề thi 2026"
 			nextLabel="Đổi câu"
 			delay={15000}
 			picker={(reset) => (
 				<fieldset className="subject-picker" aria-label="Chọn môn làm thử">
-					{subjects.map((name) => (
+					{subjects.map(([id, name]) => (
 						<button
 							type="button"
 							key={name}
-							aria-pressed={subject === name}
+							aria-pressed={subject === id}
 							onClick={() => {
-								if (name !== subject) {
-									setSubject(name)
+								if (id !== subject) {
+									setSubject(id)
 									reset()
 								}
 							}}
@@ -47,13 +47,18 @@ function PracticeExample() {
 					))}
 				</fieldset>
 			)}
-			slides={mathSamples[subject].map((problem) => {
+			slides={warmups[subject].map((problem) => {
+				const paper = papers.find(
+					(p) => p.subject === subject && p.group === problem.source[0],
+				)
+
 				const answer = answers[problem.question]
 				const correct = answer === problem.correct
 				return {
 					id: problem.question,
 					content: (
 						<>
+							<MathPrompt formula={problem.formula} />
 							<p className="example-prompt">{problem.question}</p>
 							<div className="example-options">
 								{problem.answers.map((value, i) => (
@@ -71,7 +76,21 @@ function PracticeExample() {
 							</div>
 							<p role="status" data-correct={correct}>
 								{answer === undefined ? (
-									'Chọn đáp án để xem gợi ý hoặc lời giải.'
+									hint === problem.question ? (
+										<>
+											<Lightbulb />
+											{problem.hint}
+										</>
+									) : (
+										<button
+											type="button"
+											className="warmup-hint"
+											onClick={() => showHint(problem.question)}
+										>
+											<Lightbulb />
+											Xem gợi ý
+										</button>
+									)
 								) : correct ? (
 									<>
 										<Check /> Chính xác! {problem.solution}
@@ -82,52 +101,21 @@ function PracticeExample() {
 									</>
 								)}
 							</p>
-							<a
-								className="sample-source"
-								href={`${proceedings}#page=${problem.page}`}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								Phỏng theo Olympic 2024 · {problem.source} <ArrowUpRight />
-							</a>
+							{paper && (
+								<a
+									className="sample-source"
+									href={`${paper.path}#page=${problem.page}`}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									Phỏng theo bài {problem.source} · Xem đề gốc <ArrowUpRight />
+								</a>
+							)}
 						</>
 					),
 				}
 			})}
 		/>
-	)
-}
-
-function Schedule() {
-	return (
-		<>
-			<div className="preview-bar">
-				<strong>Lịch thi minh họa</strong>
-			</div>
-			<div className="contest-list">
-				{contests.map(({ name, date, time, minutes, deadline, format }) => (
-					<details key={name}>
-						<summary>
-							<span className="contest-date">
-								<b>{date.split('/')[0]}</b>Thg {Number(date.split('/')[1])}
-							</span>
-							<span>
-								<b>{name}</b>
-								<small>
-									{time} · {minutes} phút
-								</small>
-							</span>
-							<ChevronRight />
-						</summary>
-						<p>
-							{format} · {date}
-							<br />
-							Đăng ký đến hết ngày {deadline}.
-						</p>
-					</details>
-				))}
-			</div>
-		</>
 	)
 }
 
@@ -251,9 +239,10 @@ function Awards() {
 const chapters = [
 	{
 		label: 'Ôn luyện',
-		name: 'Một câu',
-		accent: 'khởi động',
-		detail: 'Chọn môn và trả lời ngay, không cần đăng nhập.',
+		name: 'Thử sức với',
+		accent: 'đề thi thật',
+		detail:
+			'Chọn môn và thử một câu trắc nghiệm rút gọn từ đề Olympic Toán sinh viên 2026.',
 		scene: 'alpine',
 		preview: PracticeExample,
 		to: '/practice',
@@ -261,11 +250,11 @@ const chapters = [
 	},
 	{
 		label: 'Cuộc thi',
-		name: 'Kỳ thi',
-		accent: 'tiếp theo',
-		detail: 'Chọn một kỳ thi để xem hình thức và hạn đăng ký.',
+		name: 'Olympic Toán',
+		accent: 'sinh viên 2027',
+		detail: '',
 		scene: 'valley',
-		preview: Schedule,
+		preview: OlympiadSchedule,
 		to: '/contests',
 		action: 'Xem lịch thi',
 	},
@@ -336,7 +325,7 @@ export function FeatureExplorer() {
 								<h2>
 									{name} <em>{accent}</em>
 								</h2>
-								<p>{detail}</p>
+								{detail && <p>{detail}</p>}
 								<div className="feature-example">
 									<Preview />
 									<Link className="preview-action" to={to}>
