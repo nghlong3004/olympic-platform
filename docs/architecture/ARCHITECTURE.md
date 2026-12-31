@@ -17,7 +17,11 @@ Web và API cùng một Git repository. API triển khai dưới dạng một ti
 
 API có năm module. `honors` gộp achievement và gamification để cùng ghi giải và sổ điểm trong một giao dịch. `community` quản lý hồ sơ và đội tuyển. `learning` dùng chung HTTP adapter với `competition`, gọi dịch vụ thi với danh tính từ phiên. Các interface nhỏ đặt tại application khi chỉ có một nơi sử dụng. `cmd/api` kết nối dịch vụ, worker và callback cập nhật danh hiệu khi đổi quyền.
 
-Web dùng bốn nhóm `features/{identity,community,learning,honors}`. Mỗi nhóm xuất giao diện qua `index.ts`. Các thư mục page, component, hook, schema, api và lib được tạo theo nhu cầu. Trạng thái phiên nằm trong bộ nhớ. Zustand quản lý giao diện sáng/tối. TanStack Query tách cache theo người dùng.
+Web tách các tính năng `identity`, `community`, `learning`, `honors`, `landing` và `university`. Mỗi nhóm xuất giao diện qua `index.ts`. Tin công khai của trường nằm trong `university`, tách khỏi dữ liệu vinh danh và điểm. Các thư mục page, component, hook, schema, api và lib được tạo theo nhu cầu.
+
+`app/routes.ts` khai báo đường dẫn, tính năng và quyền hiển thị. Trang đích theo vai trò dùng chung cho logo và đăng nhập. Khi chuyển màn, route cũ dừng chuyển hướng ngay khi vị trí thay đổi. API luôn kiểm tra lại quyền và chủ sở hữu.
+
+Trạng thái phiên nằm trong bộ nhớ. Zustand quản lý giao diện sáng/tối. TanStack Query tạo lại cache khi đổi tài khoản hoặc vai trò. Chỉ giữ ngắn hạn các danh sách được phép dùng lại trong cùng phiên. Phòng thi và hàng chờ duyệt cần dữ liệu mới. Cập nhật bài viết làm mới các danh sách liên quan. Dùng TanStack Router cho liên kết nội bộ và bảo vệ câu trả lời chưa lưu khi rời phòng thi.
 
 ## Cấu trúc đích của apps/api
 

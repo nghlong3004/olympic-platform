@@ -1,5 +1,6 @@
+import { useLogout } from '../hook/useSession'
 import { MyAvatar } from '@/components/ui/avatar'
-import { GoogleSettings } from '../component/GoogleEntry'
+import { GoogleSettings } from '../component/GoogleSettings'
 import { TeachingApplication } from './LecturerAccess'
 import './account.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -206,21 +207,7 @@ function UserList({ id }: { id: string }) {
 
 export function Account({ session, admin }: { session: User; admin: boolean }) {
 	const profile = useQuery({ queryKey: ['me', session.id], queryFn: auth.me })
-	const [error, setError] = useState('')
-	const [busy, setBusy] = useState(false)
-	async function signOut() {
-		setBusy(true)
-		setError('')
-		try {
-			await auth.logout()
-			toast.success('Đã đăng xuất.')
-		} catch (err) {
-			setError(messageFor(err))
-			toast.error(messageFor(err))
-			setBusy(false)
-		}
-	}
-
+	const logout = useLogout()
 	const isAdmin = profile.data?.role === 'admin' && session.role === 'admin'
 	if (admin && !profile.isError && !profile.isPending) {
 		return isAdmin ? (
@@ -242,10 +229,10 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 					<h1>Tài khoản của bạn</h1>
 					<p>{roleNames[session.role]}</p>
 				</div>
-				<a className="secondary" href={`/users/${session.id}`}>
+				<Link from="/" className="secondary" href={`/users/${session.id}`}>
 					Xem hồ sơ
 					<ArrowRight className="icon-small" />
-				</a>
+				</Link>
 			</div>
 			{profile.isPending ? (
 				<Skeleton shape="form" />
@@ -274,29 +261,30 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 							</Link>
 						)}
 						{session.role === 'lecturer' && (
-							<a className="primary" href="/manage/contests">
+							<Link className="primary" to="/manage/contests">
 								<BookOpen className="icon-default" />
 								Khu giảng dạy
-							</a>
+							</Link>
 						)}
 						{session.role === 'school_representative' && (
-							<a className="primary" href="/manage/claims">
+							<Link className="primary" to="/manage/claims">
 								<ClipboardCheck className="icon-default" />
 								Duyệt thành tích
-							</a>
+							</Link>
 						)}
-						<a
+						<Link
+							from="/"
 							className={session.role === 'student' ? 'primary' : 'secondary'}
 							href={`/users/${session.id}?edit=1`}
 						>
 							<Pencil className="icon-small" />
 							Thiết lập hồ sơ
-						</a>
+						</Link>
 						{(session.role === 'student' || session.role === 'team_leader') && (
-							<a href="/home">
+							<Link to="/home">
 								Đến bảng tin
 								<ArrowRight className="icon-small" />
-							</a>
+							</Link>
 						)}
 					</div>
 					<GoogleSettings user={session} />
@@ -305,15 +293,15 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 					)}
 				</>
 			)}
-			{error && <p role="alert">{error}</p>}
+			{logout.isError && <p role="alert">{messageFor(logout.error)}</p>}
 			<button
 				className="danger-link"
 				type="button"
-				disabled={busy}
-				onClick={signOut}
+				disabled={logout.isPending}
+				onClick={() => logout.mutate()}
 			>
 				<LogOut className="icon-default" />{' '}
-				{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}
+				{logout.isPending ? 'Đang đăng xuất…' : 'Đăng xuất'}
 			</button>
 		</>
 	)

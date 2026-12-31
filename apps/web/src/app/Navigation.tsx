@@ -1,46 +1,39 @@
+import { authModeFor, homeFor } from './routes'
 import { QuickActions } from './QuickActions'
 import { Link, useLocation } from '@tanstack/react-router'
 import {
 	Award,
 	Bell,
-	BookOpen,
 	ClipboardCheck,
 	FolderHeart,
 	History,
-	House,
 	LogOut,
-	Medal,
-	Moon,
 	Settings,
-	Sun,
-	Trophy,
 	UserRound,
 } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
-import { toast } from 'sonner'
-import { create } from 'zustand'
+import { useAppearance } from '@/hooks/useAppearance'
+import {
+	HomeMark,
+	StudyMark,
+	ContestMark,
+	Laurel,
+	ContrastMark,
+} from '@/components/ui/marks'
 import { MyAvatar } from '@/components/ui/avatar'
-import { auth, roleNames, type User } from '@/features/identity'
+import { useLogout, roleNames, type User } from '@/features/identity'
 import { useCommunityNotices } from '@/generated/olympic'
 
-const useAppearance = create<{ dark: boolean; toggle: () => void }>((set) => ({
-	dark:
-		(localStorage.getItem('olympic-theme') ??
-			(window.matchMedia?.('(prefers-color-scheme: dark)').matches
-				? 'dark'
-				: 'light')) === 'dark',
-	toggle: () => set((state) => ({ dark: !state.dark })),
-}))
-
 const tabs = [
-	['/home', 'Trang chủ', House, /^\/(home|posts|users)/],
-	['/practice', 'Ôn luyện', BookOpen, /^\/(practice|sets)/],
-	['/contests', 'Cuộc thi', Trophy, /^\/(contests|exam|results)/],
-	['/honors', 'Vinh danh', Medal, /^\/(honors|teams|claims)/],
+	['/home', 'Trang chủ', HomeMark, /^\/(home|posts|users)/],
+	['/practice', 'Ôn luyện', StudyMark, /^\/(practice|sets)/],
+	['/contests', 'Cuộc thi', ContestMark, /^\/(contests|exam|results)/],
+	['/honors', 'Vinh danh', Laurel, /^\/(honors|teams|claims|humg)/],
 ] as const
 
 function Profile({ user }: { user: User }) {
+	const logout = useLogout()
 	return (
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger className="avatar" aria-label="Mở menu tài khoản">
@@ -58,55 +51,55 @@ function Profile({ user }: { user: User }) {
 						<small>{roleNames[user.role]}</small>
 					</DropdownMenu.Label>
 					<DropdownMenu.Item asChild>
-						<a href={`/users/${user.id}`}>
+						<Link from="/" href={`/users/${user.id}`}>
 							<UserRound />
 							Hồ sơ
-						</a>
+						</Link>
 					</DropdownMenu.Item>
 					{(user.role === 'student' || user.role === 'team_leader') && (
 						<>
 							<DropdownMenu.Item asChild>
-								<a href="/collection">
+								<Link to="/collection">
 									<FolderHeart />
 									Bộ sưu tập
-								</a>
+								</Link>
 							</DropdownMenu.Item>
 							<DropdownMenu.Item asChild>
-								<a href="/points">
+								<Link to="/points">
 									<History />
 									Lịch sử điểm
-								</a>
+								</Link>
 							</DropdownMenu.Item>
 							<DropdownMenu.Item asChild>
-								<a href="/claims">
+								<Link to="/claims">
 									<Award />
 									Khai báo giải
-								</a>
+								</Link>
 							</DropdownMenu.Item>
 						</>
 					)}
 					{user.role === 'lecturer' && (
 						<DropdownMenu.Item asChild>
-							<a href="/manage/contests">
+							<Link to="/manage/contests">
 								<ClipboardCheck />
 								Khu giảng dạy
-							</a>
+							</Link>
 						</DropdownMenu.Item>
 					)}
 					{(user.role === 'school_representative' || user.role === 'admin') && (
 						<DropdownMenu.Item asChild>
-							<a href="/manage/claims">
+							<Link to="/manage/claims">
 								<ClipboardCheck />
 								Duyệt thành tích
-							</a>
+							</Link>
 						</DropdownMenu.Item>
 					)}
 					{user.role === 'admin' && (
 						<DropdownMenu.Item asChild>
-							<a href="/manage/overview">
+							<Link to="/manage/overview">
 								<Settings />
 								Quản trị
-							</a>
+							</Link>
 						</DropdownMenu.Item>
 					)}
 					<DropdownMenu.Item asChild>
@@ -117,15 +110,8 @@ function Profile({ user }: { user: User }) {
 					</DropdownMenu.Item>
 					<DropdownMenu.Separator />
 					<DropdownMenu.Item
-						onSelect={() => {
-							void auth.logout().then(
-								() => toast.success('Đã đăng xuất.'),
-								() =>
-									toast.error(
-										'Chưa thể đăng xuất. Hãy kiểm tra kết nối và thử lại.',
-									),
-							)
-						}}
+						disabled={logout.isPending}
+						onSelect={() => logout.mutate()}
 					>
 						<LogOut />
 						Đăng xuất
@@ -136,17 +122,19 @@ function Profile({ user }: { user: User }) {
 	)
 }
 function Notices() {
-	const notices = useCommunityNotices({ query: { refetchInterval: 60000 } })
+	const notices = useCommunityNotices({
+		query: { refetchInterval: 60000, staleTime: 15000 },
+	})
 	const count = notices.data?.filter((n) => !n.seen).length ?? 0
 	return (
-		<a
+		<Link
 			className="icon-button notice-link"
-			href="/notifications"
+			to="/notifications"
 			aria-label={count ? `Thông báo, ${count} chưa đọc` : 'Thông báo'}
 		>
 			<Bell className="icon-nav" />
 			{count > 0 && <span>{count > 99 ? '99+' : count}</span>}
-		</a>
+		</Link>
 	)
 }
 export function Navigation({ user }: { user: User | null }) {
@@ -177,9 +165,7 @@ export function Navigation({ user }: { user: User | null }) {
 		}
 	}, [pathname])
 	const exam = pathname.startsWith('/exam/')
-	const authPage = ['/login', '/register', '/forgot-password'].includes(
-		pathname,
-	)
+	const authPage = authModeFor(pathname)
 	return (
 		<header
 			ref={header}
@@ -188,18 +174,7 @@ export function Navigation({ user }: { user: User | null }) {
 			}
 		>
 			<div className="bar">
-				<Link
-					to={
-						user?.role === 'admin'
-							? '/manage/overview'
-							: user?.role === 'lecturer'
-								? '/manage/contests'
-								: user
-									? '/home'
-									: '/'
-					}
-					className="brand"
-				>
+				<Link to={user ? homeFor(user.role) : '/'} className="brand">
 					<img src="/mark.svg" className="brand-mark" alt="" />
 					HUMG<span>Olympic</span>
 				</Link>
@@ -209,6 +184,7 @@ export function Navigation({ user }: { user: User | null }) {
 							<Fragment key={to}>
 								{i === 2 && !authPage && <QuickActions user={user} />}
 								<Link
+									activeOptions={{ exact: true }}
 									to={to}
 									aria-current={match.test(pathname) ? 'page' : undefined}
 								>
@@ -222,15 +198,11 @@ export function Navigation({ user }: { user: User | null }) {
 				<div className="tools">
 					<button
 						type="button"
-						className="icon-button"
+						className="icon-button appearance-toggle"
 						aria-label={dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
 						onClick={toggle}
 					>
-						{dark ? (
-							<Sun className="icon-nav" />
-						) : (
-							<Moon className="icon-nav" />
-						)}
+						<ContrastMark className="icon-nav" />
 					</button>
 					{user ? (
 						<>

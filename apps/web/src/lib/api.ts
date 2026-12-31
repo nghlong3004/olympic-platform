@@ -18,7 +18,13 @@ export async function request<T>(config: AxiosRequestConfig): Promise<T> {
 	const notify = method !== 'GET' && method !== 'PUT'
 	try {
 		const result = await auth.authorized<T>(path, config)
-		if (notify)
+		// Reactions, grading and autosaves already show their result in place.
+		if (
+			notify &&
+			!/^(?:\/posts\/[^/]+\/reactions|\/practice\/[^/]+\/check|\/exams\/[^/]+\/(?:start|submit))$/.test(
+				path,
+			)
+		)
 			toast.success(
 				labels[path] ?? (method === 'DELETE' ? 'Đã xóa.' : 'Đã lưu thay đổi.'),
 			)

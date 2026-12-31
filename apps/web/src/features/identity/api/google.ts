@@ -10,9 +10,10 @@ interface GoogleIdentity {
 		options: {
 			type: 'standard'
 			locale: 'vi'
-			text: 'signin_with' | 'signin'
+			text: 'signin_with' | 'signin' | 'signup_with'
 			size: 'large'
-			theme: 'outline'
+			theme: 'outline' | 'filled_black'
+			shape: 'pill'
 			width: number
 		},
 	): void

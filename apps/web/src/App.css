@@ -3,9 +3,6 @@
 .directory-search button {
 	min-width: var(--oh-search-min);
 }
-.app-toast button {
-	min-height: 0;
-}
 .page-heading,
 .view-tabs {
 	display: flex;
@@ -98,7 +95,7 @@
 	gap: var(--oh-space-3);
 }
 @media (width >= 48rem) {
-	@container navigation (width >= 46rem) {
+	@container navigation (46rem <= width < 64rem) {
 		.bar nav svg {
 			display: none;
 		}
@@ -133,6 +130,30 @@
 
 .site-header .icon-button {
 	color: inherit;
+}
+.bar nav .icon-nav {
+	width: var(--oh-icon-nav);
+	height: var(--oh-icon-nav);
+}
+.site-header .appearance-toggle .icon-nav {
+	width: var(--oh-icon-large);
+	height: var(--oh-icon-large);
+}
+[data-theme="dark"] .appearance-toggle .icon-nav {
+	rotate: 180deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.appearance-toggle .icon-nav {
+		transition: rotate 240ms ease;
+	}
+}
+.bar nav a[aria-current] .lucide-laurel {
+	color: var(--oh-honor);
+}
+@media (width >= 48rem) {
+	.bar nav a {
+		white-space: nowrap;
+	}
 }
 main.standalone {
 	min-height: calc(100svh - var(--oh-header-height));
@@ -358,10 +379,10 @@ dd + dt {
 }
 .bar nav a {
 	color: inherit;
-	font-size: var(--oh-font-subheading);
+	font-size: var(--oh-header-link-size);
 	font-weight: var(--oh-header-link-weight);
 	padding-inline: var(--oh-header-link-padding);
-	gap: var(--oh-header-gap);
+	gap: var(--oh-space-2);
 }
 .bar .tools {
 	grid-column: 3;
@@ -651,12 +672,12 @@ dd + dt {
 	z-index: -1;
 }
 .landscape::before {
-	aspect-ratio: 1;
-	width: var(--oh-space-16);
-	border-radius: var(--oh-radius-circle);
-	background: var(--oh-orb);
-	right: 24%;
-	top: 16%;
+	width: 66%;
+	aspect-ratio: 2;
+	right: -1%;
+	top: 34%;
+	translate: 0 -50%;
+	background: var(--oh-ridge-light);
 }
 .landscape::after {
 	inset: 0;

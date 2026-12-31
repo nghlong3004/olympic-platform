@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { TestRoute } from '@/test/TestRoute'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
 	cleanup,
@@ -56,7 +57,11 @@ function mount(ui: React.ReactNode) {
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
 	})
-	return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
+	return render(
+		<TestRoute>
+			<QueryClientProvider client={client}>{ui}</QueryClientProvider>
+		</TestRoute>,
+	)
 }
 afterEach(() => {
 	cleanup()

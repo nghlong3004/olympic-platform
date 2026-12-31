@@ -92,8 +92,9 @@
 	.study-hero::before {
 		top: auto;
 		bottom: var(--oh-space-8);
-		width: var(--oh-space-10);
-		right: 30%;
+		width: 75%;
+		right: 0;
+		translate: 0 46%;
 	}
 	.study-hero::after {
 		background-size: auto var(--oh-bottom-clearance);

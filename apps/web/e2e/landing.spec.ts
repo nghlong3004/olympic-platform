@@ -198,9 +198,9 @@ test('mobile sky changes from clouds above the title to twinkling stars and a pl
 	await page.goto('/')
 	const hero = page.locator('.landing-sky')
 	const clouds = hero.locator('.cloud')
-	const sun = hero.locator('.sky-sun')
+	const dawn = hero.locator('.sky-dawn')
 	const sky = hero.locator('.night-sky')
-	await expect(sun).toHaveCSS('opacity', '1')
+	await expect(dawn).toHaveCSS('opacity', '1')
 	await expect(sky).toHaveCSS('opacity', '0')
 	await expect(clouds).toHaveCount(2)
 	const top = await page
@@ -214,7 +214,7 @@ test('mobile sky changes from clouds above the title to twinkling stars and a pl
 	}
 	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
 	await expect(sky).toHaveCSS('opacity', '1')
-	await expect(sun).toHaveCSS('opacity', '0')
+	await expect(dawn).toHaveCSS('opacity', '0')
 	await expect(page.locator('.bird-flock, .perch')).toHaveCount(0)
 	await expect(sky.locator('.sky-star').first()).toHaveCSS(
 		'animation-name',
@@ -226,7 +226,7 @@ test('mobile sky changes from clouds above the title to twinkling stars and a pl
 	await expect(hero.locator('.plane-sky').first()).toHaveCSS('opacity', '1')
 	await page.getByRole('button', { name: 'Dùng giao diện sáng' }).click()
 	await expect(sky).toHaveCSS('opacity', '0')
-	await expect(sun).toHaveCSS('opacity', '1')
+	await expect(dawn).toHaveCSS('opacity', '1')
 })
 
 test('the summit fades out over the valley and returns on upward scroll', async ({
@@ -235,7 +235,7 @@ test('the summit fades out over the valley and returns on upward scroll', async 
 	await page.goto('/')
 	const summit = page.locator('.landing-summit')
 	const valley = page.locator('.landing-valley')
-	await expect(page.locator('.sky-sun')).toHaveCount(1)
+	await expect(page.locator('.sky-dawn')).toHaveCount(1)
 	await expect(summit).toHaveCSS('opacity', '1')
 	await expect(valley).toHaveCSS('opacity', '0')
 	await page.evaluate(() =>
@@ -272,16 +272,14 @@ test('the blinking wing light cannot change a flight path', async ({
 	await expect(plane).toHaveCSS('animation-name', 'pilot')
 	const path = (await smoke.getAttribute('d')) ?? ''
 	await expect(plane).toHaveCSS('offset-path', /path/)
-	await sky
-		.locator('.wing-light')
-		.evaluate((el) =>
-			el.dispatchEvent(
-				new AnimationEvent('animationiteration', {
-					animationName: 'twinkle',
-					bubbles: true,
-				}),
-			),
-		)
+	await sky.locator('.wing-light').evaluate((el) =>
+		el.dispatchEvent(
+			new AnimationEvent('animationiteration', {
+				animationName: 'twinkle',
+				bubbles: true,
+			}),
+		),
+	)
 	await expect(smoke).toHaveAttribute('d', path)
 	await plane.evaluate((el) =>
 		el.dispatchEvent(
@@ -304,12 +302,14 @@ test('illustrations stay separate from official destinations', async ({
 	await expect(page.getByText(/dùng để đưa ra lời khuyên/)).toBeVisible()
 	await page.locator('.contest-list summary').first().press('Enter')
 	await expect(page.getByText(/Đăng ký đến hết ngày 14/)).toBeVisible()
-	await expect(page.getByText(/Số liệu minh họa/)).toBeVisible()
+	await expect(
+		page.locator('#honors').getByRole('link', { name: /HUMG · 11\/04\/2026/ }),
+	).toHaveAttribute('href', /humg.edu.vn\/tin-tuc\/.*-9290$/)
 	await page
 		.locator('#honors')
 		.getByRole('button', { name: 'Tiếp theo' })
 		.click()
-	await expect(page.getByText(/Mai An/)).toBeVisible()
+	await expect(page.getByText(/HUMG giành giải Nhất Đại số/)).toBeVisible()
 	await expect(
 		page.getByRole('link', { name: 'Lịch thi chính thức' }),
 	).toHaveAttribute('href', '/contests')

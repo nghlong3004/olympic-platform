@@ -1,3 +1,5 @@
+import { UniversityDigest } from '@/features/university'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import {
 	ArrowUpRight,
@@ -21,14 +23,14 @@ import { api } from '@/lib/api'
 import { Person, Status } from '../component/common'
 import {
 	date,
-	filter,
+	useFilters,
 	length,
 	login,
 	param,
 	student,
 	subjects,
 	useRead,
-	useRefresh,
+	useRefreshPosts,
 	type Viewer,
 } from '../hook/shared'
 
@@ -45,6 +47,7 @@ export function PostList({
 	study?: boolean
 	subject?: string
 }) {
+	const { filter, param } = useFilters()
 	const page = Math.max(0, Number.parseInt(param('page'), 10) || 0)
 	const args = new URLSearchParams({ feed, author, page: String(page) })
 	if (study) args.set('kind', 'Thảo luận')
@@ -52,6 +55,23 @@ export function PostList({
 	if (!author && param('search')) args.set('search', param('search'))
 	const query = useRead<FeedPost[]>(`/posts?${args}`, user)
 	if (!query.data) return <Status query={query} shape="post" />
+	if (
+		!query.data.length &&
+		!author &&
+		!study &&
+		!page &&
+		!subject &&
+		!param('search') &&
+		feed === 'all'
+	)
+		return (
+			<>
+				<UniversityDigest />
+				<p className="muted">
+					Chưa có bài viết từ cộng đồng. Hãy chia sẻ cách giải bạn thấy hữu ích.
+				</p>
+			</>
+		)
 	return (
 		<>
 			{query.data.map((post) => (
@@ -62,14 +82,14 @@ export function PostList({
 					icon={Newspaper}
 					action={
 						feed !== 'all' || study || page > 0 ? (
-							<a href="/home">
+							<Link to="/home">
 								<ArrowLeft className="icon-default" />
 								Về Mới nhất
-							</a>
+							</Link>
 						) : (
-							<a href="/practice">
+							<Link to="/practice">
 								Khám phá bộ đề <ArrowRight className="icon-default" />
-							</a>
+							</Link>
 						)
 					}
 				>
@@ -84,14 +104,14 @@ export function PostList({
 			)}
 			<div className="cm-between">
 				{page > 0 && (
-					<a href={filter({ page: String(page - 1) })}>
+					<Link from="/" href={filter({ page: String(page - 1) })}>
 						<ArrowLeft className="icon-default" /> Trang trước
-					</a>
+					</Link>
 				)}
 				{query.data.length === 20 && (
-					<a href={filter({ page: String(page + 1) })}>
+					<Link from="/" href={filter({ page: String(page + 1) })}>
 						Trang sau <ArrowRight className="icon-default" />
-					</a>
+					</Link>
 				)}
 			</div>
 		</>
@@ -102,10 +122,13 @@ export function Detail({ user, id }: Viewer & { id: string }) {
 	if (!query.data) return <Status query={query} shape="post" />
 	return (
 		<div className="cm-reading stack">
-			<a href={query.data.kind === 'Thảo luận' ? '/home?feed=study' : '/home'}>
+			<Link
+				from="/"
+				href={query.data.kind === 'Thảo luận' ? '/home?feed=study' : '/home'}
+			>
 				<ArrowLeft className="icon-default" />{' '}
 				{query.data.kind === 'Thảo luận' ? 'Học cùng' : 'Bảng tin'}
-			</a>
+			</Link>
 			<Article post={query.data} user={user} detail />
 			<Comments user={user} post={query.data} />
 		</div>
@@ -118,7 +141,7 @@ function Article({
 	detail = false,
 }: Props & { detail?: boolean }) {
 	const path = `/posts/${p.id}`
-	const refresh = useRefresh()
+	const refresh = useRefreshPosts()
 	const react = useMutation({
 		mutationFn: (kind: string) =>
 			api.post(`${path}/reactions`, {
@@ -137,8 +160,9 @@ function Article({
 			setCopy(url)
 		}
 	}
+	const navigate = useNavigate({ from: '/' })
 	const toggle = (kind: string) =>
-		user ? react.mutate(kind) : location.assign(login(path))
+		user ? react.mutate(kind) : void navigate({ href: login(path) })
 	const Heading = detail ? 'h1' : 'h2'
 	return (
 		<article className="surface stack">
@@ -150,36 +174,50 @@ function Article({
 				{p.hidden && <strong className="error">Đã ẩn</strong>}
 				<span className="badge">{p.kind}</span>
 				<small>{subjects[p.subject]}</small>
-				{p.team.id && <a href={`/teams/${p.team.id}`}>{p.team.name}</a>}
+				{p.team.id && (
+					<Link from="/" href={`/teams/${p.team.id}`}>
+						{p.team.name}
+					</Link>
+				)}
 			</div>
 			<Heading className="cm-title">
-				{detail ? p.title : <a href={path}>{p.title}</a>}
+				{detail ? (
+					p.title
+				) : (
+					<Link from="/" href={path}>
+						{p.title}
+					</Link>
+				)}
 			</Heading>
 			<p className="cm-text">
 				{detail || p.body.length <= 340 ? (
 					p.body
 				) : (
 					<>
-						{p.body.slice(0, 340)}… <a href={path}>Đọc tiếp</a>
+						{p.body.slice(0, 340)}…{' '}
+						<Link from="/" href={path}>
+							Đọc tiếp
+						</Link>
 					</>
 				)}
 			</p>
 			{p.award.id && (
 				<div className="cluster">
-					<a className="cluster" href={`/honors/${p.award.id}`}>
+					<Link from="/" className="cluster" href={`/honors/${p.award.id}`}>
 						<BadgeCheck className="icon-nav" />
 						{p.award.name} · Đã xác thực
-					</a>
+					</Link>
 					{p.team.id &&
 						p.members.map((member) => (
-							<a key={member.id} href={`/users/${member.id}`}>
+							<Link from="/" key={member.id} href={`/users/${member.id}`}>
 								@{member.name}
-							</a>
+							</Link>
 						))}
 				</div>
 			)}
 			{p.set.id && (
-				<a
+				<Link
+					from="/"
 					className="cm-attachment"
 					href={`/sets/${p.set.id}?from=${encodeURIComponent(p.id)}`}
 				>
@@ -190,7 +228,7 @@ function Article({
 						{p.set.name}
 					</span>
 					<ArrowUpRight className="ml-auto" />
-				</a>
+				</Link>
 			)}
 			<div className="cm-actions">
 				{(!user || student(user)) && !p.hidden && (
@@ -215,18 +253,17 @@ function Article({
 						</button>
 					</>
 				)}
-				<a
+				<Link
+					from="/"
 					href={
 						detail
-							? student(user) && !p.hidden
-								? '#comment'
-								: '#discussion'
+							? path + (student(user) && !p.hidden ? '#comment' : '#discussion')
 							: `${path}?comment=1#comment`
 					}
 				>
 					<MessageCircle className="icon-default" />
 					Bình luận · {p.commentCount}
-				</a>
+				</Link>
 				<button type="button" onClick={share}>
 					<Share2 className="icon-default" />
 					Chia sẻ
@@ -250,7 +287,7 @@ function Article({
 }
 function Comments({ post: p, user }: Props) {
 	const path = `/posts/${p.id}`
-	const refresh = useRefresh()
+	const refresh = useRefreshPosts()
 	const {
 		register,
 		handleSubmit,
@@ -308,9 +345,9 @@ function Comments({ post: p, user }: Props) {
 				</form>
 			) : (
 				!user && (
-					<a id="comment" href={login(`${path}?comment=1`)}>
+					<Link from="/" id="comment" href={login(`${path}?comment=1`)}>
 						Đăng nhập để bình luận
-					</a>
+					</Link>
 				)
 			)}
 			{p.comments.length === 0 && <p>Chưa có bình luận.</p>}

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { Pencil, Plus, Users } from 'lucide-react'
 import { useState } from 'react'
@@ -34,9 +35,9 @@ export function Memberships({ user }: { user: User }) {
 			</p>
 			{query.data.map((m) => (
 				<div key={m.id}>
-					<a href={`/teams/${m.id}`}>
+					<Link from="/" href={`/teams/${m.id}`}>
 						{m.name} · {m.school}
-					</a>
+					</Link>
 					{m.captain && (
 						<p>Tên đội trưởng luôn hiển thị ở phần giới thiệu đội.</p>
 					)}
@@ -92,13 +93,15 @@ export function Teams({ user }: { user: User }) {
 			</div>
 			<p>
 				Xác nhận trường và phân quyền đội trưởng trong{' '}
-				<a href="/manage/admin">Quản lý người dùng</a> trước khi lập đội.
+				<Link to="/manage/admin">Quản lý người dùng</Link> trước khi lập đội.
 			</p>
 			{!teams.length && <p>Chưa có đội tuyển.</p>}
 			{teams.map((team) => (
 				<article key={team.id} className="surface cm-between">
 					<div>
-						<a href={`/teams/${team.id}`}>{team.name}</a>
+						<Link from="/" href={`/teams/${team.id}`}>
+							{team.name}
+						</Link>
 						<p>
 							{team.school} · {subjects[team.subject]} · {team.memberIds.length}{' '}
 							thành viên
@@ -232,7 +235,7 @@ function Editor({
 			{(!schools.length || (school && !leaders.length)) && (
 				<p>
 					Chưa có đội trưởng phù hợp.{' '}
-					<a href="/manage/admin">Phân quyền và xác nhận trường</a>
+					<Link to="/manage/admin">Phân quyền và xác nhận trường</Link>
 				</p>
 			)}
 			<fieldset className="cm-roster">

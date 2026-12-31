@@ -57,27 +57,3 @@ export const contests = [
 		format: 'Thi thử',
 	},
 ]
-
-export const activity = [
-	{ label: 'Sinh viên', value: '1.240' },
-	{ label: 'Bộ đề', value: '350' },
-	{ label: 'Kỳ thi', value: '24' },
-	{ label: 'Giải thưởng', value: '86' },
-]
-
-export const awards = [
-	{
-		name: 'Đội Đại số HUMG',
-		award: 'Giải Nhất · Đại số tuyến tính',
-		level: 'Đồng đội cấp trường',
-		quote:
-			'Mỗi tuần, cả đội chọn một bài khó rồi mỗi người trình bày một cách giải. Có hôm bọn mình tìm ra ba cách khác nhau.',
-	},
-	{
-		name: 'Mai An',
-		award: 'Giải Nhì · Giải tích',
-		level: 'Cá nhân cấp trường',
-		quote:
-			'Mình ghi lại những câu làm sai khi thi thử. Một tuần sau, mình giải lại mà không nhìn lời giải cũ.',
-	},
-]

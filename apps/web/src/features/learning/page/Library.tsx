@@ -1,4 +1,4 @@
-import { useLocation, useRouter } from '@tanstack/react-router'
+import { Link, useLocation, useRouter } from '@tanstack/react-router'
 import {
 	ArrowLeft,
 	ArrowRight,
@@ -116,14 +116,16 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 			{form && <QuestionForm done={() => show(false)} contribution />}
 			<nav className="view-tabs" aria-label="Ôn luyện">
 				{views.map(([key, label, Icon]) => (
-					<a
+					<Link
+						activeOptions={{ exact: true }}
+						from="/"
 						key={key}
 						href={url({ view: key, subject: selected, saved: '' })}
 						aria-current={view === key ? 'page' : undefined}
 					>
 						<Icon className="icon-default" />
 						{label}
-					</a>
+					</Link>
 				))}
 			</nav>
 			<div className="surface study-tools cluster" data-view={view}>
@@ -194,9 +196,9 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 					<h2>Sổ câu sai</h2>
 					{!student(user) ? (
 						!user ? (
-							<a href={login('/practice?view=mistakes')}>
+							<Link from="/" href={login('/practice?view=mistakes')}>
 								Đăng nhập để xem câu sai
-							</a>
+							</Link>
 						) : (
 							<p>Dành cho sinh viên.</p>
 						)
@@ -210,12 +212,13 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 									{q.text}
 								</div>
 							))}
-							<a
+							<Link
+								from="/"
 								className="primary"
 								href={'/practice/run/mistakes?' + retryParams}
 							>
 								Luyện lại {retry.length} câu
-							</a>
+							</Link>
 						</>
 					) : (
 						<p>
@@ -229,15 +232,23 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 				<EmptyState
 					icon={LibraryBig}
 					action={
-						!data.sets.length ? (
-							<a href="/practice?view=notes">
+						!data.sets.length && user?.role === 'lecturer' ? (
+							<Link from="/" href="/manage/contests?create=questions">
+								Mở ngân hàng câu hỏi <ArrowRight className="icon-default" />
+							</Link>
+						) : !data.sets.length && !user ? (
+							<Link to="/" hash="kham-pha">
+								Thử giải câu mẫu <ArrowRight className="icon-default" />
+							</Link>
+						) : !data.sets.length ? (
+							<Link from="/" href="/practice?view=notes">
 								Xem tài liệu từ cộng đồng{' '}
 								<ArrowRight className="icon-default" />
-							</a>
+							</Link>
 						) : (
-							<a href="/practice">
+							<Link to="/practice">
 								Xem tất cả bộ đề <ArrowRight className="icon-default" />
-							</a>
+							</Link>
 						)
 					}
 				>
@@ -273,7 +284,9 @@ function SetRow({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 					{subjects[s.subject]} · {s.topic}
 				</small>
 				<h2>
-					<a href={'/sets/' + s.id}>{s.name}</a>
+					<Link from="/" href={'/sets/' + s.id}>
+						{s.name}
+					</Link>
 				</h2>
 				<p>{s.goal}</p>
 				<div className="cluster muted">
@@ -292,9 +305,9 @@ function SetRow({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 					</div>
 				)}
 				<div className="cluster">
-					<a href={'/sets/' + s.id} className="secondary">
+					<Link from="/" href={'/sets/' + s.id} className="secondary">
 						Xem bộ đề <ArrowRight className="icon-small" />
-					</a>
+					</Link>
 					{student(user) && (
 						<button
 							type="button"
@@ -359,19 +372,20 @@ function Roadmap({
 					<p>Lưu bộ đề rồi chọn “Chỉ bộ đề đã lưu” để tạo lộ trình riêng.</p>
 				)}
 				{!user ? (
-					<a
+					<Link
+						from="/"
 						className="primary"
 						href={login(location.pathname + location.search)}
 					>
 						Đăng nhập để theo dõi
-					</a>
+					</Link>
 				) : (
 					student(user) &&
 					(resume ? (
-						<a className="primary" href={resume}>
+						<Link from="/" className="primary" href={resume}>
 							{correct ? 'Học tiếp' : 'Bắt đầu học'}{' '}
 							<ArrowRight className="icon-small" />
-						</a>
+						</Link>
 					) : (
 						total > 0 && <strong>Đã đúng tất cả câu tự chấm.</strong>
 					))
@@ -385,7 +399,12 @@ function Roadmap({
 						{group.map((s) => {
 							const state = progress(s.questions)
 							return (
-								<a className="path-set" key={s.id} href={'/sets/' + s.id}>
+								<Link
+									from="/"
+									className="path-set"
+									key={s.id}
+									href={'/sets/' + s.id}
+								>
 									<div>
 										<strong>{s.name}</strong>
 										<p>{s.goal}</p>
@@ -400,7 +419,7 @@ function Roadmap({
 									) : (
 										<ArrowRight className="icon-default" />
 									)}
-								</a>
+								</Link>
 							)
 						})}
 					</li>
@@ -447,10 +466,10 @@ function Notes({
 			<header className="page-heading">
 				<h2>Ghi chép từ cộng đồng</h2>
 				{student(user) && (
-					<a href="/posts/new">
+					<Link to="/posts/new">
 						<Plus className="icon-small" />
 						Chia sẻ kinh nghiệm
-					</a>
+					</Link>
 				)}
 			</header>
 			<Load query={query}>
@@ -463,24 +482,29 @@ function Notes({
 							<article className="surface stack study-note" key={p.id}>
 								<small>
 									{subjects[p.subject]} ·{' '}
-									<a href={'/users/' + p.author.id}>{p.author.name}</a>
+									<Link from="/" href={'/users/' + p.author.id}>
+										{p.author.name}
+									</Link>
 								</small>
 								<h3>
-									<a href={'/posts/' + p.id}>{p.title}</a>
+									<Link from="/" href={'/posts/' + p.id}>
+										{p.title}
+									</Link>
 								</h3>
 								<p>{p.body}</p>
 								<div className="cluster">
-									<a href={'/posts/' + p.id}>
+									<Link from="/" href={'/posts/' + p.id}>
 										Đọc bài <ArrowRight className="icon-small" />
-									</a>
+									</Link>
 									{p.set.id && (
-										<a
+										<Link
+											from="/"
 											className="secondary"
 											href={`/sets/${p.set.id}?from=${p.id}`}
 										>
 											<BookOpen className="icon-small" />
 											{p.set.name}
-										</a>
+										</Link>
 									)}
 									{p.saved && (
 										<Bookmark

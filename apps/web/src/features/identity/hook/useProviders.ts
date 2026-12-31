@@ -5,5 +5,6 @@ export function useProviders() {
 		queryKey: ['auth-providers'],
 		queryFn: auth.providers,
 		staleTime: 300000,
+		gcTime: 300000,
 	})
 }

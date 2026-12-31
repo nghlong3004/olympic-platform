@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { TestRoute } from '@/test/TestRoute'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
 	cleanup,
@@ -27,9 +28,11 @@ const student: User = {
 }
 function page(path: string, user: User = student) {
 	render(
-		<QueryClientProvider client={new QueryClient()}>
-			<HonorsPage path={path} user={user} />
-		</QueryClientProvider>,
+		<TestRoute>
+			<QueryClientProvider client={new QueryClient()}>
+				<HonorsPage path={path} user={user} />
+			</QueryClientProvider>
+		</TestRoute>,
 	)
 }
 it('requires a preview before sending a personal claim', async () => {

@@ -226,7 +226,7 @@
 	background-position: center 65%;
 }
 .cm-cover::before {
-	right: 42%;
+	right: 15%;
 }
 .cm-study p {
 	flex: 1 1 var(--oh-column-min);
@@ -368,7 +368,7 @@
 }
 .landscape[data-cover="sunrise"] {
 	background: var(--oh-landing-horizon);
-	--oh-orb: var(--oh-landing-sun);
+	--oh-ridge-light: var(--oh-landing-dawn);
 	--oh-scene-filter: none;
 }
 .landscape[data-cover="dusk"] {
@@ -376,11 +376,9 @@
 }
 .landscape[data-cover="night"] {
 	background: url("../landing/stars.svg"), var(--oh-landing-night-sky);
-	--oh-orb: var(--oh-landing-starlight);
+	--oh-ridge-light: var(--oh-landing-afterglow);
 }
-.cover-options span::before {
-	width: var(--oh-space-4);
-}
+
 @variant max-md {
 	.profile-edit {
 		margin: auto auto 0;

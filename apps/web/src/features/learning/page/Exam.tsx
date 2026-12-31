@@ -1,3 +1,4 @@
+import { Link, useBlocker, useNavigate } from '@tanstack/react-router'
 import { Flag, Timer } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ExamAnswer, ExamRoom } from '@/generated/model'
@@ -33,6 +34,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 	const revision = useRef(v.revision)
 	const queue = useRef(Promise.resolve())
 	const busy = useRef(false)
+	const go = useNavigate({ from: '/' })
 	const result = `/results/${id}`
 	const expired = remaining <= 0
 	const invalid = answers.some(
@@ -72,25 +74,26 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 		const timer = setTimeout(() => save(answers), immediate ? 0 : 180)
 		return () => clearTimeout(timer)
 	}, [answers, dirty, save, expired, sending, invalid, v.questions])
-	useEffect(() => {
-		if (!dirty || expired || sending) return
-		const warn = (event: BeforeUnloadEvent) => {
-			event.preventDefault()
-			event.returnValue = true
-		}
-		window.addEventListener('beforeunload', warn)
-		return () => window.removeEventListener('beforeunload', warn)
-	}, [dirty, expired, sending])
+	useBlocker({
+		disabled: !dirty || expired || sending || Boolean(v.submitted),
+		shouldBlockFn: () =>
+			!window.confirm(
+				'Bạn còn câu trả lời chưa lưu. Rời phòng thi và bỏ các thay đổi này?',
+			),
+	})
 	useEffect(() => {
 		if (v.submitted) {
-			location.replace(result)
+			void go({ href: result, replace: true })
 			return
 		}
 		if (!expired) return
 		// The server atomically finalizes the last persisted revision at expiry.
-		const timer = setTimeout(() => location.replace(result), 500)
+		const timer = setTimeout(
+			() => void go({ href: result, replace: true }),
+			500,
+		)
 		return () => clearTimeout(timer)
-	}, [expired, result, v.submitted])
+	}, [expired, result, v.submitted, go])
 	useEffect(() => {
 		function connection() {
 			connect(navigator.onLine)
@@ -168,7 +171,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 				{ attempt: v.attempt, answers, revision: revision.current },
 				`${v.attempt}-${revision.current}`,
 			)
-			location.replace(result)
+			void go({ href: result, replace: true, ignoreBlocker: true })
 		} catch {
 			busy.current = false
 			send(false)
@@ -314,7 +317,8 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 					>
 						{sending ? 'Đang nộp…' : 'Nộp bài'}
 					</button>
-					<a
+					<Link
+						from="/"
 						href={
 							id.startsWith('mock-')
 								? `/sets/${id.slice(5)}`
@@ -322,7 +326,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 						}
 					>
 						Rời phòng thi
-					</a>
+					</Link>
 				</aside>
 			</div>
 		</div>

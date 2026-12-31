@@ -20,7 +20,7 @@ test('shared typography and controls respond to viewport and theme changes', asy
 	for (const width of [1440, 768, 390]) {
 		await page.setViewportSize({ width, height: 844 })
 		const header = page.getByRole('banner')
-		await expect(header).toHaveCSS('height', width < 768 ? '64px' : '76px')
+		await expect(header).toHaveCSS('height', width < 768 ? '56px' : '64px')
 		const targets = await header
 			.locator('button, a')
 			.evaluateAll((controls) =>
@@ -63,13 +63,13 @@ test('guest pages share the palette and keep the selected theme', async ({
 	await expect(body).toHaveCSS('background-color', 'rgb(243, 247, 252)')
 	await expect(submit).toHaveCSS('background-color', 'rgb(18, 89, 188)')
 	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
-	await expect(body).toHaveCSS('background-color', 'rgb(9, 25, 47)')
+	await expect(body).toHaveCSS('background-color', 'rgb(9, 20, 38)')
 	await expect(page.locator('.panel')).toHaveCSS(
 		'background-color',
-		'rgb(16, 39, 67)',
+		'rgb(18, 37, 62)',
 	)
 	await page.goto('/home')
-	await expect(body).toHaveCSS('color', 'rgb(237, 237, 237)')
+	await expect(body).toHaveCSS('color', 'rgb(237, 244, 255)')
 	await expect(
 		page.getByRole('button', { name: 'Dùng giao diện sáng' }),
 	).toBeVisible()
@@ -111,7 +111,10 @@ test('the feed uses a skeleton until its posts arrive', async ({ page }) => {
 	} finally {
 		gate.resolve()
 	}
-	await expect(page.getByText('Chưa có bài viết.')).toBeVisible()
+	await expect(page.getByText(/Chưa có bài viết từ cộng đồng/)).toBeVisible()
+	await expect(
+		page.locator('.cm-feed').getByRole('link', { name: 'Tất cả tin HUMG' }),
+	).toHaveAttribute('href', '/humg')
 	await expect(page.locator('.cm-feed .skeleton')).toHaveCount(0)
 	await expect(page.locator('.cm-feed .view-tabs svg')).toHaveCount(4)
 })
@@ -200,4 +203,38 @@ test('authentication reflows at high zoom and keeps the visibility toggle clear 
 			() => document.documentElement.scrollWidth <= innerWidth,
 		),
 	).toBe(true)
+})
+
+test('themed Sonner feedback stays above mobile navigation and can be dismissed', async ({
+	page,
+}) => {
+	await page.emulateMedia({ colorScheme: 'dark' })
+	await page.setViewportSize({ width: 320, height: 740 })
+	await page.route('**/api/v1/auth/login', (r) =>
+		r.fulfill({ status: 401, json: { code: 'invalid_credentials' } }),
+	)
+	await page.goto('/login')
+	await page.getByLabel('Email', { exact: true }).fill('test@example.test')
+	await page
+		.getByLabel('Mật khẩu', { exact: true })
+		.fill('example-test-password')
+	await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
+	const toast = page.locator('.toaster [data-sonner-toast][data-type=error]')
+	await expect(toast).toBeInViewport()
+	await expect(toast).toHaveCSS('background-color', 'rgb(18, 37, 62)')
+	await expect(toast.locator('[data-icon] svg')).toBeVisible()
+	const dismiss = toast.getByRole('button', { name: 'Đóng thông báo' })
+	await expect(dismiss).toHaveCSS('height', '44px')
+	await expect
+		.poll(async () => {
+			const box = await toast.boundingBox()
+			const bar = await page
+				.getByRole('navigation', { name: 'Điều hướng chính' })
+				.boundingBox()
+			return !!(box && bar && box.y + box.height <= bar.y)
+		})
+		.toBe(true)
+	await dismiss.click()
+	await expect(toast).toHaveCount(0)
+	await expect(page.getByRole('alert')).toBeVisible()
 })

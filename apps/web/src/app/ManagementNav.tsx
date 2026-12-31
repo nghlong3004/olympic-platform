@@ -13,7 +13,7 @@ import {
 	Users,
 	UsersRound,
 } from 'lucide-react'
-import { useLocation } from '@tanstack/react-router'
+import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import type { User } from '@/features/identity'
 import { roleNames } from '@/features/identity'
 import './management.css'
@@ -35,6 +35,7 @@ const administration: Tool[] = [
 	['/manage/appeals', 'Khiếu nại', MessagesSquare],
 ]
 export function ManagementNav({ user }: { user: User }) {
+	const navigate = useNavigate({ from: '/' })
 	const { pathname, searchStr } = useLocation()
 	const isTeacher = user.role === 'lecturer'
 	const options = isTeacher ? teaching : administration
@@ -51,20 +52,22 @@ export function ManagementNav({ user }: { user: User }) {
 			</span>
 			<nav aria-label="Công cụ quản lý">
 				{options.map(([href, label, Item]) => (
-					<a
+					<Link
+						activeOptions={{ exact: true }}
+						from="/"
 						key={href}
 						aria-current={active === href ? 'page' : undefined}
 						href={href}
 					>
 						<Item className="icon-default" />
 						{label}
-					</a>
+					</Link>
 				))}
 			</nav>
 			<select
 				aria-label="Công cụ quản lý"
 				value={active}
-				onChange={(e) => location.assign(e.target.value)}
+				onChange={(e) => void navigate({ href: e.target.value })}
 			>
 				{options.map(([href, label]) => (
 					<option key={href} value={href}>

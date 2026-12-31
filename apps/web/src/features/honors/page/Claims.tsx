@@ -1,3 +1,4 @@
+import { useLocation, useNavigate, Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -185,7 +186,9 @@ function RecordRow({
 						</p>
 					)}
 					{c.status === 'verified' && (
-						<a href={'/honors/' + c.awardId}>Xem thành tích</a>
+						<Link from="/" href={'/honors/' + c.awardId}>
+							Xem thành tích
+						</Link>
 					)}
 					{manage ? (
 						<Review key={c.revision} claim={c} user={user} />
@@ -224,6 +227,8 @@ function Form({
 	initial?: HonorClaim
 	teamId: string
 }) {
+	const navigate = useNavigate()
+	const client = useQueryClient()
 	const joined = teams.filter((t) => t.joined || t.captain.id === user.id)
 	const defaultTeam = joined.find((t) => t.id === (initial?.teamId ?? teamId))
 	const [preview, set] = useState<HonorClaimInput>()
@@ -247,7 +252,10 @@ function Form({
 	const mutation = useMutation({
 		mutationFn: (input: HonorClaimInput) =>
 			api.post<HonorRecord>('/claims', input),
-		onSuccess: ({ id }) => location.assign('/claims?sent=' + id),
+		onSuccess: ({ id }) => {
+			void client.invalidateQueries({ queryKey: ['honors', '/claims'] })
+			void navigate({ to: '/claims', search: { sent: id } })
+		},
 	})
 	async function prepare({ file, ...input }: FormInput) {
 		if (team && team.captain.id !== user.id) input.memberIds = [user.id]
@@ -441,13 +449,14 @@ function Form({
 	)
 }
 export function Claims({ user, manage }: { user: User; manage: boolean }) {
-	const params = new URLSearchParams(location.search),
+	const { searchStr } = useLocation()
+	const params = new URLSearchParams(searchStr),
 		sent = params.get('sent')
 	if (manage && !['admin', 'school_representative'].includes(user.role))
 		return (
 			<>
 				<p>Bạn không có quyền xem nội dung này</p>
-				<a href="/">Trang chủ</a>
+				<Link to="/">Trang chủ</Link>
 			</>
 		)
 	return (
@@ -455,12 +464,16 @@ export function Claims({ user, manage }: { user: User; manage: boolean }) {
 			<h1>{manage ? 'Duyệt thành tích' : 'Hồ sơ thành tích'}</h1>
 			{!manage && (
 				<div className="cluster">
-					<a className={sent ? 'secondary' : 'primary'} href="/claims">
+					<Link className={sent ? 'secondary' : 'primary'} to="/claims">
 						Khai báo
-					</a>
-					<a className={sent ? 'primary' : 'secondary'} href="/claims?sent=all">
+					</Link>
+					<Link
+						from="/"
+						className={sent ? 'primary' : 'secondary'}
+						href="/claims?sent=all"
+					>
 						Đã gửi
-					</a>
+					</Link>
 				</div>
 			)}
 			<Resource<HonorClaim[]>
@@ -471,7 +484,9 @@ export function Claims({ user, manage }: { user: User; manage: boolean }) {
 					manage || sent ? (
 						<>
 							{!manage && (
-								<a href="/claims">Yêu cầu xác nhận phần của mình trong đội</a>
+								<Link to="/claims">
+									Yêu cầu xác nhận phần của mình trong đội
+								</Link>
 							)}
 							{claims.length ? (
 								claims.map((c) => (

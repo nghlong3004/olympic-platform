@@ -1,14 +1,16 @@
+import { Spotlight } from '@/features/university'
+import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
 	ChartNoAxesColumn,
 	FileCheck,
 	ListRestart,
 	Plus,
-	Medal,
 	Trophy,
 	UserRound,
 	Users,
 } from 'lucide-react'
+import { Laurel } from '@/components/ui/marks'
 import { Avatar } from '@/components/ui/avatar'
 import { EmptyState } from '@/components/ui/empty-state'
 import type {
@@ -33,27 +35,28 @@ function Members({ people }: { people: HonorPerson[] }) {
 	return (
 		<div className="cluster honor-members">
 			{people.map((m) => (
-				<a key={m.id} href={'/users/' + m.id}>
+				<Link from="/" key={m.id} href={'/users/' + m.id}>
 					<Avatar value={m.avatar} name={m.name} />
 					{m.name}
-				</a>
+				</Link>
 			))}
 		</div>
 	)
 }
 function Awards({ items }: { items: HonorAward[] }) {
 	if (!items.length)
-		return <EmptyState icon={Medal}>Chưa có thành tích phù hợp.</EmptyState>
+		return <EmptyState icon={Laurel}>Chưa có thành tích phù hợp.</EmptyState>
 	return (
 		<div className="grid-list honor-list">
 			{items.map((a) => (
-				<a
+				<Link
+					from="/"
 					key={a.id}
 					className="surface stack honor-card"
 					href={'/honors/' + a.id}
 				>
 					<span className="cluster">
-						<Medal aria-hidden="true" />
+						<Laurel aria-hidden="true" />
 						Giải {a.prize} · {a.level}
 					</span>
 					<h3>{a.ownerName}</h3>
@@ -63,12 +66,18 @@ function Awards({ items }: { items: HonorAward[] }) {
 					<small className="muted">
 						{a.school} · {subjects[a.subject]}
 					</small>
-				</a>
+				</Link>
 			))}
 		</div>
 	)
 }
-function Gallery({ items }: { items: HonorAward[] }) {
+function Gallery({
+	items,
+	user,
+}: {
+	items: HonorAward[]
+	user: Props['user']
+}) {
 	const { value, set, reset } = useFilters()
 	const school = value('school'),
 		subject = value('subject'),
@@ -83,49 +92,63 @@ function Gallery({ items }: { items: HonorAward[] }) {
 	)
 	return (
 		<>
-			<div className="cluster">
-				<a className="primary" href="/claims">
-					<Plus className="icon-default" /> Khai báo thành tích
-				</a>
-				<a href="/claims?sent=all">
-					<FileCheck className="icon-default" /> Hồ sơ đã gửi
-				</a>
+			<Spotlight />
+			<div className="page-heading">
+				<h2>Thành tích đã xác thực</h2>
+				{(!user || user.role === 'student' || user.role === 'team_leader') && (
+					<div className="cluster">
+						<Link
+							className="primary"
+							from="/"
+							href={user ? '/claims' : '/login?returnTo=/claims'}
+						>
+							<Plus className="icon-default" /> Khai báo thành tích
+						</Link>
+						{user && (
+							<Link from="/" href="/claims?sent=all">
+								<FileCheck className="icon-default" /> Hồ sơ đã gửi
+							</Link>
+						)}
+					</div>
+				)}
 			</div>
-			<div className="surface cluster honor-filters">
-				<Choice
-					label="Trường"
-					all
-					values={[...new Set(items.map((a) => a.school).filter(Boolean))]}
-					value={school}
-					onChange={set('school')}
-				/>
-				<Choice
-					label="Môn"
-					all
-					values={Object.keys(subjects)}
-					value={subject}
-					onChange={set('subject')}
-				/>
-				<Choice
-					label="Năm"
-					all
-					values={[...new Set(items.map((a) => String(a.year)))]
-						.sort()
-						.reverse()}
-					value={year}
-					onChange={set('year')}
-				/>
-				<Choice
-					label="Loại giải"
-					all
-					values={['Cá nhân', 'Tập thể']}
-					value={type}
-					onChange={set('type')}
-				/>
-				<button type="button" className="secondary" onClick={reset}>
-					<ListRestart className="icon-default" /> Xóa lọc
-				</button>
-			</div>
+			{items.length > 0 && (
+				<div className="surface cluster honor-filters">
+					<Choice
+						label="Trường"
+						all
+						values={[...new Set(items.map((a) => a.school).filter(Boolean))]}
+						value={school}
+						onChange={set('school')}
+					/>
+					<Choice
+						label="Môn"
+						all
+						values={Object.keys(subjects)}
+						value={subject}
+						onChange={set('subject')}
+					/>
+					<Choice
+						label="Năm"
+						all
+						values={[...new Set(items.map((a) => String(a.year)))]
+							.sort()
+							.reverse()}
+						value={year}
+						onChange={set('year')}
+					/>
+					<Choice
+						label="Loại giải"
+						all
+						values={['Cá nhân', 'Tập thể']}
+						value={type}
+						onChange={set('type')}
+					/>
+					<button type="button" className="secondary" onClick={reset}>
+						<ListRestart className="icon-default" /> Xóa lọc
+					</button>
+				</div>
+			)}
 			<Awards items={filtered} />
 		</>
 	)
@@ -135,12 +158,16 @@ function Share({
 	user,
 }: Pick<Props, 'user'> & { award: HonorAward }) {
 	if (a.postId)
-		return <a href={'/posts/' + a.postId}>Xem bài viết · {a.event}</a>
+		return (
+			<Link from="/" href={'/posts/' + a.postId}>
+				Xem bài viết · {a.event}
+			</Link>
+		)
 	return (
 		user?.id === a.ownerId && (
-			<a className="primary" href={'/posts/new?award=' + a.id}>
+			<Link from="/" className="primary" href={'/posts/new?award=' + a.id}>
 				{a.teamId ? 'Tạo bài chung' : 'Chia sẻ thành tích'}
-			</a>
+			</Link>
 		)
 	)
 }
@@ -161,9 +188,12 @@ function Detail({
 				Giải {a.prize} · {a.level} · {a.year}
 			</div>
 			<h2>{a.event}</h2>
-			<a href={a.teamId ? '/teams/' + a.teamId : '/users/' + a.ownerId}>
+			<Link
+				from="/"
+				href={a.teamId ? '/teams/' + a.teamId : '/users/' + a.ownerId}
+			>
 				{a.ownerName} · {a.school}
-			</a>
+			</Link>
 			<p>
 				{subjects[a.subject]} · {a.category} · Đơn vị tổ chức {a.organizer}
 			</p>
@@ -206,7 +236,8 @@ function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
 		return items.length ? (
 			<div className="grid-list honor-list">
 				{items.map((t) => (
-					<a
+					<Link
+						from="/"
 						className="surface stack honor-team"
 						key={t.id}
 						href={'/teams/' + t.id}
@@ -214,7 +245,7 @@ function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
 						<Users aria-hidden="true" />
 						<h2>{t.name}</h2>
 						{t.school} · {subjects[t.subject]}
-					</a>
+					</Link>
 				))}
 			</div>
 		) : (
@@ -234,15 +265,17 @@ function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
 				</p>
 				<p>
 					Đội trưởng{' '}
-					<a href={'/users/' + t.captain.id}>
+					<Link from="/" href={'/users/' + t.captain.id}>
 						<Avatar value={t.captain.avatar} name={t.captain.name} />
 						{t.captain.name}
-					</a>
+					</Link>
 				</p>
 				<h3>Thành viên công khai</h3>
 				<Members people={t.members} />
 				{user?.id === t.captain.id && (
-					<a href={'/claims?team=' + t.id}>Khai báo giải tập thể</a>
+					<Link from="/" href={'/claims?team=' + t.id}>
+						Khai báo giải tập thể
+					</Link>
 				)}
 				{t.setIds.length > 0 && (
 					<Resource<SetList> user={user} url="/sets">
@@ -251,9 +284,14 @@ function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
 								{sets
 									.filter((s) => t.setIds.includes(s.id))
 									.map((s) => (
-										<a className="secondary" key={s.id} href={'/sets/' + s.id}>
+										<Link
+											from="/"
+											className="secondary"
+											key={s.id}
+											href={'/sets/' + s.id}
+										>
 											{s.name}
-										</a>
+										</Link>
 									))}
 							</div>
 						)}
@@ -320,7 +358,9 @@ function TeamRanking({ items }: { items: HonorAward[] }) {
 						<div key={r.id} className="honor-row honor-squads">
 							<b data-rank={r.rank}>#{r.rank}</b>
 							<div>
-								<a href={'/teams/' + r.id}>{r.name}</a>
+								<Link from="/" href={'/teams/' + r.id}>
+									{r.name}
+								</Link>
 								<p>{r.school}</p>
 							</div>
 							<strong>{r.count}</strong>
@@ -339,22 +379,25 @@ function Standings({ user }: Pick<Props, 'user'>) {
 	return (
 		<>
 			<div className="cluster honor-switch">
-				<a
+				<Link
+					activeOptions={{ exact: true }}
 					className="secondary"
 					aria-current={!teams ? 'page' : undefined}
-					href="/honors/ranking"
+					to="/honors/ranking"
 				>
 					<UserRound className="icon-small" />
 					Cá nhân
-				</a>
-				<a
+				</Link>
+				<Link
+					activeOptions={{ exact: true }}
+					from="/"
 					className="secondary"
 					aria-current={teams ? 'page' : undefined}
 					href="/honors/ranking?group=teams"
 				>
 					<Users className="icon-small" />
 					Đội tuyển
-				</a>
+				</Link>
 			</div>
 			{teams ? (
 				<Resource<HonorAward[]> url="/honors" user={user}>
@@ -440,10 +483,10 @@ function Ranking({
 						<div className="honor-row" data-self={user?.id === r.id} key={r.id}>
 							<b data-rank={rank}>#{rank}</b>
 							<div>
-								<a href={'/users/' + r.id}>
+								<Link from="/" href={'/users/' + r.id}>
 									<Avatar value={r.avatar} name={r.name} />
 									{r.name}
-								</a>{' '}
+								</Link>{' '}
 								{r.title}
 								<div className="muted">{r.school}</div>
 							</div>
@@ -493,9 +536,12 @@ export function HonorsPage({ path, user }: Props) {
 		['/points', '/collection', '/claims', '/manage/claims'].includes(path)
 	)
 		return (
-			<a href={'/login?returnTo=' + encodeURIComponent(path + location.search)}>
+			<Link
+				from="/"
+				href={'/login?returnTo=' + encodeURIComponent(path + location.search)}
+			>
 				Đăng nhập để tiếp tục
-			</a>
+			</Link>
 		)
 	if (path === '/points')
 		return (
@@ -522,7 +568,9 @@ export function HonorsPage({ path, user }: Props) {
 					['/teams', 'Đội tuyển'],
 					['/honors/ranking', 'Bảng xếp hạng'],
 				].map(([url, name]) => (
-					<a
+					<Link
+						activeOptions={{ exact: true }}
+						from="/"
 						href={url}
 						key={url}
 						aria-current={
@@ -534,12 +582,12 @@ export function HonorsPage({ path, user }: Props) {
 						{url === '/teams' ? (
 							<Users className="icon-default" />
 						) : url === '/honors' ? (
-							<Medal className="icon-default" />
+							<Laurel className="icon-default" />
 						) : (
 							<ChartNoAxesColumn className="icon-default" />
 						)}
 						{name}
-					</a>
+					</Link>
 				))}
 			</nav>
 			{teams ? (
@@ -550,7 +598,7 @@ export function HonorsPage({ path, user }: Props) {
 				<Standings user={user} />
 			) : path === '/honors' ? (
 				<Resource<HonorAward[]> url={path} user={user}>
-					{(items) => <Gallery items={items} />}
+					{(items) => <Gallery items={items} user={user} />}
 				</Resource>
 			) : (
 				<Resource<HonorAward> url={path} user={user}>

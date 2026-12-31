@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { recentList } from '@/lib/query'
 import { api } from '@/lib/api'
 import type { User } from '../../identity'
 export type Viewer = User | null
@@ -52,6 +53,7 @@ export function useNow(server: string) {
 export function useLoad<T>(url: string, user?: Viewer) {
 	return useQuery({
 		queryKey: ['learning', url, user?.id],
+		...(url === '/sets' || url.startsWith('/posts?') ? recentList : {}),
 		queryFn: () => api.get<T>(url),
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,

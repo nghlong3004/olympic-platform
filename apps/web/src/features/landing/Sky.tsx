@@ -79,7 +79,7 @@ export function Sky() {
 	return (
 		<div className="landing-sky" aria-hidden="true">
 			<div className="sky-twilight" />
-			<div className="sky-sun" />
+			<div className="sky-dawn" />
 			<div className="night-sky">
 				<span className="sky-star" />
 				<span className="sky-star" />
