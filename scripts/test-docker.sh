@@ -26,14 +26,17 @@ trap cleanup EXIT
 
 compose up --build -d --wait web
 web="http://$(compose port web 80)"
-curl -fsS "$web/practice" | grep -q 'Olympic Platform'
+curl -fsS "$web/practice" | grep -q '<title>HUMG Olympic'
 test "$(compose ps --services)" = web
 compose stop web
 compose up --build -d --wait api
 curl -fsS "http://$(compose port mailpit 8080)/ready"
 test -z "$(compose ps --services web)"
+compose exec -T api catalog | grep -q 'Added 6 sets and 30 questions'
+compose exec -T api catalog | grep -q 'Added 0 sets and 0 questions'
 compose up -d --wait
 web="http://$(compose port web 80)"
+curl -fsS "$web/api/v1/practice/daily" | grep -q '"id":"catalog-v1-'
 curl -fsS "$web/api/v1/auth/register" -H 'Origin: http://localhost:5173' \
     -H 'X-CSRF-Protection: 1' -H 'Content-Type: application/json' \
     -d '{"email":"docker@example.test","password":"Smoke-Test-2026!","displayName":"Docker Test"}'

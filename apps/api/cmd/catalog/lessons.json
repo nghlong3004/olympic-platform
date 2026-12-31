@@ -1,0 +1,608 @@
+[
+  {
+    "id": "alg-01",
+    "name": "Ma trận và phép biến đổi",
+    "subject": "ALG",
+    "topic": "Ma trận",
+    "goal": "Đọc ma trận, tính định thức và nhận biết phép biến đổi khả nghịch.",
+    "minutes": 12,
+    "questions": [
+      {
+        "kind": "number",
+        "text": "Ma trận A có hai hàng (2, −1) và (3, 4). Tính det(A).",
+        "answer": "11",
+        "tolerance": 0,
+        "hint": "Với ma trận 2 × 2, lấy tích đường chéo chính trừ tích đường chéo phụ.",
+        "solution": "det(A) = 2 × 4 − (−1) × 3 = 8 + 3 = 11."
+      },
+      {
+        "kind": "choice",
+        "text": "A có kích thước 2 × 3, B có kích thước 3 × 4. Tích AB có kích thước nào?",
+        "options": [
+          {
+            "code": "A",
+            "text": "3 × 3"
+          },
+          {
+            "code": "B",
+            "text": "2 × 4"
+          },
+          {
+            "code": "C",
+            "text": "4 × 2"
+          },
+          {
+            "code": "D",
+            "text": "Không xác định được tích"
+          }
+        ],
+        "answer": "B",
+        "hint": "Số cột của A bằng số hàng của B. Xét hai kích thước còn lại.",
+        "solution": "Mỗi hàng của A nhân với từng cột của B. Hai hàng và bốn cột tạo thành ma trận 2 × 4."
+      },
+      {
+        "kind": "number",
+        "text": "Cho A là ma trận vuông có det(A) = −7. Ma trận B thu được khi đổi chỗ hai hàng của A rồi nhân một hàng của ma trận vừa nhận với 3. Tính det(B).",
+        "answer": "21",
+        "tolerance": 0,
+        "hint": "Theo dõi dấu sau khi đổi chỗ hai hàng.",
+        "solution": "Đổi chỗ hai hàng làm định thức đổi dấu thành 7. Nhân một hàng với 3 làm định thức tăng theo hệ số 3, nên det(B) = 21."
+      },
+      {
+        "kind": "choice",
+        "text": "Ma trận nào sau đây khả nghịch? Mỗi phương án liệt kê hai hàng của một ma trận.",
+        "options": [
+          {
+            "code": "A",
+            "text": "(1, 2) và (2, 4)"
+          },
+          {
+            "code": "B",
+            "text": "(0, 0) và (3, 5)"
+          },
+          {
+            "code": "C",
+            "text": "(−1, 3) và (2, −6)"
+          },
+          {
+            "code": "D",
+            "text": "(2, 1) và (1, 2)"
+          }
+        ],
+        "answer": "D",
+        "hint": "Ma trận vuông khả nghịch khi định thức khác 0.",
+        "solution": "Ba ma trận đầu có các hàng phụ thuộc tuyến tính nên định thức bằng 0. Ma trận cuối có định thức 2 × 2 − 1 × 1 = 3."
+      },
+      {
+        "kind": "number",
+        "text": "Trên bản đồ, một phép biến đổi tuyến tính có ma trận với hai hàng (2, 1) và (1, −1). Một tam giác có diện tích ban đầu 5 cm². Diện tích ảnh của nó bằng bao nhiêu cm²?",
+        "answer": "15",
+        "tolerance": 0,
+        "hint": "Tỉ số diện tích bằng giá trị tuyệt đối của định thức.",
+        "solution": "Định thức bằng 2 × (−1) − 1 × 1 = −3. Phép biến đổi đảo hướng và nhân diện tích với 3, nên ảnh có diện tích 15 cm²."
+      }
+    ]
+  },
+  {
+    "id": "alg-02",
+    "name": "Từ hệ phương trình đến mô hình",
+    "subject": "ALG",
+    "topic": "Hệ phương trình",
+    "goal": "Giải hệ, biện luận số nghiệm và lập mô hình từ dữ kiện đo đạc.",
+    "minutes": 15,
+    "questions": [
+      {
+        "kind": "number",
+        "text": "Giải hệ x + y = 7 và 2x − y = 5. Giá trị của x bằng bao nhiêu?",
+        "answer": "4",
+        "tolerance": 0,
+        "hint": "Cộng hai phương trình để khử y.",
+        "solution": "Cộng hai vế được 3x = 12, suy ra x = 4. Thay vào phương trình đầu cho y = 3."
+      },
+      {
+        "kind": "choice",
+        "text": "Hệ nào có vô số nghiệm thực?",
+        "options": [
+          {
+            "code": "A",
+            "text": "x + y = 3 và 2x + 2y = 7"
+          },
+          {
+            "code": "B",
+            "text": "x − y = 1 và x + y = 1"
+          },
+          {
+            "code": "C",
+            "text": "2x + 3y = 6 và 4x + 6y = 12"
+          },
+          {
+            "code": "D",
+            "text": "x + 2y = 0 và 2x + y = 0"
+          }
+        ],
+        "answer": "C",
+        "hint": "Tìm hai phương trình biểu diễn cùng một đường thẳng.",
+        "solution": "Ở phương án C, nhân cả hai vế của phương trình đầu với 2 được phương trình sau. Đường thẳng 2x + 3y = 6 chứa vô số điểm."
+      },
+      {
+        "kind": "number",
+        "text": "Tìm giá trị m để hệ mx + 2y = 3 và 6x + 4y = 5 không có nghiệm.",
+        "answer": "3",
+        "tolerance": 0,
+        "hint": "Tìm khi hai hàng hệ số tỉ lệ rồi kiểm tra vế phải.",
+        "solution": "Định thức 4m − 12 bằng 0 khi m = 3. Lúc đó nhân phương trình đầu với 2 được 6x + 4y = 6, mâu thuẫn với vế phải bằng 5."
+      },
+      {
+        "kind": "number",
+        "text": "Một nhóm lấy 12 mẫu đá. Mỗi mẫu loại A nặng 3 kg và mỗi mẫu loại B nặng 2 kg. Tổng khối lượng là 31 kg. Có bao nhiêu mẫu loại A?",
+        "answer": "7",
+        "tolerance": 0,
+        "hint": "Nếu cả 12 mẫu đều là loại B, tổng khối lượng sẽ bằng bao nhiêu?",
+        "solution": "Gọi số mẫu loại A là x. Ta có 3x + 2(12 − x) = 31, nên x + 24 = 31. Có 7 mẫu A và 5 mẫu B."
+      },
+      {
+        "kind": "choice",
+        "text": "Một hệ phương trình tuyến tính thực có 4 ẩn. Cả ma trận hệ số và ma trận bổ sung đều có hạng 2. Tập nghiệm có bao nhiêu tham số tự do?",
+        "options": [
+          {
+            "code": "A",
+            "text": "0"
+          },
+          {
+            "code": "B",
+            "text": "1"
+          },
+          {
+            "code": "C",
+            "text": "2"
+          },
+          {
+            "code": "D",
+            "text": "4"
+          }
+        ],
+        "answer": "C",
+        "hint": "Hai hạng bằng nhau bảo đảm hệ có nghiệm. Đếm số ẩn không ứng với cột trụ.",
+        "solution": "Hệ tương thích. Số tham số tự do bằng số ẩn trừ hạng của ma trận hệ số, tức 4 − 2 = 2."
+      }
+    ]
+  },
+  {
+    "id": "cal-01",
+    "name": "Gỡ dạng vô định",
+    "subject": "CAL",
+    "topic": "Giới hạn",
+    "goal": "Thử phân tích nhân tử, nhân liên hợp và dùng các giới hạn cơ bản.",
+    "minutes": 12,
+    "questions": [
+      {
+        "kind": "number",
+        "text": "Tính giới hạn của (x² − 9)/(x − 3) khi x tiến tới 3.",
+        "answer": "6",
+        "tolerance": 0,
+        "hint": "Viết tử số dưới dạng hiệu hai bình phương.",
+        "solution": "Với x ≠ 3 ta có (x² − 9)/(x − 3) = x + 3. Khi x tiến tới 3, biểu thức tiến tới 6."
+      },
+      {
+        "kind": "number",
+        "text": "Khi x tiến tới 0, biểu thức (√(1 + 6x) − 1)/x có giới hạn bằng bao nhiêu?",
+        "answer": "3",
+        "tolerance": 0,
+        "hint": "Nhân cả tử và mẫu với √(1 + 6x) + 1.",
+        "solution": "Sau khi nhân liên hợp và rút gọn x, biểu thức bằng 6/(√(1 + 6x) + 1). Thay x = 0 vào biểu thức mới được 3."
+      },
+      {
+        "kind": "choice",
+        "text": "Tính giới hạn của (5x² − 3x + 1)/(2x² + x) khi x tiến tới +∞.",
+        "options": [
+          {
+            "code": "A",
+            "text": "0"
+          },
+          {
+            "code": "B",
+            "text": "2/5"
+          },
+          {
+            "code": "C",
+            "text": "5/2"
+          },
+          {
+            "code": "D",
+            "text": "+∞"
+          }
+        ],
+        "answer": "C",
+        "hint": "Chia cả tử và mẫu cho x².",
+        "solution": "Các hạng chứa 1/x và 1/x² tiến về 0. Tỉ số tiến về 5/2."
+      },
+      {
+        "kind": "number",
+        "text": "Với x tính bằng radian, tính giới hạn của sin(4x)/sin(2x) khi x tiến tới 0.",
+        "answer": "2",
+        "tolerance": 0,
+        "hint": "Dùng công thức nhân đôi sin(2u).",
+        "solution": "Gần 0 với x ≠ 0, ta có sin(4x)/sin(2x) = 2cos(2x). Vì cos(0) = 1 nên giới hạn bằng 2."
+      },
+      {
+        "kind": "choice",
+        "text": "Hàm f(x) = |x|/x với x ≠ 0. Kết luận nào đúng về giới hạn hai phía của f khi x tiến tới 0?",
+        "options": [
+          {
+            "code": "A",
+            "text": "Bằng −1"
+          },
+          {
+            "code": "B",
+            "text": "Bằng 0"
+          },
+          {
+            "code": "C",
+            "text": "Bằng 1"
+          },
+          {
+            "code": "D",
+            "text": "Không tồn tại"
+          }
+        ],
+        "answer": "D",
+        "hint": "Xét riêng x âm và x dương.",
+        "solution": "Khi x < 0 thì f(x) = −1. Khi x > 0 thì f(x) = 1. Hai giới hạn một phía khác nhau nên giới hạn hai phía không tồn tại."
+      }
+    ]
+  },
+  {
+    "id": "cal-02",
+    "name": "Biến thiên và tích lũy",
+    "subject": "CAL",
+    "topic": "Đạo hàm và tích phân",
+    "goal": "Tính tốc độ thay đổi, tìm cực trị và ước lượng lượng nước bằng tích phân.",
+    "minutes": 15,
+    "questions": [
+      {
+        "kind": "number",
+        "text": "Cho f(x) = x³ − 4x + 2. Tính đạo hàm của f tại x = 2.",
+        "answer": "8",
+        "tolerance": 0,
+        "hint": "Đạo hàm một hằng số bằng 0.",
+        "solution": "f′(x) = 3x² − 4. Thay x = 2 được 12 − 4 = 8."
+      },
+      {
+        "kind": "choice",
+        "text": "Hàm số f(x) = (x − 3)² + 4 đạt giá trị nhỏ nhất trên ℝ tại điểm nào?",
+        "options": [
+          {
+            "code": "A",
+            "text": "x = −3"
+          },
+          {
+            "code": "B",
+            "text": "x = 0"
+          },
+          {
+            "code": "C",
+            "text": "x = 3"
+          },
+          {
+            "code": "D",
+            "text": "x = 4"
+          }
+        ],
+        "answer": "C",
+        "hint": "Bình phương của một số thực luôn không âm.",
+        "solution": "f(x) ≥ 4 và dấu bằng xảy ra khi x − 3 = 0. Điểm cần tìm là x = 3, còn 4 là giá trị nhỏ nhất."
+      },
+      {
+        "kind": "number",
+        "text": "Máy bơm có lưu lượng q(t) = 2t + 3 lít/phút, với t tính bằng phút. Trong 4 phút đầu máy bơm được bao nhiêu lít?",
+        "answer": "28",
+        "tolerance": 0,
+        "hint": "Tích phân của lưu lượng theo thời gian cho tổng thể tích.",
+        "solution": "Một nguyên hàm của 2t + 3 là t² + 3t. Hiệu giá trị tại 4 và 0 bằng 16 + 12 = 28 lít."
+      },
+      {
+        "kind": "choice",
+        "text": "Hàm nào là một nguyên hàm của 2x cos(x²)?",
+        "options": [
+          {
+            "code": "A",
+            "text": "sin(x²)"
+          },
+          {
+            "code": "B",
+            "text": "−sin(x²)"
+          },
+          {
+            "code": "C",
+            "text": "cos(x²)"
+          },
+          {
+            "code": "D",
+            "text": "2sin(x)"
+          }
+        ],
+        "answer": "A",
+        "hint": "Lấy đạo hàm các phương án bằng quy tắc hàm hợp.",
+        "solution": "Đạo hàm của sin(x²) là cos(x²) × 2x. Vì vậy sin(x²) là một nguyên hàm cần tìm."
+      },
+      {
+        "kind": "number",
+        "text": "Độ cao dọc một mặt cắt được mô hình hóa bởi h(x) = 12 − x² mét, với 0 ≤ x ≤ 3. Tính giá trị trung bình của h trên đoạn này, theo mét.",
+        "answer": "9",
+        "tolerance": 0,
+        "hint": "Chia tích phân trên đoạn cho độ dài của đoạn.",
+        "solution": "Tích phân từ 0 đến 3 của 12 − x² bằng 12 × 3 − 3³/3 = 27. Giá trị trung bình là 27/3 = 9 m."
+      }
+    ]
+  },
+  {
+    "id": "eng-01",
+    "name": "English in the lab",
+    "subject": "ENG",
+    "topic": "Ngữ pháp",
+    "goal": "Chọn thì, cấu trúc bị động và cách hòa hợp chủ ngữ trong ngữ cảnh phòng thí nghiệm.",
+    "minutes": 8,
+    "questions": [
+      {
+        "kind": "choice",
+        "text": "Each of the samples ___ a unique identification number.",
+        "options": [
+          {
+            "code": "A",
+            "text": "have"
+          },
+          {
+            "code": "B",
+            "text": "has"
+          },
+          {
+            "code": "C",
+            "text": "are having"
+          },
+          {
+            "code": "D",
+            "text": "were having"
+          }
+        ],
+        "answer": "B",
+        "hint": "Tìm chủ ngữ chính của cụm “Each of the samples”.",
+        "solution": "“Each” chỉ từng mẫu riêng lẻ và đi với động từ số ít. Câu hoàn chỉnh là “Each of the samples has a unique identification number.”"
+      },
+      {
+        "kind": "choice",
+        "text": "The instruments ___ by a technician yesterday before the field trip.",
+        "options": [
+          {
+            "code": "A",
+            "text": "calibrate"
+          },
+          {
+            "code": "B",
+            "text": "were calibrated"
+          },
+          {
+            "code": "C",
+            "text": "have calibrated"
+          },
+          {
+            "code": "D",
+            "text": "is calibrated"
+          }
+        ],
+        "answer": "B",
+        "hint": "“Yesterday” xác định thời gian trong quá khứ. Các thiết bị là đối tượng được hiệu chuẩn.",
+        "solution": "Cấu trúc bị động quá khứ đơn với chủ ngữ số nhiều là “were + past participle”. Chọn “were calibrated”."
+      },
+      {
+        "kind": "choice",
+        "text": "If we had checked the battery, we ___ the signal during yesterday’s survey.",
+        "options": [
+          {
+            "code": "A",
+            "text": "would not lose"
+          },
+          {
+            "code": "B",
+            "text": "will not lose"
+          },
+          {
+            "code": "C",
+            "text": "do not lose"
+          },
+          {
+            "code": "D",
+            "text": "would not have lost"
+          }
+        ],
+        "answer": "D",
+        "hint": "Câu giả định một điều đã không xảy ra trong quá khứ.",
+        "solution": "Câu điều kiện loại ba dùng “if + past perfect” và “would have + past participle”. Phủ định là “would not have lost”."
+      },
+      {
+        "kind": "choice",
+        "text": "Our team has monitored groundwater levels ___ March 2024.",
+        "options": [
+          {
+            "code": "A",
+            "text": "since"
+          },
+          {
+            "code": "B",
+            "text": "for"
+          },
+          {
+            "code": "C",
+            "text": "during"
+          },
+          {
+            "code": "D",
+            "text": "by"
+          }
+        ],
+        "answer": "A",
+        "hint": "March 2024 là mốc bắt đầu.",
+        "solution": "“Since” đi với mốc bắt đầu của một hoạt động kéo dài tới hiện tại. “For” đi với khoảng thời gian, chẳng hạn “for two years”."
+      },
+      {
+        "kind": "choice",
+        "text": "The map, ___ was updated last week, shows the new monitoring wells.",
+        "options": [
+          {
+            "code": "A",
+            "text": "that"
+          },
+          {
+            "code": "B",
+            "text": "what"
+          },
+          {
+            "code": "C",
+            "text": "who"
+          },
+          {
+            "code": "D",
+            "text": "which"
+          }
+        ],
+        "answer": "D",
+        "hint": "Hai dấu phẩy đánh dấu mệnh đề quan hệ bổ sung thông tin về một vật.",
+        "solution": "Dùng “which” để thay cho “the map” trong mệnh đề quan hệ không xác định. “That” không dùng sau dấu phẩy trong cấu trúc này."
+      }
+    ]
+  },
+  {
+    "id": "eng-02",
+    "name": "Reading field notes",
+    "subject": "ENG",
+    "topic": "Từ vựng học thuật",
+    "goal": "Đọc ghi chép thực địa và chọn từ chính xác khi mô tả dữ liệu, mẫu vật và địa hình.",
+    "minutes": 8,
+    "questions": [
+      {
+        "kind": "choice",
+        "text": "A geologist collected a rock ___ for laboratory analysis.",
+        "options": [
+          {
+            "code": "A",
+            "text": "sample"
+          },
+          {
+            "code": "B",
+            "text": "schedule"
+          },
+          {
+            "code": "C",
+            "text": "survey"
+          },
+          {
+            "code": "D",
+            "text": "signal"
+          }
+        ],
+        "answer": "A",
+        "hint": "Chọn danh từ chỉ một phần vật liệu được mang đi phân tích.",
+        "solution": "“A rock sample” nghĩa là một mẫu đá. “Survey” chỉ một cuộc khảo sát, còn “signal” là tín hiệu."
+      },
+      {
+        "kind": "choice",
+        "text": "The measured depth rose from 20 m to 25 m. Which phrase states the amount of change correctly?",
+        "options": [
+          {
+            "code": "A",
+            "text": "increased to 5 m"
+          },
+          {
+            "code": "B",
+            "text": "decreased by 5 m"
+          },
+          {
+            "code": "C",
+            "text": "increased by 5 m"
+          },
+          {
+            "code": "D",
+            "text": "increased by 25 m"
+          }
+        ],
+        "answer": "C",
+        "hint": "Phân biệt mức thay đổi và giá trị cuối.",
+        "solution": "Mức tăng là 25 − 20 = 5 m. Dùng “increased by 5 m” cho mức tăng và “increased to 25 m” cho giá trị cuối."
+      },
+      {
+        "kind": "choice",
+        "text": "The report describes a layer as permeable. What does this mean?",
+        "options": [
+          {
+            "code": "A",
+            "text": "It is always completely dry."
+          },
+          {
+            "code": "B",
+            "text": "Water can pass through it."
+          },
+          {
+            "code": "C",
+            "text": "It has a perfectly flat surface."
+          },
+          {
+            "code": "D",
+            "text": "It contains no minerals."
+          }
+        ],
+        "answer": "B",
+        "hint": "Trong địa chất, từ này mô tả khả năng cho chất lưu đi qua.",
+        "solution": "“Permeable” có nghĩa là có thể thấm qua. Một lớp đất đá có tính thấm cho phép nước di chuyển qua các lỗ rỗng hoặc khe nứt liên thông."
+      },
+      {
+        "kind": "choice",
+        "text": "“The two readings are consistent with each other.” Which interpretation is closest?",
+        "options": [
+          {
+            "code": "A",
+            "text": "The readings contradict each other."
+          },
+          {
+            "code": "B",
+            "text": "Both readings are missing."
+          },
+          {
+            "code": "C",
+            "text": "Both readings must be wrong."
+          },
+          {
+            "code": "D",
+            "text": "The readings agree with each other."
+          }
+        ],
+        "answer": "D",
+        "hint": "Cụm “consistent with” diễn đạt sự phù hợp giữa các kết quả.",
+        "solution": "“Agree with” gần nghĩa với “be consistent with”. Hai kết quả phù hợp với nhau, dù điều đó chưa đủ chứng minh chúng chính xác."
+      },
+      {
+        "kind": "choice",
+        "text": "The team repeated the measurement to ___ the accuracy of the result.",
+        "options": [
+          {
+            "code": "A",
+            "text": "predictable"
+          },
+          {
+            "code": "B",
+            "text": "verification"
+          },
+          {
+            "code": "C",
+            "text": "verify"
+          },
+          {
+            "code": "D",
+            "text": "verified"
+          }
+        ],
+        "answer": "C",
+        "hint": "Sau “to” chỉ mục đích, cần động từ nguyên mẫu.",
+        "solution": "“To verify” nghĩa là để kiểm chứng. “Verification” là danh từ và “verified” là dạng quá khứ hoặc phân từ."
+      }
+    ]
+  }
+]

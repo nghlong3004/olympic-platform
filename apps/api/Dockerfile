@@ -6,12 +6,14 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd/api ./cmd/api
+COPY cmd/catalog ./cmd/catalog
 COPY internal ./internal
-RUN --mount=type=cache,target=/root/.cache/go-build go build -ldflags="-s -w" -o /bin/api ./cmd/api
+RUN --mount=type=cache,target=/root/.cache/go-build go build -ldflags="-s -w" -o /bin/api ./cmd/api && \
+    go build -ldflags="-s -w" -o /bin/catalog ./cmd/catalog
 
 FROM alpine:3
 WORKDIR /app
-COPY --from=build /go/bin/goose /bin/api /usr/local/bin/
+COPY --from=build /go/bin/goose /bin/api /bin/catalog /usr/local/bin/
 COPY db/migrations ./migrations
 USER 10001
 EXPOSE 8080

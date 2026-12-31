@@ -1,6 +1,6 @@
 # Đề cương dữ liệu PostgreSQL
 
-[Các migration Goose](../../apps/api/db/migrations) là nguồn schema triển khai. 00001 tạo tài khoản và phiên. 00002–00004 thêm ôn luyện, thi, cộng đồng, giải và sổ điểm. 00005–00008 bổ sung nhật ký phân quyền, lưu minh chứng, quản lý đội và chuyển khiếu nại. 00009 bổ sung hồ sơ, 00010 thêm yêu cầu cấp quyền giảng viên và 00011 thêm liên kết Google. 00012 thêm chỉ mục GIN cho danh sách câu hỏi trong bộ đề, chỉ mục câu chờ duyệt và chỉ mục tra cứu đề thi theo câu. Bảng miền bên dưới mô tả mô hình khái niệm.
+[Các migration Goose](../../apps/api/db/migrations) là nguồn schema triển khai. 00001 tạo tài khoản và phiên. 00002–00004 thêm ôn luyện, thi, cộng đồng, giải và sổ điểm. 00005–00008 bổ sung nhật ký phân quyền, lưu minh chứng, quản lý đội và chuyển khiếu nại. 00009 bổ sung hồ sơ, 00010 thêm yêu cầu cấp quyền giảng viên và 00011 thêm liên kết Google. 00012 thêm chỉ mục GIN cho danh sách câu hỏi trong bộ đề, chỉ mục câu chờ duyệt và chỉ mục tra cứu đề thi theo câu. 00013 thêm nguồn câu hỏi tự biên soạn. Bảng miền bên dưới mô tả mô hình khái niệm.
 
 Trước khi nâng cấp từ 00001, kiểm tra tên trùng bằng truy vấn sau. Nếu có kết quả, xử lý với chủ tài khoản trước khi chạy 00003. Ràng buộc duy nhất sẽ dừng migration để bảo vệ dữ liệu.
 
@@ -10,6 +10,12 @@ FROM identity_users GROUP BY 1 HAVING count(*) > 1;
 ```
 
 Trong `apps/api`, dùng `sqlc generate` (v1.31.1) sau khi sửa truy vấn danh bạ. Các adapter còn lại dùng pgx. Dữ liệu minh họa nằm riêng trong `db/seeds`. Xem [README](../../README.md) để khởi tạo DB thử nghiệm.
+
+## Thư viện luyện tập
+
+`cmd/catalog/lessons.json` chứa các bài tập tự biên soạn và đáp án ở phía máy chủ. `cmd/catalog` kiểm tra cấu trúc, gợi ý và đáp án bằng quy tắc miền trước khi nhập theo giao dịch. Mã bộ đề bắt đầu bằng `catalog-v1-`. Mã câu hỏi ghép mã bộ đề và vị trí cố định. Khi thay đổi nội dung đã phát hành, dùng mã phiên bản mới để bảo toàn lịch sử luyện tập.
+
+Câu do người dùng tạo luôn có tác giả. Chỉ câu có cờ `editorial`, mã hợp lệ, trạng thái đã duyệt và không gắn người duyệt mới được để trống tác giả. Không dùng tài khoản hệ thống để đứng tên nội dung này. Migration xuống 00012 sẽ dừng nếu vẫn còn câu tự biên soạn, tránh làm mất lịch sử và liên kết tới bộ đề.
 
 ## Xác thực và phân quyền
 
