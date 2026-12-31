@@ -80,7 +80,7 @@ test('explore by keyboard and expand answers independently', async ({
 	page,
 }) => {
 	await page.goto('/')
-	await page.getByRole('link', { name: 'Khám phá' }).press('Enter')
+	await page.getByRole('link', { name: 'Làm thử một câu' }).press('Enter')
 	const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
 	await expect(demo).toBeInViewport()
 	await page.keyboard.press('Tab')
@@ -113,7 +113,7 @@ test.describe('mobile exploration', () => {
 
 	test('touch choices respond immediately without motion', async ({ page }) => {
 		await page.goto('/')
-		await page.getByRole('link', { name: 'Khám phá' }).tap()
+		await page.getByRole('link', { name: 'Làm thử một câu' }).tap()
 		const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
 		await demo.getByRole('button', { name: /B\. .*2, 3/ }).tap()
 		await expect(demo.getByText(/Chính xác/)).toBeVisible()
@@ -276,7 +276,7 @@ test('the header, sky and cards switch together without waiting for color transi
 				saved: localStorage.getItem('olympic-theme'),
 				header: style('.site-header', '::before').backgroundColor,
 				landing: style('.landing').backgroundColor,
-				card: style('.feature-example').backgroundColor,
+				previewText: style('.feature-example').color,
 				stars: style('.night-sky').opacity,
 				transitions: document
 					.getAnimations()
@@ -294,7 +294,7 @@ test('the header, sky and cards switch together without waiting for color transi
 			saved: theme,
 			header: frame.landing,
 			landing: dark ? 'rgb(9, 23, 45)' : 'rgb(232, 245, 255)',
-			card: dark ? 'rgb(18, 37, 62)' : 'rgb(255, 255, 255)',
+			previewText: dark ? 'rgb(232, 245, 255)' : 'rgb(9, 40, 88)',
 			stars: dark ? '1' : '0',
 			transitions: [],
 		})
@@ -326,6 +326,10 @@ test('stars vary in brightness without moving or animating in reduced motion', a
 	await page.getByRole('button', { name: 'Dùng giao diện sáng' }).click()
 	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
 	expect(await positions()).toEqual(initial)
+	await page.locator('.landing-faq').scrollIntoViewIfNeeded()
+	await expect(stars.first()).toHaveCSS('animation-play-state', 'paused')
+	await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+	await expect(stars.first()).toHaveCSS('animation-play-state', 'running')
 	await page.emulateMedia({ reducedMotion: 'reduce' })
 	await expect(stars.first()).toHaveCSS('animation-name', 'none')
 })
@@ -350,11 +354,17 @@ test('each mobile preview has a heading, a full destination and room for interac
 	await expect(cards.getByRole('status')).toContainText('Chính xác')
 	await cards.locator('summary').first().click()
 	await expect(cards.getByText(/Đăng ký đến hết ngày 14/)).toBeVisible()
-	expect(
-		await cards.evaluateAll((nodes) =>
+	const fits = () =>
+		cards.evaluateAll((nodes) =>
 			nodes.every((node) => node.scrollWidth <= node.clientWidth),
-		),
-	).toBe(true)
+		)
+	expect(await fits()).toBe(true)
+	const action = actions.nth(1)
+	await action.hover()
+	await action.locator('svg').evaluate((arrow) => {
+		for (const animation of arrow.getAnimations()) animation.finish()
+	})
+	expect(await fits()).toBe(true)
 })
 
 test('illustrations stay separate from official destinations', async ({
@@ -406,7 +416,7 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 	for (const photo of await photos.all()) {
 		await photo.scrollIntoViewIfNeeded()
 		await expect(photo).toHaveAttribute('alt', '')
-		await expect(photo).toHaveCSS('object-fit', 'cover')
+		await expect(photo).toHaveCSS('object-fit', 'contain')
 		await expect
 			.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
 			.toBe(828)
@@ -438,4 +448,117 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 			)
 			.toMatch(/(night|stars)-1920/)
 	}
+})
+
+test('mobile hero links share one row, respond to touch and respect reduced motion', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 568 })
+	await page.goto('/')
+	const register = page.getByRole('link', { name: 'Tạo tài khoản' })
+	const practice = page.getByRole('link', { name: 'Làm thử một câu' })
+	await expect(register).toHaveAttribute('href', '/register')
+	await expect(practice).toHaveAttribute('href', '#kham-pha')
+	await page.evaluate(() => document.fonts.ready)
+	for (const mode of ['no-preference', 'reduce'] as const) {
+		await page.emulateMedia({ reducedMotion: mode })
+		const link = mode === 'reduce' ? register : practice
+		const animations = await link.evaluate((node) => {
+			node.dispatchEvent(
+				new PointerEvent('pointerenter', { pointerType: 'touch' }),
+			)
+			return node.querySelector('.glare-band')?.getAnimations().length
+		})
+		expect(animations).toBe(mode === 'reduce' ? 0 : 1)
+	}
+	await register.click()
+	await expect(page).toHaveURL(/\/register$/)
+})
+
+test('mobile hero copy stays together above full photos and desktop alternates panels', async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' })
+	await page.setViewportSize({ width: 390, height: 844 })
+	await page.goto('/')
+	const sections = page.locator('.landing-hero, .trail-chapter')
+	const previews = page.locator('.feature-example')
+	await expect(sections).toHaveCount(8)
+	const checkScenes = async () => {
+		const hero = sections.first()
+		const layout = await hero.evaluate((node) => {
+			const [title, copy, primary, secondary] = [
+				...node.querySelectorAll('h1, p, a'),
+			].map((el) => el.getBoundingClientRect())
+			const photo = node.querySelector('img')?.getBoundingClientRect()
+			if (!photo) throw new Error('Missing hero photo')
+			return {
+				titleGap: copy.top - title.bottom,
+				actionGap: primary.top - copy.bottom,
+				heights: [primary.height, secondary.height],
+				sameRow:
+					primary.top === secondary.top && primary.right < secondary.left,
+				overlap: (primary.bottom - photo.top) / photo.height,
+			}
+		})
+		for (const distance of [layout.titleGap, layout.actionGap]) {
+			expect(distance).toBeGreaterThanOrEqual(8)
+			expect(distance).toBeLessThanOrEqual(24)
+		}
+		expect(layout.sameRow).toBe(true)
+		expect(layout.heights[0]).toBeGreaterThanOrEqual(48)
+		expect(layout.heights[0]).toBe(layout.heights[1])
+		expect(layout.overlap).toBeGreaterThan(0)
+		expect(layout.overlap).toBeLessThan(0.3)
+		const geometry = await page.locator('.trail-chapter').evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const photo = node.querySelector('picture img')
+				const copy = node.querySelector('.chapter-number, .landing-inner h2')
+				if (!photo || !copy) throw new Error('Missing photo or copy')
+				const frame = photo.getBoundingClientRect()
+				return {
+					width: frame.width,
+					overlap:
+						(frame.bottom - copy.getBoundingClientRect().top) / frame.height,
+					fit: getComputedStyle(photo).objectFit,
+				}
+			}),
+		)
+		for (const scene of geometry) {
+			expect(scene.fit).toBe('contain')
+			expect(scene.width).toBe(page.viewportSize()?.width)
+			expect(scene.overlap).toBeGreaterThan(0.18)
+			expect(scene.overlap).toBeLessThanOrEqual(0.4)
+		}
+		expect(
+			await previews.evaluateAll((nodes) =>
+				nodes.every((node) => {
+					const style = getComputedStyle(node)
+					return (
+						style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+						style.boxShadow === 'none' &&
+						style.borderTopWidth === '0px'
+					)
+				}),
+			),
+		).toBe(true)
+	}
+	await checkScenes()
+	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
+	await page.setViewportSize({ width: 820, height: 1180 })
+	await checkScenes()
+	await page.setViewportSize({ width: 320, height: 568 })
+	await page.locator('.contest-list summary').first().press('Enter')
+	await page.locator('.landing-faq summary').first().press('Enter')
+	await checkScenes()
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await expect(sections.first().locator('img')).toHaveCSS('object-fit', 'cover')
+	await expect(previews.first()).toHaveCSS(
+		'background-color',
+		'rgb(18, 37, 62)',
+	)
+	const positions = await previews.evaluateAll((nodes) =>
+		nodes.map((node) => node.getBoundingClientRect().left < innerWidth / 2),
+	)
+	expect(positions).toEqual([true, false, true, false, true])
 })

@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+
 // Fixed positions keep the stars still across theme changes and resizes.
 const stars = [
 	[3.8, 12.5],
@@ -27,8 +29,18 @@ const stars = [
 ] as const
 
 export function Sky() {
+	const sky = useRef<HTMLDivElement>(null)
+	useEffect(() => {
+		const element = sky.current
+		if (!element || !('IntersectionObserver' in window)) return
+		const observer = new IntersectionObserver(([entry]) => {
+			element.toggleAttribute('data-away', !entry.isIntersecting)
+		})
+		observer.observe(element)
+		return () => observer.disconnect()
+	}, [])
 	return (
-		<div className="landing-sky" aria-hidden="true">
+		<div ref={sky} className="landing-sky" aria-hidden="true">
 			<div className="sky-dawn" />
 			<div className="night-sky">
 				{stars.map(([x, y]) => (

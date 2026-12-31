@@ -7,6 +7,7 @@ import {
 	Plus,
 } from 'lucide-react'
 import { FeatureExplorer } from './FeatureExplorer'
+import { GlareHover } from './GlareHover'
 import { Sky } from './Sky'
 import { Landscape } from './Landscape'
 
@@ -51,21 +52,19 @@ function Introduction() {
 			</div>
 			<div className="landing-inner">
 				<h1>
-					Chinh phục kỳ thi
-					<br />
-					Olympic sinh viên
+					<span className="summit-kicker">Chinh phục kỳ thi</span>{' '}
+					<span className="summit-title">Olympic</span> <em>sinh viên</em>
 				</h1>
-				<p>
-					Thử một câu, luyện theo chuyên đề và học cách giải từ các đội tuyển
-					Trường Đại học Mỏ – Địa chất.
-				</p>
+				<p>Luyện đề và thi thử cùng sinh viên Trường Đại học Mỏ – Địa chất.</p>
 				<div className="landing-actions">
-					<Link className="landing-cta" to="/register">
+					<a className="landing-cta" href="#kham-pha">
+						<GlareHover />
+						Làm thử một câu <ArrowDown />
+					</a>
+					<Link to="/register">
+						<GlareHover />
 						Tạo tài khoản <ArrowRight />
 					</Link>
-					<a href="#kham-pha">
-						Khám phá <ArrowDown />
-					</a>
 				</div>
 			</div>
 		</section>
@@ -77,7 +76,9 @@ function Finish() {
 		<section id="dang-ky" className="trail-chapter landing-finish">
 			<Landscape scene="stars" />
 			<div className="landing-inner">
-				<h2>Sẵn sàng thử sức?</h2>
+				<h2>
+					Sẵn sàng <em>thử sức?</em>
+				</h2>
 				<ol className="start-steps">
 					<li>Đăng ký bằng email hoặc Google.</li>
 					<li>Chọn bộ đề theo môn và luyện từng câu.</li>
@@ -101,7 +102,9 @@ function Questions() {
 		<section id="hoi-dap" className="trail-chapter landing-faq">
 			<Landscape scene="ridge" />
 			<div className="landing-inner">
-				<h2>Câu hỏi thường gặp</h2>
+				<h2>
+					Câu hỏi <em>thường gặp</em>
+				</h2>
 				<div>
 					{questions.map(({ title, answer }) => (
 						<details key={title}>

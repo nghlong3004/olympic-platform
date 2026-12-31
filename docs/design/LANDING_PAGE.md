@@ -13,7 +13,7 @@ Here the visitor is a student arriving at `/`. They can try a question without s
 | Area | Student question | Content and outcome |
 | --- | --- | --- |
 | Shared navigation | Where am I? | Four destinations, theme and sign-in. The translucent desktop header retreats on a downward scroll and returns on upward travel or keyboard focus. Keep the mobile bottom bar accessible. |
-| Introduction | Is this for me? | Registration and a shortcut to the worked example. Clouds drift above a layered mountain. |
+| Introduction | Is this for me? | The primary link jumps to the worked example. Registration is available alongside it. |
 | Feature tour | How does it work? | Five checkpoints link the worked example, competition schedule, rankings, student posts and verified achievements. Each has a public destination. |
 | Frequent questions | When do I need an account? | Independently expandable answers on guest access, registration, contests, results, practice and privacy. |
 | Registration and footer | What next? | Describe registration with email or Google, practice and competition. Link to registration, official schedules, the library, teams, feed, account help and university details. |
@@ -45,12 +45,13 @@ The final preview cycles through university stories. The public archive at `/hum
 
 ## Layout and movement
 
-Use Be Vietnam Pro and the shared light and dark palettes. The hero and its seven chapters use different mountain photographs. Load the hero eagerly at high priority and defer the rest. The photographs are scenery, separate from university news and student achievements. See [photo sources and credits](../../apps/web/src/features/landing/photos/README.md).
+Use Be Vietnam Pro for the interface. Accent selected title phrases with Newsreader Medium Italic. The local Latin and Vietnamese subsets come from [Fontsource](https://fontsource.org/fonts/newsreader) under the [SIL Open Font License](../../apps/web/public/licenses/newsreader.txt). Keep both shared palettes. The hero and its seven chapters use different mountain photographs. Load the hero eagerly at high priority and defer the rest. The photographs are scenery, separate from university news and student achievements. See [photo sources and credits](../../apps/web/src/features/landing/photos/README.md).
 
 - Preserve native scrolling, the opening sunrise, the starry night sky and the shared navigation. Fade the summit into the practice landscape on browsers with scroll timelines. Keep the layout usable with motion disabled.
 - [Landscape.tsx](../../apps/web/src/features/landing/Landscape.tsx) selects local WebP assets at two sizes. Each chapter owns a decorative photograph and keeps it out of keyboard navigation and accessible names.
-- On widescreen displays alternate the position of the copy and shade the corresponding side of each photograph. In portrait and on small screens place the landscape above the copy. Use object-fit and focal points to protect image proportions. Keep the global navigation available.
-- Keep a fixed star field and vary the brightness of individual stars independently. Pause clouds at night. The moon selects dark mode and the sun selects light mode. Apply the header, sky and content palette in the same frame.
+- On widescreen displays alternate the position of the copy and shade the corresponding side of each photograph. In portrait and on small screens show the full photograph at its original proportions. Keep the introductory heading, description and actions together against one sky. Let the actions overlap the sky above the summit. Start each following chapter on the softened lower edge of its photo. Keep controls distinct and let additional content expand below the image. Use object-fit and focal points to protect image proportions. Keep the global navigation available.
+- Keep the star field behind the title. On mobile use a smaller texture and animate half the individual stars. Pause the clouds at night and pause sky animations outside the viewport. The moon selects dark mode and the sun selects light mode. Apply the header, sky and content palette in the same frame.
+- Give the two introductory links the same height and retain their native destinations. [GlareHover](../../apps/web/src/features/landing/GlareHover.tsx) adapts the streak profile and sweep direction from [React Bits](https://reactbits.dev/animations/glare-hover) under its [license](../../apps/web/public/licenses/react-bits.md). Run a single Web Animations sweep on pointer entry, touch or keyboard focus. Skip the effect with reduced motion.
 - Use a shared icon, heading and destination row for each preview. Animate the changed content briefly while keeping the controls in place. Respect reduced motion.
 - Show real ranking rows and recent public posts when available. With an empty ranking, label the sample scores. With an empty feed, offer writing tips. Practice examples, the sample schedule and university stories never update student records.
 - With reduced motion switch directly between static scenes and skip smooth jumps. Preserve all navigation and example interactions.
