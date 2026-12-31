@@ -9,6 +9,7 @@ spec.servers = [{ url: '/' }]
 spec.security = []
 const publicReads = new Set([
 	'sets',
+	'practice/daily',
 	'sets/{id}',
 	'contests',
 	'contests/{id}',

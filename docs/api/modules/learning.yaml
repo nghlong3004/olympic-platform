@@ -64,6 +64,19 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SavePracticeSet'
+  /api/v1/practice/daily:
+    get:
+      operationId: getDailyPractice
+      description: Today's practice prompt in Vietnam time. A signed-in learner also receives their completion state and the most recently practiced unfinished set, if any. The response omits answers, options and solutions.
+      responses:
+        '200':
+          description: Home practice preview. The daily prompt is absent when no published objective question is available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyPractice'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/practice/{id}/check:
     post:
       operationId: checkAnswer
@@ -183,6 +196,7 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createContest
+      description: Each approved question must be available to this lecturer, belong to the subject and occur only once. A question reserved by an unpublished contest cannot be assigned to another contest.
       responses:
         '200':
           description: Success
@@ -526,6 +540,10 @@ components:
       properties:
         reserved:
           type: boolean
+          description: Only in the lecturer bank. An unpublished contest already uses this question.
+        previouslySeen:
+          type: boolean
+          description: Only in the lecturer bank. Students may already know this question through practice, a published exam or a student contribution.
         id:
           type: string
         subject:
@@ -656,6 +674,43 @@ components:
             $ref: '#/components/schemas/LearningQuestion'
         saved:
           type: boolean
+    DailyPractice:
+      type: object
+      required:
+      - completed
+      properties:
+        daily:
+          $ref: '#/components/schemas/DailyPrompt'
+        completed:
+          type: boolean
+        resume:
+          $ref: '#/components/schemas/ResumePracticeSet'
+    DailyPrompt:
+      type: object
+      required:
+      - id
+      - subject
+      - topic
+      - text
+      properties:
+        id:
+          type: string
+        subject:
+          type: string
+        topic:
+          type: string
+        text:
+          type: string
+    ResumePracticeSet:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
     SetList:
       type: object
       required:
@@ -819,6 +874,10 @@ components:
       - contests
       - now
       properties:
+        pendingQuestions:
+          type: integer
+          minimum: 0
+          description: Available on the lecturer overview only. Counts contributions waiting for review.
         contests:
           type: array
           items:

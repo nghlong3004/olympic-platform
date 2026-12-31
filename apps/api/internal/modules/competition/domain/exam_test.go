@@ -1,9 +1,10 @@
 package domain
 
 import (
-	d "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/learning/domain"
 	"testing"
 	"time"
+
+	d "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/learning/domain"
 )
 
 func TestDeadlineAndGrade(t *testing.T) {
@@ -38,5 +39,17 @@ func TestMockExcludesEssays(t *testing.T) {
 	a.Submit(time.Now(), paper, true)
 	if a.Pending || a.Marks[0].Score != nil {
 		t.Fatal(a)
+	}
+}
+
+func TestPaperSelectionAndMarks(t *testing.T) {
+	q := d.Question{ID: "Q1", Points: 1.25}
+	if !ValidPaper([]d.Question{q, {ID: "Q2", Points: 0.01}}) {
+		t.Fatal("valid paper refused")
+	}
+	for _, paper := range [][]d.Question{nil, {q, q}, {{ID: "", Points: 1}}, {{ID: "Q1", Points: -1}}, {{ID: "Q1", Points: 1.111}}, {{ID: "Q1", Points: 10001}}, make([]d.Question, 201)} {
+		if ValidPaper(paper) {
+			t.Fatal("invalid paper accepted")
+		}
 	}
 }

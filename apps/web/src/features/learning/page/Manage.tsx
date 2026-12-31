@@ -31,11 +31,8 @@ import {
 import { Status } from './Calendar'
 
 export function Manage() {
-	const navigate = useNavigate()
 	const { searchStr } = useLocation()
 	const tab = new URLSearchParams(searchStr).get('create')
-	const contests = useLoad<ContestList>('/manage/contests')
-	const questions = useLoad<QuestionList>('/questions')
 	const creating = tab === 'set' || tab === 'questions' || tab === 'contest'
 	return (
 		<div className="stack">
@@ -62,38 +59,41 @@ export function Manage() {
 					</Link>
 				)}
 			</header>
-			{!creating ? (
-				<Load query={contests}>
-					{(list) => (
-						<Overview
-							key={list.now}
-							list={list}
-							waiting={
-								questions.data?.questions.filter((q) => q.pending).length
-							}
-						/>
-					)}
-				</Load>
-			) : (
-				<Load query={questions}>
-					{({ questions }) =>
-						tab === 'set' ? (
-							<SetBuilder questions={questions} />
-						) : tab === 'contest' ? (
-							<Builder
-								questions={questions.filter((q) => !q.pending)}
-								done={() => navigate({ to: '/manage/contests' })}
-							/>
-						) : (
-							<Questions questions={questions} />
-						)
-					}
-				</Load>
-			)}
+			{creating ? <Editor tab={tab} /> : <Dashboard />}
 		</div>
 	)
 }
-function Overview({ list, waiting }: { list: ContestList; waiting?: number }) {
+
+function Dashboard() {
+	const query = useLoad<ContestList>('/manage/contests')
+	return (
+		<Load query={query}>
+			{(list) => <Overview list={list} key={list.now} />}
+		</Load>
+	)
+}
+
+function Editor({ tab }: { tab: 'set' | 'questions' | 'contest' }) {
+	const navigate = useNavigate()
+	const query = useLoad<QuestionList>('/questions')
+	return (
+		<Load query={query}>
+			{({ questions }) => {
+				if (tab === 'set') return <SetBuilder questions={questions} />
+				if (tab === 'contest')
+					return (
+						<Builder
+							questions={questions.filter((q) => !q.pending)}
+							done={() => navigate({ to: '/manage/contests' })}
+						/>
+					)
+				return <Questions questions={questions} />
+			}}
+		</Load>
+	)
+}
+
+function Overview({ list }: { list: ContestList }) {
 	const now = useNow(list.now)
 	const command = useCommand()
 	const [filter, choose] = useState('')
@@ -127,7 +127,7 @@ function Overview({ list, waiting }: { list: ContestList; waiting?: number }) {
 				</div>
 				<div className="surface">
 					<BookOpen />
-					<strong>{waiting ?? '–'}</strong>
+					<strong>{list.pendingQuestions ?? '–'}</strong>
 					<span>Câu chờ duyệt</span>
 				</div>
 			</div>
@@ -257,6 +257,7 @@ function Builder({
 		(q) => q.subject === spec.subject && !q.reserved,
 	)
 	const selected = list.filter((q) => points[q.id] !== undefined)
+	const seen = selected.filter((q) => q.previouslySeen).length
 	const paper = selected.map((q) => ({ id: q.id, points: points[q.id] }))
 	const total = paper.reduce((n, p) => n + p.points, 0)
 	const [error, warn] = useState('')
@@ -391,6 +392,13 @@ function Builder({
 						</>
 					)}
 					{!list.length && <p>Hãy thêm câu hỏi cùng môn vào ngân hàng.</p>}
+					{seen > 0 && spec.rated && (
+						<p className="surface" role="status">
+							{seen} câu đã chọn có thể đã được sinh viên biết trước qua ôn
+							luyện, đề đã công bố hoặc đóng góp. Nên dùng câu mới cho kỳ thi
+							tính Rating.
+						</p>
+					)}
 					{(step === 2 ? list : selected).map((q) => (
 						<div className="stack" key={q.id}>
 							{step === 2 ? (
@@ -411,6 +419,9 @@ function Builder({
 								<strong>
 									{q.text} · {points[q.id]} điểm
 								</strong>
+							)}
+							{q.previouslySeen && (
+								<small>Đã dùng hoặc do sinh viên đóng góp</small>
 							)}
 							{step === 2 && points[q.id] !== undefined && (
 								<label>

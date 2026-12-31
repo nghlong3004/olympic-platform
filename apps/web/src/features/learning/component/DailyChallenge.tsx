@@ -1,8 +1,10 @@
+import type { DailyPractice } from '@/generated/model'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, Zap } from 'lucide-react'
-import type { SetList } from '@/generated/model'
+import { useGetDailyPractice } from '@/generated/olympic'
+import { recentList } from '@/lib/query'
 import { Load } from './controls'
-import { login, student, subjects, useLoad, type Viewer } from '../lib/shared'
+import { login, student, subjects, type Viewer } from '../lib/shared'
 import '../learning.css'
 
 export function DailyChallenge({ user }: { user: Viewer }) {
@@ -10,21 +12,10 @@ export function DailyChallenge({ user }: { user: Viewer }) {
 	return <Challenge user={user} />
 }
 function Challenge({ user }: { user: Viewer }) {
-	const query = useLoad<SetList>('/sets', user)
+	const query = useGetDailyPractice<DailyPractice, Error>({ query: recentList })
 	return (
-		<Load query={query} shape="panel">
-			{({ daily: q, completed, sets }) => {
-				const partial =
-					user &&
-					sets.find(
-						(s) =>
-							s.questions.some(
-								(q) => q.state === 'correct' || q.state === 'wrong',
-							) &&
-							s.questions.some(
-								(q) => q.kind !== 'essay' && q.state !== 'correct',
-							),
-					)
+		<Load query={query} shape="panel" waitForRefresh>
+			{({ daily: q, completed, resume: partial }) => {
 				return (
 					<>
 						<section className="study-hero landscape stack">

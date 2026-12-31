@@ -15,6 +15,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/bootstrap"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/competition"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/contract"
 )
 
@@ -84,7 +86,7 @@ func TestExamLifecycle(t *testing.T) {
 			c.Set("role", role)
 		}
 	})
-	Mount(r.Group(""), db)
+	Mount(r.Group(""), bootstrap.Learning{Pool: db})
 	call := func(actor, path, body, key string, code int) string {
 		t.Helper()
 		method := "POST"
@@ -126,7 +128,7 @@ func TestExamLifecycle(t *testing.T) {
 	exec(`insert into honors_points(user_id,actor,metric,source,source_key,before_score,delta,matrix)
  select id,id,'XP','Historical','question:fixture-'||n,(n-1)*10,case when n=99 then 0 else 10 end,true
  from identity_users cross join generate_series(1,99) n where id='00000000-0000-4000-8000-000000000001' order by n`)
-	for _, tc := range []struct{ body, xp string }{{`{"answer":"C"}`, `"xp":10`}, {`{"answer":"C","daily":true}`, `"xp":20`}, {`{"answer":"C","daily":true}`, `"xp":0`}} {
+	for _, tc := range []struct{ body, xp string }{{`{"answer":"C","daily":false}`, `"xp":10`}, {`{"answer":"C","daily":true}`, `"xp":20`}, {`{"answer":"C","daily":true}`, `"xp":0`}} {
 		if s := call("1", "/practice/Q1/check", tc.body, "", 200); !strings.Contains(s, tc.xp) {
 			t.Error(s)
 		}
@@ -137,7 +139,7 @@ func TestExamLifecycle(t *testing.T) {
 		t.Fatal("AT01", xp, granted, e)
 	}
 	call("7", "/contests/C1/registration", `{"registered":true}`, "", 200)
-	call("1", "/practice/Q8/check", `{"answer":"D"}`, "", 403)
+	call("1", "/practice/Q8/check", `{"answer":"D","daily":false}`, "", 403)
 	call("1", "/contests/C1/registration", `{"registered":true}`, "", 200)
 	call("1", "/exams/C1/start", "{}", "", 409)
 	exec("update contests set deadline=now()-interval '2 minutes',opens_at=now()-interval '1 minute' where id='C1'")
@@ -174,7 +176,7 @@ func TestExamLifecycle(t *testing.T) {
 		}
 	}
 	exec("update exam_attempts set expires_at=now()-interval '1 second' where submitted_at is null")
-	if e := Expire(t.Context(), db); e != nil {
+	if e := competition.Expire(t.Context(), db); e != nil {
 		t.Fatal(e)
 	}
 	if s := call("7", "/results/C1", "", "", 200); !strings.Contains(s, `"answered":1`) {
@@ -248,8 +250,28 @@ func TestExamLifecycle(t *testing.T) {
 		return receipt.Id
 	}
 	question := extract(call("1", "/questions", `{"subject":"ALG","topic":"Ma trận","text":"Bậc của ma trận đơn vị cấp 3?","kind":"number","answer":"3","solution":"Bằng cấp ma trận."}`, "", 200))
+	if s := call("2", "/manage/contests", "", "", 200); !strings.Contains(s, `"pendingQuestions":1`) {
+		t.Fatal("missing contribution count")
+	}
+	if s := call("1", "/contests", "", "", 200); strings.Contains(s, "pendingQuestions") {
+		t.Fatal("private queue count was public")
+	}
+	call("2", "/questions/"+question+"/review", `{"reason":"missing decision"}`, "", 422)
 	call("2", "/questions/"+question+"/review", `{"approve":true,"reason":""}`, "", 200)
-	call("2", "/questions/"+question+"/review", `{"approve":true}`, "", 409)
+	var bank contract.QuestionList
+	if e := json.Unmarshal([]byte(call("2", "/questions", "", "", 200)), &bank); e != nil {
+		t.Fatal(e)
+	}
+	seen := map[string]bool{}
+	for _, q := range bank.Questions {
+		if q.PreviouslySeen != nil && *q.PreviouslySeen {
+			seen[q.Id] = true
+		}
+	}
+	if !seen[question] || !seen["Q1"] || !seen["Q8"] {
+		t.Fatal("missing prior exposure indicators")
+	}
+	call("2", "/questions/"+question+"/review", `{"approve":true,"reason":""}`, "", 409)
 	now := time.Now()
 	spec := contract.ExamSpec{Name: "Thi thử nghiệm", Rated: true, Organizer: "PTIT", Subject: "ALG", School: "PTIT", Level: "Trường", Rules: "Một lượt", Minutes: 30, Deadline: stamp(now.Add(time.Hour)), Open: stamp(now.Add(2 * time.Hour)), Close: stamp(now.Add(3 * time.Hour))}
 	creation, e := json.Marshal(contract.ContestDraft{Draft: true, Spec: spec, Paper: []contract.PaperItem{{Id: question, Points: 4.5}}})
@@ -257,6 +279,7 @@ func TestExamLifecycle(t *testing.T) {
 		t.Fatal(e)
 	}
 	created := extract(call("2", "/manage/contests", string(creation), "create", 200))
+	call("2", "/manage/contests", string(creation), "other", 422)
 	if s := call("", "/contests", "", "", 200); strings.Contains(s, created) {
 		t.Fatal("draft visible")
 	}

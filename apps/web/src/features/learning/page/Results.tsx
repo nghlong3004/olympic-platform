@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import type {
 	ExamAppeals,
@@ -11,6 +12,7 @@ import type {
 } from '@/generated/model'
 import { Answer, Load, Select } from '../component/controls'
 import {
+	invalidateProgress,
 	validNumber,
 	format,
 	useCommand,
@@ -61,6 +63,10 @@ function Result({ board: b, id }: { board: ExamBoard; id: string }) {
 	const [retry, start] = useState(false)
 	const v = b.mine
 	const mock = id.startsWith('mock-')
+	const client = useQueryClient()
+	useEffect(() => {
+		if (b.published && v?.submitted) invalidateProgress(client)
+	}, [client, b.published, v?.submitted])
 	if (!b.published)
 		return (
 			<section className="surface stack">

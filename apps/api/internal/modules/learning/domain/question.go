@@ -34,10 +34,11 @@ type Content struct {
 }
 type Question struct {
 	Content
-	ID, State string
-	Pending   bool
-	Reserved  bool
-	Points    float64
+	ID, State      string
+	Pending        bool
+	Reserved       bool
+	PreviouslySeen bool
+	Points         float64
 }
 
 func Subject(s string) bool { return s == "ALG" || s == "ENG" || s == "CAL" }

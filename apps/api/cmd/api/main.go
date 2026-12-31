@@ -16,7 +16,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/bootstrap"
 	community "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/adapter/in/http"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/competition"
 	evidence "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors"
 	honors "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors/adapter/in/http"
 	awards "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors/adapter/out/postgres"
@@ -136,7 +138,7 @@ func run(ctx context.Context, log *slog.Logger) error {
 				return
 			case <-examTicker.C:
 				ctx, cancel := context.WithTimeout(maintenance, 9*time.Second)
-				err := learning.Expire(ctx, pool)
+				err := competition.Expire(ctx, pool)
 				cancel()
 				if err != nil && maintenance.Err() == nil {
 					log.Error("exam expiration failed")
@@ -179,6 +181,6 @@ func mount(router *gin.Engine, pool *pgxpool.Pool, identity httpadapter.Handler,
 	identity.Mount(router)
 	features := identity.Features(router)
 	community.Mount(features, pool)
-	learning.Mount(features, pool)
+	learning.Mount(features, bootstrap.Learning{Pool: pool})
 	honors.Mount(features, pool, objects)
 }

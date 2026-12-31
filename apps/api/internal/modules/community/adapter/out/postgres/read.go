@@ -16,8 +16,10 @@ func (r Repository) read(ctx context.Context, sql string, args ...any) (json.Raw
 	return b, err
 }
 
-// Resolve equipment and consent at read time, including older posts and comments.
-const people = `WITH people AS (
+// Resolve the current equipment and consent for visible authors only. The
+// feed and its optional comments share this CTE. Materializing it would
+// build profile JSON for every account before applying the page limit.
+const people = `WITH people AS NOT MATERIALIZED (
  SELECT u.id, jsonb_build_object('id',u.id,'name',u.display_name,'school',u.school,'avatar',u.avatar,
  'title',coalesce(h.title,''),'frame',coalesce(h.frame,''),'rating',coalesce((h.ratings->>u.subject)::int,1200)) AS person
  FROM identity_users u LEFT JOIN honors_profiles h ON h.user_id=u.id
