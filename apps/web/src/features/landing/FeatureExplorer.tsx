@@ -2,117 +2,108 @@ import { Link } from '@tanstack/react-router'
 import {
 	ArrowRight,
 	ArrowUpRight,
-	BookOpen,
-	CalendarDays,
 	Check,
-	ChevronLeft,
 	ChevronRight,
 	Lightbulb,
-	type LucideIcon,
-	MessagesSquare,
-	Trophy,
 } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/identity'
 import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
-import { Laurel } from '@/components/ui/marks'
 import { news, Publication } from '@/features/university'
 import { Landscape } from './Landscape'
-import { contests, problems, sampleRanking } from './examples'
+import { PreviewCarousel } from './PreviewCarousel'
+import { mathSamples, proceedings } from './mathSamples'
+import { contests, sampleRanking } from './examples'
 
 import './previews.css'
 
-function PreviewHeader({
-	icon: Icon,
-	title,
-	children,
-}: {
-	icon: LucideIcon
-	title: string
-	children?: ReactNode
-}) {
-	return (
-		<div className="preview-bar">
-			<strong>
-				<span>
-					<Icon aria-hidden="true" />
-				</span>
-				{title}
-			</strong>
-			{children}
-		</div>
-	)
-}
+const subjects = Object.keys(mathSamples) as (keyof typeof mathSamples)[]
 
 function PracticeExample() {
-	const [index, setIndex] = useState(0)
-	const [answers, setAnswers] = useState<number[]>([])
-	const problem = problems[index]
-	const answer = answers[index]
-	const correct = answer === problem.correct
+	const [subject, setSubject] = useState(subjects[0])
+	const [answers, setAnswers] = useState<Record<string, number>>({})
 	return (
-		<>
-			<PreviewHeader icon={BookOpen} title="Câu hỏi mẫu">
-				<button
-					type="button"
-					onClick={() => setIndex((index + 1) % problems.length)}
-				>
-					Đổi câu <ChevronRight />
-				</button>
-			</PreviewHeader>
-			<fieldset className="subject-picker" aria-label="Chọn môn làm thử">
-				{problems.map(({ subject }, i) => (
-					<button
-						type="button"
-						key={subject}
-						aria-pressed={index === i}
-						onClick={() => setIndex(i)}
-					>
-						{subject}
-					</button>
-				))}
-			</fieldset>
-			<div key={problem.subject} className="preview-slide">
-				<p className="example-prompt">{problem.question}</p>
-				<div className="example-options">
-					{problem.answers.map((value, i) => (
+		<PreviewCarousel
+			title="Câu hỏi mẫu"
+			nextLabel="Đổi câu"
+			delay={15000}
+			picker={(reset) => (
+				<fieldset className="subject-picker" aria-label="Chọn môn làm thử">
+					{subjects.map((name) => (
 						<button
-							key={value}
 							type="button"
-							aria-pressed={answer === i}
+							key={name}
+							aria-pressed={subject === name}
 							onClick={() => {
-								const next = [...answers]
-								next[index] = i
-								setAnswers(next)
+								if (name !== subject) {
+									setSubject(name)
+									reset()
+								}
 							}}
 						>
-							<span>{String.fromCharCode(65 + i)}.</span> {value}
+							{name}
 						</button>
 					))}
-				</div>
-			</div>
-			<p role="status" data-correct={correct}>
-				{answer === undefined ? (
-					'Chọn đáp án để xem gợi ý hoặc lời giải.'
-				) : correct ? (
-					<>
-						<Check /> Chính xác! {problem.solution}
-					</>
-				) : (
-					<>
-						<Lightbulb /> Thử lại nhé. {problem.hint}
-					</>
-				)}
-			</p>
-		</>
+				</fieldset>
+			)}
+			slides={mathSamples[subject].map((problem) => {
+				const answer = answers[problem.question]
+				const correct = answer === problem.correct
+				return {
+					id: problem.question,
+					content: (
+						<>
+							<p className="example-prompt">{problem.question}</p>
+							<div className="example-options">
+								{problem.answers.map((value, i) => (
+									<button
+										key={value}
+										type="button"
+										aria-pressed={answer === i}
+										onClick={() =>
+											setAnswers((prev) => ({ ...prev, [problem.question]: i }))
+										}
+									>
+										<span>{String.fromCharCode(65 + i)}.</span> {value}
+									</button>
+								))}
+							</div>
+							<p role="status" data-correct={correct}>
+								{answer === undefined ? (
+									'Chọn đáp án để xem gợi ý hoặc lời giải.'
+								) : correct ? (
+									<>
+										<Check /> Chính xác! {problem.solution}
+									</>
+								) : (
+									<>
+										<Lightbulb /> Thử lại nhé. {problem.hint}
+									</>
+								)}
+							</p>
+							<a
+								className="sample-source"
+								href={`${proceedings}#page=${problem.page}`}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								Phỏng theo Olympic 2024 · {problem.source} <ArrowUpRight />
+							</a>
+						</>
+					),
+				}
+			})}
+		/>
 	)
 }
 
 function Schedule() {
 	return (
 		<>
-			<PreviewHeader icon={CalendarDays} title="Lịch thi minh họa" />
+			<div className="preview-bar">
+				<strong>Lịch thi minh họa</strong>
+			</div>
 			<div className="contest-list">
 				{contests.map(({ name, date, time, minutes, deadline, format }) => (
 					<details key={name}>
@@ -161,9 +152,10 @@ function Ranking() {
 	const rows = leaders?.length ? leaders : sampleRanking
 	return (
 		<>
-			<PreviewHeader icon={Trophy} title="Đại số tuyến tính">
+			<div className="preview-bar">
+				<strong>Đại số tuyến tính</strong>
 				<small>{leaders?.length ? 'Rating' : 'Rating minh họa'}</small>
-			</PreviewHeader>
+			</div>
 			<ol>
 				{rows.map(({ id, name, score }) => (
 					<li key={id}>
@@ -197,7 +189,6 @@ function Community() {
 	const query = useListPosts(undefined, {
 		query: { enabled: session === null },
 	})
-	const [index, setIndex] = useState(0)
 	const posts = query.data?.filter((post) => !post.hidden).slice(0, 5)
 	if (query.isPending && session !== 'offline')
 		return <Skeleton shape="preview" />
@@ -210,76 +201,50 @@ function Community() {
 				</button>
 			</p>
 		)
-	const items = posts?.length ? posts : tips
-	const current = index % items.length
-	const item = items[current]
+	const items: { id?: string; title: string; body: string }[] = posts?.length
+		? posts
+		: tips
 	return (
-		<>
-			<PreviewHeader
-				icon={MessagesSquare}
-				title={posts?.length ? 'Bài viết mới' : 'Gợi ý chia sẻ'}
-			>
-				{items.length > 1 && (
-					<div>
-						<button
-							type="button"
-							aria-label="Nội dung trước"
-							onClick={() =>
-								setIndex((current + items.length - 1) % items.length)
-							}
-						>
-							<ChevronLeft />
-						</button>
-						{current + 1}/{items.length}
-						<button
-							type="button"
-							aria-label="Nội dung tiếp theo"
-							onClick={() => setIndex((current + 1) % items.length)}
-						>
-							<ChevronRight />
-						</button>
+		<PreviewCarousel
+			title={posts?.length ? 'Bài viết mới' : 'Gợi ý chia sẻ'}
+			nextLabel="Nội dung tiếp theo"
+			slides={items.map((item) => ({
+				id: item.id ?? item.title,
+				content: (
+					<div className="post-preview">
+						<p className="example-prompt">{item.title}</p>
+						<p className="preview-body">{item.body}</p>
+						{item.id && (
+							<Link to="/posts/$id" params={{ id: item.id }}>
+								Đọc bài <ArrowUpRight />
+							</Link>
+						)}
 					</div>
-				)}
-			</PreviewHeader>
-			<div aria-live="polite">
-				<div className="preview-slide post-preview" key={current}>
-					<p className="example-prompt">{item.title}</p>
-					<p className="preview-body">{item.body}</p>
-					{'id' in item && (
-						<Link to="/posts/$id" params={{ id: item.id }}>
-							Đọc bài <ArrowUpRight />
-						</Link>
-					)}
-				</div>
-			</div>
-		</>
+				),
+			}))}
+		/>
 	)
 }
 
 function Awards() {
-	const [index, setIndex] = useState(0)
-	const item = news[index]
 	return (
-		<>
-			<PreviewHeader icon={Laurel} title="Tin từ HUMG">
-				<button
-					type="button"
-					onClick={() => setIndex((index + 1) % news.length)}
-				>
-					Tiếp theo <ChevronRight />
-				</button>
-			</PreviewHeader>
-			<div aria-live="polite">
-				<article className="award-preview preview-slide" key={item.id}>
-					<p className="example-prompt">{item.title}</p>
-					<p className="preview-body">{item.summary}</p>
-					<div className="news-links">
-						<Publication item={item} />
-						<Link to="/humg">Tất cả tin HUMG</Link>
-					</div>
-				</article>
-			</div>
-		</>
+		<PreviewCarousel
+			title="Tin từ HUMG"
+			nextLabel="Tiếp theo"
+			slides={news.map((item) => ({
+				id: item.id,
+				content: (
+					<article className="award-preview">
+						<p className="example-prompt">{item.title}</p>
+						<p className="preview-body">{item.summary}</p>
+						<div className="news-links">
+							<Publication item={item} />
+							<Link to="/humg">Tất cả tin HUMG</Link>
+						</div>
+					</article>
+				),
+			}))}
+		/>
 	)
 }
 
