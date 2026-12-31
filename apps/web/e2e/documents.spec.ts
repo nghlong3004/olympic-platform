@@ -70,6 +70,12 @@ test('local PDF preview, zoom, search, editable text and a reordered download', 
 	await expect(page.getByRole('img', { name: 'Trang 2 trong 3' })).toBeVisible()
 	await action(page, 'Phóng to').click()
 	await expect(action(page, 'Vừa chiều rộng')).toHaveText('125%')
+	await expect(viewer).toHaveCSS('scrollbar-width', 'none')
+	await viewer.hover()
+	await page.mouse.wheel(160, 0)
+	await expect
+		.poll(() => viewer.evaluate((el) => el.scrollLeft))
+		.toBeGreaterThan(0)
 	await action(page, 'Vừa chiều rộng').click()
 	await action(page, 'Xoay phải 90 độ').click()
 	await action(page, 'Trích xuất văn bản').click()

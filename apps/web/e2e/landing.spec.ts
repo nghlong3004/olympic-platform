@@ -1,5 +1,19 @@
 import { expect, test } from '@playwright/test'
 
+test('hidden scrollbars preserve wheel and keyboard scrolling', async ({
+	page,
+}) => {
+	await page.goto('/')
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+	await expect(page.locator('html')).toHaveCSS('scrollbar-width', 'none')
+	await page.mouse.wheel(0, 500)
+	await expect
+		.poll(() => page.evaluate(() => window.scrollY))
+		.toBeGreaterThan(0)
+	await page.keyboard.press('Home')
+	await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+})
+
 test('guests can explore the platform and return from the feed', async ({
 	page,
 }) => {

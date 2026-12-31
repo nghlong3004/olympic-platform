@@ -5,6 +5,11 @@
 
 * {
 	box-sizing: border-box;
+	scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+	display: none;
 }
 
 body {
@@ -153,11 +158,6 @@ dl {
 .lucide,
 .brand-mark {
 	flex: none;
-}
-@media (min-width: 48rem) {
-	html {
-		scrollbar-gutter: stable;
-	}
 }
 .portrait {
 	display: inline-grid;
