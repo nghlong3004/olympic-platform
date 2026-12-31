@@ -16,6 +16,7 @@ import {
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 import { toast } from 'sonner'
+import { GoogleEntry } from './GoogleEntry'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { auth, messageFor } from '../api/auth'
@@ -394,6 +395,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 					</Button>
 				</fieldset>
 			</form>
+			{(login || signup) && <GoogleEntry />}
 			<div className="switch">
 				{login ? (
 					<>

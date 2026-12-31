@@ -1,4 +1,5 @@
 import { MyAvatar } from '@/components/ui/avatar'
+import { GoogleSettings } from '../component/GoogleEntry'
 import { TeachingApplication } from './LecturerAccess'
 import './account.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -298,6 +299,7 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 							</a>
 						)}
 					</div>
+					<GoogleSettings user={session} />
 					{session.role === 'student' && (
 						<TeachingApplication session={session} />
 					)}

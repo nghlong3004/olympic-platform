@@ -22,19 +22,20 @@ import (
 )
 
 type Service struct {
+	google     outport.Google
 	store      outport.Store
 	tokens     outport.Tokens
 	mail       outport.Mailer
 	key, dummy []byte
 }
 
-func New(store outport.Store, tokens outport.Tokens, mailer outport.Mailer, key []byte) (*Service, error) {
+func New(store outport.Store, tokens outport.Tokens, mailer outport.Mailer, key []byte, google outport.Google) (*Service, error) {
 	// Unknown accounts still incur one password comparison.
 	dummy, err := bcrypt.GenerateFromPassword([]byte(uuid.NewString()), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err
 	}
-	return &Service{store: store, tokens: tokens, mail: mailer, key: key, dummy: dummy}, nil
+	return &Service{google: google, store: store, tokens: tokens, mail: mailer, key: key, dummy: dummy}, nil
 }
 
 func address(raw string) (string, error) {
@@ -114,7 +115,7 @@ func (s *Service) Verify(ctx context.Context, raw, otp, password string) (inport
 	if err != nil {
 		return inport.Login{}, err
 	}
-	return s.start(ctx, u, hash)
+	return s.start(ctx, u, hash, "")
 }
 
 func (s *Service) Reset(ctx context.Context, raw, otp, password, ip string) error {
@@ -152,16 +153,16 @@ func (s *Service) Login(ctx context.Context, raw, password, ip string) (inport.L
 	if bcrypt.CompareHashAndPassword(hash, []byte(password)) != nil || err != nil {
 		return inport.Login{}, domain.ErrCredentials
 	}
-	return s.start(ctx, u, hash)
+	return s.start(ctx, u, hash, "")
 }
 
-func (s *Service) start(ctx context.Context, u domain.User, hash []byte) (inport.Login, error) {
+func (s *Service) start(ctx context.Context, u domain.User, hash []byte, subject string) (inport.Login, error) {
 	sess := domain.Session{ID: uuid.NewString(), UserID: u.ID, ExpiresAt: time.Now().UTC().Truncate(time.Second).Add(domain.SessionTTL)}
 	a, r, err := s.tokens.Sign(sess)
 	if err != nil {
 		return inport.Login{}, err
 	}
-	if err = s.store.Start(ctx, sess, hash, s.digest("refresh", r)); err != nil {
+	if err = s.store.Start(ctx, sess, hash, s.digest("refresh", r), subject); err != nil {
 		return inport.Login{}, err
 	}
 	return inport.Login{User: u, Access: a, Refresh: r, ExpiresAt: sess.ExpiresAt}, nil

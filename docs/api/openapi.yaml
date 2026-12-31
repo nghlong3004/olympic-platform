@@ -850,6 +850,128 @@ paths:
       security:
         - bearer: []
       summary: Show Membership
+  /api/v1/auth/providers:
+    get:
+      operationId: getLoginProviders
+      security: []
+      description: Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+      responses:
+        "200":
+          description: Available login options
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginProviders"
+        default:
+          $ref: "#/components/responses/Error"
+      summary: Get Login Providers
+  /api/v1/auth/google/challenge:
+    post:
+      operationId: startGoogleSignIn
+      security: []
+      description: Issues a short-lived one-use nonce bound to this browser by an HttpOnly SameSite cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        "200":
+          description: Challenge for Google Identity Services
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoogleChallenge"
+        default:
+          $ref: "#/components/responses/Error"
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+        - $ref: "#/components/parameters/CSRF"
+      summary: Start Google Sign In
+  /api/v1/auth/google:
+    post:
+      operationId: loginWithGoogle
+      security: []
+      description: Exchanges a Google ID token and challenge cookie for a normal session. A new account is a student. Existing
+        email accounts must explicitly link Google first.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoogleCredential"
+      responses:
+        "200":
+          $ref: "#/components/responses/Session"
+        default:
+          $ref: "#/components/responses/Error"
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+        - $ref: "#/components/parameters/CSRF"
+      summary: Login With Google
+  /api/v1/account/google:
+    get:
+      operationId: getGoogleLink
+      description: Only the signed-in user can read their link status.
+      responses:
+        "200":
+          description: Google account link status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoogleLink"
+        default:
+          $ref: "#/components/responses/Error"
+      security:
+        - bearer: []
+      summary: Get Google Link
+    post:
+      operationId: linkGoogleAccount
+      description: Link a fresh Google identity to a signed-in account with the same verified email address. A subject can be
+        linked to one account only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoogleCredential"
+      responses:
+        "204":
+          description: Account linked
+        default:
+          $ref: "#/components/responses/Error"
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+        - $ref: "#/components/parameters/CSRF"
+      summary: Link Google Account
+    delete:
+      operationId: unlinkGoogleAccount
+      description: Require the current local password to avoid locking the user out. Revoke other sessions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnlinkGoogleBody"
+      responses:
+        "204":
+          description: Account unlinked
+        default:
+          $ref: "#/components/responses/Error"
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+        - $ref: "#/components/parameters/CSRF"
+      summary: Unlink Google Account
   /api/v1/honors:
     get:
       operationId: listHonors
@@ -2517,6 +2639,46 @@ components:
       properties:
         visible:
           type: boolean
+    LoginProviders:
+      type: object
+      required:
+        - googleClientId
+      properties:
+        googleClientId:
+          type: string
+    GoogleChallenge:
+      type: object
+      required:
+        - nonce
+      properties:
+        nonce:
+          type: string
+    GoogleCredential:
+      type: object
+      additionalProperties: false
+      required:
+        - credential
+      properties:
+        credential:
+          type: string
+          minLength: 1
+          maxLength: 7800
+          writeOnly: true
+    GoogleLink:
+      type: object
+      required:
+        - linked
+      properties:
+        linked:
+          type: boolean
+    UnlinkGoogleBody:
+      type: object
+      additionalProperties: false
+      required:
+        - password
+      properties:
+        password:
+          $ref: "#/components/schemas/Password"
     HonorPerson:
       type: object
       required:

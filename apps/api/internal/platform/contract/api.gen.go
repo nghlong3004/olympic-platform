@@ -85,6 +85,36 @@ func (e CSRF) Valid() bool {
 	}
 }
 
+// Defines values for UnlinkGoogleAccountParamsXCSRFProtection.
+const (
+	UnlinkGoogleAccountParamsXCSRFProtectionN1 UnlinkGoogleAccountParamsXCSRFProtection = "1"
+)
+
+// Valid indicates whether the value is a known member of the UnlinkGoogleAccountParamsXCSRFProtection enum.
+func (e UnlinkGoogleAccountParamsXCSRFProtection) Valid() bool {
+	switch e {
+	case UnlinkGoogleAccountParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LinkGoogleAccountParamsXCSRFProtection.
+const (
+	LinkGoogleAccountParamsXCSRFProtectionN1 LinkGoogleAccountParamsXCSRFProtection = "1"
+)
+
+// Valid indicates whether the value is a known member of the LinkGoogleAccountParamsXCSRFProtection enum.
+func (e LinkGoogleAccountParamsXCSRFProtection) Valid() bool {
+	switch e {
+	case LinkGoogleAccountParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AssignRoleParamsXCSRFProtection.
 const (
 	AssignRoleParamsXCSRFProtectionN1 AssignRoleParamsXCSRFProtection = "1"
@@ -109,6 +139,36 @@ const (
 func (e ForgotPasswordParamsXCSRFProtection) Valid() bool {
 	switch e {
 	case ForgotPasswordParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoginWithGoogleParamsXCSRFProtection.
+const (
+	LoginWithGoogleParamsXCSRFProtectionN1 LoginWithGoogleParamsXCSRFProtection = "1"
+)
+
+// Valid indicates whether the value is a known member of the LoginWithGoogleParamsXCSRFProtection enum.
+func (e LoginWithGoogleParamsXCSRFProtection) Valid() bool {
+	switch e {
+	case LoginWithGoogleParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for StartGoogleSignInParamsXCSRFProtection.
+const (
+	StartGoogleSignInParamsXCSRFProtectionN1 StartGoogleSignInParamsXCSRFProtection = "1"
+)
+
+// Valid indicates whether the value is a known member of the StartGoogleSignInParamsXCSRFProtection enum.
+func (e StartGoogleSignInParamsXCSRFProtection) Valid() bool {
+	switch e {
+	case StartGoogleSignInParamsXCSRFProtectionN1:
 		return true
 	default:
 		return false
@@ -969,6 +1029,21 @@ type FeedPost struct {
 	Title        string         `json:"title"`
 }
 
+// GoogleChallenge defines model for GoogleChallenge.
+type GoogleChallenge struct {
+	Nonce string `json:"nonce"`
+}
+
+// GoogleCredential defines model for GoogleCredential.
+type GoogleCredential struct {
+	Credential *string `json:"credential,omitempty"`
+}
+
+// GoogleLink defines model for GoogleLink.
+type GoogleLink struct {
+	Linked bool `json:"linked"`
+}
+
 // HonorAward defines model for HonorAward.
 type HonorAward struct {
 	Category  string        `json:"category"`
@@ -1171,6 +1246,11 @@ type LecturerRequest struct {
 	Status      string    `json:"status"`
 	SubmittedAt time.Time `json:"submittedAt"`
 	UserId      string    `json:"userId"`
+}
+
+// LoginProviders defines model for LoginProviders.
+type LoginProviders struct {
+	GoogleClientId string `json:"googleClientId"`
 }
 
 // NewComment defines model for NewComment.
@@ -1465,6 +1545,12 @@ type TeamRoster struct {
 	Subject   string   `json:"subject"`
 }
 
+// UnlinkGoogleBody defines model for UnlinkGoogleBody.
+type UnlinkGoogleBody struct {
+	// Password At most 72 UTF-8 bytes.
+	Password Password `json:"password"`
+}
+
 // User defines model for User.
 type User struct {
 	DisplayName string             `json:"displayName"`
@@ -1491,6 +1577,24 @@ type Session = BrowserSession
 
 // Empty defines model for Empty.
 type Empty = map[string]any
+
+// UnlinkGoogleAccountParams defines parameters for UnlinkGoogleAccount.
+type UnlinkGoogleAccountParams struct {
+	Origin          Origin                                   `json:"Origin"`
+	XCSRFProtection UnlinkGoogleAccountParamsXCSRFProtection `json:"X-CSRF-Protection"`
+}
+
+// UnlinkGoogleAccountParamsXCSRFProtection defines parameters for UnlinkGoogleAccount.
+type UnlinkGoogleAccountParamsXCSRFProtection string
+
+// LinkGoogleAccountParams defines parameters for LinkGoogleAccount.
+type LinkGoogleAccountParams struct {
+	Origin          Origin                                 `json:"Origin"`
+	XCSRFProtection LinkGoogleAccountParamsXCSRFProtection `json:"X-CSRF-Protection"`
+}
+
+// LinkGoogleAccountParamsXCSRFProtection defines parameters for LinkGoogleAccount.
+type LinkGoogleAccountParamsXCSRFProtection string
 
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
@@ -1527,6 +1631,27 @@ type ForgotPasswordParams struct {
 
 // ForgotPasswordParamsXCSRFProtection defines parameters for ForgotPassword.
 type ForgotPasswordParamsXCSRFProtection string
+
+// LoginWithGoogleParams defines parameters for LoginWithGoogle.
+type LoginWithGoogleParams struct {
+	Origin          Origin                               `json:"Origin"`
+	XCSRFProtection LoginWithGoogleParamsXCSRFProtection `json:"X-CSRF-Protection"`
+}
+
+// LoginWithGoogleParamsXCSRFProtection defines parameters for LoginWithGoogle.
+type LoginWithGoogleParamsXCSRFProtection string
+
+// StartGoogleSignInJSONBody defines body for StartGoogleSignIn for application/json ContentType.
+type StartGoogleSignInJSONBody = map[string]any
+
+// StartGoogleSignInParams defines parameters for StartGoogleSignIn.
+type StartGoogleSignInParams struct {
+	Origin          Origin                                 `json:"Origin"`
+	XCSRFProtection StartGoogleSignInParamsXCSRFProtection `json:"X-CSRF-Protection"`
+}
+
+// StartGoogleSignInParamsXCSRFProtection defines parameters for StartGoogleSignIn.
+type StartGoogleSignInParamsXCSRFProtection string
 
 // LoginParams defines parameters for Login.
 type LoginParams struct {
@@ -1951,11 +2076,23 @@ type GetHealth200JSONResponseBodyStatus string
 // GetReadiness200JSONResponseBodyStatus defines model for GetReadiness200JSONResponseBody.Status.
 type GetReadiness200JSONResponseBodyStatus string
 
+// UnlinkGoogleAccountJSONRequestBody defines body for UnlinkGoogleAccount for application/json ContentType.
+type UnlinkGoogleAccountJSONRequestBody = UnlinkGoogleBody
+
+// LinkGoogleAccountJSONRequestBody defines body for LinkGoogleAccount for application/json ContentType.
+type LinkGoogleAccountJSONRequestBody = GoogleCredential
+
 // AssignRoleJSONRequestBody defines body for AssignRole for application/json ContentType.
 type AssignRoleJSONRequestBody AssignRoleJSONBody
 
 // ForgotPasswordJSONRequestBody defines body for ForgotPassword for application/json ContentType.
 type ForgotPasswordJSONRequestBody ForgotPasswordJSONBody
+
+// LoginWithGoogleJSONRequestBody defines body for LoginWithGoogle for application/json ContentType.
+type LoginWithGoogleJSONRequestBody = GoogleCredential
+
+// StartGoogleSignInJSONRequestBody defines body for StartGoogleSignIn for application/json ContentType.
+type StartGoogleSignInJSONRequestBody = StartGoogleSignInJSONBody
 
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = Credentials
@@ -2058,6 +2195,15 @@ type SaveSetJSONRequestBody = SavePracticeSet
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// UnlinkGoogleAccount Unlink Google Account
+	// (DELETE /api/v1/account/google)
+	UnlinkGoogleAccount(c *gin.Context, params UnlinkGoogleAccountParams)
+	// GetGoogleLink Get Google Link
+	// (GET /api/v1/account/google)
+	GetGoogleLink(c *gin.Context)
+	// LinkGoogleAccount Link Google Account
+	// (POST /api/v1/account/google)
+	LinkGoogleAccount(c *gin.Context, params LinkGoogleAccountParams)
 	// AdminOverview Admin Overview
 	// (GET /api/v1/admin/overview)
 	AdminOverview(c *gin.Context)
@@ -2070,6 +2216,12 @@ type ServerInterface interface {
 	// ForgotPassword Forgot Password
 	// (POST /api/v1/auth/forgot-password)
 	ForgotPassword(c *gin.Context, params ForgotPasswordParams)
+	// LoginWithGoogle Login With Google
+	// (POST /api/v1/auth/google)
+	LoginWithGoogle(c *gin.Context, params LoginWithGoogleParams)
+	// StartGoogleSignIn Start Google Sign In
+	// (POST /api/v1/auth/google/challenge)
+	StartGoogleSignIn(c *gin.Context, params StartGoogleSignInParams)
 	// Login Login
 	// (POST /api/v1/auth/login)
 	Login(c *gin.Context, params LoginParams)
@@ -2079,6 +2231,9 @@ type ServerInterface interface {
 	// GetCurrentUser Get Current User
 	// (GET /api/v1/auth/me)
 	GetCurrentUser(c *gin.Context)
+	// GetLoginProviders Get Login Providers
+	// (GET /api/v1/auth/providers)
+	GetLoginProviders(c *gin.Context)
 	// RefreshSession Refresh Session
 	// (POST /api/v1/auth/refresh)
 	RefreshSession(c *gin.Context, params RefreshSessionParams)
@@ -2288,6 +2443,149 @@ type ServerInterfaceWrapper struct {
 
 type MiddlewareFunc func(c *gin.Context)
 
+// UnlinkGoogleAccount operation middleware
+func (siw *ServerInterfaceWrapper) UnlinkGoogleAccount(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params UnlinkGoogleAccountParams
+
+	headers := c.Request.Header
+
+	// ------------- Required header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin Origin
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for Origin, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uri"})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter Origin: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.Origin = Origin
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter Origin is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required header parameter "X-CSRF-Protection" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-CSRF-Protection")]; found {
+		var XCSRFProtection UnlinkGoogleAccountParamsXCSRFProtection
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for X-CSRF-Protection, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-CSRF-Protection", valueList[0], &XCSRFProtection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter X-CSRF-Protection: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.XCSRFProtection = XCSRFProtection
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter X-CSRF-Protection is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.UnlinkGoogleAccount(c, params)
+}
+
+// GetGoogleLink operation middleware
+func (siw *ServerInterfaceWrapper) GetGoogleLink(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetGoogleLink(c)
+}
+
+// LinkGoogleAccount operation middleware
+func (siw *ServerInterfaceWrapper) LinkGoogleAccount(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params LinkGoogleAccountParams
+
+	headers := c.Request.Header
+
+	// ------------- Required header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin Origin
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for Origin, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uri"})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter Origin: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.Origin = Origin
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter Origin is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required header parameter "X-CSRF-Protection" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-CSRF-Protection")]; found {
+		var XCSRFProtection LinkGoogleAccountParamsXCSRFProtection
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for X-CSRF-Protection, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-CSRF-Protection", valueList[0], &XCSRFProtection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter X-CSRF-Protection: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.XCSRFProtection = XCSRFProtection
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter X-CSRF-Protection is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.LinkGoogleAccount(c, params)
+}
+
 // AdminOverview operation middleware
 func (siw *ServerInterfaceWrapper) AdminOverview(c *gin.Context) {
 
@@ -2475,6 +2773,136 @@ func (siw *ServerInterfaceWrapper) ForgotPassword(c *gin.Context) {
 	siw.Handler.ForgotPassword(c, params)
 }
 
+// LoginWithGoogle operation middleware
+func (siw *ServerInterfaceWrapper) LoginWithGoogle(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params LoginWithGoogleParams
+
+	headers := c.Request.Header
+
+	// ------------- Required header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin Origin
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for Origin, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uri"})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter Origin: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.Origin = Origin
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter Origin is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required header parameter "X-CSRF-Protection" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-CSRF-Protection")]; found {
+		var XCSRFProtection LoginWithGoogleParamsXCSRFProtection
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for X-CSRF-Protection, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-CSRF-Protection", valueList[0], &XCSRFProtection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter X-CSRF-Protection: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.XCSRFProtection = XCSRFProtection
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter X-CSRF-Protection is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.LoginWithGoogle(c, params)
+}
+
+// StartGoogleSignIn operation middleware
+func (siw *ServerInterfaceWrapper) StartGoogleSignIn(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartGoogleSignInParams
+
+	headers := c.Request.Header
+
+	// ------------- Required header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin Origin
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for Origin, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uri"})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter Origin: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.Origin = Origin
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter Origin is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required header parameter "X-CSRF-Protection" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-CSRF-Protection")]; found {
+		var XCSRFProtection StartGoogleSignInParamsXCSRFProtection
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for X-CSRF-Protection, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-CSRF-Protection", valueList[0], &XCSRFProtection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter X-CSRF-Protection: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.XCSRFProtection = XCSRFProtection
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter X-CSRF-Protection is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.StartGoogleSignIn(c, params)
+}
+
 // Login operation middleware
 func (siw *ServerInterfaceWrapper) Login(c *gin.Context) {
 
@@ -2616,6 +3044,19 @@ func (siw *ServerInterfaceWrapper) GetCurrentUser(c *gin.Context) {
 	}
 
 	siw.Handler.GetCurrentUser(c)
+}
+
+// GetLoginProviders operation middleware
+func (siw *ServerInterfaceWrapper) GetLoginProviders(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetLoginProviders(c)
 }
 
 // RefreshSession operation middleware
@@ -6059,6 +6500,12 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/api/v1/manage/teams", wrapper.SaveTeam)
 	router.GET(options.BaseURL+"/api/v1/memberships", wrapper.MyMemberships)
 	router.PATCH(options.BaseURL+"/api/v1/memberships/:id", wrapper.ShowMembership)
+	router.GET(options.BaseURL+"/api/v1/auth/providers", wrapper.GetLoginProviders)
+	router.POST(options.BaseURL+"/api/v1/auth/google/challenge", wrapper.StartGoogleSignIn)
+	router.POST(options.BaseURL+"/api/v1/auth/google", wrapper.LoginWithGoogle)
+	router.DELETE(options.BaseURL+"/api/v1/account/google", wrapper.UnlinkGoogleAccount)
+	router.GET(options.BaseURL+"/api/v1/account/google", wrapper.GetGoogleLink)
+	router.POST(options.BaseURL+"/api/v1/account/google", wrapper.LinkGoogleAccount)
 	router.GET(options.BaseURL+"/api/v1/honors", wrapper.ListHonors)
 	router.GET(options.BaseURL+"/api/v1/honors/:id", wrapper.GetHonor)
 	router.POST(options.BaseURL+"/api/v1/honors/:id/tag", wrapper.RespondHonorTag)
