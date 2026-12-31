@@ -9,7 +9,12 @@ const nearest = (offset: number, count: number) =>
 type Props = {
 	title: string
 	nextLabel: string
-	slides: { id: string; content: ReactNode }[]
+	slides: {
+		id: string
+		label?: string
+		content: ReactNode | ((active: boolean) => ReactNode)
+	}[]
+	initialIndex?: number
 	delay?: number
 	picker?: (reset: () => void) => ReactNode
 }
@@ -19,12 +24,14 @@ export function PreviewCarousel({
 	nextLabel,
 	slides,
 	picker,
-	delay = 8000,
+	delay = 6500,
+	initialIndex = 0,
 }: Props) {
 	const root = useRef<HTMLElement>(null)
 	const toggle = useRef<HTMLButtonElement>(null)
 	const touch = useRef<{ x: number; y: number } | null>(null)
-	const [position, setPosition] = useState(0)
+	const [position, setPosition] = useState(initialIndex)
+	const [visible, setVisible] = useState(false)
 	const [paused, setPaused] = useState(false)
 	const [reduced, setReduced] = useState(false)
 	const count = slides.length
@@ -38,51 +45,37 @@ export function PreviewCarousel({
 		return () => motion.removeEventListener('change', update)
 	}, [])
 
-	// Leave the animation to CSS. Only a visible, idle preview needs a timer.
+	// A stationary pointer often lands on a slide while scrolling. Only deliberate
+	// interactions pause the tour. Offscreen carousels have no active timers.
 	useEffect(() => {
 		const element = root.current
-		if (!element || paused || reduced || count < 2) return
-		let visible = false
-		let hovered = false
-		let timer: number | undefined
-		const schedule = () => {
-			window.clearTimeout(timer)
-			if (visible && !hovered && !document.hidden) {
-				timer = window.setTimeout(() => {
-					setPosition((value) => wrap(value + 1, count))
-					schedule()
-				}, delay)
-			}
-		}
-		const onEnter = (event: PointerEvent) => {
-			if (event.pointerType === 'mouse') {
-				hovered = true
-				schedule()
-			}
-		}
-		const onLeave = () => {
-			hovered = false
-			schedule()
-		}
+		if (!element || count < 2) return
+		let inView = false
+		const sync = () => setVisible(inView && !document.hidden)
 		const observer = new IntersectionObserver(
 			([entry]) => {
-				visible = entry.intersectionRatio >= 0.5
-				schedule()
+				inView = entry.intersectionRatio >= 0.35
+				sync()
 			},
-			{ threshold: 0.5 },
+			{ threshold: 0.35 },
 		)
 		observer.observe(element)
-		document.addEventListener('visibilitychange', schedule)
-		element.addEventListener('pointerenter', onEnter)
-		element.addEventListener('pointerleave', onLeave)
+		document.addEventListener('visibilitychange', sync)
 		return () => {
-			window.clearTimeout(timer)
 			observer.disconnect()
-			document.removeEventListener('visibilitychange', schedule)
-			element.removeEventListener('pointerenter', onEnter)
-			element.removeEventListener('pointerleave', onLeave)
+			document.removeEventListener('visibilitychange', sync)
 		}
-	}, [count, delay, paused, reduced])
+	}, [count])
+
+	const running = visible && !paused && !reduced && count > 1
+	useEffect(() => {
+		if (!running) return
+		const timer = window.setTimeout(
+			() => setPosition(wrap(current + 1, count)),
+			delay,
+		)
+		return () => window.clearTimeout(timer)
+	}, [running, current, count, delay])
 
 	function goTo(index: number) {
 		setPaused(true)
@@ -134,6 +127,39 @@ export function PreviewCarousel({
 					</div>
 				)}
 			</div>
+			{count > 1 && (
+				<div className="preview-steps">
+					{slides.map(({ id, label }, i) => {
+						const active = current === i
+						const line = (
+							<span key={id} className="preview-step" aria-hidden="true">
+								{active && (
+									<span
+										key={running ? 'running' : 'still'}
+										className={running ? 'is-running' : undefined}
+										style={
+											running ? { animationDuration: delay + 'ms' } : undefined
+										}
+									/>
+								)}
+							</span>
+						)
+						return label ? (
+							<button
+								key={id}
+								type="button"
+								aria-pressed={active}
+								onClick={() => goTo(i)}
+							>
+								{line}
+								{label}
+							</button>
+						) : (
+							line
+						)
+					})}
+				</div>
+			)}
 			{picker?.(() => goTo(0))}
 			<div
 				className="preview-track"
@@ -168,7 +194,7 @@ export function PreviewCarousel({
 								transform: `translate3d(${Math.sign(offset) * 104}%,0,0)`,
 							}}
 						>
-							{content}
+							{typeof content === 'function' ? content(i === current) : content}
 						</div>
 					)
 				})}
