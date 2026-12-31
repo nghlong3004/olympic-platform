@@ -23,7 +23,8 @@ import type {
 } from '@/generated/model'
 import { Load, Select } from '../component/controls'
 import { guides, guidePath } from '@/features/materials'
-import { useBookmarks, matchGuides } from '../lib/guides'
+import { StudyPDF } from '../component/StudyPDF'
+import { matchPapers, useBookmarks, matchGuides } from '../lib/guides'
 import { GuideShelf } from '../component/GuideShelf'
 import { QuestionForm } from '../component/QuestionForm'
 import { filterMistakes, progress, roadmap } from '../lib/roadmap'
@@ -501,6 +502,7 @@ function Notes({
 }) {
 	const [search, setSearch] = useState(term)
 	const bookmarks = useBookmarks(user)
+	const papers = page || saved ? [] : matchPapers(subject, term)
 	const visible = page
 		? []
 		: matchGuides(subject, term).filter((g) => !saved || bookmarks.has(g))
@@ -524,6 +526,25 @@ function Notes({
 	}
 	return (
 		<section className="stack">
+			{papers.length > 0 && (
+				<section className="surface exam-papers">
+					<header className="page-heading">
+						<h2>Đề thi Olympic Toán 2026</h2>
+						<small>180 phút · 2 trang mỗi đề</small>
+					</header>
+					<div>
+						{papers.map((p) => (
+							<div key={p.path}>
+								<StudyPDF
+									label={p.title}
+									title={'Olympic 2026 · ' + p.title}
+									path={p.path}
+								/>
+							</div>
+						))}
+					</div>
+				</section>
+			)}
 			{visible.length > 0 && (
 				<GuideShelf items={visible} bookmarks={bookmarks} user={user} />
 			)}
@@ -541,7 +562,7 @@ function Notes({
 					<>
 						{!items.length && (
 							<p className="muted">
-								{visible.length
+								{visible.length || papers.length
 									? 'Chưa có ghi chép phù hợp.'
 									: 'Chưa có tài liệu phù hợp.'}
 							</p>

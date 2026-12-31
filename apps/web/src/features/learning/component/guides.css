@@ -1,3 +1,6 @@
+.exam-papers a {
+	font-size: var(--oh-font-small);
+}
 .guide-check small a {
 	min-height: 0;
 	display: inline;
@@ -241,4 +244,31 @@
 	.library .study-tools[data-view="notes"] .study-search {
 		grid-column: 1 / -1;
 	}
+}
+.exam-papers.surface {
+	padding-block: var(--oh-space-3);
+}
+.exam-papers > div {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+	gap: var(--oh-space-2) var(--oh-space-5);
+}
+.exam-papers > div > div {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--oh-space-1);
+	flex-wrap: wrap;
+	border-top: 1px solid var(--oh-line);
+	padding-block: var(--oh-space-1);
+}
+.workspace .exam-papers .secondary {
+	border: none;
+	padding-inline: 0;
+	background: transparent;
+	box-shadow: none;
+	font-size: var(--oh-font-small);
+}
+.exam-papers .secondary:hover {
+	text-decoration: underline;
 }

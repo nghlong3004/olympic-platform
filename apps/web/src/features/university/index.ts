@@ -4,3 +4,4 @@ export { Spotlight, Publication, UniversityDigest } from './component/Spotlight'
 export const UniversityNews = lazy(async () => ({
 	default: (await import('./page/UniversityNews')).UniversityNews,
 }))
+export { OlympiadSchedule } from './component/OlympiadSchedule'

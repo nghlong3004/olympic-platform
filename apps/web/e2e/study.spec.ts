@@ -213,3 +213,27 @@ test('lecturers prepare, publish and share a set with a two-page worksheet', asy
 		390,
 	)
 })
+
+test('past papers are searchable and open as two-page scans in the local reader', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 760 })
+	await page.goto('/practice?view=notes')
+	const shelf = page.locator('.exam-papers')
+	await expect(shelf.locator('a[download]')).toHaveCount(4)
+	await page.getByRole('searchbox').fill('2026 giai tich')
+	await expect(shelf.locator('a[download]')).toHaveCount(2)
+	await page.getByRole('searchbox').fill('2026 giai tich bang b')
+	await expect(shelf.locator('a[download]')).toHaveCount(1)
+	await shelf.getByRole('button', { name: 'Giải tích · Bảng B' }).click()
+	const dialog = page.getByRole('dialog', {
+		name: 'Olympic 2026 · Giải tích · Bảng B',
+	})
+	await expect(
+		dialog.getByRole('img', { name: 'Trang 1 trong 2' }),
+	).toBeVisible()
+	await dialog.getByRole('button', { name: 'Trang sau' }).click()
+	await expect(
+		dialog.getByRole('img', { name: 'Trang 2 trong 2' }),
+	).toBeVisible()
+})

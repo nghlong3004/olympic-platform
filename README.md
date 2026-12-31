@@ -95,6 +95,15 @@ pnpm build
 
 Mở **Ôn luyện → Tài liệu** tại `/practice?view=notes` hoặc **+ → Kho tài liệu** trên điện thoại. Bốn chuyên đề có sẵn ngay cả khi chưa nhập bộ đề hay có bài đăng cộng đồng.
 
+**Đề Olympic Toán sinh viên 2026** gồm bốn bản quét, mỗi đề hai trang. Bạn có thể tìm theo môn và bảng, mở ngay trên web hoặc tải PDF.
+
+- Đại số — [Bảng A](apps/web/public/study/2026/dai-so-a.pdf) · [Bảng B](apps/web/public/study/2026/dai-so-b.pdf)
+- Giải tích — [Bảng A](apps/web/public/study/2026/giai-tich-a.pdf) · [Bảng B](apps/web/public/study/2026/giai-tich-b.pdf)
+
+Trang chủ có 16 câu trắc nghiệm phỏng theo đề tự luận, kèm gợi ý và đường dẫn tới từng trang đề. Để tạo lại các PDF, đặt ảnh `A_1.jpg`, `A_2.jpg`, `B_1.jpg`, `B_2.jpg` trong từng thư mục `docs/data/Daisotuyentinh/2026` và `docs/data/Giaitich/2026`, rồi chạy `node scripts/papers-2026.mjs` từ `apps/web` với Node 24. Bản dựng web dùng các PDF có sẵn trong `public/study/2026`.
+
+Trang chủ và `/contests` đếm tới ngày tập trung **29/03/2027** theo giờ Việt Nam. [Thông báo số 1 của Hội Toán học Việt Nam](https://www.vms.org.vn/post/thong-bao-so-1-olympic-toan-hoc-sinh-vien-va-hoc-sinh-nam-2027) công bố lịch dành cho sinh viên tại Trường Đại học Quảng Nam đến hết 03/04/2027. Chọn **Thêm vào lịch** để tải tệp lịch cho cả kỳ thi.
+
 | Môn | Chuyên đề có ví dụ và lời giải | Phiếu phát cho lớp |
 | --- | --- | --- |
 | Đại số tuyến tính | [Ma trận và định thức](apps/web/public/study/ma-tran.pdf) | [Tải phiếu](apps/web/public/study/ma-tran-phieu.pdf) |
