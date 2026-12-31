@@ -18,6 +18,7 @@ import type {
 	LearningQuestion,
 	PracticeSetDraft,
 } from '@/generated/model'
+import { findGuide, guidePath, type Guide } from '@/features/materials'
 import { Load } from '../component/controls'
 import { BankMore, BankStatus, BankSearch } from '../component/QuestionBrowser'
 import { Questions } from '../component/Questions'
@@ -33,7 +34,9 @@ import { Status } from './Calendar'
 
 export function Manage() {
 	const { searchStr } = useLocation()
-	const tab = new URLSearchParams(searchStr).get('create')
+	const params = new URLSearchParams(searchStr)
+	const tab = params.get('create')
+	const guide = findGuide(params.get('guide'))
 	const creating = tab === 'set' || tab === 'questions' || tab === 'contest'
 	return (
 		<div className="stack">
@@ -60,7 +63,23 @@ export function Manage() {
 					</Link>
 				)}
 			</header>
-			{creating ? <Editor tab={tab} /> : <Dashboard />}
+			{creating ? (
+				<>
+					{guide && tab !== 'contest' && (
+						<Link from="/" href={guidePath(guide)}>
+							Về chuyên đề · {guide.title}
+						</Link>
+					)}
+					<Editor
+						key={guide?.id}
+						tab={tab}
+						guide={guide}
+						pending={params.get('pending') === '1'}
+					/>
+				</>
+			) : (
+				<Dashboard />
+			)}
 		</div>
 	)
 }
@@ -74,10 +93,19 @@ function Dashboard() {
 	)
 }
 
-function Editor({ tab }: { tab: 'set' | 'questions' | 'contest' }) {
+function Editor({
+	pending,
+	tab,
+	guide,
+}: {
+	guide?: Guide
+	pending: boolean
+	tab: 'set' | 'questions' | 'contest'
+}) {
 	const navigate = useNavigate()
-	if (tab === 'set') return <SetBuilder />
-	if (tab === 'questions') return <Questions />
+	if (tab === 'set') return <SetBuilder guide={guide} />
+	if (tab === 'questions')
+		return <Questions key={String(pending)} guide={guide} review={pending} />
 	return <Builder done={() => navigate({ to: '/manage/contests' })} />
 }
 
@@ -103,22 +131,52 @@ function Overview({ list }: { list: ContestList }) {
 	return (
 		<>
 			<div className="teach-summary">
-				<div className="surface">
+				<button
+					type="button"
+					className="surface"
+					onClick={() => {
+						choose('')
+						search('')
+					}}
+				>
 					<Trophy />
 					<strong>{list.contests.length}</strong>
 					<span>Kỳ thi phụ trách</span>
-				</div>
-				<div className="surface">
+				</button>
+				<button
+					type="button"
+					className="surface"
+					onClick={() => {
+						choose('pending')
+						search('')
+					}}
+				>
 					<ClipboardCheck />
 					<strong>{list.contests.reduce((n, c) => n + c.pending, 0)}</strong>
 					<span>Bài chờ chấm</span>
-				</div>
-				<div className="surface">
+				</button>
+				<Link
+					from="/"
+					className="surface"
+					href="/manage/contests?create=questions&pending=1"
+				>
 					<BookOpen />
 					<strong>{list.pendingQuestions ?? '–'}</strong>
 					<span>Câu chờ duyệt</span>
-				</div>
+				</Link>
 			</div>
+			<Link
+				from="/"
+				href="/practice?view=notes"
+				className="surface guide-entry"
+			>
+				<BookOpen className="icon-large" />
+				<span>
+					<strong>Chuẩn bị bài cho lớp</strong>
+					<small>Chọn chuyên đề, tải phiếu tự luyện hoặc soạn bộ đề.</small>
+				</span>
+				<ArrowRight className="icon-default" />
+			</Link>
 			<div className="page-heading">
 				<h2>Kỳ thi của tôi</h2>
 				<div className="teaching-filters">
@@ -494,11 +552,17 @@ function Builder({ done }: { done: () => void }) {
 		</form>
 	)
 }
-function SetBuilder() {
+function SetBuilder({ guide }: { guide?: Guide }) {
 	const navigate = useNavigate()
 	const command = useCommand()
 	const { register, handleSubmit, watch } = useForm<PracticeSetDraft>({
-		defaultValues: { subject: 'ALG', minutes: 10 },
+		defaultValues: {
+			subject: guide?.subject ?? 'ALG',
+			minutes: 10,
+			topic: guide?.topic,
+			goal: guide?.goal,
+			name: guide?.title,
+		},
 	})
 	const subject = watch('subject')
 	const [chosen, select] = useState<LearningQuestion[]>([])
@@ -513,7 +577,9 @@ function SetBuilder() {
 						{ url: '/sets', body: { ...data, questions: selected } },
 						{
 							onSuccess: (result) =>
-								navigate({ to: '/sets/$id', params: { id: result.id } }),
+								guide && data.subject === guide.subject
+									? navigate({ href: guidePath(guide, result.id) })
+									: navigate({ to: '/sets/$id', params: { id: result.id } }),
 						},
 					)
 			})}

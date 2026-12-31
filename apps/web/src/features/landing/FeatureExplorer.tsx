@@ -13,7 +13,7 @@ import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
 import { news, Publication } from '@/features/university'
 import { Landscape } from './Landscape'
 import { PreviewCarousel } from './PreviewCarousel'
-import { mathSamples, proceedings } from './mathSamples'
+import { mathSamples, proceedings } from '@/features/materials'
 import { contests, sampleRanking } from './examples'
 
 import './previews.css'

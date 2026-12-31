@@ -3,7 +3,7 @@
 export const proceedings =
 	'https://www.vms.org.vn/storage/attachments/OTSH2024_Ky_yeu_1741825181.pdf'
 
-type Sample = {
+export type Sample = {
 	question: string
 	answers: [string, string, string]
 	correct: 0 | 1 | 2

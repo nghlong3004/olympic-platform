@@ -1,5 +1,6 @@
 import {
 	BookOpenCheck,
+	BookMarked,
 	ClipboardCheck,
 	FilePlus2,
 	Flag,
@@ -20,6 +21,7 @@ import './management.css'
 type Tool = [string, string, LucideIcon]
 const teaching: Tool[] = [
 	['/manage/contests', 'Kỳ thi của tôi', Trophy],
+	['/practice?view=notes', 'Tài liệu giảng dạy', BookMarked],
 	['/manage/contests?create=questions', 'Ngân hàng câu hỏi', Library],
 	['/manage/contests?create=set', 'Tạo bộ đề', BookOpenCheck],
 	['/manage/contests?create=contest', 'Tạo kỳ thi', FilePlus2],

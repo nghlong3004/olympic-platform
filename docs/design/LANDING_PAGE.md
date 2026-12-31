@@ -37,7 +37,7 @@ Render the introduction immediately while the shell checks the session. Show ske
 
 ## Editorial content and examples
 
-The two practice subjects each have eight short exercises in [mathSamples.ts](../../apps/web/src/features/landing/mathSamples.ts). These are adaptations of problems in the [Vietnam Mathematical Society’s 2024 proceedings](https://www.vms.org.vn/post/ky-yeu-cua-ky-thi-olympic-toan-hoc-sinh-sinh-vien-2024), including proposals from HUMG. Each exercise cites its paper or proposal and links to the PDF page, counting the cover. Keep these examples separate from assessed questions. Each answer index starts at zero. Changing subjects opens the first exercise in that subject and retains previous answers until the visitor leaves the landing page.
+The two practice subjects each have eight short exercises in [mathSamples.ts](../../apps/web/src/features/materials/mathSamples.ts). These are adaptations of problems in the [Vietnam Mathematical Society’s 2024 proceedings](https://www.vms.org.vn/post/ky-yeu-cua-ky-thi-olympic-toan-hoc-sinh-sinh-vien-2024), including proposals from HUMG. Each exercise cites its paper or proposal and links to the PDF page, counting the cover. Keep these examples separate from assessed questions. Each answer index starts at zero. Changing subjects opens the first exercise in that subject and retains previous answers until the visitor leaves the landing page.
 
 Edit [examples.ts](../../apps/web/src/features/landing/examples.ts) to change illustrative contest dates and deadlines (DD/MM/YYYY) and fallback rankings. Each schedule row expands independently. The ranking and feed use public API data when available.
 

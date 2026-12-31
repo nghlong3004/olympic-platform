@@ -47,7 +47,15 @@
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: var(--oh-space-3);
 }
-.teach-summary > div {
+.teach-summary > .surface:where(:hover) {
+	border-color: var(--oh-brand);
+	text-decoration: none;
+}
+.teach-summary > .surface {
+	color: var(--oh-text);
+	text-align: left;
+	justify-items: start;
+	font-weight: var(--oh-weight-body);
 	display: grid;
 	align-items: center;
 	grid-template-columns: auto minmax(0, 1fr);
@@ -133,10 +141,11 @@
 	.teach-summary {
 		gap: var(--oh-space-2);
 	}
-	.teach-summary > div {
+	.teach-summary > .surface {
 		grid-template-columns: minmax(0, 1fr);
 		padding: var(--oh-space-3) var(--oh-space-2);
 		align-content: start;
+		justify-items: center;
 		text-align: center;
 	}
 	.teach-summary svg {
@@ -254,17 +263,17 @@
 	border-color: var(--oh-line);
 	font-weight: var(--oh-weight-action);
 }
-.teach-summary > div:nth-child(2) {
+.teach-summary > .surface:nth-child(2) {
 	border-top-color: var(--oh-ocean-accent);
 }
 .review-link > svg:first-child,
-.teach-summary > div:nth-child(2) svg {
+.teach-summary > .surface:nth-child(2) svg {
 	color: var(--oh-ocean-accent);
 }
-.teach-summary > div:nth-child(3) {
+.teach-summary > .surface:nth-child(3) {
 	border-top-color: var(--oh-rank-master);
 }
-.teach-summary > div:nth-child(3) svg {
+.teach-summary > .surface:nth-child(3) svg {
 	color: var(--oh-rank-master);
 }
 .review-link.surface {
@@ -277,7 +286,7 @@
 	.management-main .page-heading > .primary {
 		flex: 1 0 100%;
 	}
-	.teach-summary > div strong {
+	.teach-summary > .surface strong {
 		font-size: var(--oh-font-section);
 	}
 	.teach-list .cluster:has(.secondary) .secondary {

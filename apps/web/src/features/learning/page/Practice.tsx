@@ -22,6 +22,8 @@ import {
 	type Viewer,
 	validNumber,
 } from '../lib/shared'
+import { findGuide, guides, guidePath } from '@/features/materials'
+import { StudyGuide } from '../component/StudyGuide'
 import { Library } from './Library'
 import '../learning.css'
 
@@ -35,8 +37,19 @@ export function Practice({ id, user, run }: PracticeProps) {
 	const { searchStr } = useLocation()
 	const params = new URLSearchParams(searchStr)
 	if (!id) {
-		if (params.get('view') === 'notes')
+		if (params.get('view') === 'notes') {
+			const guide = findGuide(params.get('guide'))
+			if (guide)
+				return (
+					<StudyGuide
+						key={guide.id + ':' + user?.id + ':' + params.get('set')}
+						guide={guide}
+						setId={params.get('set')}
+						user={user}
+					/>
+				)
 			return <Library user={user} data={{ sets: [], mistakes: [] }} />
+		}
 		if (params.get('view') === 'mistakes')
 			return <Round mode="mistakes" user={user} params={params} library />
 		return <Catalog user={user} />
@@ -143,6 +156,7 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 	const navigate = useNavigate()
 	const { searchStr } = useLocation()
 	const from = new URLSearchParams(searchStr).get('from')
+	const guide = guides.find((g) => g.setId === s.id)
 	return (
 		<div className="stack study-focus">
 			<Link
@@ -162,6 +176,11 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 				</small>
 				<h1>{s.name}</h1>
 				<p>{s.goal}</p>
+				{guide && (
+					<Link from="/" href={guidePath(guide)}>
+						Ôn kiến thức · {guide.title}
+					</Link>
+				)}
 				<p>
 					{s.questions.length} câu · Thi thử {s.minutes} phút · Không thay đổi
 					Rating
