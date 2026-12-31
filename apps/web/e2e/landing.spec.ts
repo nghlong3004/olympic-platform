@@ -326,6 +326,10 @@ test('stars vary in brightness without moving or animating in reduced motion', a
 	await page.getByRole('button', { name: 'Dùng giao diện sáng' }).click()
 	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
 	expect(await positions()).toEqual(initial)
+	await page.locator('.landing-faq').scrollIntoViewIfNeeded()
+	await expect(stars.first()).toHaveCSS('animation-play-state', 'paused')
+	await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+	await expect(stars.first()).toHaveCSS('animation-play-state', 'running')
 	await page.emulateMedia({ reducedMotion: 'reduce' })
 	await expect(stars.first()).toHaveCSS('animation-name', 'none')
 })
@@ -446,7 +450,32 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 	}
 })
 
-test('mobile copy meets each uncropped photo and desktop keeps alternating panels', async ({
+test('mobile hero links share one row, respond to touch and respect reduced motion', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 568 })
+	await page.goto('/')
+	const register = page.getByRole('link', { name: 'Tạo tài khoản' })
+	const practice = page.getByRole('link', { name: 'Làm thử một câu' })
+	await expect(register).toHaveAttribute('href', '/register')
+	await expect(practice).toHaveAttribute('href', '#kham-pha')
+	await page.evaluate(() => document.fonts.ready)
+	for (const mode of ['no-preference', 'reduce'] as const) {
+		await page.emulateMedia({ reducedMotion: mode })
+		const link = mode === 'reduce' ? register : practice
+		const animations = await link.evaluate((node) => {
+			node.dispatchEvent(
+				new PointerEvent('pointerenter', { pointerType: 'touch' }),
+			)
+			return node.querySelector('.glare-band')?.getAnimations().length
+		})
+		expect(animations).toBe(mode === 'reduce' ? 0 : 1)
+	}
+	await register.click()
+	await expect(page).toHaveURL(/\/register$/)
+})
+
+test('mobile hero copy stays together above full photos and desktop alternates panels', async ({
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -457,26 +486,40 @@ test('mobile copy meets each uncropped photo and desktop keeps alternating panel
 	await expect(sections).toHaveCount(8)
 	const checkScenes = async () => {
 		const hero = sections.first()
-		await expect(hero.getByRole('link').first()).toHaveAttribute(
-			'href',
-			'#kham-pha',
-		)
-		const title = await hero.locator('h1').boundingBox()
-		const photo = await hero.locator('img').boundingBox()
-		expect(
-			title && photo && title.y < photo.y && title.y + title.height > photo.y,
-		).toBeTruthy()
-		const geometry = await sections.evaluateAll((nodes) =>
+		const layout = await hero.evaluate((node) => {
+			const [title, copy, primary, secondary] = [
+				...node.querySelectorAll('h1, p, a'),
+			].map((el) => el.getBoundingClientRect())
+			const photo = node.querySelector('img')?.getBoundingClientRect()
+			if (!photo) throw new Error('Missing hero photo')
+			return {
+				titleGap: copy.top - title.bottom,
+				actionGap: primary.top - copy.bottom,
+				heights: [primary.height, secondary.height],
+				sameRow:
+					primary.top === secondary.top && primary.right < secondary.left,
+				overlap: (primary.bottom - photo.top) / photo.height,
+			}
+		})
+		for (const distance of [layout.titleGap, layout.actionGap]) {
+			expect(distance).toBeGreaterThanOrEqual(8)
+			expect(distance).toBeLessThanOrEqual(24)
+		}
+		expect(layout.sameRow).toBe(true)
+		expect(layout.heights[0]).toBeGreaterThanOrEqual(48)
+		expect(layout.heights[0]).toBe(layout.heights[1])
+		expect(layout.overlap).toBeGreaterThan(0)
+		expect(layout.overlap).toBeLessThan(0.3)
+		const geometry = await page.locator('.trail-chapter').evaluateAll((nodes) =>
 			nodes.map((node) => {
 				const photo = node.querySelector('picture img')
-				const copy = node.querySelector(
-					'.landing-hero p, .chapter-number, .landing-inner h2',
-				)
+				const copy = node.querySelector('.chapter-number, .landing-inner h2')
 				if (!photo || !copy) throw new Error('Missing photo or copy')
 				const frame = photo.getBoundingClientRect()
 				return {
 					width: frame.width,
-					overlap: frame.bottom - copy.getBoundingClientRect().top,
+					overlap:
+						(frame.bottom - copy.getBoundingClientRect().top) / frame.height,
 					fit: getComputedStyle(photo).objectFit,
 				}
 			}),
@@ -484,8 +527,8 @@ test('mobile copy meets each uncropped photo and desktop keeps alternating panel
 		for (const scene of geometry) {
 			expect(scene.fit).toBe('contain')
 			expect(scene.width).toBe(page.viewportSize()?.width)
-			expect(scene.overlap).toBeGreaterThan(0)
-			expect(scene.overlap).toBeLessThanOrEqual(64)
+			expect(scene.overlap).toBeGreaterThan(0.18)
+			expect(scene.overlap).toBeLessThanOrEqual(0.4)
 		}
 		expect(
 			await previews.evaluateAll((nodes) =>
@@ -502,7 +545,9 @@ test('mobile copy meets each uncropped photo and desktop keeps alternating panel
 	}
 	await checkScenes()
 	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
-	await page.setViewportSize({ width: 320, height: 640 })
+	await page.setViewportSize({ width: 820, height: 1180 })
+	await checkScenes()
+	await page.setViewportSize({ width: 320, height: 568 })
 	await page.locator('.contest-list summary').first().press('Enter')
 	await page.locator('.landing-faq summary').first().press('Enter')
 	await checkScenes()

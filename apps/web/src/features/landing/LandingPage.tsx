@@ -7,6 +7,7 @@ import {
 	Plus,
 } from 'lucide-react'
 import { FeatureExplorer } from './FeatureExplorer'
+import { GlareHover } from './GlareHover'
 import { Sky } from './Sky'
 import { Landscape } from './Landscape'
 
@@ -57,9 +58,11 @@ function Introduction() {
 				<p>Luyện đề và thi thử cùng sinh viên Trường Đại học Mỏ – Địa chất.</p>
 				<div className="landing-actions">
 					<a className="landing-cta" href="#kham-pha">
+						<GlareHover />
 						Làm thử một câu <ArrowDown />
 					</a>
 					<Link to="/register">
+						<GlareHover />
 						Tạo tài khoản <ArrowRight />
 					</Link>
 				</div>
