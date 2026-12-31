@@ -22,12 +22,16 @@ type DailyPreview struct {
 }
 
 type LibraryStore interface {
+	Catalog(context.Context, string) ([]Set, error)
+	PracticeSet(context.Context, string, string) (Set, error)
+	Round(context.Context, string, string, int) ([]d.Question, error)
 	Library(context.Context, string) (Library, error)
 	DailyPreview(context.Context, string) (DailyPreview, error)
 	Save(context.Context, string, string, bool) error
 }
 
 type QuestionStore interface {
+	Page(context.Context, string, BankFilter) (BankPage, error)
 	PendingQuestions(context.Context) (int, error)
 	Bank(context.Context, string) ([]d.Question, error)
 	CreateQuestion(context.Context, Actor, d.Content) (string, error)

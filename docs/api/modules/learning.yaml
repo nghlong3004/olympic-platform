@@ -36,6 +36,23 @@ paths:
         default:
           $ref: '#/components/responses/Error'
   /api/v1/sets/{id}:
+    get:
+      operationId: getPracticeSet
+      description: A published set in question order with personal progress, without answers.
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+      responses:
+        '200':
+          description: A published set in question order with personal progress, without answers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PracticeSet'
+        default:
+          $ref: '#/components/responses/Error'
     post:
       operationId: saveSet
       responses:
@@ -64,6 +81,41 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SavePracticeSet'
+  /api/v1/practice/catalog:
+    get:
+      operationId: getPracticeCatalog
+      description: Published set metadata and question progress without prompts or solutions.
+      responses:
+        '200':
+          description: Published set metadata and question progress without prompts or solutions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PracticeCatalog'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/practice/round:
+    get:
+      operationId: getPracticeRound
+      description: Daily question, five or ten quick questions, or the current learner’s latest mistakes. Answers are excluded.
+      parameters:
+      - in: query
+        name: mode
+        required: true
+        schema: { type: string, enum: [quick, daily, mistakes] }
+      - in: query
+        name: count
+        description: Used for quick practice only.
+        schema: { type: integer, enum: [5, 10], default: 5 }
+      responses:
+        '200':
+          description: Daily question, five or ten quick questions, or the current learner’s latest mistakes. Answers are excluded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionList'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/practice/daily:
     get:
       operationId: getDailyPractice
@@ -106,6 +158,40 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PracticeInput'
+  /api/v1/questions/page:
+    get:
+      operationId: getQuestionPage
+      description: Lecturer-only question bank with search, review queue counts and paging.
+      parameters:
+      - in: query
+        name: page
+        schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 }
+      - in: query
+        name: subject
+        schema: { type: string, enum: [ALG, CAL, ENG] }
+      - in: query
+        name: search
+        schema: { type: string, maxLength: 300 }
+      - in: query
+        name: pending
+        schema: { type: boolean, default: false }
+      - in: query
+        name: available
+        description: Exclude questions reserved for unpublished contests when choosing a paper.
+        schema: { type: boolean, default: false }
+      - in: query
+        name: recent
+        description: Up to twenty comma-separated question IDs to prioritize within the authorized results.
+        schema: { type: string, maxLength: 1024 }
+      responses:
+        '200':
+          description: Lecturer-only question bank with search, review queue counts and paging.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionPage'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/questions:
     get:
       operationId: reviewQuestions
@@ -641,6 +727,65 @@ components:
           type: array
           items:
             type: string
+    QuestionPage:
+      type: object
+      required: [questions, total, pending, size]
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningQuestion'
+        total: { type: integer }
+        pending: { type: integer }
+        size: { type: integer }
+    PracticeCatalog:
+      type: object
+      required: [sets]
+      properties:
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeSummary'
+    PracticeProgress:
+      type: object
+      required: [id, kind, state]
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        state: { type: string }
+    PracticeSummary:
+      type: object
+      required:
+      - id
+      - name
+      - subject
+      - topic
+      - source
+      - goal
+      - minutes
+      - questions
+      - saved
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        subject:
+          type: string
+        topic:
+          type: string
+        source:
+          type: string
+        goal:
+          type: string
+        minutes:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PracticeProgress'
+        saved:
+          type: boolean
     PracticeSet:
       type: object
       required:

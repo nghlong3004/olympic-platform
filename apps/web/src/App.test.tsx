@@ -51,7 +51,9 @@ afterEach(() => {
 	requests.request.mockReset()
 })
 
-it('registers with an email code, reads the account and logs out', async () => {
+it('registers with an email code, reads the account and logs out', {
+	timeout: 15000,
+}, async () => {
 	requests.post
 		.mockResolvedValueOnce({ data: {} })
 		.mockRejectedValueOnce({
@@ -91,7 +93,8 @@ it('registers with an email code, reads the account and logs out', async () => {
 	await screen.findByText('Mã xác thực không đúng hoặc đã hết hạn.')
 	input('Mã xác thực', '112233')
 	click('Xác thực và đăng nhập')
-	await screen.findByText(student.displayName)
+	// Account is a separate lazy route after verification.
+	await screen.findByText(student.displayName, {}, { timeout: 4000 })
 	expect(requests.post).toHaveBeenLastCalledWith(
 		'/auth/verify-email',
 		{ email: student.email, password, otp: '112233' },

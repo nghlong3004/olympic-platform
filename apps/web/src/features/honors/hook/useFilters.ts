@@ -7,6 +7,8 @@ export function useFilters() {
 	const value = (name: string, fallback = '') => params.get(name) ?? fallback
 	const reset = () => history.replace(pathname)
 	const set = (name: string) => (next: string) => {
+		if (name !== 'page') params.delete('page')
+		if (name === 'metric' && next !== 'Rating') params.delete('subject')
 		if (next) params.set(name, next)
 		else params.delete(name)
 		if (params.size) history.replace(pathname + '?' + params.toString())

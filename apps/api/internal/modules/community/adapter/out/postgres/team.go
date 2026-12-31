@@ -2,16 +2,16 @@ package postgres
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/application"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/domain"
 )
 
-func (r Repository) TeamDirectory(ctx context.Context) (json.RawMessage, error) {
-	return r.read(ctx, `SELECT jsonb_build_object(
+func (r Repository) TeamDirectory(ctx context.Context) (application.TeamDirectory, error) {
+	return read[application.TeamDirectory](ctx, r, `SELECT jsonb_build_object(
  'teams',coalesce((select jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'school',t.school,'subject',t.subject,'captainId',t.captain_id,
  'revision',t.revision,'setIds',t.set_ids,'memberIds',array(select user_id from community_members where team_id=t.id order by user_id)) order by t.school,t.name)
  from community_teams t),'[]'),
@@ -20,13 +20,13 @@ func (r Repository) TeamDirectory(ctx context.Context) (json.RawMessage, error) 
  'sets',coalesce((select jsonb_agg(jsonb_build_object('id',id,'name',name) order by name) from learning_sets),'[]'))`)
 }
 
-func (r Repository) Memberships(ctx context.Context, user string) (json.RawMessage, error) {
-	return r.read(ctx, `SELECT coalesce(jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'school',t.school,'visible',m.is_public,'captain',t.captain_id=$1)
+func (r Repository) Memberships(ctx context.Context, user string) ([]application.Membership, error) {
+	return read[[]application.Membership](ctx, r, `SELECT coalesce(jsonb_agg(jsonb_build_object('id',t.id,'name',t.name,'school',t.school,'visible',m.is_public,'captain',t.captain_id=$1)
  order by t.name),'[]') FROM community_members m JOIN community_teams t ON t.id=m.team_id WHERE m.user_id=$1`, user)
 }
 func (r Repository) Visibility(ctx context.Context, user, team string, visible bool) (string, error) {
 	err := r.DB.QueryRow(ctx, `update community_members set is_public=$3 where team_id=$1 and user_id=$2 returning team_id`, team, user, visible).Scan(&team)
-	return team, err
+	return team, translate(err)
 }
 
 func (r Repository) SaveTeam(ctx context.Context, actor string, t domain.TeamChange) (string, error) {

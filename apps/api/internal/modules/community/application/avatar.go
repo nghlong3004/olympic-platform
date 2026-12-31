@@ -10,7 +10,7 @@ import (
 )
 
 // Decode only fixed-size thumbnails. Re-encoding discards metadata and trailing data.
-func Avatar(value string) ([]byte, error) {
+func decodeAvatar(value string) ([]byte, error) {
 	raw, upload := strings.CutPrefix(value, "data:image/jpeg;base64,")
 	if !upload {
 		return nil, nil

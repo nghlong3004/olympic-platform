@@ -10,6 +10,8 @@ spec.security = []
 const publicReads = new Set([
 	'sets',
 	'practice/daily',
+	'practice/catalog',
+	'practice/round',
 	'sets/{id}',
 	'contests',
 	'contests/{id}',
@@ -18,6 +20,7 @@ const publicReads = new Set([
 	'honors/{id}',
 	'teams',
 	'rankings',
+	'rankings/individual',
 	'posts',
 	'posts/{id}',
 	'profiles/{id}',

@@ -2,18 +2,30 @@ package postgres
 
 import (
 	"context"
-	"encoding/json"
+	"errors"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/application"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/domain"
 )
 
 type Repository struct{ DB *pgxpool.Pool }
 
-func (r Repository) read(ctx context.Context, sql string, args ...any) (json.RawMessage, error) {
-	var b json.RawMessage
-	err := r.DB.QueryRow(ctx, sql, args...).Scan(&b)
-	return b, err
+// Decode the selected projection only. Never return an opaque SQL JSON
+// document directly to the HTTP client.
+func read[T any](ctx context.Context, r Repository, sql string, args ...any) (T, error) {
+	var value T
+	err := r.DB.QueryRow(ctx, sql, args...).Scan(&value)
+	return value, translate(err)
+}
+
+func translate(err error) error {
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.Missing
+	}
+	return err
 }
 
 // Resolve the current equipment and consent for visible authors only. The
@@ -47,17 +59,12 @@ LEFT JOIN learning_sets s ON s.id=p.set_id
 LEFT JOIN honors_awards a ON a.id=p.award_id AND NOT a.revoked
 WHERE (NOT p.hidden OR ($2<>'' AND $3)) `
 
-func (r Repository) Post(ctx context.Context, who domain.Actor, id string) (json.RawMessage, error) {
-	return r.read(ctx, people+posts+"AND p.id=$2", who.ID, id, who.Admin())
+func (r Repository) Post(ctx context.Context, who domain.Actor, id string) (application.Post, error) {
+	return read[application.Post](ctx, r, people+posts+"AND p.id=$2", who.ID, id, who.Admin())
 }
 
-type FeedFilter struct {
-	Feed, Author, Team, Kind, Subject, Search string
-	Page                                      int
-}
-
-func (r Repository) Feed(ctx context.Context, who domain.Actor, f FeedFilter) (json.RawMessage, error) {
-	return r.read(ctx, people+`SELECT coalesce(jsonb_agg(entry),'[]') FROM (`+posts+`
+func (r Repository) Feed(ctx context.Context, who domain.Actor, f application.FeedFilter) ([]application.Post, error) {
+	return read[[]application.Post](ctx, r, people+`SELECT coalesce(jsonb_agg(entry),'[]') FROM (`+posts+`
  AND ($4='' OR p.author_id::text=$4) AND ($5='' OR p.team_id=$5)
  AND ($6<>'honors' OR p.kind='Vinh danh')
  AND ($6<>'saved' OR EXISTS(SELECT FROM community_reactions WHERE post_id=p.id AND kind='save' AND user_id=nullif($1,'')::uuid))
@@ -66,16 +73,16 @@ func (r Repository) Feed(ctx context.Context, who domain.Actor, f FeedFilter) (j
  ORDER BY p.created_at DESC,p.id LIMIT 20 OFFSET $10) entries`, who.ID, "", false, f.Author, f.Team, f.Feed, f.Kind, f.Subject, f.Search, f.Page*20)
 }
 
-func (r Repository) Options(ctx context.Context, user string) (json.RawMessage, error) {
-	return r.read(ctx, `SELECT jsonb_build_object(
+func (r Repository) Options(ctx context.Context, user string) (application.PostOptions, error) {
+	return read[application.PostOptions](ctx, r, `SELECT jsonb_build_object(
  'sets',coalesce((select jsonb_agg(jsonb_build_object('id',id,'name',name) order by name) from learning_sets),'[]'),
  'awards',coalesce((select jsonb_agg(`+awards+` order by a.year desc) from honors_awards a
  left join community_teams t on a.team_id=t.id
  where not a.revoked and ((a.team_id is null and a.owner_id=$1) or t.captain_id=$1)),'[]'))`, user)
 }
 
-func (r Repository) Profile(ctx context.Context, viewer, id string) (json.RawMessage, error) {
-	return r.read(ctx, people+`SELECT jsonb_build_object(
+func (r Repository) Profile(ctx context.Context, viewer, id string) (application.Profile, error) {
+	return read[application.Profile](ctx, r, people+`SELECT jsonb_build_object(
  'person',p.person,'cover',u.cover,'faculty',u.faculty,'bio',u.bio,'subject',u.subject,'badges',coalesce(h.badges,'{}'),
  'honor',coalesce(h.honor,0),'xp',coalesce(h.xp,0),
  'ratings',(select jsonb_agg(jsonb_build_object('subject',s,'value',coalesce((h.ratings->>s)::int,1200))) from unnest(array['ALG','CAL','ENG']) s),
@@ -96,8 +103,8 @@ func (r Repository) Profile(ctx context.Context, viewer, id string) (json.RawMes
  FROM identity_users u JOIN people p ON u.id=p.id LEFT JOIN honors_profiles h ON h.user_id=u.id WHERE u.id::text=$2`, viewer, id)
 }
 
-func (r Repository) Sidebar(ctx context.Context, subject string) (json.RawMessage, error) {
-	return r.read(ctx, people+`, upcoming AS (select id,name,opens_at from contests where not draft and opens_at>now() order by opens_at limit 1),
+func (r Repository) Sidebar(ctx context.Context, subject string) (application.Sidebar, error) {
+	return read[application.Sidebar](ctx, r, people+`, upcoming AS (select id,name,opens_at from contests where not draft and opens_at>now() order by opens_at limit 1),
  leaders AS (select p.person || jsonb_build_object('rating',coalesce((h.ratings->>$1::text)::int,1200)) as leader
  from people p join identity_users u on u.id=p.id left join honors_profiles h on h.user_id=p.id
  where u.role in ('student','team_leader') order by coalesce((h.ratings->>$1::text)::int,1200) desc,u.id limit 3)
@@ -105,13 +112,13 @@ func (r Repository) Sidebar(ctx context.Context, subject string) (json.RawMessag
  'opensAt',coalesce((select to_jsonb(opens_at) from upcoming),'""'),'leaders',coalesce((select jsonb_agg(leader) from leaders),'[]'))`, subject)
 }
 
-func (r Repository) Notices(ctx context.Context, user string) (json.RawMessage, error) {
-	return r.read(ctx, `SELECT coalesce(jsonb_agg(jsonb_build_object('id',id::text,'route',route,'message',message,'seen',seen,'createdAt',created_at)
+func (r Repository) Notices(ctx context.Context, user string) ([]application.Notice, error) {
+	return read[[]application.Notice](ctx, r, `SELECT coalesce(jsonb_agg(jsonb_build_object('id',id::text,'route',route,'message',message,'seen',seen,'createdAt',created_at)
  order by created_at desc,id desc),'[]') FROM community_notifications WHERE user_id=$1`, user)
 }
 
-func (r Repository) Reports(ctx context.Context) (json.RawMessage, error) {
-	return r.read(ctx, `SELECT coalesce(jsonb_agg(jsonb_build_object('id',r.id,'postId',p.id,'title',p.title,'commentId',coalesce(r.comment_id,''),
+func (r Repository) Reports(ctx context.Context) ([]application.Report, error) {
+	return read[[]application.Report](ctx, r, `SELECT coalesce(jsonb_agg(jsonb_build_object('id',r.id,'postId',p.id,'title',p.title,'commentId',coalesce(r.comment_id,''),
  'sender',u.display_name,'reason',r.reason,'createdAt',r.created_at,'actor',coalesce(a.display_name,''),
  'decision',coalesce(r.decision,''),'resolvedAt',coalesce(to_jsonb(r.resolved_at),'""'),'hidden',coalesce(r.hidden,false))
  order by r.resolved_at nulls first,r.created_at desc),'[]')
@@ -122,5 +129,5 @@ func (r Repository) Reports(ctx context.Context) (json.RawMessage, error) {
 func (r Repository) Avatar(ctx context.Context, id string) ([]byte, error) {
 	var data []byte
 	err := r.DB.QueryRow(ctx, "select avatar_jpeg from identity_users where avatar=$1 and avatar_jpeg is not null", "photo:"+id).Scan(&data)
-	return data, err
+	return data, translate(err)
 }

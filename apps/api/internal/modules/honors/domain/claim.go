@@ -7,6 +7,7 @@ import (
 	"time"
 )
 
+var ErrMissing = errors.New("not_found")
 var ErrInvalid = errors.New("invalid")
 var ErrForbidden = errors.New("forbidden")
 var ErrStale = errors.New("stale claim revision")

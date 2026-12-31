@@ -39,8 +39,7 @@ func (s Store) PendingQuestions(ctx context.Context) (int, error) {
 	return count, err
 }
 
-func (s Store) Bank(ctx context.Context, owner string) ([]d.Question, error) {
-	rows, e := s.Tx.Query(ctx, `with published as (
+const bankQuery = `with published as (
    select distinct unnest(questions) as id from learning_sets
  ), exams as (
    select x.question_id as id, bool_or(not c.published) as reserved, bool_or(c.published) as used
@@ -50,7 +49,10 @@ func (s Store) Bank(ctx context.Context, owner string) ([]d.Question, error) {
         q.reviewer is not null or p.id is not null or coalesce(e.used,false)
  from learning_questions q
  left join published p on p.id=q.id left join exams e on e.id=q.id
- where q.status='pending' or (q.status='approved' and (q.author=$1 or q.reviewer=$1 or p.id is not null))
+ where (q.status='pending' or (q.status='approved' and (q.author=$1 or q.reviewer=$1 or p.id is not null)))`
+
+func (s Store) Bank(ctx context.Context, owner string) ([]d.Question, error) {
+	rows, e := s.Tx.Query(ctx, bankQuery+`
  order by q.status desc,q.id`, owner)
 	if e != nil {
 		return nil, e

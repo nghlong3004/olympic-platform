@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/honors/application"
 )
 
 func TestAuthorizationBeforeStorage(t *testing.T) {
@@ -15,6 +16,10 @@ func TestAuthorizationBeforeStorage(t *testing.T) {
 	}{
 		{"", "", "GET", "/claims/id/evidence", "", 401},
 		{"", "", "GET", "/points", "", 401},
+		{"", "", "GET", "/rankings/individual?page=0", "", 400},
+		{"", "", "GET", "/rankings/individual?size=21", "", 400},
+		{"", "", "GET", "/rankings/individual?metric=XP&subject=ALG", "", 400},
+		{"", "", "GET", "/rankings/individual?metric=bad", "", 400},
 		{"student", "student", "GET", "/manage/claims", "", 403},
 		{"student", "student", "POST", "/claims/id/review", `{"decision":"verified","revision":"1","memberIds":["student"]}`, 403},
 		{"rep", "school_representative", "POST", "/claims/id/review", `{"decision":"revoked","revision":"1","reason":"wrong"}`, 403},
@@ -24,7 +29,7 @@ func TestAuthorizationBeforeStorage(t *testing.T) {
 		t.Run(tc.path, func(t *testing.T) {
 			r := gin.New()
 			r.Use(func(c *gin.Context) { c.Set("userID", tc.user); c.Set("role", tc.role) })
-			Mount(r.Group(""), nil)
+			Mount(r.Group(""), application.Service{})
 			req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
 			req.Header.Set("Content-Type", "application/json")
 			out := httptest.NewRecorder()

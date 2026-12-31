@@ -7,10 +7,6 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
-	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/adapter/out/postgres"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/application"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/community/domain"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/contract"
@@ -21,30 +17,30 @@ func actor(c *gin.Context) domain.Actor {
 	return domain.Actor{ID: c.GetString("userID"), Role: c.GetString("role")}
 }
 func fail(c *gin.Context, err error) {
-	var pg *pgconn.PgError
 	switch {
 	case errors.Is(err, domain.Invalid):
 		httpserver.Problem(c, 400, err.Error())
 	case errors.Is(err, domain.Forbidden):
 		httpserver.Problem(c, 403, err.Error())
-	case errors.Is(err, pgx.ErrNoRows):
+	case errors.Is(err, domain.Missing):
 		httpserver.Problem(c, 404, "not_found")
 	case errors.Is(err, domain.TeamConflict), errors.Is(err, domain.Locked), errors.Is(err, domain.Taken):
 		httpserver.Problem(c, 409, err.Error())
-	case errors.As(err, &pg) && pg.Code == "23505":
+	case errors.Is(err, domain.AlreadyReported):
 		httpserver.Problem(c, 409, "already_reported")
 	default:
 		httpserver.Problem(c, 500, "internal_error")
 	}
 }
-func read(f func(*gin.Context) (json.RawMessage, error)) gin.HandlerFunc {
+func read(f func(*gin.Context) (any, error)) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		c.Header("Cache-Control", "private, no-store")
 		b, err := f(c)
 		if err != nil {
 			fail(c, err)
 			return
 		}
-		c.Data(200, "application/json", b)
+		c.JSON(200, b)
 	}
 }
 func write(f func(*gin.Context) (string, error)) gin.HandlerFunc {
@@ -73,67 +69,54 @@ func body[T any](f func(*gin.Context, T) (string, error)) gin.HandlerFunc {
 	})
 }
 
-func Mount(r *gin.RouterGroup, db *pgxpool.Pool) {
-	repo := postgres.Repository{DB: db}
-	s := application.Service{Store: repo}
-	r.GET("/manage/teams", read(func(c *gin.Context) (json.RawMessage, error) {
-		if !actor(c).Admin() {
-			return nil, domain.Forbidden
-		}
-		return repo.TeamDirectory(c.Request.Context())
+func Mount(r *gin.RouterGroup, s application.Service) {
+	r.GET("/manage/teams", read(func(c *gin.Context) (any, error) {
+		v, err := s.TeamDirectory(c.Request.Context(), actor(c))
+		return directory(v), err
 	}))
 	r.POST("/manage/teams", body(func(c *gin.Context, d contract.TeamChange) (string, error) {
 		t := d.Team
-		return application.ChangeTeam(c.Request.Context(), repo, actor(c), domain.TeamChange{ID: t.Id, Name: t.Name, School: t.School, Subject: t.Subject, Captain: t.CaptainId, Members: t.MemberIds, Sets: t.SetIds, Revision: t.Revision, Reason: d.Reason})
+		return s.ChangeTeam(c.Request.Context(), actor(c), domain.TeamChange{
+			ID: t.Id, Name: t.Name, School: t.School, Subject: t.Subject, Captain: t.CaptainId,
+			Members: t.MemberIds, Sets: t.SetIds, Revision: t.Revision, Reason: d.Reason,
+		})
 	}))
-	r.GET("/memberships", read(func(c *gin.Context) (json.RawMessage, error) {
-		if !actor(c).Student() {
-			return nil, domain.Forbidden
-		}
-		return repo.Memberships(c.Request.Context(), actor(c).ID)
+	r.GET("/memberships", read(func(c *gin.Context) (any, error) {
+		v, err := s.Memberships(c.Request.Context(), actor(c))
+		return list(v, membership), err
 	}))
 	r.PATCH("/memberships/:id", body(func(c *gin.Context, d contract.RosterVisibility) (string, error) {
-		if !actor(c).Student() {
-			return "", domain.Forbidden
-		}
-		return repo.Visibility(c.Request.Context(), actor(c).ID, c.Param("id"), d.Visible)
+		return s.Visibility(c.Request.Context(), actor(c), c.Param("id"), d.Visible)
 	}))
-	r.GET("/posts", read(func(c *gin.Context) (json.RawMessage, error) {
+	r.GET("/posts", read(func(c *gin.Context) (any, error) {
 		page, err := strconv.Atoi(c.DefaultQuery("page", "0"))
-		if err != nil || page < 0 || page > 1000000 {
+		if err != nil {
 			return nil, domain.Invalid
 		}
-		if c.Query("feed") == "saved" && actor(c).ID == "" {
-			return nil, domain.Forbidden
-		}
-		return repo.Feed(c.Request.Context(), actor(c), postgres.FeedFilter{
+		v, err := s.Feed(c.Request.Context(), actor(c), application.FeedFilter{
 			Feed: c.Query("feed"), Author: c.Query("author"), Team: c.Query("team"), Page: page,
 			Kind: c.Query("kind"), Subject: c.Query("subject"), Search: c.Query("search"),
 		})
+		return list(v, post), err
 	}))
-	r.GET("/posts/:id", read(func(c *gin.Context) (json.RawMessage, error) {
-		return repo.Post(c.Request.Context(), actor(c), c.Param("id"))
+	r.GET("/posts/:id", read(func(c *gin.Context) (any, error) {
+		v, err := s.Post(c.Request.Context(), actor(c), c.Param("id"))
+		return post(v), err
 	}))
-	r.GET("/post-options", read(func(c *gin.Context) (json.RawMessage, error) {
-		if !actor(c).Student() {
-			return nil, domain.Forbidden
-		}
-		return repo.Options(c.Request.Context(), actor(c).ID)
+	r.GET("/post-options", read(func(c *gin.Context) (any, error) {
+		v, err := s.Options(c.Request.Context(), actor(c))
+		return contract.PostOptions{Sets: list(v.Sets, ref), Awards: list(v.Awards, ref)}, err
 	}))
-	r.GET("/reports", read(func(c *gin.Context) (json.RawMessage, error) {
-		if !actor(c).Admin() {
-			return nil, domain.Forbidden
-		}
-		return repo.Reports(c.Request.Context())
+	r.GET("/reports", read(func(c *gin.Context) (any, error) {
+		v, err := s.Reports(c.Request.Context(), actor(c))
+		return list(v, report), err
 	}))
-	r.GET("/notifications", read(func(c *gin.Context) (json.RawMessage, error) {
-		if actor(c).ID == "" {
-			return nil, domain.Forbidden
-		}
-		return repo.Notices(c.Request.Context(), actor(c).ID)
+	r.GET("/notifications", read(func(c *gin.Context) (any, error) {
+		v, err := s.Notices(c.Request.Context(), actor(c))
+		return list(v, notice), err
 	}))
 	r.GET("/avatars/:id", func(c *gin.Context) {
-		data, err := repo.Avatar(c.Request.Context(), c.Param("id"))
+		data, err := s.Avatar(c.Request.Context(), c.Param("id"))
 		if err != nil {
 			fail(c, err)
 			return
@@ -142,17 +125,15 @@ func Mount(r *gin.RouterGroup, db *pgxpool.Pool) {
 		c.Data(200, "image/jpeg", data)
 	})
 	r.POST("/notifications/seen", write(func(c *gin.Context) (string, error) {
-		return repo.MarkAll(c.Request.Context(), actor(c).ID)
+		return s.MarkAll(c.Request.Context(), actor(c))
 	}))
-	r.GET("/profiles/:id", read(func(c *gin.Context) (json.RawMessage, error) {
-		return repo.Profile(c.Request.Context(), actor(c).ID, c.Param("id"))
+	r.GET("/profiles/:id", read(func(c *gin.Context) (any, error) {
+		v, err := s.Profile(c.Request.Context(), actor(c), c.Param("id"))
+		return profile(v), err
 	}))
-	r.GET("/community-sidebar", read(func(c *gin.Context) (json.RawMessage, error) {
-		subject := c.DefaultQuery("subject", "ALG")
-		if !domain.Subject(subject) {
-			return nil, domain.Invalid
-		}
-		return repo.Sidebar(c.Request.Context(), subject)
+	r.GET("/community-sidebar", read(func(c *gin.Context) (any, error) {
+		v, err := s.Sidebar(c.Request.Context(), c.DefaultQuery("subject", "ALG"))
+		return contract.CommunitySidebar{Contest: ref(v.Contest), OpensAt: v.OpensAt, Leaders: list(v.Leaders, author)}, err
 	}))
 	r.POST("/posts", body(func(c *gin.Context, d contract.PostDraft) (string, error) {
 		return s.Publish(c.Request.Context(), actor(c), domain.Draft{Title: d.Title, Body: d.Body, Kind: d.Kind, Subject: d.Subject, SetID: d.SetId, AwardID: d.AwardId})
@@ -171,13 +152,11 @@ func Mount(r *gin.RouterGroup, db *pgxpool.Pool) {
 		return s.Resolve(c.Request.Context(), actor(c), c.Param("id"), d.Reason, d.Hide)
 	}))
 	r.POST("/notifications/:id/seen", write(func(c *gin.Context) (string, error) {
-		return repo.Seen(c.Request.Context(), actor(c).ID, c.Param("id"))
+		return s.Seen(c.Request.Context(), actor(c), c.Param("id"))
 	}))
 	r.PATCH("/profile", body(func(c *gin.Context, d contract.ProfileEdit) (string, error) {
-		photo, err := application.Avatar(d.Avatar)
-		if err != nil {
-			return "", err
-		}
-		return repo.Edit(c.Request.Context(), actor(c).ID, domain.Edit{Name: d.Name, Avatar: d.Avatar, Bio: d.Bio, Subject: d.Subject, Cover: d.Cover, DailyGoal: d.DailyGoal, Photo: photo})
+		return s.Edit(c.Request.Context(), actor(c), domain.Edit{
+			Name: d.Name, Avatar: d.Avatar, Bio: d.Bio, Subject: d.Subject, Cover: d.Cover, DailyGoal: d.DailyGoal,
+		})
 	}))
 }

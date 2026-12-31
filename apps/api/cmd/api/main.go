@@ -180,7 +180,7 @@ func run(ctx context.Context, log *slog.Logger) error {
 func mount(router *gin.Engine, pool *pgxpool.Pool, identity httpadapter.Handler, objects evidence.EvidenceStore) {
 	identity.Mount(router)
 	features := identity.Features(router)
-	community.Mount(features, pool)
+	community.Mount(features, bootstrap.Community(pool))
 	learning.Mount(features, bootstrap.Learning{Pool: pool})
-	honors.Mount(features, pool, objects)
+	honors.Mount(features, bootstrap.Honors(pool, objects))
 }

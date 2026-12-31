@@ -3,8 +3,9 @@ package postgres
 import (
 	"context"
 	"errors"
-	"github.com/google/uuid"
 	"strings"
+
+	"github.com/google/uuid"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -36,19 +37,19 @@ func (r Repository) Publish(ctx context.Context, user string, d domain.Draft) (i
  select $1,$2,$3,$4,$5,nullif($6,''),nullif($7,''),nullif($8,'') where $6='' or exists(select from learning_sets where id=$6)
  returning id`, user, d.Title, d.Body, d.Kind, d.Subject, d.SetID, d.AwardID, team).Scan(&id)
 	})
-	return
+	return id, translate(err)
 }
 
 func (r Repository) Comment(ctx context.Context, user, post, body string) (string, error) {
 	var id string
 	err := r.DB.QueryRow(ctx, `insert into community_comments(post_id,author_id,body)
  select id,$1,$2 from community_posts where id=$3 and not hidden returning id`, user, body, post).Scan(&id)
-	return id, err
+	return id, translate(err)
 }
 
 func (r Repository) Delete(ctx context.Context, user, id string) (string, error) {
 	err := r.DB.QueryRow(ctx, `update community_comments set deleted=true where id=$1 and author_id=$2 returning id`, id, user).Scan(&id)
-	return id, err
+	return id, translate(err)
 }
 
 func (r Repository) React(ctx context.Context, user, post, kind string, active bool) (string, error) {
@@ -57,10 +58,10 @@ func (r Repository) React(ctx context.Context, user, post, kind string, active b
 		sql = `insert into community_reactions(user_id,post_id,kind) select $1,id,$3 from community_posts
  where id=$2 and not hidden on conflict(post_id,user_id,kind) do update set kind=excluded.kind returning post_id`
 		err := r.DB.QueryRow(ctx, sql, user, post, kind).Scan(&post)
-		return post, err
+		return post, translate(err)
 	}
 	_, err := r.DB.Exec(ctx, sql, user, post, kind)
-	return post, err
+	return post, translate(err)
 }
 
 func (r Repository) Report(ctx context.Context, user, post, comment, reason string) (string, error) {
@@ -70,7 +71,11 @@ func (r Repository) Report(ctx context.Context, user, post, comment, reason stri
  left join community_comments c on c.id=$3 and c.post_id=p.id and not c.hidden and not c.deleted
  where p.id=$2 and not p.hidden and (($3='' and p.author_id<>$1) or c.author_id<>$1)
  returning id`, user, post, comment, reason).Scan(&id)
-	return id, err
+	var duplicate *pgconn.PgError
+	if errors.As(err, &duplicate) && duplicate.Code == "23505" {
+		return "", domain.AlreadyReported
+	}
+	return id, translate(err)
 }
 
 func (r Repository) Resolve(ctx context.Context, user, id, reason string, hide bool) (string, error) {
@@ -88,12 +93,12 @@ func (r Repository) Resolve(ctx context.Context, user, id, reason string, hide b
 		}
 		return err
 	})
-	return id, err
+	return id, translate(err)
 }
 
 func (r Repository) Seen(ctx context.Context, user, id string) (string, error) {
 	err := r.DB.QueryRow(ctx, `update community_notifications set seen=true where id::text=$1 and user_id=$2 returning id::text`, id, user).Scan(&id)
-	return id, err
+	return id, translate(err)
 }
 
 func (r Repository) Edit(ctx context.Context, user string, e domain.Edit) (string, error) {
@@ -130,10 +135,10 @@ func (r Repository) Edit(ctx context.Context, user string, e domain.Edit) (strin
  cover=coalesce($6,cover),daily_goal=coalesce($7,daily_goal) where id=$1`, user, e.Subject, e.Bio, e.Avatar, e.Photo, e.Cover, e.DailyGoal)
 		return err
 	})
-	return user, err
+	return user, translate(err)
 }
 
 func (r Repository) MarkAll(ctx context.Context, user string) (string, error) {
 	_, err := r.DB.Exec(ctx, "update community_notifications set seen=true where user_id=$1 and not seen", user)
-	return user, err
+	return user, translate(err)
 }

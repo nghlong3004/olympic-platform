@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -27,6 +28,7 @@ type request struct {
 	a.Actor
 	id    string
 	body  []byte
+	query url.Values
 	study a.Service
 	exam  examsapp.Service
 }
@@ -62,7 +64,7 @@ func Mount(r *gin.RouterGroup, tx Transactions) {
 				}
 			}
 			result, e := tx.Run(ctx, actor, retry, func(study a.Service, exam examsapp.Service) (any, error) {
-				return run(request{ctx, actor, c.Param("id"), body, study, exam})
+				return run(request{ctx, actor, c.Param("id"), body, c.Request.URL.Query(), study, exam})
 			})
 			if e != nil {
 				fail(c, e)
@@ -73,6 +75,10 @@ func Mount(r *gin.RouterGroup, tx Transactions) {
 	}
 	const students = "student team_leader"
 	add("GET", "/sets", "", library)
+	add("GET", "/sets/:id", "", practiceSet)
+	add("GET", "/practice/catalog", "", catalog)
+	add("GET", "/practice/round", "", round)
+	add("GET", "/questions/page", "lecturer", questionPage)
 	add("GET", "/practice/daily", "", daily)
 	add("POST", "/sets", "lecturer", createSet)
 	add("POST", "/sets/:id", students, save)
@@ -183,10 +189,7 @@ func library(r request) (any, error) {
 		out.Mistakes = append(out.Mistakes, question(q, true, false))
 	}
 	for _, s := range l.Sets {
-		v := dto.PracticeSet{Id: s.ID, Name: s.Name, Subject: s.Subject, Topic: s.Topic, Source: s.Source, Goal: s.Goal, Minutes: s.Minutes, Saved: s.Saved}
-		for _, q := range s.Questions {
-			v.Questions = append(v.Questions, question(q, true, false))
-		}
+		v := setView(s)
 		out.Sets = append(out.Sets, v)
 	}
 	return out, nil

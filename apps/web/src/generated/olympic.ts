@@ -40,6 +40,9 @@ import type {
   ExamRoom,
   FeedPost,
   ForgotPasswordBody,
+  GetIndividualStandingsParams,
+  GetPracticeRoundParams,
+  GetQuestionPageParams,
   GoogleChallenge,
   GoogleCredential,
   GoogleLink,
@@ -72,13 +75,16 @@ import type {
   PostReaction,
   PostReceipt,
   PostReport,
+  PracticeCatalog,
   PracticeFeedback,
   PracticeInput,
+  PracticeSet,
   PracticeSetDraft,
   ProfileEdit,
   PublicProfile,
   QuestionDraft,
   QuestionList,
+  QuestionPage,
   QuestionReview,
   RegisterBody,
   ReportDecision,
@@ -87,6 +93,7 @@ import type {
   SavePracticeSet,
   SessionResponse,
   SetList,
+  StandingPage,
   StartGoogleSignInBody,
   SubmissionAppeal,
   TeamChange,
@@ -3541,6 +3548,114 @@ export const useReviewHonorClaim = <TError = ErrorResponse,
     }
 
 /**
+ * One leaderboard, ordered by score then ID. Ties share a rank. Only learners in the selected school count. Signed-in learners also see their own position when outside the page.
+ * @summary Get Individual Standings
+ */
+export const getIndividualStandings = (
+    params?: GetIndividualStandingsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return request<StandingPage>(
+      {url: `/api/v1/rankings/individual`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getGetIndividualStandingsQueryKey = (params?: GetIndividualStandingsParams,) => {
+    const queryKey = [
+    `/api/v1/rankings/individual`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getIndividualStandings>>, ErrorResponse>;
+    }
+
+
+export const getGetIndividualStandingsQueryOptions = <TData = Awaited<ReturnType<typeof getIndividualStandings>>, TError = ErrorResponse>(params?: GetIndividualStandingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIndividualStandings>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetIndividualStandingsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getIndividualStandings>>> = ({ signal }) => getIndividualStandings(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getIndividualStandings>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIndividualStandings>>, TError> }
+}
+
+export type GetIndividualStandingsQueryResult = NonNullable<Awaited<ReturnType<typeof getIndividualStandings>>>
+export type GetIndividualStandingsQueryError = ErrorResponse
+
+
+/**
+ * One leaderboard, ordered by score then ID. Ties share a rank. Only learners in the selected school count. Signed-in learners also see their own position when outside the page.
+ * @summary Get Individual Standings
+ */
+export function useGetIndividualStandings<TData = Awaited<ReturnType<typeof getIndividualStandings>>, TError = ErrorResponse>(
+ params: undefined |  GetIndividualStandingsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIndividualStandings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getIndividualStandings>>,
+          TError,
+          Awaited<ReturnType<typeof getIndividualStandings>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIndividualStandings>>, TError> }
+/**
+ * One leaderboard, ordered by score then ID. Ties share a rank. Only learners in the selected school count. Signed-in learners also see their own position when outside the page.
+ * @summary Get Individual Standings
+ */
+export function useGetIndividualStandings<TData = Awaited<ReturnType<typeof getIndividualStandings>>, TError = ErrorResponse>(
+ params?: GetIndividualStandingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIndividualStandings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getIndividualStandings>>,
+          TError,
+          Awaited<ReturnType<typeof getIndividualStandings>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIndividualStandings>>, TError> }
+/**
+ * One leaderboard, ordered by score then ID. Ties share a rank. Only learners in the selected school count. Signed-in learners also see their own position when outside the page.
+ * @summary Get Individual Standings
+ */
+export function useGetIndividualStandings<TData = Awaited<ReturnType<typeof getIndividualStandings>>, TError = ErrorResponse>(
+ params?: GetIndividualStandingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIndividualStandings>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIndividualStandings>>, TError> }
+/**
+ * One leaderboard, ordered by score then ID. Ties share a rank. Only learners in the selected school count. Signed-in learners also see their own position when outside the page.
+ * @summary Get Individual Standings
+ */
+export function useGetIndividualStandings<TData = Awaited<ReturnType<typeof getIndividualStandings>>, TError = ErrorResponse>(
+ params?: GetIndividualStandingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIndividualStandings>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIndividualStandings>>, TError> } {
+
+  const queryOptions = getGetIndividualStandingsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIndividualStandings>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary List Honor Rankings
  */
 export const listHonorRankings = (
@@ -4053,6 +4168,113 @@ export const useCreatePracticeSet = <TError = ErrorResponse,
     }
 
 /**
+ * A published set in question order with personal progress, without answers.
+ * @summary Get Practice Set
+ */
+export const getPracticeSet = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return request<PracticeSet>(
+      {url: `/api/v1/sets/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetPracticeSetQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/v1/sets/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPracticeSet>>, ErrorResponse>;
+    }
+
+
+export const getGetPracticeSetQueryOptions = <TData = Awaited<ReturnType<typeof getPracticeSet>>, TError = ErrorResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeSet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPracticeSetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPracticeSet>>> = ({ signal }) => getPracticeSet(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPracticeSet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeSet>>, TError> }
+}
+
+export type GetPracticeSetQueryResult = NonNullable<Awaited<ReturnType<typeof getPracticeSet>>>
+export type GetPracticeSetQueryError = ErrorResponse
+
+
+/**
+ * A published set in question order with personal progress, without answers.
+ * @summary Get Practice Set
+ */
+export function useGetPracticeSet<TData = Awaited<ReturnType<typeof getPracticeSet>>, TError = ErrorResponse>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeSet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeSet>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeSet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeSet>>, TError> }
+/**
+ * A published set in question order with personal progress, without answers.
+ * @summary Get Practice Set
+ */
+export function useGetPracticeSet<TData = Awaited<ReturnType<typeof getPracticeSet>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeSet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeSet>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeSet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeSet>>, TError> }
+/**
+ * A published set in question order with personal progress, without answers.
+ * @summary Get Practice Set
+ */
+export function useGetPracticeSet<TData = Awaited<ReturnType<typeof getPracticeSet>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeSet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeSet>>, TError> }
+/**
+ * A published set in question order with personal progress, without answers.
+ * @summary Get Practice Set
+ */
+export function useGetPracticeSet<TData = Awaited<ReturnType<typeof getPracticeSet>>, TError = ErrorResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeSet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeSet>>, TError> } {
+
+  const queryOptions = getGetPracticeSetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeSet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Save Set
  */
 export const saveSet = (
@@ -4118,6 +4340,221 @@ export const useSaveSet = <TError = ErrorResponse,
       > => {
       return useMutation(getSaveSetMutationOptions(options), queryClient);
     }
+
+/**
+ * Published set metadata and question progress without prompts or solutions.
+ * @summary Get Practice Catalog
+ */
+export const getPracticeCatalog = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return request<PracticeCatalog>(
+      {url: `/api/v1/practice/catalog`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetPracticeCatalogQueryKey = () => {
+    const queryKey = [
+    `/api/v1/practice/catalog`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPracticeCatalog>>, ErrorResponse>;
+    }
+
+
+export const getGetPracticeCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getPracticeCatalog>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeCatalog>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPracticeCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPracticeCatalog>>> = ({ signal }) => getPracticeCatalog(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPracticeCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeCatalog>>, TError> }
+}
+
+export type GetPracticeCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getPracticeCatalog>>>
+export type GetPracticeCatalogQueryError = ErrorResponse
+
+
+/**
+ * Published set metadata and question progress without prompts or solutions.
+ * @summary Get Practice Catalog
+ */
+export function useGetPracticeCatalog<TData = Awaited<ReturnType<typeof getPracticeCatalog>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeCatalog>>, TError> }
+/**
+ * Published set metadata and question progress without prompts or solutions.
+ * @summary Get Practice Catalog
+ */
+export function useGetPracticeCatalog<TData = Awaited<ReturnType<typeof getPracticeCatalog>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeCatalog>>, TError> }
+/**
+ * Published set metadata and question progress without prompts or solutions.
+ * @summary Get Practice Catalog
+ */
+export function useGetPracticeCatalog<TData = Awaited<ReturnType<typeof getPracticeCatalog>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeCatalog>>, TError> }
+/**
+ * Published set metadata and question progress without prompts or solutions.
+ * @summary Get Practice Catalog
+ */
+export function useGetPracticeCatalog<TData = Awaited<ReturnType<typeof getPracticeCatalog>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeCatalog>>, TError> } {
+
+  const queryOptions = getGetPracticeCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeCatalog>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Daily question, five or ten quick questions, or the current learner’s latest mistakes. Answers are excluded.
+ * @summary Get Practice Round
+ */
+export const getPracticeRound = (
+    params: GetPracticeRoundParams,
+ signal?: AbortSignal
+) => {
+
+
+      return request<QuestionList>(
+      {url: `/api/v1/practice/round`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getGetPracticeRoundQueryKey = (params?: GetPracticeRoundParams,) => {
+    const queryKey = [
+    `/api/v1/practice/round`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPracticeRound>>, ErrorResponse>;
+    }
+
+
+export const getGetPracticeRoundQueryOptions = <TData = Awaited<ReturnType<typeof getPracticeRound>>, TError = ErrorResponse>(params: GetPracticeRoundParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeRound>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPracticeRoundQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPracticeRound>>> = ({ signal }) => getPracticeRound(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPracticeRound>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeRound>>, TError> }
+}
+
+export type GetPracticeRoundQueryResult = NonNullable<Awaited<ReturnType<typeof getPracticeRound>>>
+export type GetPracticeRoundQueryError = ErrorResponse
+
+
+/**
+ * Daily question, five or ten quick questions, or the current learner’s latest mistakes. Answers are excluded.
+ * @summary Get Practice Round
+ */
+export function useGetPracticeRound<TData = Awaited<ReturnType<typeof getPracticeRound>>, TError = ErrorResponse>(
+ params: GetPracticeRoundParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeRound>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeRound>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeRound>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeRound>>, TError> }
+/**
+ * Daily question, five or ten quick questions, or the current learner’s latest mistakes. Answers are excluded.
+ * @summary Get Practice Round
+ */
+export function useGetPracticeRound<TData = Awaited<ReturnType<typeof getPracticeRound>>, TError = ErrorResponse>(
+ params: GetPracticeRoundParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeRound>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPracticeRound>>,
+          TError,
+          Awaited<ReturnType<typeof getPracticeRound>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeRound>>, TError> }
+/**
+ * Daily question, five or ten quick questions, or the current learner’s latest mistakes. Answers are excluded.
+ * @summary Get Practice Round
+ */
+export function useGetPracticeRound<TData = Awaited<ReturnType<typeof getPracticeRound>>, TError = ErrorResponse>(
+ params: GetPracticeRoundParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeRound>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeRound>>, TError> }
+/**
+ * Daily question, five or ten quick questions, or the current learner’s latest mistakes. Answers are excluded.
+ * @summary Get Practice Round
+ */
+export function useGetPracticeRound<TData = Awaited<ReturnType<typeof getPracticeRound>>, TError = ErrorResponse>(
+ params: GetPracticeRoundParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPracticeRound>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeRound>>, TError> } {
+
+  const queryOptions = getGetPracticeRoundQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPracticeRound>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 /**
  * Today's practice prompt in Vietnam time. A signed-in learner also receives their completion state and the most recently practiced unfinished set, if any. The response omits answers, options and solutions.
@@ -4292,6 +4729,114 @@ export const useCheckAnswer = <TError = ErrorResponse,
       > => {
       return useMutation(getCheckAnswerMutationOptions(options), queryClient);
     }
+
+/**
+ * Lecturer-only question bank with search, review queue counts and paging.
+ * @summary Get Question Page
+ */
+export const getQuestionPage = (
+    params?: GetQuestionPageParams,
+ signal?: AbortSignal
+) => {
+
+
+      return request<QuestionPage>(
+      {url: `/api/v1/questions/page`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getGetQuestionPageQueryKey = (params?: GetQuestionPageParams,) => {
+    const queryKey = [
+    `/api/v1/questions/page`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getQuestionPage>>, ErrorResponse>;
+    }
+
+
+export const getGetQuestionPageQueryOptions = <TData = Awaited<ReturnType<typeof getQuestionPage>>, TError = ErrorResponse>(params?: GetQuestionPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuestionPage>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetQuestionPageQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQuestionPage>>> = ({ signal }) => getQuestionPage(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQuestionPage>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getQuestionPage>>, TError> }
+}
+
+export type GetQuestionPageQueryResult = NonNullable<Awaited<ReturnType<typeof getQuestionPage>>>
+export type GetQuestionPageQueryError = ErrorResponse
+
+
+/**
+ * Lecturer-only question bank with search, review queue counts and paging.
+ * @summary Get Question Page
+ */
+export function useGetQuestionPage<TData = Awaited<ReturnType<typeof getQuestionPage>>, TError = ErrorResponse>(
+ params: undefined |  GetQuestionPageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuestionPage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getQuestionPage>>,
+          TError,
+          Awaited<ReturnType<typeof getQuestionPage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getQuestionPage>>, TError> }
+/**
+ * Lecturer-only question bank with search, review queue counts and paging.
+ * @summary Get Question Page
+ */
+export function useGetQuestionPage<TData = Awaited<ReturnType<typeof getQuestionPage>>, TError = ErrorResponse>(
+ params?: GetQuestionPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuestionPage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getQuestionPage>>,
+          TError,
+          Awaited<ReturnType<typeof getQuestionPage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getQuestionPage>>, TError> }
+/**
+ * Lecturer-only question bank with search, review queue counts and paging.
+ * @summary Get Question Page
+ */
+export function useGetQuestionPage<TData = Awaited<ReturnType<typeof getQuestionPage>>, TError = ErrorResponse>(
+ params?: GetQuestionPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuestionPage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getQuestionPage>>, TError> }
+/**
+ * Lecturer-only question bank with search, review queue counts and paging.
+ * @summary Get Question Page
+ */
+export function useGetQuestionPage<TData = Awaited<ReturnType<typeof getQuestionPage>>, TError = ErrorResponse>(
+ params?: GetQuestionPageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuestionPage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getQuestionPage>>, TError> } {
+
+  const queryOptions = getGetQuestionPageQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getQuestionPage>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 /**
  * @summary Review Questions

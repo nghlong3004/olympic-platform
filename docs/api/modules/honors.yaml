@@ -163,6 +163,36 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/HonorReview'
+  /api/v1/rankings/individual:
+    get:
+      operationId: getIndividualStandings
+      description: One leaderboard, ordered by score then ID. Ties share a rank. Only learners in the selected school count. Signed-in learners also see their own position when outside the page.
+      parameters:
+      - in: query
+        name: metric
+        schema: { type: string, enum: [Rating, Honor, XP], default: Rating }
+      - in: query
+        name: subject
+        description: Rating only. Defaults to ALG for Rating.
+        schema: { type: string, enum: [ALG, CAL, ENG] }
+      - in: query
+        name: school
+        schema: { type: string, maxLength: 255 }
+      - in: query
+        name: page
+        schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 }
+      - in: query
+        name: size
+        schema: { type: integer, minimum: 1, maximum: 20, default: 20 }
+      responses:
+        '200':
+          description: Ranked page and optional personal position
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandingPage'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/rankings:
     get:
       operationId: listHonorRankings
@@ -482,6 +512,42 @@ components:
       properties:
         id:
           type: string
+    StandingPage:
+      type: object
+      required: [items, schools, total, page, size]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Standing'
+        schools:
+          type: array
+          items: { type: string }
+        total: { type: integer }
+        page: { type: integer }
+        size: { type: integer }
+        self:
+          $ref: '#/components/schemas/PersonalStanding'
+    Standing:
+      type: object
+      required: [id, name, avatar, school, title, score, delta, rank]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        avatar: { type: string }
+        school: { type: string }
+        title: { type: string }
+        score: { type: integer }
+        delta: { type: integer }
+        rank: { type: integer }
+    PersonalStanding:
+      type: object
+      required: [rank, score, gap, page]
+      properties:
+        rank: { type: integer }
+        score: { type: integer }
+        gap: { type: integer, description: Points to the next higher distinct score. Zero for first place. }
+        page: { type: integer }
     HonorRanking:
       type: object
       required:
