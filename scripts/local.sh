@@ -8,7 +8,11 @@ compose() {
 
 case "${1:-}" in
     api|web) compose up --build -d --wait "$1" ;;
+    catalog)
+        compose up --build -d --wait api
+        compose exec -T api catalog
+        ;;
     all) compose up --build -d --wait ;;
     down|ps|logs) compose "$1" ;;
-    *) echo "Usage: $0 {api|web|all|down|ps|logs}" >&2; exit 2 ;;
+    *) echo "Usage: $0 {api|web|catalog|all|down|ps|logs}" >&2; exit 2 ;;
 esac

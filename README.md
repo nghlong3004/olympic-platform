@@ -13,10 +13,15 @@ Cần Docker Compose v2.24.4 trở lên. Từ thư mục gốc, tạo `.env` m�
 | Chạy từ thư mục gốc | Dịch vụ |
 | --- | --- |
 | `./scripts/local.sh api` | PostgreSQL, Mailpit và [API](http://127.0.0.1:8080/ready). Goose tự chạy migration trước khi mở API. |
+| `./scripts/local.sh catalog` | Bật API và nạp 6 bộ luyện tập tự biên soạn vào DB local, gồm 30 câu Đại số tuyến tính, Giải tích và Tiếng Anh. |
 | `./scripts/local.sh web` | [Web](http://localhost:5173) qua Nginx. Nếu chưa bật API, chỉ có giao diện tĩnh, các thao tác cần dữ liệu sẽ báo lỗi. |
 | `./scripts/local.sh all` | Cả hệ thống. Mở http://localhost:5173 và lấy OTP ở [Mailpit](http://127.0.0.1:8025). |
 
 Lệnh khởi động build lại khi mã nguồn thay đổi và giữ các dịch vụ đang chạy. Dùng `./scripts/local.sh ps` để xem trạng thái, `./scripts/local.sh logs` để đọc log và `./scripts/local.sh down` để dừng trước khi chuyển chế độ. Lệnh dừng giữ volume DB và xóa thư thử nghiệm trong Mailpit. Không tự nạp dữ liệu mẫu.
+
+Dùng `./scripts/local.sh catalog` khi muốn có bộ đề đầu tiên tại `/practice` và thử thách ngày tại `/home`. Nếu chạy bằng Go trên máy, dùng `go run ./cmd/catalog` từ `apps/api` sau khi chạy migration, với `DATABASE_URL` trỏ tới PostgreSQL local ở `127.0.0.1`. Nội dung có nhãn “Olympic · Tự biên soạn” và dành cho luyện tập cá nhân. Đây là bài do nền tảng soạn, độc lập với đề thi chính thức của HUMG.
+
+Có thể chạy lại lệnh này. Các bản ghi giống hệt được giữ nguyên. Nếu mã đã tồn tại với dữ liệu khác, toàn bộ lần nhập sẽ được hoàn tác. Lệnh không tạo tài khoản, kết quả, điểm hay thành tích. Dữ liệu minh họa có tài khoản riêng dùng cho kiểm thử vẫn nằm trong `db/seeds`.
 
 `compose.apps.yaml` bổ sung hai ứng dụng vào `compose.yaml`. API dùng chung mạng với Mailpit để gửi OTP qua loopback, nên Docker hiển thị cổng 8080 trên Mailpit. Nginx chuyển tiếp `/api/` đến API trong Compose. Dừng các tiến trình chạy trực tiếp trên cùng cổng trước khi bật Docker. Dùng `./scripts/test-docker.sh` để kiểm tra ba chế độ và gửi OTP trên project tạm với cổng và volume riêng (cần OpenSSL và curl).
 
