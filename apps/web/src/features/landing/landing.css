@@ -1,5 +1,12 @@
 @reference "../../index.css";
 
+.landing-header:not([data-scrolled]) {
+	box-shadow: none;
+}
+.landing-header:not([data-scrolled])::before {
+	background: var(--oh-header-bg);
+	backdrop-filter: none;
+}
 .landing .landing-cta {
 	border-radius: var(--oh-radius-pill);
 	color: var(--oh-landing-ground);
@@ -11,6 +18,9 @@
 	color: var(--oh-landing-ink);
 	font-size: var(--oh-font-subheading);
 	text-wrap: pretty;
+}
+.landing :is(a, button) {
+	transition: none;
 }
 .landing :is(p, a, button) {
 	color: inherit;
@@ -103,111 +113,43 @@
 .night-sky {
 	position: absolute;
 	inset: 0;
-}
-.sky-twilight {
-	z-index: -1;
-	position: absolute;
-	inset: 0;
-	background: var(--oh-landing-twilight);
 	opacity: 0;
+	mask-image: linear-gradient(black 12%, #0008 32%, transparent 55%);
 }
-.landing-sky::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	opacity: 0;
+[data-theme="dark"] .landing-sky {
 	background: var(--oh-landing-night-sky);
 }
-.plane-sky {
-	position: absolute;
-	inset: 0 0 auto;
-	width: 100%;
-	height: min(100%, 21svh);
-	color: var(--oh-landing-starlight);
-	--flight-time: 16s;
-	--phase: -3s;
-}
-.plane-sky.far-flight {
-	--flight-time: 24s;
-	--phase: 5s;
-	scale: -1 1;
-	height: 72%;
-}
-.night-plane {
-	offset-distance: 35%;
-	offset-rotate: auto;
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: clamp(24px, 2.6vw, 40px);
-	aspect-ratio: 4 / 3;
-	background: url("./aircraft.svg") center / contain no-repeat;
-}
-.far-flight .night-plane {
-	width: clamp(18px, 2vw, 30px);
-}
-.wing-light {
-	position: absolute;
-	bottom: 0;
-	left: 23%;
-	width: 2px;
-	height: 2px;
-	border-radius: 50%;
-	background: #ff7a40;
-}
-.contrail {
-	stroke-dashoffset: calc(var(--start) - 0.35px);
-}
-@keyframes pilot {
-	0% {
-		offset-distance: 0%;
-	}
-	84%,
-	100% {
-		offset-distance: 100%;
-	}
-}
-@keyframes smoke {
-	0% {
-		stroke-dashoffset: var(--start);
-	}
-	84%,
-	100% {
-		stroke-dashoffset: var(--end);
-	}
-}
-@media (prefers-reduced-motion: no-preference) {
-	[data-theme="dark"] .night-plane {
-		animation: pilot var(--flight-time) linear var(--phase) infinite both;
-	}
-	[data-theme="dark"] .contrail {
-		animation: smoke var(--flight-time) linear var(--phase) infinite both;
-	}
-}
-.night-sky,
-.plane-sky {
-	opacity: 0;
-}
-.night-sky::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	background: url("./stars.svg");
-	opacity: 0.54;
+[data-theme="dark"] .night-sky {
+	background:
+		url("./starlight.webp") center top / max(100%, 64rem) auto no-repeat;
+	opacity: 1;
 }
 .sky-star {
 	position: absolute;
-	inset: 0 0 auto;
-	height: min(12svh, 110px);
-	background: url("./stars.svg") 12px -50px / 32rem;
+	width: 2px;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: currentColor;
+	color: var(--oh-ice);
+	box-shadow:
+		0 0 3px currentColor,
+		0 0 8px 1px #a1cfff7a;
 }
-.sky-star:last-child {
-	background-position: 150px 25px;
-	background-size: 25rem;
+.sky-star:nth-child(3n) {
+	width: 1px;
+	color: #c5deff;
 }
-.sky-flight {
-	/* Isolate the narrow animated contrails from the static sky. */
-	transform: translateZ(0);
+.sky-star:nth-child(5n) {
+	color: var(--oh-landing-starlight);
+	width: 1.5px;
+}
+.sky-star:nth-child(7n) {
+	width: 2.5px;
+	box-shadow:
+		0 0 4px currentColor,
+		0 0 12px 2px #9ed6ff80;
+}
+.sky-clouds {
 	position: absolute;
 	inset: 0;
 	height: clamp(68px, 12svh, 150px);
@@ -230,27 +172,32 @@
 	opacity: 0.72;
 	scale: -1 1;
 }
-[data-theme="dark"] .landing-sky::before,
-[data-theme="dark"] :is(.night-sky, .plane-sky) {
-	opacity: 1;
-}
+
 [data-theme="dark"] .sky-dawn {
-	translate: 0 54svh;
 	opacity: 0;
 }
 [data-theme="dark"] .cloud {
 	opacity: 0;
 }
-:where([data-theme="dark"]) .summit-art img {
-	filter: brightness(0.65) saturate(0.95);
-}
 @keyframes twinkle {
 	0%,
 	100% {
-		opacity: 0.18;
+		opacity: 0.42;
 	}
-	45% {
+	23% {
+		opacity: 0.77;
+	}
+	41% {
+		opacity: 0.55;
+	}
+	56% {
 		opacity: 1;
+	}
+	64% {
+		opacity: 0.81;
+	}
+	84% {
+		opacity: 0.28;
 	}
 }
 @keyframes drift {
@@ -283,59 +230,10 @@
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
-	.landing-hero {
-		transition: color 1200ms;
-	}
-	.landing-sky::before {
-		transition: opacity 1250ms ease-in-out;
-	}
-	.sky-twilight {
-		transition: opacity 1000ms ease-in-out 650ms;
-	}
-	[data-theme="dark"] .landing-sky::before {
-		transition-delay: 480ms;
-	}
-	[data-theme="dark"] .sky-twilight {
-		transition-delay: 0s;
-		opacity: 1;
-	}
-	.landing-journey,
-	.landing :is(.feature-example, .feature-example li, .chapter-number) {
-		transition:
-			background-color 1200ms,
-			color 1150ms,
-			border-color 1100ms;
-	}
-
-	.sky-dawn {
-		transition:
-			translate 1350ms cubic-bezier(0.22, 0.65, 0.25, 1),
-			opacity 420ms 140ms;
-	}
-	[data-theme="dark"] .sky-dawn {
-		transition:
-			translate 1350ms cubic-bezier(0.4, 0, 0.3, 1),
-			opacity 520ms 650ms;
-	}
-	.cloud,
-	.summit-art img {
-		transition:
-			filter 1050ms,
-			opacity 920ms;
-	}
-	.night-sky,
-	.plane-sky {
-		transition: opacity 480ms;
-	}
-	[data-theme="dark"] .night-sky {
-		transition: opacity 1100ms 800ms;
-	}
 	[data-theme="dark"] .sky-star {
-		animation: twinkle 4s ease-in-out infinite;
-	}
-	[data-theme="dark"] .sky-star:last-child {
-		animation-duration: 5.4s;
-		animation-delay: -2.5s;
+		animation-name: twinkle;
+		animation-timing-function: ease-in-out;
+		animation-iteration-count: infinite;
 	}
 	.cloud {
 		animation: drift 20s ease-in-out infinite alternate;
@@ -346,12 +244,6 @@
 	.cloud-low {
 		animation-duration: 33s;
 		animation-delay: -18s;
-	}
-	[data-theme="dark"] .plane-sky {
-		transition-delay: 1200ms;
-	}
-	[data-theme="dark"] .wing-light {
-		animation: twinkle 1s infinite;
 	}
 	@supports (animation-timeline: view()) and (timeline-scope: --descent) {
 		.landing {
@@ -408,124 +300,6 @@
 	padding: var(--oh-space-3-5) var(--oh-space-6);
 	gap: var(--oh-space-4);
 }
-.subject-picker {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--oh-space-1);
-	border-bottom: var(--oh-border-width) solid var(--oh-landing-edge);
-}
-.subject-picker button {
-	font-size: var(--oh-font-size);
-	padding-inline: var(--oh-space-2);
-	border-radius: 0;
-}
-.subject-picker button[aria-pressed="true"] {
-	box-shadow: inset 0 -3px var(--oh-landing-blue);
-	color: var(--oh-landing-blue);
-	font-weight: var(--oh-weight-heading);
-}
-.contest-list details {
-	border-top: var(--oh-border-width) solid var(--oh-landing-edge);
-}
-.contest-list summary {
-	display: flex;
-	align-items: center;
-	gap: var(--oh-space-4);
-	cursor: pointer;
-	padding-block: var(--oh-space-3);
-}
-.contest-list summary::-webkit-details-marker {
-	display: none;
-}
-.contest-list summary svg {
-	margin-left: auto;
-}
-.contest-list details[open] svg {
-	transform: rotate(90deg);
-}
-.contest-list summary:where(:hover),
-.subject-picker button:where(:hover) {
-	color: var(--oh-landing-blue);
-}
-.contest-date {
-	display: grid;
-	text-align: center;
-	color: var(--oh-landing-blue);
-	font-size: var(--oh-font-small);
-	flex-shrink: 0;
-}
-.contest-date b {
-	font-size: var(--oh-font-display);
-	line-height: 1;
-}
-.contest-list small {
-	display: block;
-	font-variant-numeric: tabular-nums;
-}
-.contest-list p {
-	padding: var(--oh-space-4);
-	background: var(--oh-landing-ground);
-	border-radius: var(--oh-radius-control);
-	font-size: var(--oh-font-size);
-}
-.example-options button[aria-pressed="true"] {
-	color: var(--oh-landing-ground);
-	background: var(--oh-landing-blue);
-}
-.example-options button[aria-pressed="true"] span {
-	text-decoration: underline;
-	text-underline-offset: var(--oh-space-1);
-}
-.feature-example {
-	padding: clamp(var(--oh-space-5), 2vw, var(--oh-space-8));
-	background: color-mix(in srgb, var(--oh-landing-sheet) 94%, transparent);
-	border: var(--oh-border-width) solid var(--oh-landing-edge);
-	border-radius: var(--oh-landing-radius);
-	display: grid;
-	gap: var(--oh-space-5);
-	align-content: center;
-	min-height: 17rem;
-}
-.feature-example strong,
-.feature-example p[role="status"] {
-	display: flex;
-	align-items: center;
-	gap: var(--oh-space-2);
-	font-size: var(--oh-font-size);
-}
-.feature-example strong {
-	color: var(--oh-landing-blue);
-}
-.example-prompt {
-	font-size: var(--oh-font-display);
-	font-weight: var(--oh-weight-action);
-}
-.example-options {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: var(--oh-space-2);
-}
-.example-options button,
-.feature-example li {
-	background: var(--oh-landing-ground);
-	border-radius: var(--oh-radius-control);
-	padding: var(--oh-space-3);
-}
-.example-options button {
-	font-variant-numeric: tabular-nums;
-}
-.feature-example [data-correct="true"] {
-	color: var(--oh-success);
-}
-.feature-example li {
-	display: flex;
-	gap: var(--oh-space-2);
-	align-items: center;
-	font-variant-numeric: tabular-nums;
-}
-.feature-example li + li {
-	margin-top: var(--oh-space-2);
-}
 .landing-faq :where(.landing-inner) > div {
 	width: 100%;
 }
@@ -562,11 +336,6 @@
 		background: var(--oh-button-hover);
 		text-decoration: none;
 	}
-	.preview-bar button:hover,
-	.landing .example-options button:not(:disabled):hover {
-		color: var(--oh-button-text);
-		background: var(--oh-button-hover);
-	}
 	.landing-faq summary:hover {
 		color: var(--oh-landing-blue);
 	}
@@ -576,15 +345,11 @@
 	.landing-hero p {
 		max-width: 52%;
 	}
-
-	.example-options {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.example-prompt {
-		font-size: var(--oh-font-section);
-	}
 }
 @media (max-width: 47.999rem), (max-aspect-ratio: 1 / 1) {
+	.night-sky {
+		mask-image: linear-gradient(black 9%, #0003 18%, transparent 40%);
+	}
 	.summit-art {
 		height: 55%;
 		mask-image: linear-gradient(transparent, black 31%);
@@ -606,7 +371,7 @@
 		margin-block: var(--oh-space-4) var(--oh-space-5);
 		max-width: 44ch;
 	}
-	.sky-flight {
+	.sky-clouds {
 		height: 5rem;
 	}
 	.cloud-high {
@@ -650,10 +415,7 @@
 	}
 	.landing :is(a, button),
 	.landing-faq svg {
-		transition:
-			transform var(--oh-duration) ease-out,
-			background-color var(--oh-duration),
-			color var(--oh-duration);
+		transition: transform var(--oh-duration) ease-out;
 	}
 	.landing :is(a, button):active:not(:focus-visible) {
 		transform: scale(0.97);
@@ -690,18 +452,6 @@
 	--oh-honor: var(--oh-rank-gold);
 }
 
-.preview-bar,
-.preview-bar > div {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-.preview-bar button {
-	position: relative;
-	min-width: var(--oh-control-height);
-	border-radius: var(--oh-radius-pill);
-	font-size: var(--oh-font-size);
-}
 .trail-chapter {
 	position: relative;
 	display: flex;
@@ -722,9 +472,6 @@
 	height: 100%;
 	object-fit: cover;
 	object-position: var(--focal-point, center);
-}
-[data-theme="dark"] .landscape-photo img {
-	filter: brightness(0.72) saturate(0.88);
 }
 .landscape-photo::after {
 	content: "";
@@ -788,62 +535,27 @@
 	font-size: var(--oh-landing-body);
 	max-width: 47ch;
 }
-.trail-copy > a,
-.preview-slide a {
-	color: var(--oh-landing-blue);
-}
-
 .landing-finish h2 {
 	font-size: var(--oh-landing-title);
 }
-.feature-example {
-	width: 100%;
-	min-width: 0;
-	grid-template-columns: minmax(0, 1fr);
+.site-header.landing-header {
+	position: sticky;
+	top: 0;
 }
-.feature-example li b {
-	margin-inline-start: auto;
-}
-.feature-example li :first-child:not(b) {
-	color: var(--oh-landing-blue);
-	font-weight: var(--oh-weight-heading);
-}
-.preview-bar {
-	flex-wrap: wrap;
-	font-variant-numeric: tabular-nums;
-	font-size: var(--oh-font-small);
-}
-.preview-slide {
-	display: grid;
-	gap: var(--oh-space-4);
-}
-.preview-slide a {
-	justify-self: start;
-}
-.post-preview :is(.preview-body, .example-prompt) {
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
-	overflow: hidden;
-}
-.award-preview {
-	text-align: center;
-}
-.feature-example .award-preview > .lucide {
-	margin-inline: auto;
-	height: var(--oh-space-16);
-	width: var(--oh-space-16);
-	color: var(--oh-honor);
-	stroke-width: 1.5;
-}
-.award-preview a {
-	justify-self: center;
-}
-@media (min-width: 48rem) and (aspect-ratio > 1 / 1) and (min-height: 27rem) {
-	.site-header.landing-header {
-		position: sticky;
-		top: 0;
+@media (max-width: 47.999rem) {
+	.landing-header[data-retreat]:not(:has(:focus-visible)) {
+		pointer-events: none;
+		box-shadow: none;
 	}
+	.landing-header[data-retreat]:not(:has(:focus-visible)) .bar > :not(nav),
+	.landing-header[data-retreat]:not(:has(:focus-visible))::before {
+		visibility: hidden;
+	}
+	.landing-header .bar nav {
+		pointer-events: auto;
+	}
+}
+@media (min-width: 48rem) {
 	.landing-header[data-retreat]:not(:has(:focus-visible)) {
 		transform: translateY(-100%);
 	}
@@ -874,34 +586,16 @@
 	.trail-chapter > .landing-inner {
 		width: min(100%, 40rem);
 		margin-inline: auto;
-		gap: var(--oh-space-4);
+		gap: var(--oh-space-3);
+	}
+	.trail-copy h2 {
+		font-size: clamp(1.625rem, 6.8vw, 2.5rem);
 	}
 	.landing-finish {
 		padding-bottom: 9rem;
 	}
 	.trail-chapter :is(a, button, summary) {
 		scroll-margin-top: var(--oh-bottom-clearance);
-	}
-}
-@keyframes rise-panel {
-	from {
-		opacity: 0.65;
-		transform: translateY(var(--oh-space-6));
-	}
-}
-@keyframes float-in {
-	from {
-		opacity: 0;
-		transform: translateX(var(--oh-space-4));
-	}
-}
-@keyframes arrival {
-	from {
-		transform: translateY(18px) rotate(-18deg) scale(0.74);
-		opacity: 0.3;
-	}
-	70% {
-		transform: translateY(-4px) rotate(6deg) scale(1.06);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -911,35 +605,30 @@
 	.landing-header {
 		transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
-	.preview-slide {
-		animation: float-in 220ms ease-out;
-	}
 	@supports (interpolate-size: allow-keywords) {
-		.landing-faq details {
+		.landing-faq details,
+		.contest-list details {
 			interpolate-size: allow-keywords;
 		}
-		.landing-faq details::details-content {
+		.landing-faq details::details-content,
+		.contest-list details::details-content {
 			block-size: 0;
 			overflow: clip;
 			transition:
 				block-size 230ms ease-out,
 				content-visibility 230ms allow-discrete;
 		}
-		.landing-faq details[open]::details-content {
+		.landing-faq details[open]::details-content,
+		.contest-list details[open]::details-content {
 			block-size: auto;
 		}
 	}
 	@supports (animation-timeline: view()) {
 		.trail-copy > *,
 		.landing-finish .landing-inner {
-			animation: rise-panel linear backwards;
+			animation: landing-rise linear backwards;
 			animation-timeline: view();
 			animation-range: entry 0% cover 18%;
-		}
-		.feature-example .award-preview > .lucide {
-			animation: arrival linear backwards;
-			animation-timeline: view();
-			animation-range: entry 0% cover 42%;
 		}
 	}
 }

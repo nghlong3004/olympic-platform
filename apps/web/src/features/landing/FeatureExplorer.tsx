@@ -8,10 +8,11 @@ import {
 	ChevronLeft,
 	ChevronRight,
 	Lightbulb,
+	type LucideIcon,
 	MessagesSquare,
 	Trophy,
 } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/identity'
 import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
@@ -19,6 +20,30 @@ import { Laurel } from '@/components/ui/marks'
 import { news, Publication } from '@/features/university'
 import { Landscape } from './Landscape'
 import { contests, problems, sampleRanking } from './examples'
+
+import './previews.css'
+
+function PreviewHeader({
+	icon: Icon,
+	title,
+	children,
+}: {
+	icon: LucideIcon
+	title: string
+	children?: ReactNode
+}) {
+	return (
+		<div className="preview-bar">
+			<strong>
+				<span>
+					<Icon aria-hidden="true" />
+				</span>
+				{title}
+			</strong>
+			{children}
+		</div>
+	)
+}
 
 function PracticeExample() {
 	const [index, setIndex] = useState(0)
@@ -28,17 +53,14 @@ function PracticeExample() {
 	const correct = answer === problem.correct
 	return (
 		<>
-			<div className="preview-bar">
-				<strong>
-					<BookOpen /> {problem.subject} · Câu hỏi mẫu
-				</strong>
+			<PreviewHeader icon={BookOpen} title="Câu hỏi mẫu">
 				<button
 					type="button"
 					onClick={() => setIndex((index + 1) % problems.length)}
 				>
 					Đổi câu <ChevronRight />
 				</button>
-			</div>
+			</PreviewHeader>
 			<fieldset className="subject-picker" aria-label="Chọn môn làm thử">
 				{problems.map(({ subject }, i) => (
 					<button
@@ -72,7 +94,7 @@ function PracticeExample() {
 			</div>
 			<p role="status" data-correct={correct}>
 				{answer === undefined ? (
-					'Chọn một đáp án để kiểm tra.'
+					'Chọn đáp án để xem gợi ý hoặc lời giải.'
 				) : correct ? (
 					<>
 						<Check /> Chính xác! {problem.solution}
@@ -90,15 +112,13 @@ function PracticeExample() {
 function Schedule() {
 	return (
 		<>
-			<strong>
-				<CalendarDays /> Lịch thi minh họa
-			</strong>
+			<PreviewHeader icon={CalendarDays} title="Lịch thi minh họa" />
 			<div className="contest-list">
 				{contests.map(({ name, date, time, minutes, deadline, format }) => (
 					<details key={name}>
 						<summary>
 							<span className="contest-date">
-								<b>{date.split('/')[0]}</b>Tháng {Number(date.split('/')[1])}
+								<b>{date.split('/')[0]}</b>Thg {Number(date.split('/')[1])}
 							</span>
 							<span>
 								<b>{name}</b>
@@ -132,7 +152,7 @@ function Ranking() {
 	if (query.isError)
 		return (
 			<p>
-				Chưa tải được bảng hạng.{' '}
+				Chưa tải được bảng xếp hạng.{' '}
 				<button type="button" onClick={() => query.refetch()}>
 					Thử lại
 				</button>
@@ -141,16 +161,14 @@ function Ranking() {
 	const rows = leaders?.length ? leaders : sampleRanking
 	return (
 		<>
-			<strong>
-				<Trophy />
-				{leaders?.length
-					? 'Rating · Đại số tuyến tính'
-					: 'Rating minh họa · Đại số tuyến tính'}
-			</strong>
+			<PreviewHeader icon={Trophy} title="Đại số tuyến tính">
+				<small>{leaders?.length ? 'Rating' : 'Rating minh họa'}</small>
+			</PreviewHeader>
 			<ol>
 				{rows.map(({ id, name, score }) => (
 					<li key={id}>
-						<span>#{rows.findIndex((r) => r.score === score) + 1}</span> {name}
+						<span>#{rows.findIndex((r) => r.score === score) + 1}</span>{' '}
+						<span>{name}</span>
 						<b>{score}</b>
 					</li>
 				))}
@@ -197,10 +215,10 @@ function Community() {
 	const item = items[current]
 	return (
 		<>
-			<div className="preview-bar">
-				<strong>
-					<MessagesSquare /> {posts?.length ? 'Bài viết mới' : 'Gợi ý chia sẻ'}
-				</strong>
+			<PreviewHeader
+				icon={MessagesSquare}
+				title={posts?.length ? 'Bài viết mới' : 'Gợi ý chia sẻ'}
+			>
 				{items.length > 1 && (
 					<div>
 						<button
@@ -222,7 +240,7 @@ function Community() {
 						</button>
 					</div>
 				)}
-			</div>
+			</PreviewHeader>
 			<div aria-live="polite">
 				<div className="preview-slide post-preview" key={current}>
 					<p className="example-prompt">{item.title}</p>
@@ -243,21 +261,22 @@ function Awards() {
 	const item = news[index]
 	return (
 		<>
-			<div className="preview-bar">
-				<strong>Tin từ nhà trường</strong>
+			<PreviewHeader icon={Laurel} title="Tin từ HUMG">
 				<button
 					type="button"
 					onClick={() => setIndex((index + 1) % news.length)}
 				>
 					Tiếp theo <ChevronRight />
 				</button>
-			</div>
+			</PreviewHeader>
 			<div aria-live="polite">
 				<article className="award-preview preview-slide" key={item.id}>
-					<Laurel aria-hidden="true" />
 					<p className="example-prompt">{item.title}</p>
-					<p>{item.summary}</p>
-					<Publication item={item} />
+					<p className="preview-body">{item.summary}</p>
+					<div className="news-links">
+						<Publication item={item} />
+						<Link to="/humg">Tất cả tin HUMG</Link>
+					</div>
 				</article>
 			</div>
 		</>
@@ -266,45 +285,45 @@ function Awards() {
 
 const chapters = [
 	{
-		name: 'Ôn theo chuyên đề',
-		detail:
-			'Chọn môn và thử một câu ngay tại đây. Bạn sẽ nhận được gợi ý khi trả lời sai và lời giải khi trả lời đúng.',
+		label: 'Ôn luyện',
+		name: 'Thử sức với một câu hỏi',
+		detail: 'Chọn môn và trả lời ngay, không cần đăng nhập.',
 		scene: 'alpine',
 		preview: PracticeExample,
 		to: '/practice',
 		action: 'Bắt đầu ôn luyện',
 	},
 	{
-		name: 'Kỳ thi sắp diễn ra',
-		detail:
-			'Mở từng kỳ thi để xem hình thức thi và hạn đăng ký. Lịch chính thức có trong mục Cuộc thi.',
+		label: 'Cuộc thi',
+		name: 'Chọn kỳ thi tiếp theo',
+		detail: 'Chọn một kỳ thi để xem hình thức và hạn đăng ký.',
 		scene: 'valley',
 		preview: Schedule,
 		to: '/contests',
 		action: 'Xem lịch thi',
 	},
 	{
-		name: 'Theo dõi thứ hạng',
-		detail:
-			'So sánh Rating với các bạn cùng môn sau kỳ thi tính điểm. Những người bằng điểm sẽ cùng hạng.',
+		label: 'Xếp hạng',
+		name: 'Bạn đang ở đâu?',
+		detail: 'So sánh điểm Rating theo môn. Những bạn bằng điểm sẽ cùng hạng.',
 		scene: 'reflection',
 		preview: Ranking,
 		to: '/honors/ranking',
 		action: 'Xem bảng xếp hạng',
 	},
 	{
-		name: 'Học cùng cộng đồng',
-		detail:
-			'Đọc cách bạn bè giải một câu khó, trao đổi dưới bài viết và luyện tiếp với bộ đề đính kèm.',
+		label: 'Cộng đồng',
+		name: 'Một bài toán, nhiều cách giải',
+		detail: 'Hỏi về bước bạn còn vướng hoặc chia sẻ lời giải của mình.',
 		scene: 'boats',
 		preview: Community,
 		to: '/home',
 		action: 'Đến bảng tin',
 	},
 	{
+		label: 'Vinh danh',
 		name: 'Dấu ấn Olympic HUMG',
-		detail:
-			'Đọc tin từ Trường Đại học Mỏ – Địa chất về các đội tuyển Olympic qua từng năm.',
+		detail: 'Cùng nhìn lại thành tích của sinh viên và đội tuyển qua các năm.',
 		scene: 'cabin',
 		preview: Awards,
 		to: '/honors',
@@ -321,7 +340,10 @@ export function FeatureExplorer() {
 		>
 			<div className="trail-chapters">
 				{chapters.map(
-					({ name, detail, scene, preview: Preview, to, action }, index) => (
+					(
+						{ label, name, detail, scene, preview: Preview, to, action },
+						index,
+					) => (
 						<section
 							className="trail-chapter"
 							key={name}
@@ -330,22 +352,17 @@ export function FeatureExplorer() {
 							<Landscape scene={scene} />
 							<div className="trail-copy">
 								<span className="chapter-number">
-									Chặng 0{index + 1} / 0{chapters.length}
+									0{index + 1} / {label}
 								</span>
 								<h2>{name}</h2>
 								<p>{detail}</p>
 								<div className="feature-example">
 									<Preview />
-								</div>
-								{to === '/honors' && (
-									<Link to="/humg">
-										Tất cả tin HUMG <ArrowRight />
+									<Link className="preview-action" to={to}>
+										{action}
+										<ArrowRight />
 									</Link>
-								)}
-								<Link to={to}>
-									{action}
-									<ArrowRight />
-								</Link>
+								</div>
 							</div>
 						</section>
 					),

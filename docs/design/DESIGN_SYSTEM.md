@@ -30,7 +30,7 @@ Trang giới thiệu hiển thị ngay khi ứng dụng khởi chạy. Bảng h�
 
 ## Điều hướng và phản hồi
 
-Dùng chung thanh đầu trang cao 64 px trên máy tính, 56 px trên điện thoại, có thể cao hơn khi phóng to chữ. Nút tròn chia đôi chuyển sáng và tối. Biểu tượng vòng nguyệt quế đi cùng Vinh danh. Cảnh bình minh nằm sau núi, dùng chung tông màu với trang xác thực và khu ôn luyện.
+Dùng chung thanh đầu trang cao 64 px trên máy tính, 56 px trên điện thoại, có thể cao hơn khi phóng to chữ. Chọn biểu tượng mặt trăng để chuyển sang giao diện tối và mặt trời để chuyển sang giao diện sáng. Màu thanh đầu trang và nội dung đổi cùng lúc. Biểu tượng vòng nguyệt quế đi cùng Vinh danh. Cảnh bình minh nằm sau núi, dùng chung tông màu với trang xác thực và khu ôn luyện.
 
 Giữ khung đăng nhập Google cao 40 px trong lúc chuyển từ hình chờ sang nút chính thức. Đo chiều rộng vùng chứa và chỉ vẽ lại khi chiều rộng hữu dụng hoặc giao diện sáng tối thay đổi. Trong lúc xác minh hoặc khi cần thử lại, dùng cùng vị trí để giữ các ô email, mật khẩu và nút đăng nhập đứng yên. Thông báo lỗi qua Sonner và gắn mô tả cho nút thử lại. Kiểm tra khi mạng chậm, khi bị gián đoạn và khi Google trả kết quả trùng.
 

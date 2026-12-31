@@ -181,7 +181,7 @@ test('sample answers persist across questions and the empty feed offers tips', a
 	await expect(page.getByText('Hỏi về một bước cụ thể')).toBeInViewport()
 })
 
-test('mobile sky changes from clouds above the title to twinkling stars and a plane', async ({
+test('mobile sky changes from clouds above the title to twinkling stars alone', async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 })
@@ -213,7 +213,10 @@ test('mobile sky changes from clouds above the title to twinkling stars and a pl
 	await expect(
 		page.locator('.night-sky .constellations, .night-sky polyline'),
 	).toHaveCount(0)
-	await expect(hero.locator('.plane-sky').first()).toHaveCSS('opacity', '1')
+	await expect(hero.locator('.plane-sky, .contrail, .night-plane')).toHaveCount(
+		0,
+	)
+	await expect(clouds.first()).toHaveCSS('opacity', '0')
 	await page.getByRole('button', { name: 'Dùng giao diện sáng' }).click()
 	await expect(sky).toHaveCSS('opacity', '0')
 	await expect(dawn).toHaveCSS('opacity', '1')
@@ -251,35 +254,107 @@ test('the summit fades out over the valley and returns on upward scroll', async 
 	await expect(valley).toHaveCSS('opacity', '0')
 })
 
-test('the blinking wing light cannot change a flight path', async ({
+test('the header, sky and cards switch together without waiting for color transitions', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 })
+	await page.goto('/')
+	const toggle = page.locator('.appearance-toggle')
+	await expect(toggle.locator('.lucide-moon')).toBeVisible()
+	await expect(page.locator('.feature-example')).toHaveCount(5)
+	for (const theme of ['dark', 'light', 'dark']) {
+		const frame = await toggle.evaluate(async (button: HTMLButtonElement) => {
+			button.click()
+			await new Promise(requestAnimationFrame)
+			function style(selector: string, pseudo?: string) {
+				const el = document.querySelector(selector)
+				if (!el) throw new Error(selector)
+				return getComputedStyle(el, pseudo)
+			}
+			return {
+				theme: document.documentElement.dataset.theme,
+				saved: localStorage.getItem('olympic-theme'),
+				header: style('.site-header', '::before').backgroundColor,
+				landing: style('.landing').backgroundColor,
+				card: style('.feature-example').backgroundColor,
+				stars: style('.night-sky').opacity,
+				transitions: document
+					.getAnimations()
+					.filter(
+						(a) =>
+							a instanceof CSSTransition &&
+							/color|opacity|filter/.test(a.transitionProperty),
+					)
+					.map((a) => a.transitionProperty),
+			}
+		})
+		const dark = theme === 'dark'
+		expect(frame).toEqual({
+			theme,
+			saved: theme,
+			header: frame.landing,
+			landing: dark ? 'rgb(9, 23, 45)' : 'rgb(232, 245, 255)',
+			card: dark ? 'rgb(18, 37, 62)' : 'rgb(255, 255, 255)',
+			stars: dark ? '1' : '0',
+			transitions: [],
+		})
+		await expect(
+			toggle.locator(dark ? '.lucide-sun' : '.lucide-moon'),
+		).toBeVisible()
+	}
+})
+
+test('stars vary in brightness without moving or animating in reduced motion', async ({
 	page,
 }) => {
 	await page.emulateMedia({ colorScheme: 'dark' })
 	await page.goto('/')
-	const sky = page.locator('.landing-sky .plane-sky').first()
-	const smoke = sky.locator('.contrail').first()
-	const plane = sky.locator('.night-plane')
-	await expect(plane).toHaveCSS('animation-name', 'pilot')
-	const path = (await smoke.getAttribute('d')) ?? ''
-	await expect(plane).toHaveCSS('offset-path', /path/)
-	await sky.locator('.wing-light').evaluate((el) =>
-		el.dispatchEvent(
-			new AnimationEvent('animationiteration', {
-				animationName: 'twinkle',
-				bubbles: true,
+	const stars = page.locator('.night-sky .sky-star')
+	await expect(stars).toHaveCount(24)
+	const positions = () =>
+		stars.evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const { x, y } = node.getBoundingClientRect()
+				return [x, y]
 			}),
-		),
+		)
+	const initial = await positions()
+	const durations = await stars.evaluateAll((nodes) =>
+		nodes.map((node) => getComputedStyle(node).animationDuration),
 	)
-	await expect(smoke).toHaveAttribute('d', path)
-	await plane.evaluate((el) =>
-		el.dispatchEvent(
-			new AnimationEvent('animationiteration', {
-				animationName: 'pilot',
-				bubbles: true,
-			}),
+	expect(new Set(durations).size).toBeGreaterThan(3)
+	await page.getByRole('button', { name: 'Dùng giao diện sáng' }).click()
+	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
+	expect(await positions()).toEqual(initial)
+	await page.emulateMedia({ reducedMotion: 'reduce' })
+	await expect(stars.first()).toHaveCSS('animation-name', 'none')
+})
+
+test('each mobile preview has a heading, a full destination and room for interaction', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 740 })
+	await page.goto('/')
+	const cards = page.locator('.feature-example')
+	await expect(cards.locator('.preview-bar strong svg')).toHaveCount(5)
+	const actions = cards.locator('.preview-action')
+	expect(
+		await actions.evaluateAll((links) =>
+			links.map((link) => link.getAttribute('href')),
 		),
-	)
-	await expect(smoke).not.toHaveAttribute('d', path)
+	).toEqual(['/practice', '/contests', '/honors/ranking', '/home', '/honors'])
+	const subject = cards.getByRole('button', { name: 'Giải tích', exact: true })
+	await subject.click()
+	await expect(subject).toHaveAttribute('aria-pressed', 'true')
+	await cards.getByRole('button', { name: 'C. 12' }).click()
+	await expect(cards.getByRole('status')).toContainText('Chính xác')
+	await cards.locator('summary').first().click()
+	await expect(cards.getByText(/Đăng ký đến hết ngày 14/)).toBeVisible()
+	expect(
+		await cards.evaluateAll((nodes) =>
+			nodes.every((node) => node.scrollWidth <= node.clientWidth),
+		),
+	).toBe(true)
 })
 
 test('illustrations stay separate from official destinations', async ({
@@ -350,4 +425,17 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 		)
 		.toBe(1920)
 	await expect(photos.first()).toBeInViewport()
+	await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+	await page.getByRole('button', { name: 'Dùng giao diện tối' }).click()
+	for (const photo of await photos.all()) {
+		await photo.scrollIntoViewIfNeeded()
+		await expect
+			.poll(() =>
+				photo.evaluate(
+					(img: HTMLImageElement) =>
+						img.complete && img.naturalWidth === 1920 && img.currentSrc,
+				),
+			)
+			.toMatch(/(night|stars)-1920/)
+	}
 })

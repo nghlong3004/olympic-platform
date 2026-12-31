@@ -12,3 +12,6 @@ Source images from [Unsplash](https://unsplash.com/) under the [Unsplash License
 | cabin | [Unsplash 1470770841072-f978cf4d019e](https://images.unsplash.com/photo-1470770841072-f978cf4d019e) | Original orientation |
 | ridge | [Unsplash 1469474968028-56623f02e42e](https://images.unsplash.com/photo-1469474968028-56623f02e42e) | Original orientation |
 | stars | [Unsplash 1519681393784-d120267933ba](https://images.unsplash.com/photo-1519681393784-d120267933ba) | Original orientation |
+| Night sky overlay | [Unsplash 1531366936337-7c912a4589a7](https://images.unsplash.com/photo-1531366936337-7c912a4589a7) | Cropped and blended above the mountain ridges |
+
+The night variants are composites made from the same landscape as their day counterparts. The edits include sky replacement, moonlight grading, cooler reflections and warm window lights in the cabin. The final scene uses the original starry mountain at night. Its daylight counterpart, `peak-day`, combines the same silhouette with a dawn gradient and sky from [Unsplash 1458668383970-8ddd3927deed](https://images.unsplash.com/photo-1458668383970-8ddd3927deed). The separate `starlight.webp` texture was generated procedurally.

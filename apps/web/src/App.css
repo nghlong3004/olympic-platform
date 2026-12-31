@@ -146,13 +146,18 @@
 	width: var(--oh-icon-large);
 	height: var(--oh-icon-large);
 }
-[data-theme="dark"] .appearance-toggle .icon-nav {
-	rotate: 180deg;
+@keyframes reveal-theme-icon {
+	from {
+		transform: rotate(-24deg) scale(0.84);
+	}
 }
 @media (prefers-reduced-motion: no-preference) {
 	.appearance-toggle .icon-nav {
-		transition: rotate 240ms ease;
+		animation: reveal-theme-icon var(--oh-duration) ease-out;
 	}
+}
+.site-header :is(a, button) {
+	transition-property: transform;
 }
 .bar nav a[aria-current] .lucide-laurel {
 	color: var(--oh-honor);

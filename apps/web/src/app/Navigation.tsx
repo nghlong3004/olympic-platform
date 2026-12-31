@@ -7,20 +7,16 @@ import {
 	ClipboardCheck,
 	FolderHeart,
 	History,
+	Moon,
 	LogOut,
 	Settings,
+	Sun,
 	UserRound,
 } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
 import { useAppearance } from '@/hooks/useAppearance'
-import {
-	HomeMark,
-	StudyMark,
-	ContestMark,
-	Laurel,
-	ContrastMark,
-} from '@/components/ui/marks'
+import { HomeMark, StudyMark, ContestMark, Laurel } from '@/components/ui/marks'
 import { MyAvatar } from '@/components/ui/avatar'
 import { useLogout, roleNames, type User } from '@/features/identity'
 import { useCommunityNotices } from '@/generated/olympic'
@@ -137,13 +133,27 @@ function Notices() {
 		</Link>
 	)
 }
-export function Navigation({ user }: { user: User | null }) {
-	const { pathname } = useLocation()
+function AppearanceToggle() {
 	const { dark, toggle } = useAppearance()
 	useLayoutEffect(() => {
 		document.documentElement.dataset.theme = dark ? 'dark' : 'light'
 		localStorage.setItem('olympic-theme', dark ? 'dark' : 'light')
 	}, [dark])
+	const Icon = dark ? Sun : Moon
+	return (
+		<button
+			type="button"
+			className="icon-button appearance-toggle"
+			aria-label={dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
+			onClick={toggle}
+		>
+			<Icon className="icon-nav" aria-hidden="true" />
+		</button>
+	)
+}
+
+export function Navigation({ user }: { user: User | null }) {
+	const { pathname } = useLocation()
 	const header = useRef<HTMLElement>(null)
 	useEffect(() => {
 		const element = header.current
@@ -199,14 +209,7 @@ export function Navigation({ user }: { user: User | null }) {
 					</nav>
 				)}
 				<div className="tools">
-					<button
-						type="button"
-						className="icon-button appearance-toggle"
-						aria-label={dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
-						onClick={toggle}
-					>
-						<ContrastMark className="icon-nav" />
-					</button>
+					<AppearanceToggle />
 					{user ? (
 						<>
 							{!exam && !authPage && <Notices />}
