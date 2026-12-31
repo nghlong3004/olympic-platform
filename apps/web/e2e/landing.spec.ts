@@ -136,30 +136,19 @@ test.describe('mobile exploration', () => {
 	})
 })
 
-test('scrolling draws the trail through registration and rewinds on reversal', async ({
+test('landing sections scroll without the trail and reveal navigation on return', async ({
 	page,
 }) => {
 	await page.goto('/')
 	const chapters = page.locator('.trail-chapter')
-	const trail = page.locator('.trail-stroke')
 	const header = page.locator('.landing-header')
-	const progress = page.locator('#trail-progress rect')
 	await expect(chapters).toHaveCount(7)
-	await expect(trail).toHaveCount(1)
 	await expect(
-		page.locator('.trail-line circle, .pennant, .summit-flag'),
+		page.locator('.trail-line, #trail-progress, .pennant, .summit-flag'),
 	).toHaveCount(0)
-	const revealed = () =>
-		progress.evaluate((el) => (el as SVGRectElement).getBBox().height)
-	const initial = await revealed()
-	for (let index = 0; index < 7; index++) {
-		await chapters
-			.nth(index)
-			.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-		const target = await page
-			.locator('.trail-line')
-			.evaluate((el) => innerHeight * 0.56 - el.getBoundingClientRect().top)
-		await expect.poll(revealed).toBeCloseTo(target, 0)
+	for (const chapter of await chapters.all()) {
+		await chapter.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+		await expect(chapter).toBeInViewport()
 		await expect(header).not.toBeInViewport()
 	}
 	await expect(page.locator('.trail-controls, .landing-subjects')).toHaveCount(
@@ -169,19 +158,6 @@ test('scrolling draws the trail through registration and rewinds on reversal', a
 		.nth(1)
 		.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
 	await expect(header).toBeInViewport()
-	const target = await page
-		.locator('.trail-line')
-		.evaluate((el) => innerHeight * 0.56 - el.getBoundingClientRect().top)
-	await expect.poll(revealed).toBeCloseTo(target, 0)
-	await page.evaluate(() => window.scrollBy({ top: 80, behavior: 'instant' }))
-	await expect.poll(revealed).toBeCloseTo(target + 80, 0)
-	await page.evaluate(() => {
-		window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })
-		requestAnimationFrame(() =>
-			window.scrollTo({ top: 0, behavior: 'instant' }),
-		)
-	})
-	await expect.poll(revealed).toBeCloseTo(initial, 0)
 })
 
 test('sample answers persist across questions and the empty feed offers tips', async ({
