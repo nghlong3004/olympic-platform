@@ -89,15 +89,3 @@ export const Laurel = createLucideIcon('Laurel', [
 		},
 	],
 ])
-export const ContrastMark = createLucideIcon('ContrastMark', [
-	['circle', { key: 'rim', cx: '12', cy: '12', r: '9.3', strokeWidth: '1.8' }],
-	[
-		'path',
-		{
-			key: 'shade',
-			d: 'M12 2.7a9.3 9.3 0 0 1 0 18.6Z',
-			stroke: 'none',
-			fill: 'currentColor',
-		},
-	],
-])

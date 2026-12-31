@@ -1,41 +1,38 @@
-import cloudsSmall from './photos/clouds-828.webp'
-import cloudsLarge from './photos/clouds-1920.webp'
-import valleySmall from './photos/valley-828.webp'
-import valleyLarge from './photos/valley-1920.webp'
-import reflectionSmall from './photos/reflection-828.webp'
-import reflectionLarge from './photos/reflection-1920.webp'
-import boatsSmall from './photos/boats-828.webp'
-import boatsLarge from './photos/boats-1920.webp'
-import cabinSmall from './photos/cabin-828.webp'
-import cabinLarge from './photos/cabin-1920.webp'
-import ridgeSmall from './photos/ridge-828.webp'
-import ridgeLarge from './photos/ridge-1920.webp'
-import starsSmall from './photos/stars-828.webp'
-import starsLarge from './photos/stars-1920.webp'
+import { useAppearance } from '@/hooks/useAppearance'
+
+const photos = import.meta.glob<string>('./photos/*.webp', {
+	eager: true,
+	import: 'default',
+})
 
 const scenes = {
-	clouds: [cloudsSmall, cloudsLarge],
-	valley: [valleySmall, valleyLarge],
-	reflection: [reflectionSmall, reflectionLarge],
-	boats: [boatsSmall, boatsLarge],
-	cabin: [cabinSmall, cabinLarge],
-	ridge: [ridgeSmall, ridgeLarge],
-	stars: [starsSmall, starsLarge],
+	summit: ['clouds', 'clouds-night'],
+	alpine: ['alpine', 'alpine-night'],
+	valley: ['valley', 'valley-night'],
+	reflection: ['reflection', 'reflection-night'],
+	boats: ['boats', 'boats-night'],
+	cabin: ['cabin', 'cabin-night'],
+	ridge: ['ridge', 'ridge-night'],
+	stars: ['peak-day', 'stars'],
 } as const
 
 export function Landscape({ scene }: { scene: keyof typeof scenes }) {
-	const [small, large] = scenes[scene]
-
+	const dark = useAppearance((state) => state.dark)
+	const name = scenes[scene][dark ? 1 : 0]
+	const hero = scene === 'summit'
 	return (
-		<picture
-			className={
-				scene === 'clouds'
-					? 'landscape-photo landing-valley'
-					: 'landscape-photo'
-			}
-		>
-			<source media="(max-width: 48rem)" srcSet={small} />
-			<img src={large} alt="" loading="lazy" decoding="async" />
+		<picture className={hero ? 'summit-art' : 'landscape-photo'}>
+			<source
+				media="(max-width: 48rem)"
+				srcSet={photos[`./photos/${name}-828.webp`]}
+			/>
+			<img
+				src={photos[`./photos/${name}-1920.webp`]}
+				alt=""
+				loading={hero ? 'eager' : 'lazy'}
+				fetchPriority={hero ? 'high' : 'auto'}
+				decoding="async"
+			/>
 		</picture>
 	)
 }
