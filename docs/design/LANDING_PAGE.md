@@ -45,12 +45,11 @@ The final preview cycles through university stories. The public archive at `/hum
 
 ## Layout and movement
 
-Use Be Vietnam Pro, navy text, blue actions and teal section labels. The coastal city and campus are original illustrations. They do not depict the real location of HUMG. Keep decorative graphics out of the accessibility tree.
+Use Be Vietnam Pro and the shared light and dark palettes. The illustrated summit opens onto a series of mountain photographs. The photographs are scenery, separate from university news and student achievements. See [photo sources and credits](../../apps/web/src/features/landing/photos/README.md).
 
-- On the first screen, place the sunrise behind the mountain and leave the account links and four primary destinations immediately available. Keep the header clear at the top and use a translucent background as content moves underneath.
-- Use native scrolling. Move from the summit through mist, across a bay and bridge, between towers, into the campus square and through the gate. Daylight progresses towards sunset. The dark theme moves from twilight to night independently of the selected section.
-- [Journey.tsx](../../apps/web/src/features/landing/Journey.tsx) maps the sections to accessible links. Keep these in the same order as the poses in [camera.ts](../../apps/web/src/features/landing/camera.ts). Update measured offsets after layout changes, including FAQ expansion. Interpolate between adjacent poses in either direction. Keep the active marker separate from the academic progress data.
-- On wide screens alternate the text and landmark positions. On portrait screens frame the landmarks above the text, keep the jump links near the first screen’s lower edge and reserve the bottom bar for global navigation.
+- Preserve native scrolling, the opening sunrise, the starry night sky and the shared navigation. Fade the summit into the first photograph on browsers with scroll timelines. Keep the layout usable with motion disabled.
+- [Landscape.tsx](../../apps/web/src/features/landing/Landscape.tsx) selects local WebP assets at two sizes. Each chapter owns a decorative photograph and keeps it out of keyboard navigation and accessible names.
+- On widescreen displays alternate the position of the copy and shade the corresponding side of each photograph. In portrait and on small screens place the landscape above the copy. Use object-fit and focal points to protect image proportions. Keep the global navigation available.
 - Resolve each flight path before takeoff. A jet and its fading contrail use the same path, timing and direction. Choose a different path only after the jet leaves the screen. Ignore animation events from the wing light.
 - Show real ranking rows and recent public posts when available. With an empty ranking, label the sample scores. With an empty feed, offer writing tips. Practice examples, the sample schedule and university stories never update student records.
 - With reduced motion switch directly between static scenes and skip smooth jumps. Preserve all navigation and example interactions.

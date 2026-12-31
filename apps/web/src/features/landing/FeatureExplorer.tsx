@@ -17,7 +17,7 @@ import { useSession } from '@/features/identity'
 import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
 import { Laurel } from '@/components/ui/marks'
 import { news, Publication } from '@/features/university'
-import { stops } from './camera'
+import { Landscape } from './Landscape'
 import { contests, problems, sampleRanking } from './examples'
 
 function PracticeExample() {
@@ -266,38 +266,46 @@ function Awards() {
 
 const chapters = [
 	{
-		name: 'Thử sức với một câu hỏi',
-		detail: 'Chọn môn và trả lời ngay. Nếu chưa đúng, bạn sẽ nhận được gợi ý.',
+		name: 'Ôn theo chuyên đề',
+		detail:
+			'Chọn môn và thử một câu ngay tại đây. Bạn sẽ nhận được gợi ý khi trả lời sai và lời giải khi trả lời đúng.',
+		scene: 'clouds',
 		preview: PracticeExample,
 		to: '/practice',
 		action: 'Bắt đầu ôn luyện',
 	},
 	{
-		name: 'Chọn thử thách tiếp theo',
-		detail: 'Xem thời lượng và hạn đăng ký trước khi chọn kỳ thi.',
+		name: 'Kỳ thi sắp diễn ra',
+		detail:
+			'Mở từng kỳ thi để xem hình thức thi và hạn đăng ký. Lịch chính thức có trong mục Cuộc thi.',
+		scene: 'valley',
 		preview: Schedule,
 		to: '/contests',
 		action: 'Xem lịch thi',
 	},
 	{
-		name: 'Bạn đang ở đâu?',
+		name: 'Theo dõi thứ hạng',
 		detail:
-			'So sánh điểm Rating với các bạn cùng môn sau mỗi kỳ thi tính điểm.',
+			'So sánh Rating với các bạn cùng môn sau kỳ thi tính điểm. Những người bằng điểm sẽ cùng hạng.',
+		scene: 'reflection',
 		preview: Ranking,
 		to: '/honors/ranking',
 		action: 'Xem bảng xếp hạng',
 	},
 	{
-		name: 'Cùng nhau tiến bộ',
+		name: 'Học cùng cộng đồng',
 		detail:
-			'Đặt câu hỏi, chia sẻ cách giải và luyện tiếp với bộ đề bạn bè gửi.',
+			'Đọc cách bạn bè giải một câu khó, trao đổi dưới bài viết và luyện tiếp với bộ đề đính kèm.',
+		scene: 'boats',
 		preview: Community,
 		to: '/home',
 		action: 'Đến bảng tin',
 	},
 	{
-		name: 'Những gương mặt xuất sắc',
-		detail: 'Gặp gỡ sinh viên và các đội tuyển qua những câu chuyện từ HUMG.',
+		name: 'Dấu ấn Olympic HUMG',
+		detail:
+			'Đọc tin từ Trường Đại học Mỏ – Địa chất về các đội tuyển Olympic qua từng năm.',
+		scene: 'cabin',
 		preview: Awards,
 		to: '/honors',
 		action: 'Xem vinh danh',
@@ -313,16 +321,16 @@ export function FeatureExplorer() {
 		>
 			<div className="trail-chapters">
 				{chapters.map(
-					({ name, detail, preview: Preview, to, action }, index) => (
+					({ name, detail, scene, preview: Preview, to, action }, index) => (
 						<section
 							className="trail-chapter"
-							tabIndex={-1}
 							key={name}
-							id={stops[index + 1][0]}
+							id={to.slice(1).replace('/', '-')}
 						>
+							<Landscape scene={scene} />
 							<div className="trail-copy">
 								<span className="chapter-number">
-									0{index + 1} / {stops[index + 1][1]}
+									Chặng 0{index + 1} / 0{chapters.length}
 								</span>
 								<h2>{name}</h2>
 								<p>{detail}</p>
