@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { LoaderCircle, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
 import { auth, messageFor } from '../api/auth'
 import { useGoogleButton } from '../hook/useGoogleButton'
@@ -18,9 +19,21 @@ function GoogleAttempt({
 	linked,
 	retry,
 }: Options & { retry: () => void }) {
-	const [error, report] = useState('')
-
+	const [error, setError] = useState('')
 	const [busy, setBusy] = useState(false)
+	useEffect(() => {
+		if (!error) return
+		const id = toast.error(<span role="alert">{error}</span>, {
+			duration: 10000,
+		})
+		return () => {
+			toast.dismiss(id)
+		}
+	}, [error])
+	function report(message: string) {
+		setBusy(false)
+		setError(message)
+	}
 	async function complete(credential: string) {
 		if (busy) return
 		setBusy(true)
@@ -37,27 +50,32 @@ function GoogleAttempt({
 			}
 		} catch (err) {
 			report(linked && err instanceof Error ? err.message : messageFor(err))
-		} finally {
-			setBusy(false)
 		}
 	}
 	const target = useGoogleButton(clientId, signup ?? false, complete, report)
 	return (
 		<div className="google-entry" aria-busy={busy}>
-			<div
-				className="google-button"
-				ref={target}
-				hidden={Boolean(error)}
-				inert={busy}
-			/>
-			{busy && <small role="status">Đang xác minh với Google…</small>}
+			<div className="google-button" ref={target} inert={busy || !!error} />
+			{busy && (
+				<span className="google-state" role="status">
+					<LoaderCircle
+						className="icon-default motion-safe:animate-spin"
+						aria-hidden="true"
+					/>
+					Xác minh với Google…
+				</span>
+			)}
 			{error && (
-				<>
-					<p role="alert">{error}</p>
-					<button type="button" className="secondary" onClick={retry}>
-						Thử lại với Google
-					</button>
-				</>
+				<button
+					type="button"
+					className="google-state"
+					aria-description={error}
+					title={error}
+					onClick={retry}
+				>
+					<RotateCcw className="icon-default" aria-hidden="true" />
+					Thử lại với Google
+				</button>
 			)}
 		</div>
 	)

@@ -32,7 +32,7 @@ Trang giới thiệu hiển thị ngay khi ứng dụng khởi chạy. Bảng h�
 
 Dùng chung thanh đầu trang cao 64 px trên máy tính, 56 px trên điện thoại, có thể cao hơn khi phóng to chữ. Nút tròn chia đôi chuyển sáng và tối. Biểu tượng vòng nguyệt quế đi cùng Vinh danh. Cảnh bình minh nằm sau núi, dùng chung tông màu với trang xác thực và khu ôn luyện.
 
-Giữ khung đăng nhập Google cao 40 px trong lúc chuyển từ hình chờ sang nút chính thức. Đo chiều rộng vùng chứa và chỉ vẽ lại khi chiều rộng hữu dụng hoặc giao diện sáng tối thay đổi. Kiểm tra cả lúc mạng chậm.
+Giữ khung đăng nhập Google cao 40 px trong lúc chuyển từ hình chờ sang nút chính thức. Đo chiều rộng vùng chứa và chỉ vẽ lại khi chiều rộng hữu dụng hoặc giao diện sáng tối thay đổi. Trong lúc xác minh hoặc khi cần thử lại, dùng cùng vị trí để giữ các ô email, mật khẩu và nút đăng nhập đứng yên. Thông báo lỗi qua Sonner và gắn mô tả cho nút thử lại. Kiểm tra khi mạng chậm, khi bị gián đoạn và khi Google trả kết quả trùng.
 
 Dùng Toaster của shadcn/ui với Sonner cho thông báo ngắn. Lỗi trường nhập và phản hồi làm bài vẫn hiện cạnh thao tác. Tránh hiện hai thông báo cho cùng một kết quả. Trên điện thoại chừa chỗ cho thanh điều hướng và vùng an toàn của thiết bị.
 

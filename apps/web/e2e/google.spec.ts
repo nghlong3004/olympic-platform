@@ -12,14 +12,14 @@ const client = '123-browser-test.apps.googleusercontent.com'
 const credential = 'google-test-only'
 const googleLabel = 'Tiếp tục với Google'
 
-async function mockGoogle(page: Page) {
+async function mockGoogle(page: Page, duplicate = false) {
 	let i = 0
 	await page.route(providers, (r) =>
 		r.fulfill({ json: { googleClientId: client } satisfies LoginProviders }),
 	)
 	await page.route('**/api/v1/auth/google/challenge', (r) =>
 		r.fulfill({
-			json: { nonce: 'challenge-' + ++i } satisfies GoogleChallenge,
+			json: { nonce: `challenge-${++i}` } satisfies GoogleChallenge,
 		}),
 	)
 	await page.route(sdk, (r) =>
@@ -37,7 +37,10 @@ async function mockGoogle(page: Page) {
   button.dataset.text=options.text
   button.dataset.theme=options.theme
   button.dataset.shape=options.shape
-  button.addEventListener("click",()=>settings.callback({credential:"${credential}"}))
+  button.addEventListener("click",()=>{
+   settings.callback({credential:"${credential}"})
+   if (${duplicate}) settings.callback({credential:"${credential}"})
+  })
   node.append(button)
  }
  }}}
@@ -233,3 +236,58 @@ test('a delayed Google frame cannot move the form or cause a second layout pass'
 	expect(await email.boundingBox()).toEqual(start)
 	expect(await panel.boundingBox()).toEqual(initial)
 })
+
+for (const width of [320, 1366]) {
+	test(`Google verification, failure and retry keep form positions at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 850 })
+		await mockGoogle(page, true)
+		const gate = Promise.withResolvers<void>()
+		let attempts = 0
+		await page.route('**/api/v1/auth/google', async (r) => {
+			attempts++
+			await gate.promise
+			await r.fulfill({ status: 409, json: { code: 'google_link_required' } })
+		})
+		await page.goto('/login')
+		const button = page.getByRole('button', { name: googleLabel })
+		await expect(button).toBeVisible()
+		await page.evaluate(() => document.fonts.ready)
+		const boxes = () =>
+			page.evaluate(() =>
+				[
+					'.auth-form',
+					'.google-entry',
+					'.auth-divider',
+					'input[type=email]',
+					'.auth-form .primary',
+				].map((selector) => {
+					const rect = document.querySelector(selector)?.getBoundingClientRect()
+					if (!rect) throw Error(selector)
+					return [rect.x, rect.y, rect.width, rect.height]
+				}),
+			)
+		const before = await boxes()
+		expect(before[1][3]).toBe(40)
+		try {
+			await button.click()
+			await expect(page.getByText('Xác minh với Google…')).toBeVisible()
+			await expect.poll(() => attempts).toBe(1)
+			expect(await boxes()).toEqual(before)
+		} finally {
+			gate.resolve()
+		}
+		const retry = page.getByRole('button', { name: 'Thử lại với Google' })
+		await expect(retry).toBeVisible()
+		await expect(page.getByRole('alert')).toContainText(
+			'đăng nhập bằng mật khẩu',
+		)
+		expect(await boxes()).toEqual(before)
+		await retry.click()
+		await expect(button).toBeVisible()
+		expect(await boxes()).toEqual(before)
+		await expect(page.getByRole('alert')).toHaveCount(0)
+		expect(attempts).toBe(1)
+	})
+}
