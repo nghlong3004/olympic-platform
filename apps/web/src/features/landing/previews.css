@@ -213,6 +213,11 @@
 		padding: 0;
 		margin-top: var(--oh-space-4);
 	}
+	/* Leave room for the chevron rotation and the link arrow's travel. */
+	.contest-list summary,
+	.feature-example .preview-action {
+		padding-inline-end: var(--oh-space-1-5);
+	}
 	.preview-bar strong span {
 		width: auto;
 		background: transparent;

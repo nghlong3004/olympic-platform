@@ -350,11 +350,17 @@ test('each mobile preview has a heading, a full destination and room for interac
 	await expect(cards.getByRole('status')).toContainText('Chính xác')
 	await cards.locator('summary').first().click()
 	await expect(cards.getByText(/Đăng ký đến hết ngày 14/)).toBeVisible()
-	expect(
-		await cards.evaluateAll((nodes) =>
+	const fits = () =>
+		cards.evaluateAll((nodes) =>
 			nodes.every((node) => node.scrollWidth <= node.clientWidth),
-		),
-	).toBe(true)
+		)
+	expect(await fits()).toBe(true)
+	const action = actions.nth(1)
+	await action.hover()
+	await action.locator('svg').evaluate((arrow) => {
+		for (const animation of arrow.getAnimations()) animation.finish()
+	})
+	expect(await fits()).toBe(true)
 })
 
 test('illustrations stay separate from official destinations', async ({
@@ -406,7 +412,7 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 	for (const photo of await photos.all()) {
 		await photo.scrollIntoViewIfNeeded()
 		await expect(photo).toHaveAttribute('alt', '')
-		await expect(photo).toHaveCSS('object-fit', 'cover')
+		await expect(photo).toHaveCSS('object-fit', 'contain')
 		await expect
 			.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
 			.toBe(828)
@@ -440,7 +446,7 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 	}
 })
 
-test('mobile content overlays each full scene and desktop keeps alternating panels', async ({
+test('mobile copy meets each uncropped photo and desktop keeps alternating panels', async ({
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -450,21 +456,27 @@ test('mobile content overlays each full scene and desktop keeps alternating pane
 	const previews = page.locator('.feature-example')
 	await expect(sections).toHaveCount(8)
 	const checkScenes = async () => {
-		const covered = await sections.evaluateAll((nodes) =>
-			nodes.map((section) => {
-				const photo = section
-					.querySelector('picture img')
-					?.getBoundingClientRect()
-				const bounds = section.getBoundingClientRect()
-				return (
-					!!photo &&
-					Math.abs(photo.top - bounds.top) < 1 &&
-					Math.abs(photo.bottom - bounds.bottom) < 1 &&
-					photo.width === bounds.width
+		const geometry = await sections.evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const photo = node.querySelector('picture img')
+				const copy = node.querySelector(
+					'h1, .chapter-number, .landing-inner h2',
 				)
+				if (!photo || !copy) throw new Error('Missing photo or copy')
+				const frame = photo.getBoundingClientRect()
+				return {
+					width: frame.width,
+					overlap: frame.bottom - copy.getBoundingClientRect().top,
+					fit: getComputedStyle(photo).objectFit,
+				}
 			}),
 		)
-		expect(covered.every(Boolean)).toBe(true)
+		for (const scene of geometry) {
+			expect(scene.fit).toBe('contain')
+			expect(scene.width).toBe(page.viewportSize()?.width)
+			expect(scene.overlap).toBeGreaterThan(0)
+			expect(scene.overlap).toBeLessThanOrEqual(64)
+		}
 		expect(
 			await previews.evaluateAll((nodes) =>
 				nodes.every((node) => {
@@ -485,6 +497,7 @@ test('mobile content overlays each full scene and desktop keeps alternating pane
 	await page.locator('.landing-faq summary').first().press('Enter')
 	await checkScenes()
 	await page.setViewportSize({ width: 1440, height: 900 })
+	await expect(sections.first().locator('img')).toHaveCSS('object-fit', 'cover')
 	await expect(previews.first()).toHaveCSS(
 		'background-color',
 		'rgb(18, 37, 62)',
