@@ -36,10 +36,19 @@ function ProviderStatus() {
 				<p>
 					{providers.data.googleClientId
 						? 'Người dùng có thể liên kết email trùng khớp trong Tài khoản. Các tài khoản mới mặc định là sinh viên.'
-						: 'Đặt GOOGLE_CLIENT_ID trong cấu hình API và khởi động lại API. Trong Google Cloud, thêm địa chỉ sau vào danh sách JavaScript origins của ứng dụng web.'}
+						: 'Đặt CLIENT_ID của ứng dụng web vào cấu hình API và khởi động lại API.'}
 				</p>
 			)}
+			<p>
+				Trong Google Cloud, thêm địa chỉ sau vào{' '}
+				<strong>Authorized JavaScript origins</strong>. Để trống{' '}
+				<strong>Authorized redirect URIs</strong> khi dùng cửa sổ đăng nhập
+				Google.
+			</p>
 			<code>{window.location.origin}</code>
+			{window.location.hostname === 'localhost' && window.location.port && (
+				<code>http://localhost</code>
+			)}
 		</details>
 	)
 }

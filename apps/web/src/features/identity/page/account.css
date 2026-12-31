@@ -138,3 +138,10 @@
 .provider-status p {
 	margin-block: var(--oh-space-3);
 }
+
+.provider-status code {
+	display: block;
+	overflow-wrap: anywhere;
+	color: var(--oh-muted);
+	user-select: all;
+}

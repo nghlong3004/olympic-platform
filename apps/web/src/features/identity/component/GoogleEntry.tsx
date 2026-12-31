@@ -78,7 +78,7 @@ function GoogleAttempt({
 						type: 'standard',
 						locale: 'vi',
 						theme: 'outline',
-						text: 'continue_with',
+						text: width < 248 ? 'signin' : 'signin_with',
 						size: 'large',
 					})
 					setReady(true)

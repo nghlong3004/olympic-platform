@@ -60,7 +60,7 @@ Máy chủ kiểm tra chữ ký RS256 bằng khóa công khai của Google, issu
 |---|---|
 | `DATABASE_URL` | Bắt buộc, đã chạy migration Goose |
 | `JWT_SECRET` | Bắt buộc, ngẫu nhiên tối thiểu 32 byte; thay khóa sẽ vô hiệu token cũ |
-| `GOOGLE_CLIENT_ID` | Tùy chọn, OAuth client ID cho ứng dụng web. Để trống để tắt Google Identity Services. |
+| `CLIENT_ID`, `GOOGLE_CLIENT_ID` | OAuth client ID công khai cho ứng dụng web. Ưu tiên `CLIENT_ID`, dùng `GOOGLE_CLIENT_ID` khi biến đầu tiên trống. Để trống cả hai để tắt Google Identity Services. Không dùng Client Secret trong luồng popup. |
 | `WEB_ORIGIN` | `http://localhost:5173`; production bắt buộc HTTPS |
 | `HTTP_ADDR` | `127.0.0.1:8080`; đặt sau reverse proxy khi production |
 | `SMTP_ADDR` | `127.0.0.1:1025` (Mailpit cục bộ) |

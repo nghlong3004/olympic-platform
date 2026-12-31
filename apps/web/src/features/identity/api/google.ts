@@ -10,7 +10,7 @@ interface GoogleIdentity {
 		options: {
 			type: 'standard'
 			locale: 'vi'
-			text: 'continue_with'
+			text: 'signin_with' | 'signin'
 			size: 'large'
 			theme: 'outline'
 			width: number
