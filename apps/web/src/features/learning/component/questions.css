@@ -1,0 +1,118 @@
+@reference "../../../index.css";
+
+.question-fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+	gap: var(--oh-space-4);
+}
+.question-editor label,
+.decision-form label {
+	display: grid;
+	align-content: start;
+	gap: var(--oh-space-1);
+	margin: 0;
+	min-width: 0;
+}
+.question-editor label > :is(input, select, textarea) {
+	margin: 0;
+	min-width: 0;
+}
+.question-editor input:not([type="radio"]),
+.question-editor select {
+	width: 100%;
+}
+.question-options {
+	display: grid;
+	gap: var(--oh-space-2);
+	padding: 0;
+}
+.question-options legend {
+	padding-bottom: var(--oh-space-2);
+}
+.question-option {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--oh-space-4);
+	align-items: center;
+}
+.question-option label {
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--oh-space-2);
+	align-items: center;
+}
+.question-option label:last-child {
+	cursor: pointer;
+	min-height: var(--oh-control-height);
+	align-content: center;
+}
+.question-card summary {
+	font-weight: var(--oh-weight-action);
+	cursor: pointer;
+}
+.question-card small {
+	color: var(--oh-brand);
+}
+.import-notes p,
+.question-card p,
+.question-card summary {
+	white-space: pre-wrap;
+}
+.question-card details[open] p {
+	margin-top: var(--oh-space-2);
+}
+
+.question-bank.stack {
+	gap: var(--oh-space-4);
+}
+.question-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: start;
+	gap: var(--oh-space-3);
+	padding: var(--oh-space-4) var(--oh-card-padding);
+}
+.question-card .badge {
+	margin-inline-end: var(--oh-space-2);
+}
+.question-card summary {
+	display: flex;
+	align-items: baseline;
+	gap: var(--oh-space-2);
+	padding-block: var(--oh-space-2);
+	list-style: none;
+	min-height: var(--oh-control-height);
+}
+.question-card summary::-webkit-details-marker {
+	display: none;
+}
+.question-card summary svg {
+	flex-shrink: 0;
+	align-self: flex-start;
+	margin-top: var(--oh-space-1);
+}
+.question-card details[open] summary svg {
+	transform: rotate(180deg);
+}
+.question-card > :is(button, .cluster) {
+	margin-block: auto;
+}
+.question-card .decision-form {
+	grid-column: 1 / -1;
+}
+.import-notes summary {
+	color: var(--oh-brand);
+	cursor: pointer;
+}
+@variant max-md {
+	.question-card {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.bank-actions,
+	.bank-filter {
+		display: grid;
+		grid-template-columns: 1fr;
+	}
+	.workspace :is(.bank-actions, .bank-filter) > :is(button, select) {
+		width: 100%;
+	}
+}

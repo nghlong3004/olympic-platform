@@ -1,3 +1,4 @@
+import { Evidence } from '../component/Evidence'
 import { useLocation, useNavigate, Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -21,25 +22,6 @@ const status: Record<string, string> = {
 	verified: 'Đã xác thực',
 	rejected: 'Từ chối',
 	revoked: 'Thu hồi',
-}
-function Evidence({ value }: { value: string }) {
-	if (value.startsWith('data:'))
-		return (
-			<a
-				download={
-					'minh-chung.' +
-					(value.startsWith('data:image/png')
-						? 'png'
-						: value.startsWith('data:image/jpeg')
-							? 'jpg'
-							: 'pdf')
-				}
-				href={value}
-			>
-				Tải minh chứng để đối chiếu
-			</a>
-		)
-	return <p>Minh chứng · {value}</p>
 }
 function Review({ claim: c, user }: { claim: HonorClaim; user: User }) {
 	const cache = useQueryClient()
@@ -194,7 +176,9 @@ function RecordRow({
 						<Review key={c.revision} claim={c} user={user} />
 					) : (
 						c.status === 'rejected' && (
-							<a href={'/claims?edit=' + c.id}>Sửa và gửi lại</a>
+							<Link from="/" href={'/claims?edit=' + c.id}>
+								Sửa và gửi lại
+							</Link>
 						)
 					)}
 					{c.history.map((line) => (

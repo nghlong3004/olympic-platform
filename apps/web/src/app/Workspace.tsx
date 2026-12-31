@@ -1,3 +1,4 @@
+import { DocumentPage } from '@/features/documents'
 import { UniversityNews } from '@/features/university'
 import { Link, Navigate, useLocation, useMatch } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
@@ -33,6 +34,8 @@ function Content({
 	path: string
 }) {
 	switch (feature) {
+		case 'documents':
+			return <DocumentPage />
 		case 'university':
 			return <UniversityNews />
 		case 'overview':

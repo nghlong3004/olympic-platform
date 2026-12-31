@@ -23,7 +23,7 @@ Dùng `./scripts/local.sh catalog` khi muốn có bộ đề đầu tiên tại 
 
 Có thể chạy lại lệnh này. Các bản ghi giống hệt được giữ nguyên. Nếu mã đã tồn tại với dữ liệu khác, toàn bộ lần nhập sẽ được hoàn tác. Lệnh không tạo tài khoản, kết quả, điểm hay thành tích. Dữ liệu minh họa có tài khoản riêng dùng cho kiểm thử vẫn nằm trong `db/seeds`.
 
-`compose.apps.yaml` bổ sung hai ứng dụng vào `compose.yaml`. API dùng chung mạng với Mailpit để gửi OTP qua loopback, nên Docker hiển thị cổng 8080 trên Mailpit. Nginx chuyển tiếp `/api/` đến API trong Compose. Dừng các tiến trình chạy trực tiếp trên cùng cổng trước khi bật Docker. Dùng `./scripts/test-docker.sh` để kiểm tra ba chế độ và gửi OTP trên project tạm với cổng và volume riêng (cần OpenSSL và curl).
+`compose.apps.yaml` bổ sung hai ứng dụng vào `compose.yaml`. API dùng chung mạng với Mailpit để gửi OTP qua loopback, nên Docker hiển thị cổng 8080 trên Mailpit. Nginx chuyển tiếp `/api/` đến API trong Compose. Dừng các tiến trình chạy trực tiếp trên cùng cổng trước khi bật Docker. Dùng `./scripts/test-docker.sh` để kiểm tra ba chế độ và gửi OTP trên project tạm với cổng và volume riêng (cần OpenSSL, curl và gzip).
 
 ## Khởi động API và hộp thư thử nghiệm
 
@@ -90,6 +90,16 @@ pnpm lint
 pnpm test
 pnpm build
 ```
+
+## Đọc tài liệu, tách PDF và nhận dạng chữ
+
+Mở `/documents` qua **Ôn luyện → Đọc PDF và ảnh** hoặc menu **+** trên điện thoại. Trình đọc dùng [PDF.js](https://mozilla.github.io/pdf.js/), [pdf-lib](https://pdf-lib.js.org/) và [Tesseract.js](https://tesseract.projectnaptha.com/). Tệp, phần chữ trích xuất và ảnh từng trang được xử lý trong trình duyệt. Web phục vụ mã và dữ liệu nhận dạng từ cùng origin, chỉ tải khi dùng. Trình đọc không có API tải tệp lên.
+
+- Chọn PDF, JPEG, PNG hoặc WebP tối đa 25 MB. PDF tối đa 300 trang và ảnh tối đa 32 megapixel. Dùng phím trái/phải khi con trỏ đang ở vùng xem và mức phóng không vượt 100%. Phép xoay và phóng chỉ áp dụng khi xem hoặc nhận dạng.
+- **Lấy chữ** ưu tiên lớp văn bản có sẵn. Khi không có chữ, trình đọc có thể tự nhận dạng tiếng Việt và tiếng Anh. Chọn tối đa 10 trang mỗi lượt nếu cần OCR. Chế độ “Chỉ lấy chữ có sẵn” cho phép đọc nhiều hơn. Kiểm tra lại dấu, số liệu, công thức toán và thứ tự cột trước khi dùng. Nhận dạng chữ viết tay hoặc công thức phức tạp có thể sai.
+- **Tìm kiếm** tìm chữ có sẵn trong PDF. **Tách PDF** giữ thứ tự trang nhập, ví dụ `3, 1-2`, và bỏ trang lặp. Tệp nguồn được giữ nguyên. PDF yêu cầu mật khẩu cần được mở bằng một bản có quyền đọc trước.
+- Trong ngân hàng câu hỏi, chọn **Nhập từ PDF hoặc ảnh**, kiểm tra văn bản rồi tạo bản nháp. Các dòng bắt đầu bằng “Câu 1.” hoặc “Question 1.” được tách tự động. Giảng viên cần kiểm tra từng câu, điền lời giải và chọn đáp án trước khi lưu. Tệp gốc không được gửi cùng câu hỏi.
+- Minh chứng thành tích vẫn được gửi riêng theo quy trình xét duyệt có phân quyền và giới hạn 5 MB. Người gửi có thể xem trước tệp. Người xét duyệt đủ quyền có thể mở tệp ngay trong hồ sơ.
 
 ## Kiểm tra API
 

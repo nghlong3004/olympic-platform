@@ -12,12 +12,13 @@ import {
 	Map as MapIcon,
 	Plus,
 	Search,
+	ScanText,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { EmptyState } from '@/components/ui/empty-state'
 import type { FeedPost, PracticeSet, SetList } from '@/generated/model'
 import { Load, Select } from '../component/controls'
-import { QuestionForm } from '../component/Questions'
+import { QuestionForm } from '../component/QuestionForm'
 import { filterMistakes, progress, roadmap } from '../lib/roadmap'
 import {
 	login,
@@ -95,17 +96,22 @@ export function Library({ data, user }: { data: SetList; user: Viewer }) {
 				<h1>
 					{params.get('view') === 'mock' ? 'Chọn bộ đề thi thử' : 'Ôn luyện'}
 				</h1>
-				{student(user) && (
-					<button
-						className="secondary"
-						type="button"
-						aria-expanded={form}
-						onClick={() => show(!form)}
-					>
-						<Plus className="icon-small" />
-						{form ? 'Đóng biểu mẫu' : 'Đóng góp câu hỏi'}
-					</button>
-				)}
+				<div className="cluster">
+					<Link className="secondary" to="/documents">
+						<ScanText className="icon-small" />
+						Đọc PDF và ảnh
+					</Link>
+					{student(user) && !form && (
+						<button
+							className="secondary"
+							type="button"
+							onClick={() => show(true)}
+						>
+							<Plus className="icon-small" />
+							Đóng góp câu hỏi
+						</button>
+					)}
+				</div>
 			</header>
 			{params.get('view') === 'mock' && (
 				<p>
