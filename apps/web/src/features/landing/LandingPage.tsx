@@ -7,7 +7,6 @@ import {
 	Plus,
 } from 'lucide-react'
 import { FeatureExplorer } from './FeatureExplorer'
-import { Trail } from './JourneyMap'
 import { Sky } from './Sky'
 import { Summit, Valley } from './Summit'
 
@@ -121,7 +120,6 @@ export function LandingPage() {
 			<Sky />
 			<Valley />
 			<Introduction />
-			<Trail />
 			<div className="landing-journey">
 				<FeatureExplorer />
 				<Questions />
