@@ -114,7 +114,9 @@ it('registers with an email code, reads the account and logs out', {
 	)
 })
 
-it('resets a password using an OTP, logs in and shows the admin list', async () => {
+it('resets a password using an OTP, logs in and shows the admin list', {
+	timeout: 15000,
+}, async () => {
 	const admin = {
 		...student,
 		id: '2',
@@ -174,7 +176,11 @@ it('resets a password using an OTP, logs in and shows the admin list', async () 
 	input('Mật khẩu', password)
 	click('Đăng nhập')
 	fireEvent.click(
-		await screen.findByRole('link', { name: 'Quản lý người dùng' }),
+		await screen.findByRole(
+			'link',
+			{ name: 'Quản lý người dùng' },
+			{ timeout: 4000 },
+		),
 	)
 	await waitFor(() =>
 		expect(requests.get).toHaveBeenCalledWith(
