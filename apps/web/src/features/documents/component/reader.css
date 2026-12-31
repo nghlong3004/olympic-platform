@@ -133,7 +133,6 @@
 .reader-window {
 	overflow: auto;
 	overscroll-behavior-x: contain;
-	scrollbar-gutter: stable;
 	height: clamp(18rem, 65dvh, 52rem);
 	padding: var(--oh-space-4);
 	background: color-mix(in srgb, var(--oh-line) 56%, var(--oh-bg));
