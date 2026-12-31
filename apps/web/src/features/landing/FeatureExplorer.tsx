@@ -269,7 +269,7 @@ const chapters = [
 		name: 'Ôn theo chuyên đề',
 		detail:
 			'Chọn môn và thử một câu ngay tại đây. Bạn sẽ nhận được gợi ý khi trả lời sai và lời giải khi trả lời đúng.',
-		scene: 'clouds',
+		scene: 'alpine',
 		preview: PracticeExample,
 		to: '/practice',
 		action: 'Bắt đầu ôn luyện',

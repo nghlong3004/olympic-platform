@@ -224,7 +224,7 @@ test('the summit fades out over the valley and returns on upward scroll', async 
 }) => {
 	await page.goto('/')
 	const summit = page.locator('.landing-summit')
-	const valley = page.locator('.landing-valley')
+	const valley = page.locator('#practice .landscape-photo')
 	await expect(page.locator('.sky-dawn')).toHaveCount(1)
 	await expect(summit).toHaveCSS('opacity', '1')
 	await expect(valley).toHaveCSS('opacity', '0')
@@ -317,13 +317,17 @@ test('a failed session check leaves examples available but guards account access
 	).toBeVisible()
 })
 
-test('each chapter loads a local mountain photo sized to the viewport', async ({
+test('the hero and chapters use distinct responsive mountain photos', async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.goto('/')
-	const photos = page.locator('.trail-chapter picture img')
-	await expect(photos).toHaveCount(7)
+	const photos = page.locator('.landing picture img')
+	await expect(photos).toHaveCount(8)
+	await expect(photos.first()).toHaveAttribute('fetchpriority', 'high')
+	await expect(photos.first()).toHaveAttribute('loading', 'eager')
+	await expect(photos.nth(1)).toHaveAttribute('loading', 'lazy')
+	const sources = new Set<string>()
 	for (const photo of await photos.all()) {
 		await photo.scrollIntoViewIfNeeded()
 		await expect(photo).toHaveAttribute('alt', '')
@@ -331,13 +335,13 @@ test('each chapter loads a local mountain photo sized to the viewport', async ({
 		await expect
 			.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
 			.toBe(828)
-		expect(
-			await photo.evaluate(
-				(img: HTMLImageElement) =>
-					new URL(img.currentSrc).origin === location.origin,
-			),
-		).toBe(true)
+		const source = await photo.evaluate(
+			(img: HTMLImageElement) => img.currentSrc,
+		)
+		expect(new URL(source).origin).toBe(new URL(page.url()).origin)
+		sources.add(source)
 	}
+	expect(sources.size).toBe(8)
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await photos.first().scrollIntoViewIfNeeded()
 	await expect

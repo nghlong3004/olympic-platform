@@ -5,6 +5,7 @@ Source images from [Unsplash](https://unsplash.com/) under the [Unsplash License
 | File prefix | Original image | Adjustments |
 | --- | --- | --- |
 | clouds | [Unsplash 1506905925346-21bda4d32df4](https://images.unsplash.com/photo-1506905925346-21bda4d32df4) | Mirrored for the right-hand image area |
+| alpine | [Unsplash 1454496522488-7a8e488e8606](https://images.unsplash.com/photo-1454496522488-7a8e488e8606) | Mirrored for the right-hand image area |
 | valley | [Unsplash 1464822759023-fed622ff2c3b](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b) | Original orientation |
 | reflection | [Unsplash 1493246507139-91e8fad9978e](https://images.unsplash.com/photo-1493246507139-91e8fad9978e) | Original orientation |
 | boats | [Unsplash 1470770903676-69b98201ea1c](https://images.unsplash.com/photo-1470770903676-69b98201ea1c) | Original orientation |

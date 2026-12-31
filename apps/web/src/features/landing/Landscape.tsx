@@ -1,5 +1,7 @@
 import cloudsSmall from './photos/clouds-828.webp'
 import cloudsLarge from './photos/clouds-1920.webp'
+import alpineSmall from './photos/alpine-828.webp'
+import alpineLarge from './photos/alpine-1920.webp'
 import valleySmall from './photos/valley-828.webp'
 import valleyLarge from './photos/valley-1920.webp'
 import reflectionSmall from './photos/reflection-828.webp'
@@ -14,7 +16,8 @@ import starsSmall from './photos/stars-828.webp'
 import starsLarge from './photos/stars-1920.webp'
 
 const scenes = {
-	clouds: [cloudsSmall, cloudsLarge],
+	summit: [cloudsSmall, cloudsLarge],
+	alpine: [alpineSmall, alpineLarge],
 	valley: [valleySmall, valleyLarge],
 	reflection: [reflectionSmall, reflectionLarge],
 	boats: [boatsSmall, boatsLarge],
@@ -26,16 +29,17 @@ const scenes = {
 export function Landscape({ scene }: { scene: keyof typeof scenes }) {
 	const [small, large] = scenes[scene]
 
+	const hero = scene === 'summit'
 	return (
-		<picture
-			className={
-				scene === 'clouds'
-					? 'landscape-photo landing-valley'
-					: 'landscape-photo'
-			}
-		>
+		<picture className={hero ? 'summit-art' : 'landscape-photo'}>
 			<source media="(max-width: 48rem)" srcSet={small} />
-			<img src={large} alt="" loading="lazy" decoding="async" />
+			<img
+				src={large}
+				alt=""
+				loading={hero ? 'eager' : 'lazy'}
+				fetchPriority={hero ? 'high' : 'auto'}
+				decoding="async"
+			/>
 		</picture>
 	)
 }

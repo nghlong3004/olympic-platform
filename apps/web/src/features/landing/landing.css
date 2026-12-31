@@ -59,35 +59,25 @@
 }
 .summit-art {
 	position: absolute;
-	bottom: 0;
-	left: 75%;
-	translate: -62.5% 0;
-	width: min(200%, max(140%, calc(480svh - 25rem)));
-	max-width: none;
+	inset: auto 0 0;
+	height: 83%;
+	mask-image: linear-gradient(transparent, black 26%);
 }
-.summit-terrain {
-	position: relative;
+.summit-art img {
 	width: 100%;
-	height: auto;
+	height: 100%;
+	object-fit: cover;
+	object-position: 76% 30%;
+	mask-image: linear-gradient(105deg, transparent 14%, #0002 32%, black 69%);
 }
 .sky-dawn {
 	position: absolute;
 	top: 0;
 	left: 0;
-	width: var(--ridge-size, 56vw);
+	width: 56vw;
 	aspect-ratio: 1.85;
 	background: var(--oh-landing-dawn);
-	transform: translate(
-		calc(var(--ridge-x, 67vw) - 50%),
-		calc(var(--ridge-y, 55svh) - 50%)
-	);
-}
-.sky-dawn::before {
-	content: "";
-	position: absolute;
-	inset: 31% 18% 24% 0;
-	opacity: 0.52;
-	background: url("./mist.svg") center / 100% 100% no-repeat;
+	transform: translate(32vw, 28svh);
 }
 .landing-summit::after {
 	content: "";
@@ -240,12 +230,6 @@
 	opacity: 0.72;
 	scale: -1 1;
 }
-.summit-cloud {
-	top: 26%;
-	left: 53%;
-	width: 8%;
-	opacity: 0.94;
-}
 [data-theme="dark"] .landing-sky::before,
 [data-theme="dark"] :is(.night-sky, .plane-sky) {
 	opacity: 1;
@@ -257,8 +241,8 @@
 [data-theme="dark"] .cloud {
 	opacity: 0;
 }
-[data-theme="dark"] .summit-terrain {
-	filter: brightness(0.68) saturate(0.85);
+:where([data-theme="dark"]) .summit-art img {
+	filter: brightness(0.65) saturate(0.95);
 }
 @keyframes twinkle {
 	0%,
@@ -334,7 +318,7 @@
 			opacity 520ms 650ms;
 	}
 	.cloud,
-	.summit-terrain {
+	.summit-art img {
 		transition:
 			filter 1050ms,
 			opacity 920ms;
@@ -362,10 +346,6 @@
 	.cloud-low {
 		animation-duration: 33s;
 		animation-delay: -18s;
-	}
-	.summit-cloud {
-		animation-duration: 26s;
-		animation-delay: -10s;
 	}
 	[data-theme="dark"] .plane-sky {
 		transition-delay: 1200ms;
@@ -402,7 +382,7 @@
 			animation-timeline: --descent;
 			animation-range: exit 10% exit 65%;
 		}
-		.landing-valley {
+		.landing #practice .landscape-photo {
 			animation: valley-enter ease-out both;
 			animation-timeline: --descent;
 			animation-range: exit 0% exit 72%;
@@ -604,6 +584,20 @@
 		font-size: var(--oh-font-section);
 	}
 }
+@media (max-width: 47.999rem), (max-aspect-ratio: 1 / 1) {
+	.summit-art {
+		height: 55%;
+		mask-image: linear-gradient(transparent, black 31%);
+	}
+	.summit-art img {
+		mask-image: none;
+		object-position: 74% 35%;
+	}
+	.sky-dawn {
+		width: 82vw;
+		transform: translate(12vw, 51svh);
+	}
+}
 @variant max-md {
 	.landing-hero > .landing-inner {
 		padding-block: max(6rem, 11svh) max(46svh, 90vw);
@@ -611,9 +605,6 @@
 	.landing-hero p {
 		margin-block: var(--oh-space-4) var(--oh-space-5);
 		max-width: 44ch;
-	}
-	.summit-art {
-		width: min(455%, max(395%, 220svh));
 	}
 	.sky-flight {
 		height: 5rem;

@@ -9,7 +9,6 @@ import {
 import { FeatureExplorer } from './FeatureExplorer'
 import { Sky } from './Sky'
 import { Landscape } from './Landscape'
-import { Summit } from './Summit'
 
 const questions = [
 	{
@@ -47,7 +46,9 @@ const questions = [
 function Introduction() {
 	return (
 		<section className="landing-hero">
-			<Summit />
+			<div className="landing-summit" aria-hidden="true">
+				<Landscape scene="summit" />
+			</div>
 			<div className="landing-inner">
 				<h1>
 					Chinh phục kỳ thi
