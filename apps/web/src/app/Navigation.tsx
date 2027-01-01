@@ -158,11 +158,12 @@ export function Navigation({ user }: { user: User | null }) {
 	useEffect(() => {
 		const element = header.current
 		if (pathname !== '/' || !element) return
+		const compact = window.matchMedia('(width < 48rem)')
 		let anchor = window.scrollY
 		function followScroll() {
 			const y = Math.max(0, window.scrollY)
 			element?.toggleAttribute('data-scrolled', y > 8)
-			if (y > 0 && Math.abs(y - anchor) < 12) return
+			if (!compact.matches || (y > 0 && Math.abs(y - anchor) < 12)) return
 			element?.toggleAttribute(
 				'data-retreat',
 				y > element.offsetHeight && y > anchor,

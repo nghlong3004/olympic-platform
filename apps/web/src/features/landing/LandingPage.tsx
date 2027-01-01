@@ -76,9 +76,7 @@ function Finish() {
 		<section id="dang-ky" className="trail-chapter landing-finish">
 			<Landscape scene="stars" />
 			<div className="landing-inner">
-				<h2>
-					Sẵn sàng <em>thử sức?</em>
-				</h2>
+				<h2>Sẵn sàng thử sức?</h2>
 				<ol className="start-steps">
 					<li>Đăng ký bằng email hoặc Google.</li>
 					<li>Chọn bộ đề theo môn và luyện từng câu.</li>
@@ -102,9 +100,7 @@ function Questions() {
 		<section id="hoi-dap" className="trail-chapter landing-faq">
 			<Landscape scene="ridge" />
 			<div className="landing-inner">
-				<h2>
-					Câu hỏi <em>thường gặp</em>
-				</h2>
+				<h2>Câu hỏi thường gặp</h2>
 				<div>
 					{questions.map(({ title, answer }) => (
 						<details key={title}>

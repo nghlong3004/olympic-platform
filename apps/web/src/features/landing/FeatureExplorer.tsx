@@ -377,7 +377,7 @@ export function FeatureExplorer() {
 							<Landscape scene={scene} />
 							<div className="trail-copy">
 								<h2>
-									{name} <em>{accent}</em>
+									{name} <span>{accent}</span>
 								</h2>
 								{detail && <p>{detail}</p>}
 								<div className="feature-example">

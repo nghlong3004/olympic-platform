@@ -271,21 +271,28 @@ function Runner({
 	const [i, advance] = useState(0)
 	const [count, score] = useState(0)
 	const q = items[i]
+	const graded = items.filter((item) => item.kind !== 'essay').length
 	if (!q)
 		return (
-			<section className="surface stack">
+			<section className="surface stack study-focus">
 				<h1>{!items.length ? 'Bạn đã xử lý hết câu sai' : 'Hoàn thành'}</h1>
-				<p>
-					Đúng {count}/{items.filter((v) => v.kind !== 'essay').length} câu tự
-					chấm được
-				</p>
+				{graded > 0 && (
+					<p className="result-score">
+						Đúng {count}/{graded} câu tự chấm
+					</p>
+				)}
+				{items.length > graded && (
+					<p>{items.length - graded} câu tự luận tự đối chiếu với lời giải.</p>
+				)}
 				<div className="cluster">
 					<Link from="/" className="primary" href={back}>
 						{back === '/practice' ? 'Về thư viện' : 'Về lộ trình'}
 					</Link>
-					<Link className="secondary" to="/practice/run/mistakes">
-						Luyện câu sai
-					</Link>
+					{graded > count && (
+						<Link className="secondary" to="/practice/run/mistakes">
+							Luyện câu sai
+						</Link>
+					)}
 				</div>
 			</section>
 		)
@@ -296,10 +303,8 @@ function Runner({
 				{back === '/practice' ? 'Ôn luyện' : 'Lộ trình'}
 			</Link>
 			<section className="surface stack">
-				<div className="cluster">
-					<strong>
-						{id === 'daily' ? 'Thử thách hôm nay' : subjects[q.subject]}
-					</strong>
+				<div className="page-heading">
+					<h1>{id === 'daily' ? 'Thử thách hôm nay' : subjects[q.subject]}</h1>
 					Câu {i + 1}/{items.length}
 				</div>
 				<progress aria-label="Tiến độ" max={items.length} value={i + 1} />
@@ -353,7 +358,10 @@ function Exercise({
 				}}
 				disabled={done || check.isPending}
 			/>
-			{hint && <p className="badge">{q.hint}</p>}
+			{hint && !f && <p className="study-hint">{q.hint}</p>}
+			{check.error && (
+				<p role="alert">Chưa kiểm tra được câu trả lời. Hãy thử lại.</p>
+			)}
 			{f && (
 				<section className="stack" role="status">
 					{done ? (
@@ -362,7 +370,7 @@ function Exercise({
 								<CheckCircle />
 								{f.correct ? `Chính xác! +${f.xp} XP` : 'Tự đối chiếu lời giải'}
 							</strong>
-							{f.solution}
+							<p className="study-text">{f.solution}</p>
 							{f.rewards.map((v) => (
 								<p key={v}>Đã mở khóa {v}</p>
 							))}
@@ -392,7 +400,7 @@ function Exercise({
 						Kiểm tra
 					</button>
 				)}
-				{q.hint && !done && (
+				{q.hint && !f && (
 					<button
 						type="button"
 						className="secondary cluster"

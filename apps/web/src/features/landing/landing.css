@@ -22,7 +22,7 @@
 .landing-hero h1 em {
 	display: inline-block;
 }
-.landing :is(h1, h2) em {
+.landing h1 em {
 	font:
 		italic 500 1.1em / 1 Newsreader,
 		serif;
@@ -523,8 +523,11 @@
 	.trail-copy h2,
 	.landing-faq h2,
 	.landing-finish h2 {
-		font-size: clamp(1.825rem, 8.2vw, 2.6rem);
-		letter-spacing: -0.04em;
+		font-size: clamp(1.65rem, 7.15vw, 2.55rem);
+		letter-spacing: -0.045em;
+		line-height: 1.15;
+		text-wrap: pretty;
+		font-weight: 600;
 	}
 }
 @keyframes summit-lettering {
@@ -712,9 +715,6 @@
 	}
 }
 @media (min-width: 48rem) {
-	.landing-header[data-retreat]:not(:has(:focus-visible)) {
-		transform: translateY(-100%);
-	}
 	.landing :is(a, button, summary) {
 		scroll-margin-top: calc(var(--oh-header-height) + var(--oh-space-4));
 	}
@@ -906,5 +906,11 @@
 			var(--oh-bottom-clearance) +
 			env(safe-area-inset-bottom)
 		);
+	}
+}
+
+@media (width < 48rem) {
+	.landing #contests h2 span {
+		display: block;
 	}
 }

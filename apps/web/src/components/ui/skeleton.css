@@ -2,7 +2,7 @@
 
 .skeleton-home {
 	display: grid;
-	grid-template-columns: minmax(0, 2fr) minmax(var(--oh-column-min), 1fr);
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: var(--oh-layout-gap);
 	align-items: start;
 }
@@ -65,5 +65,22 @@
 @variant max-lg {
 	.skeleton-home {
 		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.skeleton-home .skeleton-panel {
+	min-height: 13rem;
+}
+@media (width >= 64rem) {
+	.skeleton-home .skeleton-post {
+		grid-column: span 2;
+	}
+}
+@media (48rem <= width < 64rem) {
+	.skeleton-home {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.skeleton-home > :nth-child(n + 3) {
+		grid-column: 1 / -1;
 	}
 }

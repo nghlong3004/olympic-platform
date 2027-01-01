@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, MailCheck } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -95,7 +95,6 @@ export function Verify({
 
 	return (
 		<FormProvider {...form}>
-			<MailCheck className="symbol" aria-hidden="true" />
 			<h1>{reset ? 'Đặt lại mật khẩu' : 'Xác thực email'}</h1>
 			<p className="intro">
 				Nếu địa chỉ hợp lệ, mã 6 chữ số sẽ được gửi đến{' '}

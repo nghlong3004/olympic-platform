@@ -172,7 +172,7 @@ test.describe('mobile exploration', () => {
 	})
 })
 
-test('landing sections scroll without the trail and reveal navigation on return', async ({
+test('desktop navigation stays in view across landing sections', async ({
 	page,
 }) => {
 	await page.goto('/')
@@ -185,7 +185,7 @@ test('landing sections scroll without the trail and reveal navigation on return'
 	for (const chapter of await chapters.all()) {
 		await chapter.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
 		await expect(chapter).toBeInViewport()
-		await expect(header).not.toBeInViewport()
+		await expect(header).toBeInViewport()
 	}
 	await expect(page.locator('.trail-controls, .landing-subjects')).toHaveCount(
 		0,
@@ -685,7 +685,9 @@ test('the national schedule changes at Vietnam midnight and stays separate from 
 	await expect(page).toHaveURL(/\/contests$/)
 	await expect(event.getByText('Đang diễn ra')).toBeVisible()
 	await expect(event.getByRole('button', { name: 'Đăng ký' })).toHaveCount(0)
-	await event.getByText('Các mốc cần nhớ').click()
+	await expect(event.locator('dt').first()).toBeVisible()
+	await event.getByText('Hạn đăng ký đội tuyển').click()
+	await expect(event.getByText(/các trường gửi danh sách/)).toBeVisible()
 	await expect(event.locator('dt')).toHaveCount(4)
 	await expect(event.getByText('Tổng kết và trao giải')).toBeVisible()
 	await page.getByLabel('Môn', { exact: true }).selectOption('ENG')

@@ -97,3 +97,10 @@
 		opacity: 0;
 	}
 }
+
+.quick-sheet summary {
+	padding-block: 0.875rem;
+	cursor: pointer;
+	font-weight: 500;
+	color: var(--oh-muted);
+}

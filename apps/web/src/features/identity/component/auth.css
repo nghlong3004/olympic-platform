@@ -11,7 +11,7 @@ main.standalone:has(.auth-scene) {
 	isolation: isolate;
 	overflow: clip;
 	color: var(--oh-landing-ink);
-	background: var(--oh-auth-sky);
+	background: var(--oh-landing-sky);
 }
 .auth-wrap {
 	margin-inline: auto;
@@ -26,31 +26,20 @@ main.standalone:has(.auth-scene) {
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	background:
-		url("../../landing/cloud.svg") 45% 17% / min(16vw, 16rem) auto no-repeat,
-		url("../../landing/cloud.svg") 4% 60% / min(22vw, 22rem) auto no-repeat;
+
 	pointer-events: none;
 }
-.auth-terrain img {
+.auth-terrain .summit-art {
 	position: absolute;
-	inset: auto auto 0 29%;
-	max-width: none;
-	width: max(190%, 235svh);
-	height: auto;
-	translate: -63.6% 0;
-	filter: var(--oh-scene-filter);
+	inset: auto 0 0;
+	height: 84%;
+	width: 100%;
+	mask-image: linear-gradient(transparent, black 46%);
 }
-.auth-glow {
-	position: absolute;
-	bottom: max(19vw, 22svh);
-	left: 22%;
-	translate: -50% 28%;
-	width: clamp(20rem, 52vw, 66rem);
-	aspect-ratio: 2;
-	background: var(--oh-ridge-light);
-}
-[data-theme="dark"] .auth-terrain {
-	background: url("../../landing/stars.svg") repeat;
+.auth-terrain .summit-art img {
+	mask-image: none;
+	object-fit: cover;
+	object-position: 64% center;
 }
 .auth-story {
 	align-self: start;
@@ -74,7 +63,7 @@ main.standalone:has(.auth-scene) {
 	color: var(--oh-landing-blue);
 }
 .auth-form.panel {
-	background: var(--oh-surface) var(--oh-panel-wash);
+	background: var(--oh-surface);
 	border-color: var(--oh-line);
 	border-radius: var(--oh-landing-radius);
 	box-shadow: var(--oh-shadow-auth);
@@ -139,13 +128,6 @@ main.standalone:has(.auth-scene) {
 	color: var(--oh-muted);
 	opacity: 0.86;
 }
-.auth-form .symbol {
-	width: var(--oh-space-12);
-	height: var(--oh-space-12);
-	padding: var(--oh-space-2-5);
-	border-radius: var(--oh-space-4);
-	background: var(--oh-soft);
-}
 .auth-form #otp {
 	height: var(--oh-space-16);
 	font-size: var(--oh-font-title);
@@ -180,21 +162,7 @@ main.standalone:has(.auth-scene) {
 .auth-form [role="alert"] {
 	margin-block: 0;
 }
-@media (min-width: 48rem) and (max-aspect-ratio: 6 / 5) {
-	.auth-terrain img {
-		width: 205%;
-	}
-	.auth-glow {
-		bottom: 19vw;
-	}
-}
 @media (min-width: 48rem) and (min-aspect-ratio: 17 / 10) {
-	.auth-terrain img {
-		width: max(140%, 215svh);
-	}
-	.auth-glow {
-		bottom: max(14vw, 23svh);
-	}
 	.auth-story {
 		padding-block-start: var(--oh-space-4);
 	}
@@ -224,18 +192,9 @@ main.standalone:has(.auth-scene) {
 	.auth-story {
 		display: none;
 	}
-	.auth-terrain img {
-		width: max(260%, 115svh);
-		left: 56%;
-		bottom: var(--oh-space-16);
-	}
-	.auth-scene .auth-terrain {
-		background: none;
-	}
-	.auth-glow {
-		left: 36%;
-		bottom: calc(var(--oh-space-16) + 9svh);
-		width: 92vw;
+	.auth-terrain .summit-art {
+		height: 48%;
+		bottom: 3rem;
 	}
 	.auth-form.panel {
 		padding: clamp(var(--oh-space-4), 5.8vw, var(--oh-space-8));
@@ -249,26 +208,10 @@ main.standalone:has(.auth-scene) {
 	}
 }
 
-.auth-terrain::after {
-	content: "";
-	position: absolute;
-	inset: auto 0 0 auto;
-	width: 100%;
-	aspect-ratio: 1200 / 215;
-	background: url("../../../assets/bay.svg") center bottom / cover no-repeat;
-	filter: var(--oh-scene-filter);
-}
 .auth-scene .auth-form input {
 	scroll-margin-block: var(--oh-bottom-clearance);
 }
 @container auth (width < 48rem) {
-	.auth-terrain::after {
-		bottom: var(--oh-space-16);
-		width: 100%;
-		mask-image: none;
-		transform-origin: bottom;
-		height: clamp(7rem, 17svh, 13rem);
-	}
 	.auth-wrap .auth-form fieldset {
 		gap: var(--oh-space-3);
 	}

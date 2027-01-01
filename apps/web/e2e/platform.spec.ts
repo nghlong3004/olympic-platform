@@ -148,6 +148,14 @@ test('submit private evidence, review at school and verify public listing', asyn
 	const reviewer = await browser.newPage()
 	try {
 		await login(reviewer, 'ptit', '/manage/claims')
+		const pending = reviewer.getByLabel('Chỉ hiện hồ sơ chờ duyệt')
+		await pending.check()
+		await expect(
+			reviewer
+				.locator('main details summary')
+				.filter({ hasText: 'Đã xác thực' }),
+		).toHaveCount(0)
+		await pending.uncheck()
 		const row = reviewer.locator('details').filter({ hasText: event })
 		await row.locator('summary').click()
 		await row.getByLabel(/Tôi đã đối chiếu/).check()
@@ -198,6 +206,15 @@ test('lecturer can access their appeals but not the directory', async ({
 	await login(page, 'mai', '/manage/contests')
 	await expect(page.getByText('Câu chờ duyệt')).toBeVisible()
 	expect(banks).toHaveLength(0)
+	await page.setViewportSize({ width: 390, height: 844 })
+	await button(page, 'Thao tác nhanh').click()
+	const sheet = page.getByRole('dialog')
+	await expect(sheet.getByText('Tạo kỳ thi')).toBeVisible()
+	await expect(sheet.getByText('Quản lý người dùng')).toHaveCount(0)
+	await sheet.getByText('Thao tác khác').click()
+	await expect(sheet.getByText('Xử lý khiếu nại')).toBeVisible()
+	await page.keyboard.press('Escape')
+	await page.setViewportSize({ width: 1280, height: 800 })
 	await page.getByRole('link', { name: 'Khiếu nại được chuyển đến' }).click()
 	await expect(page.getByText('Không có khiếu nại chờ xử lý.')).toBeVisible()
 	await page.goto('/manage/admin')

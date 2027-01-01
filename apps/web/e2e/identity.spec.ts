@@ -6,7 +6,7 @@ import {
 	type Page,
 } from '@playwright/test'
 
-const mailpit = 'http://127.0.0.1:8025/api/v1'
+const mailpit = process.env.MAILPIT_API_URL ?? 'http://127.0.0.1:8025/api/v1'
 async function enterCode(
 	page: Page,
 	request: APIRequestContext,

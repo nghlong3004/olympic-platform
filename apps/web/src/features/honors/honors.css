@@ -1,5 +1,4 @@
 .honor-card {
-	border-top: var(--oh-border-accent) solid var(--oh-honor);
 	color: inherit;
 	text-decoration: none;
 }
@@ -138,15 +137,15 @@
 .honor-team {
 	justify-content: start;
 	justify-items: start;
-	background: linear-gradient(120deg, var(--oh-card-bg) 55%, var(--oh-soft));
 	color: var(--oh-text);
 }
-.honor-card {
-	background: linear-gradient(
-		120deg,
-		var(--oh-card-bg) 55%,
-		color-mix(in srgb, var(--oh-honor) 9%, var(--oh-surface))
-	);
+.honor-list > :is(.honor-team, .honor-card) {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+.honor-list > :is(.honor-team, .honor-card) > :last-child {
+	margin-top: auto;
 }
 .honor-card > .cluster {
 	padding: var(--oh-space-2) var(--oh-space-3);
@@ -314,4 +313,24 @@
 	.rank-table.surface {
 		padding: var(--oh-space-3);
 	}
+}
+
+@media (width >= 48rem) {
+	.honor-pin {
+		top: calc(var(--oh-header-height) + 0.5rem);
+	}
+}
+
+.claim-heading strong,
+.claim-heading small {
+	display: block;
+	margin-top: 0.5rem;
+}
+.claim-heading strong {
+	font-size: var(--oh-font-section);
+}
+.claim-heading + .stack {
+	border-top: 1px solid var(--oh-line);
+	margin-top: 1rem;
+	padding-top: 1rem;
 }

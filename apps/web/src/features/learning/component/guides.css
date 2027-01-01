@@ -248,27 +248,45 @@
 .exam-papers.surface {
 	padding-block: var(--oh-space-3);
 }
+
 .exam-papers > div {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-	gap: var(--oh-space-2) var(--oh-space-5);
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--oh-space-4);
+	margin-top: 0.75rem;
 }
 .exam-papers > div > div {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
 	justify-content: space-between;
-	gap: var(--oh-space-1);
-	flex-wrap: wrap;
-	border-top: 1px solid var(--oh-line);
-	padding-block: var(--oh-space-1);
 }
 .workspace .exam-papers .secondary {
 	border: none;
-	padding-inline: 0;
+	padding: 0;
 	background: transparent;
 	box-shadow: none;
 	font-size: var(--oh-font-small);
+	display: grid;
+	gap: 0.625rem;
+	justify-items: center;
+	white-space: normal;
+	width: 100%;
+	height: auto;
 }
-.exam-papers .secondary:hover {
-	text-decoration: underline;
+.exam-papers img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 1px solid var(--oh-line);
+	border-radius: var(--oh-radius-inset);
+}
+.exam-papers .secondary:hover img {
+	border-color: var(--oh-brand);
+}
+@media (width < 54rem) {
+	.exam-papers > div {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
 }

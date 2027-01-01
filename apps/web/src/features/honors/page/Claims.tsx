@@ -150,9 +150,14 @@ function RecordRow({
 			onToggle={(e) => set(e.currentTarget.open)}
 			className="surface"
 		>
-			<summary>
-				<span className="badge">{status[c.status]}</span> {c.event} {c.year} ·
-				Giải {c.prize} · {c.author} · {c.school} · {date(c.submitted)}
+			<summary className="claim-heading">
+				<span className="badge">{status[c.status]}</span>{' '}
+				<strong>
+					{c.event} {c.year} · Giải {c.prize}
+				</strong>
+				<small>
+					{c.author} · {c.school} · {date(c.submitted)}
+				</small>
 			</summary>
 			{expanded && (
 				<div className="stack">
@@ -434,6 +439,7 @@ function Form({
 }
 export function Claims({ user, manage }: { user: User; manage: boolean }) {
 	const { searchStr } = useLocation()
+	const [pendingOnly, filterPending] = useState(false)
 	const params = new URLSearchParams(searchStr),
 		sent = params.get('sent')
 	if (manage && !['admin', 'school_representative'].includes(user.role))
@@ -472,16 +478,36 @@ export function Claims({ user, manage }: { user: User; manage: boolean }) {
 									Yêu cầu xác nhận phần của mình trong đội
 								</Link>
 							)}
-							{claims.length ? (
-								claims.map((c) => (
-									<RecordRow
-										key={c.id}
-										active={c.id === sent}
-										claim={c}
-										user={user}
-										manage={manage}
-									/>
-								))
+							{manage && (
+								<div className="page-heading">
+									<label className="cluster">
+										<input
+											type="checkbox"
+											checked={pendingOnly}
+											onChange={(e) => filterPending(e.target.checked)}
+										/>
+										Chỉ hiện hồ sơ chờ duyệt
+									</label>
+									<small role="status">
+										{claims.filter((c) => c.status === 'pending').length} chờ
+										duyệt · {claims.length} hồ sơ
+									</small>
+								</div>
+							)}
+							{pendingOnly && !claims.some((c) => c.status === 'pending') ? (
+								<p>Không còn hồ sơ chờ duyệt.</p>
+							) : claims.length ? (
+								claims
+									.filter((c) => !pendingOnly || c.status === 'pending')
+									.map((c) => (
+										<RecordRow
+											key={c.id}
+											active={c.id === sent}
+											claim={c}
+											user={user}
+											manage={manage}
+										/>
+									))
 							) : (
 								<p>Chưa có hồ sơ.</p>
 							)}

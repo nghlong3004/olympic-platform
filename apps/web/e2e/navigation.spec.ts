@@ -48,3 +48,39 @@ test('feed tabs, study tools and back navigation reuse the current document and 
 	expect(api.filter((url) => url === '/posts')).toHaveLength(2)
 	expect(api.filter((url) => url === '/community-sidebar')).toHaveLength(1)
 })
+
+test('home cards share edges and the event link opens the complete schedule', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await page.goto('/home')
+	await expect(page.locator('.study-hero')).toBeVisible()
+	const icons = page.locator('.bar nav a svg:visible')
+	await expect(icons).toHaveCount(0)
+	const cards = page.locator('.cm-overview > *')
+	await expect(cards).toHaveCount(3)
+	const sizes = await cards.evaluateAll((nodes) =>
+		nodes.map((n) => [
+			n.clientWidth,
+			n.clientHeight,
+			n.getBoundingClientRect().top,
+		]),
+	)
+	for (const [width, height, y] of sizes) {
+		expect(Math.abs(width - sizes[0][0])).toBeLessThanOrEqual(1)
+		expect(height).toEqual(sizes[0][1])
+		expect(y).toEqual(sizes[0][2])
+	}
+	await page.setViewportSize({ width: 320, height: 740 })
+	await expect(icons).toHaveCount(4)
+	await expect(page.locator('.olympiad-card')).toContainText('Quy Nhơn 2026')
+	await page.locator('.olympiad-card').click()
+	await expect(page.locator('.olympiad-banner dt')).toHaveCount(4)
+	await expect(page.locator('.olympiad-banner img')).toHaveJSProperty(
+		'complete',
+		true,
+	)
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+		320,
+	)
+})

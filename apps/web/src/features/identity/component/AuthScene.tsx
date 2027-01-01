@@ -1,13 +1,17 @@
 import type { ReactNode } from 'react'
-import summit from '@/assets/summit.svg'
 import './auth.css'
 
-export function AuthScene({ children }: { children: ReactNode }) {
+export function AuthScene({
+	children,
+	background,
+}: {
+	children: ReactNode
+	background: ReactNode
+}) {
 	return (
 		<div className="auth-scene">
 			<div aria-hidden="true" className="auth-terrain">
-				<span className="auth-glow" />
-				<img alt="" width="2880" height="600" src={summit} />
+				{background}
 			</div>
 			<div className="auth-wrap">
 				<aside className="auth-story">

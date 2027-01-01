@@ -7,10 +7,12 @@ export function StudyPDF({
 	path,
 	title,
 	label = 'Mở PDF',
+	preview,
 }: {
 	path: string
 	title: string
 	label?: string
+	preview?: string
 }) {
 	const pdf = useMutation({
 		mutationFn: async () => {
@@ -37,7 +39,11 @@ export function StudyPDF({
 				disabled={pdf.isPending}
 				onClick={() => pdf.mutate()}
 			>
-				<FileText className="icon-small" />
+				{preview ? (
+					<img loading="lazy" width="480" height="300" src={preview} alt="" />
+				) : (
+					<FileText className="icon-small" />
+				)}
 				{label}
 			</button>
 			<a download href={path} aria-label={'Tải PDF ' + title}>
