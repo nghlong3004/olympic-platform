@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import {
 	ClipboardCheck,
 	FilePlus2,
-	FileText,
 	FolderOpen,
 	LockKeyhole,
 	ScanText,
@@ -242,7 +241,6 @@ export function Workbench({ file: initial, onInsert, onDirty }: Props) {
 			) : (
 				<>
 					<header className="reader-title">
-						<FileText className="icon-large" />
 						<div>
 							<h2>{file.name}</h2>
 							<small>

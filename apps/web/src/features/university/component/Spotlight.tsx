@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { Laurel } from '@/components/ui/marks'
 import news from '../data/humg.json'
 import '../university.css'
 
@@ -21,11 +20,15 @@ export function Spotlight() {
 	const item = news[0]
 	return (
 		<section className="humg-spotlight surface">
+			{item.id === '9290' && (
+				<img
+					src="/humg/HUMG-2026-be-mac.webp"
+					alt="Lễ bế mạc Olympic Toán năm 2026"
+					loading="lazy"
+				/>
+			)}
 			<div>
-				<small className="cluster">
-					<Laurel className="icon-large" aria-hidden="true" />
-					Tin từ nhà trường
-				</small>
+				<small>Tin từ nhà trường</small>
 				<h2>{item.title}</h2>
 				<p>{item.summary}</p>
 				<div className="cluster">
@@ -35,7 +38,6 @@ export function Spotlight() {
 					</Link>
 				</div>
 			</div>
-			<Laurel className="humg-emblem" aria-hidden="true" />
 		</section>
 	)
 }

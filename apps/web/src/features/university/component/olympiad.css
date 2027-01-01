@@ -27,10 +27,9 @@
 	color: var(--oh-brand);
 }
 .landing .olympiad-phase b {
-	font:
-		italic 500 clamp(4.25rem, 17cqi, 6.25rem) / 0.95 Newsreader,
-		serif;
-	color: var(--oh-landing-blue);
+	font-size: clamp(3rem, 14cqi, 4.5rem);
+	color: var(--oh-landing-ink);
+	font-weight: 600;
 }
 .olympiad-target,
 .olympiad-venue p {
@@ -47,9 +46,6 @@
 	}
 	.olympiad-phase {
 		font-size: var(--oh-font-small);
-	}
-	.landing .olympiad-phase b {
-		font-size: clamp(3.5rem, 16cqi, 4.25rem);
 	}
 	.olympiad-venue strong {
 		font-size: var(--oh-font-small);
@@ -70,25 +66,41 @@
 		grid-template-columns: auto 1fr;
 	}
 }
+
 .olympiad-schedule summary {
 	cursor: pointer;
-	padding-block: var(--oh-space-3);
-	font-weight: var(--oh-weight-action);
+	padding-block: 0.625rem;
+	font-weight: 500;
 }
-.olympiad-schedule dl div {
+.olympiad-schedule :where(dl) div {
 	display: grid;
-	grid-template-columns: 8em 1fr;
-	gap: var(--oh-space-3);
-	padding-block: var(--oh-space-2);
+	grid-template-columns: 8em minmax(0, 1fr);
+	gap: 0.75rem;
+	align-items: baseline;
+	font-size: 0.9375rem;
 }
 .olympiad-schedule dt {
-	font-weight: var(--oh-weight-action);
-	color: var(--oh-brand);
+	font-weight: 600;
 }
-@container (width < 30rem) {
-	.olympiad-schedule dl div {
+.olympiad-schedule summary::marker {
+	color: var(--oh-muted);
+	font-size: 0.7em;
+}
+.olympiad-schedule dd p {
+	font-size: var(--oh-font-small);
+	color: var(--oh-muted);
+	padding-bottom: 0.75rem;
+}
+@container (width < 24rem) {
+	.olympiad-schedule :where(dl) div {
+		font-size: 0.875rem;
+		gap: 0.375rem;
+	}
+}
+@container (width < 18rem) {
+	.olympiad-schedule :where(dl) div {
 		grid-template-columns: 1fr;
-		gap: var(--oh-space-1);
+		gap: 0;
 	}
 }
 .olympiad-links {
@@ -107,6 +119,117 @@
 	color: var(--oh-landing-blue);
 	text-align: left;
 }
+
+.olympiad-banner {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--oh-layout-gap);
+}
 .olympiad-banner h2 {
-	font-size: var(--oh-font-display);
+	font-size: var(--oh-font-title);
+	letter-spacing: -0.035em;
+}
+.olympiad-count {
+	color: var(--oh-muted);
+	text-wrap: pretty;
+}
+.olympiad-count strong {
+	color: var(--oh-brand);
+}
+.olympiad-banner figure,
+.workspace .olympiad-card {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--oh-radius-card);
+	background: #132940;
+	color: white;
+	isolation: isolate;
+}
+.olympiad-banner :where(figure) img,
+.olympiad-card img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 70%;
+	z-index: -1;
+}
+.workspace .olympiad-card {
+	display: flex;
+	align-items: end;
+	justify-content: start;
+	text-decoration: none;
+	min-height: 13rem;
+}
+.olympiad-card > div,
+.olympiad-banner figcaption {
+	width: 100%;
+	background: linear-gradient(
+		transparent,
+		rgba(5, 19, 36, 0.86) 52%,
+		#051324ed
+	);
+	padding: 3rem 1.25rem 0.75rem;
+	font-size: var(--oh-font-small);
+}
+.olympiad-card h2 {
+	font-size: 1.25rem;
+	margin: 0.35rem 0;
+}
+.olympiad-card-foot {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+.olympiad-card-foot span:last-child {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+}
+.olympiad-banner figcaption {
+	position: absolute;
+	bottom: 0;
+	padding-bottom: 0.375rem;
+}
+.workspace .olympiad-banner figcaption a {
+	color: inherit;
+}
+@media (width < 58rem) {
+	.olympiad-banner {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.olympiad-banner figure {
+		grid-row: 1;
+		aspect-ratio: 1.75;
+	}
+	.olympiad-banner figcaption {
+		padding: 1.75rem 0.875rem 0;
+		font-size: 0.8125rem;
+	}
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+	.olympiad-card img {
+		transition: transform 300ms ease-out;
+	}
+	.olympiad-card:hover img {
+		transform: scale(1.035);
+	}
+}
+
+.olympiad-card small {
+	color: white;
+	text-shadow: 0 1px 3px #051324;
+}
+.olympiad-schedule dl {
+	margin: 0;
+}
+.olympiad-banner .olympiad-links {
+	gap: 0.25rem 0.875rem;
+}
+.olympiad-banner .olympiad-links .primary {
+	padding-inline: 0.875rem;
+	font-size: 0.875rem;
 }

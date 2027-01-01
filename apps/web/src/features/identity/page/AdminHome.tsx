@@ -1,13 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import {
-	ArrowRight,
-	Building2,
-	GraduationCap,
-	History,
-	UserPlus,
-	UsersRound,
-} from 'lucide-react'
+import { ArrowRight, GraduationCap, UsersRound } from 'lucide-react'
 import { useProviders } from '../hook/useProviders'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { AdminOverview, Role } from '@/generated/model'
@@ -80,17 +73,14 @@ export function AdminHome() {
 				<>
 					<div className="teach-summary">
 						<div className="surface">
-							<UsersRound />
 							<strong>{total}</strong>
 							<span>Tài khoản</span>
 						</div>
 						<div className="surface">
-							<UserPlus />
 							<strong>{query.data.newAccounts}</strong>
 							<span>Mới trong 7 ngày</span>
 						</div>
 						<div className="surface">
-							<Building2 />
 							<strong>{query.data.schools}</strong>
 							<span>Trường đã xác minh</span>
 						</div>
@@ -123,10 +113,7 @@ export function AdminHome() {
 							</div>
 						</section>
 						<section className="surface stack">
-							<h2 className="cluster">
-								<History className="icon-default" />
-								Nhật ký phân quyền
-							</h2>
+							<h2 className="cluster">Nhật ký phân quyền</h2>
 							{query.data.changes.length === 0 ? (
 								<p>Chưa có thay đổi vai trò hoặc trường.</p>
 							) : (

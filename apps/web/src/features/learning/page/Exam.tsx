@@ -181,7 +181,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 	return (
 		<div className="stack study-room">
 			<div className="surface cluster study-clock">
-				<strong>{v.name}</strong>
+				<h1>{v.name}</h1>
 				<span>
 					{count}/{v.questions.length} câu
 				</span>
@@ -225,9 +225,9 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 			)}
 			<div className="split">
 				<section className="surface stack">
-					<div className="cluster">
+					<div className="page-heading">
 						<strong>
-							Câu {i + 1} · {q.points} điểm
+							Câu {i + 1}/{v.questions.length} · {q.points} điểm
 						</strong>
 						<button
 							className="secondary cluster"
@@ -301,12 +301,19 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 										(a?.value ? ' đã làm' : ' chưa làm') +
 										(a?.flagged ? ' đánh dấu' : '')
 									}
-									className={a?.value ? 'primary' : 'secondary'}
+									className="secondary"
+									data-answered={!!a?.value}
 									disabled={invalid}
 									onClick={() => navigate(n)}
 								>
 									{n + 1}
-									{a?.flagged ? ' ⚑' : ''}
+									{a?.flagged && (
+										<Flag
+											className="icon-small"
+											fill="currentColor"
+											aria-hidden="true"
+										/>
+									)}
 								</button>
 							)
 						})}

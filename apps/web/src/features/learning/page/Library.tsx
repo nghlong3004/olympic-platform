@@ -6,10 +6,7 @@ import {
 	BookOpen,
 	CircleCheck,
 	Clock,
-	FileText,
 	LibraryBig,
-	ListRestart,
-	Map as MapIcon,
 	Plus,
 	Search,
 	ScanText,
@@ -38,10 +35,10 @@ import {
 } from '../lib/shared'
 
 const views = [
-	['sets', 'Bộ đề', LibraryBig],
-	['notes', 'Tài liệu', FileText],
-	['roadmap', 'Lộ trình', MapIcon],
-	['mistakes', 'Câu sai', ListRestart],
+	['sets', 'Bộ đề'],
+	['notes', 'Tài liệu'],
+	['roadmap', 'Lộ trình'],
+	['mistakes', 'Câu sai'],
 ] as const
 
 export function Library({
@@ -66,8 +63,8 @@ export function Library({
 			: ''
 	const saved = !mistakes && student(user) && params.get('saved') === '1'
 	const [form, show] = useState(false)
-	const [term, search] = useState('')
-	const [topic, filter] = useState('')
+	const term = params.get('q') ?? ''
+	const topic = params.get('topic') ?? ''
 	const query = term.trim().toLocaleLowerCase('vi')
 	function url(changes: Record<string, string>) {
 		const next = new URLSearchParams(params)
@@ -110,7 +107,6 @@ export function Library({
 		<div className="stack library">
 			<header className="page-heading">
 				<h1>
-					<LibraryBig className="icon-large" />
 					{params.get('view') === 'mock' ? 'Chọn bộ đề thi thử' : 'Ôn luyện'}
 				</h1>
 				<div className="cluster">
@@ -146,15 +142,20 @@ export function Library({
 			<nav className="view-tabs" aria-label="Ôn luyện">
 				{views
 					.filter(([key]) => !user || student(user) || key !== 'mistakes')
-					.map(([key, label, Icon]) => (
+					.map(([key, label]) => (
 						<Link
 							activeOptions={{ exact: true }}
 							from="/"
 							key={key}
-							href={url({ view: key, subject: selected, saved: '' })}
+							href={url({
+								view: key,
+								subject: selected,
+								saved: '',
+								q: '',
+								topic: '',
+							})}
 							aria-current={view === key ? 'page' : undefined}
 						>
-							<Icon className="icon-default" />
 							{label}
 						</Link>
 					))}
@@ -171,8 +172,7 @@ export function Library({
 							}
 							value={term}
 							onChange={(e) => {
-								search(e.target.value)
-								if (params.has('page')) history.replace(url({}))
+								history.replace(url({ q: e.target.value }))
 							}}
 						/>
 					</div>
@@ -183,8 +183,7 @@ export function Library({
 					options={subjects}
 					all={planned ? undefined : 'Mọi môn'}
 					change={(v) => {
-						filter('')
-						history.replace(url({ subject: v }))
+						history.replace(url({ subject: v, topic: '' }))
 					}}
 				/>
 				{!planned && !notes && (
@@ -193,7 +192,7 @@ export function Library({
 						value={current}
 						options={topics}
 						all="Mọi chuyên đề"
-						change={filter}
+						change={(value) => history.replace(url({ topic: value }))}
 					/>
 				)}
 				{student(user) && !mistakes && (
@@ -211,6 +210,26 @@ export function Library({
 					</button>
 				)}
 			</div>
+			{(term || current || (subject && !planned) || saved) && (
+				<div className="page-heading">
+					<small role="status">
+						{notes
+							? 'Tài liệu đã lọc'
+							: mistakes
+								? retry.length + ' câu sai'
+								: shown.length + ' bộ đề'}
+					</small>
+					<button
+						className="secondary"
+						type="button"
+						onClick={() =>
+							history.replace(url({ q: '', topic: '', subject: '', saved: '' }))
+						}
+					>
+						Xóa bộ lọc
+					</button>
+				</div>
+			)}
 			{view === 'sets' &&
 				!saved &&
 				!query &&
@@ -539,6 +558,7 @@ function Notes({
 									label={p.title}
 									title={'Olympic 2026 · ' + p.title}
 									path={p.path}
+									preview={p.path.replace(/\.pdf$/, '.webp')}
 								/>
 							</div>
 						))}

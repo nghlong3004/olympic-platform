@@ -38,15 +38,11 @@ export function PageSkeleton({ path }: { path: string }) {
 	if (path === '/home')
 		return (
 			<div className="skeleton-home">
-				<div className="stack">
-					<Skeleton />
-					<Skeleton shape="post" />
-					<Skeleton shape="post" />
-				</div>
-				<div className="stack">
-					<Skeleton />
-					<Skeleton shape="rows" />
-				</div>
+				<Skeleton />
+				<Skeleton />
+				<Skeleton />
+				<Skeleton shape="post" />
+				<Skeleton shape="rows" />
 			</div>
 		)
 	return <Skeleton shape={path.startsWith('/posts/') ? 'post' : 'rows'} />

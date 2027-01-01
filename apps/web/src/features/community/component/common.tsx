@@ -1,5 +1,4 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import type { LucideIcon } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { PostAuthor, PublicProfile } from '@/generated/model'
 import { Avatar } from '@/components/ui/avatar'
@@ -116,12 +115,12 @@ export function Tabs({
 }: {
 	name: string
 	active: string
-	tabs: Record<string, [string, LucideIcon]>
+	tabs: Record<string, string>
 }) {
 	const { filter } = useFilters()
 	return (
 		<div className="view-tabs">
-			{Object.entries(tabs).map(([key, [text, Icon]]) => (
+			{Object.entries(tabs).map(([key, text]) => (
 				<Link
 					activeOptions={{ exact: true }}
 					from="/"
@@ -130,7 +129,6 @@ export function Tabs({
 					resetScroll={false}
 					href={filter({ [name]: key, page: '' })}
 				>
-					<Icon className="icon-default" aria-hidden="true" />
 					{text}
 				</Link>
 			))}

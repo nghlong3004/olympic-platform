@@ -237,3 +237,25 @@ test('past papers are searchable and open as two-page scans in the local reader'
 		dialog.getByRole('img', { name: 'Trang 2 trong 2' }),
 	).toBeVisible()
 })
+
+test('practice search and topic survive a reload and tab history', async ({
+	page,
+}) => {
+	await member(page, 'student')
+	await page.goto('/practice')
+	const search = page.getByRole('searchbox')
+	await search.fill('đạo hàm')
+	const picker = page.getByLabel('Chuyên đề', { exact: true })
+	await picker.selectOption(topic)
+	await page.reload()
+	await expect(search).toHaveValue('đạo hàm')
+	await expect(picker).toHaveValue(topic)
+	await page.getByRole('link', { name: 'Tài liệu', exact: true }).click()
+	await expect(search).toHaveValue('')
+	await page.goBack()
+	await expect(search).toHaveValue('đạo hàm')
+	await expect(picker).toHaveValue(topic)
+	await page.getByRole('button', { name: 'Xóa bộ lọc' }).click()
+	await expect(search).toHaveValue('')
+	await expect(picker).toHaveValue('')
+})

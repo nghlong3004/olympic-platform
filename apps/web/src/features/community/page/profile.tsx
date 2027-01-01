@@ -1,16 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Laurel } from '@/components/ui/marks'
 import { useForm, useWatch } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-	Camera,
-	FolderHeart,
-	History,
-	Newspaper,
-	Pencil,
-	Sparkles,
-	Trophy,
-} from 'lucide-react'
+import { Camera, FolderHeart, History, Pencil } from 'lucide-react'
 import { useState, useRef, useLayoutEffect } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { AvatarPicker } from '../component/AvatarPicker'
@@ -105,12 +96,12 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 						<div className="cluster">
 							{p.badges.slice(0, 5).map((b) => (
 								<span key={b} className="badge">
-									<Sparkles className="icon-small" /> {b}
+									{b}
 								</span>
 							))}
 						</div>
 					)}
-					{user?.id === id && (
+					{own && student(user) && (
 						<div className="cluster">
 							<Link to="/collection">
 								<FolderHeart className="icon-default" />
@@ -123,14 +114,14 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 						</div>
 					)}
 				</section>
-				{user?.id === id && student(user) && <Memberships user={user} />}
+				{own && student(user) && <Memberships user={user} />}
 				<Tabs
 					name="view"
 					active={tab}
 					tabs={{
-						awards: ['Thành tích', Laurel],
-						posts: ['Bài viết', Newspaper],
-						results: ['Lịch sử thi', Trophy],
+						awards: 'Thành tích',
+						posts: 'Bài viết',
+						results: 'Lịch sử thi',
 					}}
 				/>
 				{tab === 'posts' ? (

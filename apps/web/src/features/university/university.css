@@ -3,51 +3,35 @@
 	width: 100%;
 	margin-inline: auto;
 }
+
 .humg-spotlight.surface {
-	position: relative;
-	display: flex;
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	align-items: center;
-	justify-content: space-between;
-	gap: var(--oh-space-5);
-	isolation: isolate;
-	background: linear-gradient(
-		115deg,
-		var(--oh-surface) 40%,
-		color-mix(in srgb, var(--oh-honor) 11%, var(--oh-surface))
-	);
-	overflow: hidden;
+	gap: var(--oh-space-4);
 }
-.humg-spotlight::before {
-	content: "";
-	position: absolute;
-	inset: -90% -12% -110% 37%;
-	pointer-events: none;
-	background: repeating-radial-gradient(
-		ellipse at 77% 52%,
-		transparent 0 14px,
-		color-mix(in srgb, var(--oh-honor) 12%, transparent) 14px 15px,
-		transparent 15px 18px
-	);
-	transform: rotate(-30deg);
-	mask-image: linear-gradient(90deg, transparent 15%, black 88%);
-	z-index: -1;
+.humg-spotlight img {
+	width: 100%;
+	border-radius: var(--oh-radius-inset);
+}
+.humg-feed,
+.humg-news,
+.cm-feed {
+	container-type: inline-size;
+}
+@container (width >= 36rem) {
+	.humg-spotlight.surface:has(img) {
+		grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+	}
 }
 .humg-spotlight > div {
 	display: grid;
 	gap: var(--oh-space-2);
-	min-width: 0;
-	max-width: 44rem;
-}
-.humg-spotlight .humg-emblem {
-	width: 7rem;
-	height: 7rem;
-	margin-inline: 5%;
-	flex: none;
-	color: var(--oh-honor);
 }
 .humg-spotlight small,
 .humg-archive small {
-	color: var(--oh-honor);
+	color: var(--oh-muted);
 	font-weight: var(--oh-weight-action);
 }
 .humg-archive h2 {
@@ -55,7 +39,7 @@
 	text-wrap: pretty;
 }
 .humg-spotlight h2 {
-	font-size: var(--oh-font-display);
+	font-size: var(--oh-font-section);
 }
 .humg-spotlight :is(.cluster, p),
 .humg-archive p {
@@ -82,33 +66,20 @@
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 	gap: var(--oh-layout-gap);
 }
-.humg-archive article {
+.humg-archive article > div {
+	height: 100%;
+	justify-content: center;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
 	gap: var(--oh-space-2);
 }
-.humg-archive article p {
+.humg-archive article:not(.humg-spotlight) p {
 	flex-grow: 1;
 }
 .humg-archive a,
 .humg-spotlight a {
 	min-height: var(--oh-control-height);
-}
-@media (max-width: 48rem) {
-	.humg-spotlight .humg-emblem {
-		display: none;
-	}
-	.humg-spotlight::before {
-		inset-inline-start: 52%;
-		opacity: 0.6;
-	}
-}
-
-.humg-spotlight small.cluster {
-	display: flex;
-	align-items: center;
-	gap: var(--oh-space-2);
 }
 .humg-filters select {
 	width: 100%;

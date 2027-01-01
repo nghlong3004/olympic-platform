@@ -1,14 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useLocation, useRouter } from '@tanstack/react-router'
-import {
-	ArrowLeft,
-	ArrowRight,
-	KeyRound,
-	Mail,
-	UserRound,
-	GraduationCap,
-	BookOpen,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, Mail, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -78,7 +70,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
 	if (complete)
 		return (
 			<>
-				<KeyRound aria-hidden="true" className="symbol" />
 				<h1>Đã đổi mật khẩu</h1>
 				<p role="status" className="intro">
 					Đăng nhập lại bằng mật khẩu mới của bạn.
@@ -106,7 +97,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 			<h1>{titles[mode]}</h1>
 			<p className="intro">
 				{login
-					? 'Tiếp tục hành trình Olympic của bạn.'
+					? 'Vào ôn luyện hoặc quản lý kỳ thi.'
 					: signup
 						? teaching
 							? 'Xác thực email, sau đó gửi yêu cầu để quản trị viên duyệt quyền giảng viên.'
@@ -120,7 +111,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
 						aria-pressed={!teaching}
 						onClick={() => chooseRole(false)}
 					>
-						<GraduationCap className="icon-default" />
 						Sinh viên
 					</button>
 					<button
@@ -128,7 +118,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
 						aria-pressed={teaching}
 						onClick={() => chooseRole(true)}
 					>
-						<BookOpen className="icon-default" />
 						Giảng viên
 					</button>
 				</div>

@@ -37,7 +37,7 @@ export function Results({
 	return (
 		<Load query={query}>
 			{(b) => (
-				<div className="stack">
+				<div className={manage ? 'stack' : 'stack study-focus'}>
 					<Link
 						from="/"
 						href={
@@ -95,7 +95,7 @@ function Result({ board: b, id }: { board: ExamBoard; id: string }) {
 		<>
 			{v && (
 				<section className="surface stack">
-					<h2>
+					<h2 className="result-score">
 						{v.score}/{b.total} điểm
 					</h2>
 					{mock ? (
@@ -152,6 +152,10 @@ function Result({ board: b, id }: { board: ExamBoard; id: string }) {
 			{v && (
 				<>
 					<Review board={b} entry={v} />
+					<div className="page-heading">
+						<Link to="/practice">Về thư viện ôn luyện</Link>
+						<Link to="/contests">Xem lịch thi</Link>
+					</div>
 					{!mock && <AppealForm board={b} id={id} />}
 				</>
 			)}

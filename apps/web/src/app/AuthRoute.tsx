@@ -1,11 +1,6 @@
 import { Navigate, useLocation } from '@tanstack/react-router'
 import { Suspense } from 'react'
-import {
-	AuthForm,
-	AuthScene,
-	AuthSkeleton,
-	useSession,
-} from '@/features/identity'
+import { AuthForm, AuthSkeleton, useSession } from '@/features/identity'
 import { type authRoutes, authModeFor, homeFor, safeReturnTo } from './routes'
 
 type AuthMode = (typeof authRoutes)[number][1]
@@ -34,10 +29,8 @@ export function AuthRoute({ mode }: { mode: AuthMode }) {
 		)
 	}
 	return (
-		<AuthScene>
-			<Suspense fallback={<AuthSkeleton mode={mode} />}>
-				<AuthForm key={mode} mode={mode} />
-			</Suspense>
-		</AuthScene>
+		<Suspense fallback={<AuthSkeleton mode={mode} />}>
+			<AuthForm key={mode} mode={mode} />
+		</Suspense>
 	)
 }

@@ -127,7 +127,12 @@ export function Notices() {
 	if (!query.data) return <Status query={query} />
 	return (
 		<div className="cm-reading stack">
-			<h1>Thông báo</h1>
+			<header className="page-heading">
+				<h1>Thông báo</h1>
+				<small role="status">
+					{query.data.filter((n) => !n.seen).length} chưa đọc
+				</small>
+			</header>
 			<div className="cm-between">
 				<label>
 					<input
@@ -157,18 +162,24 @@ export function Notices() {
 				.map((n) => (
 					<button
 						className="surface cm-note"
+						data-unread={!n.seen}
 						type="button"
 						key={n.id}
 						disabled={open.isPending}
 						onClick={() => open.mutate(n)}
 					>
 						<small>
-							{n.seen ? 'Đã đọc' : '● Chưa đọc'} · {date(n.createdAt)}
+							{n.seen ? 'Đã đọc' : 'Chưa đọc'} · {date(n.createdAt)}
 						</small>
 						{n.seen ? n.message : <strong>{n.message}</strong>}
 					</button>
 				))}
-			{!query.data.length && <p>Chưa có thông báo.</p>}
+			{!query.data.length && (
+				<section className="surface stack">
+					<p>Chưa có thông báo.</p>
+					<Link to="/contests">Xem lịch thi</Link>
+				</section>
+			)}
 		</div>
 	)
 }

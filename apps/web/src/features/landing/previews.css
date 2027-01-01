@@ -79,10 +79,10 @@
 	display: flex;
 	gap: var(--oh-space-3);
 	align-items: baseline;
-	font:
-		italic 500 2.6rem / 1.2 Newsreader,
-		serif;
-	letter-spacing: -0.035em;
+	font-size: 2.125rem;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.055em;
 }
 .award-year span {
 	font:
@@ -92,7 +92,7 @@
 	letter-spacing: normal;
 }
 .landing .award-year {
-	color: var(--oh-landing-blue);
+	color: var(--oh-landing-ink);
 }
 .preview-steps button .preview-step {
 	position: absolute;

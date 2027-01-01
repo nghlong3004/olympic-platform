@@ -37,10 +37,10 @@ function actions(user: User | null): Action[] {
 	if (user.role === 'lecturer')
 		return [
 			['Ngân hàng câu hỏi', '/manage/contests?create=questions', FilePlus2],
-			['Kho tài liệu', '/practice?view=notes', BookMarked],
 			['Đọc PDF và ảnh', '/documents', ScanText],
 			['Tạo bộ đề', '/manage/contests?create=set', BookOpen],
 			['Tạo kỳ thi', '/manage/contests?create=contest', Trophy],
+			['Kho tài liệu', '/practice?view=notes', BookMarked],
 			['Xử lý khiếu nại', '/manage/appeals', Flag],
 		]
 	if (user.role === 'admin')
@@ -60,19 +60,29 @@ function actions(user: User | null): Action[] {
 		['Chia sẻ kinh nghiệm', '/posts/new', PenLine],
 		['Đặt câu hỏi', '/posts/new?kind=discussion', MessageSquarePlus],
 		['Luyện nhanh 5 câu', '/practice/run/quick', Zap],
-		['Luyện nhanh 10 câu', '/practice/run/quick?count=10', Zap],
 		['Kho tài liệu', '/practice?view=notes', BookMarked],
+		['Luyện nhanh 10 câu', '/practice/run/quick?count=10', Zap],
 		['Đọc PDF và ảnh', '/documents', ScanText],
 		['Chọn bộ đề thi thử', '/practice?view=mock', BookOpen],
 		['Khai báo thành tích', '/claims', Trophy],
 	]
-	if (user.role === 'team_leader')
-		items.push(['Đội tuyển của tôi', '/users/' + user.id, Users])
+	if (user.role === 'team_leader') items.push(['Đội tuyển', '/teams', Users])
 	return items
 }
 export function QuickActions({ user }: { user: User | null }) {
 	const ref = useRef<HTMLDialogElement>(null)
 	const start = useRef(0)
+	const items = actions(user)
+	const visible = items.length <= 5 ? items.length : 4
+	function renderAction([title, url, Icon]: Action) {
+		return (
+			<Link from="/" key={url} href={url} onClick={() => ref.current?.close()}>
+				<Icon className="icon-nav" />
+				{title}
+				<ChevronRight className="icon-small" />
+			</Link>
+		)
+	}
 	return (
 		<>
 			<button
@@ -113,18 +123,13 @@ export function QuickActions({ user }: { user: User | null }) {
 								<X />
 							</button>
 						</header>
-						{actions(user).map(([title, url, Icon]) => (
-							<Link
-								from="/"
-								key={url}
-								href={url}
-								onClick={() => ref.current?.close()}
-							>
-								<Icon className="icon-nav" />
-								{title}
-								<ChevronRight className="icon-small" />
-							</Link>
-						))}
+						{items.slice(0, visible).map(renderAction)}
+						{items.length > visible && (
+							<details>
+								<summary>Thao tác khác</summary>
+								{items.slice(visible).map(renderAction)}
+							</details>
+						)}
 					</div>
 				</dialog>,
 				document.body,

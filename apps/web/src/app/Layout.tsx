@@ -9,6 +9,7 @@ import {
 	useSession,
 	useSessionStartup,
 } from '@/features/identity'
+import { Landscape } from '@/features/landing'
 import { Navigation } from './Navigation'
 import { authModeFor } from './routes'
 
@@ -61,11 +62,15 @@ export function Layout() {
 	if (path !== '/') {
 		if (session === undefined)
 			content = mode ? (
-				<AuthScene>
-					<AuthSkeleton mode={mode} />
-				</AuthScene>
+				<AuthSkeleton mode={mode} />
 			) : (
 				<PageSkeleton path={path} />
+			)
+		if (mode && (session === undefined || session === null))
+			content = (
+				<AuthScene background={<Landscape scene="summit" />}>
+					{content}
+				</AuthScene>
 			)
 		if (session === 'offline') content = <ConnectionError />
 	}

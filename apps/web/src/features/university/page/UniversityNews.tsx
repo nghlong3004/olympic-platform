@@ -1,7 +1,6 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, ListRestart, Newspaper } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Laurel } from '@/components/ui/marks'
 import { Publication } from '../component/Spotlight'
 import items from '../data/humg.json'
 
@@ -31,15 +30,11 @@ export function UniversityNews() {
 			<Link to="/honors">
 				<ArrowLeft className="icon-default" /> Về Vinh danh
 			</Link>
-			<header className="humg-spotlight surface">
-				<div>
-					<h1>Tin Olympic HUMG</h1>
-					<p>
-						Tổng hợp từ Trường Đại học Mỏ – Địa chất. Chọn ngày đăng để đọc bài
-						gốc trên cổng thông tin của trường.
-					</p>
-				</div>
-				<Laurel className="humg-emblem" aria-hidden="true" />
+			<header>
+				<h1>Tin Olympic HUMG</h1>
+				<p className="muted">
+					Tin từ Trường Đại học Mỏ – Địa chất. Chọn ngày đăng để xem bài gốc.
+				</p>
 			</header>
 			<div className="cluster humg-filters">
 				<label>
@@ -78,11 +73,24 @@ export function UniversityNews() {
 			{filtered.length ? (
 				<div className="humg-archive">
 					{filtered.map((item) => (
-						<article className="surface" key={item.id}>
-							<small>{item.subject}</small>
-							<h2>{item.title}</h2>
-							<p>{item.summary}</p>
-							<Publication item={item} />
+						<article
+							className={
+								item.id === '9290' ? 'surface humg-spotlight' : 'surface'
+							}
+							key={item.id}
+						>
+							{item.id === '9290' && (
+								<img
+									src="/humg/HUMG-2026-khai-mac.webp"
+									alt="Lễ khai mạc Olympic Toán năm 2026"
+								/>
+							)}
+							<div>
+								<small>{item.subject}</small>
+								<h2>{item.title}</h2>
+								<p>{item.summary}</p>
+								<Publication item={item} />
+							</div>
 						</article>
 					))}
 				</div>

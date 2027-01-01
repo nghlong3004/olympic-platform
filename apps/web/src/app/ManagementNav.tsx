@@ -5,11 +5,11 @@ import {
 	FilePlus2,
 	Flag,
 	GraduationCap,
+	ScanText,
 	LayoutDashboard,
 	Library,
 	type LucideIcon,
 	MessagesSquare,
-	ShieldCheck,
 	Trophy,
 	Users,
 	UsersRound,
@@ -22,6 +22,7 @@ type Tool = [string, string, LucideIcon]
 const teaching: Tool[] = [
 	['/manage/contests', 'Kỳ thi của tôi', Trophy],
 	['/practice?view=notes', 'Tài liệu giảng dạy', BookMarked],
+	['/documents', 'Đọc PDF và ảnh', ScanText],
 	['/manage/contests?create=questions', 'Ngân hàng câu hỏi', Library],
 	['/manage/contests?create=set', 'Tạo bộ đề', BookOpenCheck],
 	['/manage/contests?create=contest', 'Tạo kỳ thi', FilePlus2],
@@ -45,13 +46,10 @@ export function ManagementNav({ user }: { user: User }) {
 	const active = pathname.startsWith('/manage/contests')
 		? '/manage/contests' + (create ? '?create=' + create : '')
 		: pathname
-	const Icon = isTeacher ? GraduationCap : ShieldCheck
+
 	return (
 		<aside className="management-nav surface">
-			<span className="cluster">
-				<Icon className="icon-large" />
-				{roleNames[user.role]}
-			</span>
+			<span className="cluster">{roleNames[user.role]}</span>
 			<nav aria-label="Công cụ quản lý">
 				{options.map(([href, label, Item]) => (
 					<Link

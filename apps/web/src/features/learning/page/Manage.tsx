@@ -7,7 +7,6 @@ import {
 	FilePlus2,
 	Users,
 	ArrowRight,
-	Trophy,
 } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
@@ -134,24 +133,24 @@ function Overview({ list }: { list: ContestList }) {
 				<button
 					type="button"
 					className="surface"
+					aria-pressed={filter === '' && term === ''}
 					onClick={() => {
 						choose('')
 						search('')
 					}}
 				>
-					<Trophy />
 					<strong>{list.contests.length}</strong>
 					<span>Kỳ thi phụ trách</span>
 				</button>
 				<button
 					type="button"
 					className="surface"
+					aria-pressed={filter === 'pending'}
 					onClick={() => {
-						choose('pending')
+						choose(filter === 'pending' ? '' : 'pending')
 						search('')
 					}}
 				>
-					<ClipboardCheck />
 					<strong>{list.contests.reduce((n, c) => n + c.pending, 0)}</strong>
 					<span>Bài chờ chấm</span>
 				</button>
@@ -160,7 +159,6 @@ function Overview({ list }: { list: ContestList }) {
 					className="surface"
 					href="/manage/contests?create=questions&pending=1"
 				>
-					<BookOpen />
 					<strong>{list.pendingQuestions ?? '–'}</strong>
 					<span>Câu chờ duyệt</span>
 				</Link>

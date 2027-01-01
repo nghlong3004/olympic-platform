@@ -2,7 +2,6 @@ import { Spotlight } from '@/features/university'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-	ChartNoAxesColumn,
 	FileCheck,
 	ListRestart,
 	Plus,
@@ -489,13 +488,6 @@ export function HonorsPage({ path, user }: Props) {
 								: undefined
 						}
 					>
-						{url === '/teams' ? (
-							<Users className="icon-default" />
-						) : url === '/honors' ? (
-							<Laurel className="icon-default" />
-						) : (
-							<ChartNoAxesColumn className="icon-default" />
-						)}
 						{name}
 					</Link>
 				))}

@@ -116,7 +116,8 @@ test('the feed uses a skeleton until its posts arrive', async ({ page }) => {
 		page.locator('.cm-feed').getByRole('link', { name: 'Tất cả tin HUMG' }),
 	).toHaveAttribute('href', '/humg')
 	await expect(page.locator('.cm-feed .skeleton')).toHaveCount(0)
-	await expect(page.locator('.cm-feed .view-tabs svg')).toHaveCount(4)
+	await expect(page.locator('.cm-feed .view-tabs svg')).toHaveCount(0)
+	await expect(page.locator('.cm-feed .view-tabs a')).toHaveCount(4)
 })
 
 test('landing and student pages share header colors, edges and control positions', async ({
