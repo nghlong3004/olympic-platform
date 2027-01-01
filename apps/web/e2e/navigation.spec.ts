@@ -57,14 +57,15 @@ test('home cards share edges and the event link opens the complete schedule', as
 	await expect(page.locator('.study-hero')).toBeVisible()
 	const icons = page.locator('.bar nav a svg:visible')
 	await expect(icons).toHaveCount(0)
-	const cards = page.locator('.cm-overview > *')
+	const cards = page.locator(
+		'.cm-overview > :is(section,a), .cm-daily > .study-hero',
+	)
 	await expect(cards).toHaveCount(3)
 	const sizes = await cards.evaluateAll((nodes) =>
-		nodes.map((n) => [
-			n.clientWidth,
-			n.clientHeight,
-			n.getBoundingClientRect().top,
-		]),
+		nodes.map((n) => {
+			const { width, height, top } = n.getBoundingClientRect()
+			return [width, height, top]
+		}),
 	)
 	for (const [width, height, y] of sizes) {
 		expect(Math.abs(width - sizes[0][0])).toBeLessThanOrEqual(1)
@@ -76,10 +77,13 @@ test('home cards share edges and the event link opens the complete schedule', as
 	await expect(page.locator('.olympiad-card')).toContainText('Quy Nhơn 2026')
 	await page.locator('.olympiad-card').click()
 	await expect(page.locator('.olympiad-banner dt')).toHaveCount(4)
-	await expect(page.locator('.olympiad-banner img')).toHaveJSProperty(
-		'complete',
-		true,
-	)
+	await expect
+		.poll(() =>
+			page
+				.locator('.olympiad-banner img')
+				.evaluate((img: HTMLImageElement) => img.naturalWidth),
+		)
+		.toBeGreaterThan(0)
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
 		320,
 	)
