@@ -1,41 +1,47 @@
-# Olympic Platform Design System
+# Olympic Platform design system
 
-- prototype.html là bản tham chiếu tương tác cũ, có thể mở trực tiếp. Bốn mục điều hướng là Trang chủ, Ôn luyện, Cuộc thi và Vinh danh. Trên màn hình nhỏ chuyển thanh điều hướng xuống đáy, phòng thi ưu tiên đồng hồ và thao tác chuyển câu.
-- [tokens.css](../../apps/web/src/styles/tokens.css) là nguồn duy nhất cho giá trị giao diện Web. Sửa biến ở đây để cập nhật CSS và tiện ích Tailwind. CSS của từng màn hình giữ bố cục và tham chiếu biến chung.
-- Phạm vi màu dùng tiền tố --oh-. Bật chế độ tối bằng data-theme="dark" ở phần tử html. Web dùng Be Vietnam Pro từ Fontsource, đóng gói cùng [giấy phép OFL](../../apps/web/public/licenses/be-vietnam-pro.txt). Các mức 400, 500, 600 và 700 được nạp trong `tokens.css`.
+[Overview](../../README.md) · [Landing page](LANDING_PAGE.md) · [Student screens](STUDY_SPACES.md) · [Traceability](../product/TRACEABILITY.md)
 
-Dùng `--oh-font-size` cho nội dung và điều khiển, `--oh-font-small` cho chú thích, `--oh-font-title`, `--oh-font-section` và `--oh-font-subheading` cho ba cấp tiêu đề. Trên điện thoại, giữ chữ trong ô nhập ít nhất 16 px để tránh trình duyệt tự phóng to. Vùng chạm của điều khiển chính tối thiểu 44 px.
+## Tokens and layout
 
-Dùng `@variant max-md` cho bố cục điện thoại và `@variant max-lg` cho màn hình hẹp. CSS tải riêng có thể dùng `@reference` tới `src/index.css` để nhận cấu hình Tailwind mà không đóng gói lại CSS chung.
+- The [legacy interactive prototype](prototype.html) opens directly. Keep Trang chủ, Ôn luyện, Cuộc thi and Vinh danh. Move navigation to the bottom on small screens and prioritize the clock and question controls in the exam room.
+- [tokens.css](../../apps/web/src/styles/tokens.css) is the single source of web UI values. Edit variables there to update CSS and Tailwind utilities. Screen styles define layout and reference shared variables.
+- Prefix colors with `--oh-`. Set `data-theme="dark"` on html for dark mode. The app bundles Be Vietnam Pro from Fontsource with its [OFL license](../../apps/web/public/licenses/be-vietnam-pro.txt). `tokens.css` loads weights 400, 500, 600 and 700.
 
-Theo cách phân nhóm của [Adobe Spectrum](https://spectrum.adobe.com/page/design-tokens/), dùng giá trị cơ sở cho thang đo, biến ngữ nghĩa cho mục đích sử dụng và biến riêng khi một thành phần cần điều chỉnh độc lập. Ví dụ, `--oh-weight-medium` cấp giá trị cho `--oh-header-link-weight`. Khi ánh xạ biến CSS sang tiện ích Tailwind, dùng [`@theme inline`](https://tailwindcss.com/docs/theme#referencing-other-variables).
+Use `--oh-font-size` for body text and controls, `--oh-font-small` for captions and `--oh-font-title`, `--oh-font-section` and `--oh-font-subheading` for the three heading levels. <a id="req-ui-01"></a>**[UI-01](../product/TRACEABILITY.md#ui-01)** Mobile inputs SHALL use at least 16 px text to prevent automatic zoom and primary controls SHALL provide touch targets of at least 44 px.
 
-Nhóm `--oh-header-*` điều khiển thanh đầu trang. `--oh-header-height` tính cả viền dưới. Thanh có thể cao thêm khi người dùng tăng cỡ chữ. Kích thước được chọn cho Olympic Platform có tham khảo [IBM Carbon](https://carbondesignsystem.com/components/UI-shell-header/style/) và [MUI Toolbar](https://github.com/mui/material-ui/blob/master/packages/mui-material/src/styles/createMixins.js).
+Use `@variant max-md` for phones and `@variant max-lg` for narrow screens. Separately loaded CSS can use `@reference` to `src/index.css` to inherit Tailwind configuration without rebundling common CSS.
 
-Ưu tiên token ngữ nghĩa như --oh-text, --oh-card-bg, --oh-button-bg và --oh-exam-time-low. Không đặt mức Rating hoặc quy tắc nhận huy hiệu trong CSS. Hiển thị chữ bên cạnh màu để phân biệt trạng thái.
+Following [Adobe Spectrum](https://spectrum.adobe.com/page/design-tokens/), use base values for scales, semantic variables for intent and dedicated variables for independently adjustable components. For example, `--oh-weight-medium` supplies `--oh-header-link-weight`. Map CSS variables to Tailwind utilities with [`@theme inline`](https://tailwindcss.com/docs/theme#referencing-other-variables).
 
-Kiểm tra sáng/tối ở 390 px và 1.440 px. Với mỗi màn có dữ liệu, mô tả loading, empty, error và success. Các điều khiển Mô phỏng và Giao diện thuộc prototype, không phải tính năng người dùng thật.
+`--oh-header-*` controls the header. `--oh-header-height` includes its bottom border. Allow growth with text size. Dimensions draw on [IBM Carbon](https://carbondesignsystem.com/components/UI-shell-header/style/) and [MUI Toolbar](https://github.com/mui/material-ui/blob/master/packages/mui-material/src/styles/createMixins.js).
 
-## Trang giới thiệu và màu sắc
+Prefer semantic tokens such as `--oh-text`, `--oh-card-bg`, `--oh-button-bg` and `--oh-exam-time-low`. Keep Rating thresholds and badge rules out of CSS. Pair color with state text.
 
-Khách truy cập `/` thấy trang giới thiệu. Logo dẫn về đây, còn mục Trang chủ dẫn đến bảng tin `/home`. Khi mở `/` hoặc đăng nhập, sinh viên và đội trưởng đến bảng tin, giảng viên đến khu giảng dạy, đại diện trường đến hàng chờ thành tích và quản trị viên đến tổng quan quản trị. Sau đăng nhập, ưu tiên đường dẫn nội bộ hợp lệ mà người dùng đang mở.
+Check both themes at 390 px and 1,440 px. Describe loading, empty, error and success for each data screen. Mô phỏng and Giao diện controls belong to the prototype only.
 
-Các trang xác thực dùng chung màu, phong cảnh và tiêu đề với trang giới thiệu. Trên màn hình hẹp, ưu tiên biểu mẫu. Giữ bốn mục điều hướng, ẩn nút tạo nhanh trong lúc đăng nhập. Trong khu quản lý, menu bên chuyển thành hộp chọn trên màn hình nhỏ.
+## Landing page and color
 
-[Cấu trúc trang giới thiệu](LANDING_PAGE.md) mô tả thứ tự nội dung, hành động chính và trạng thái của từng thành phần. Dùng nền xanh nhạt, chữ xanh than, nút chính màu xanh dương và nhãn từng chặng màu xanh dương. Giữ sắc vàng cho huy chương, thứ hạng và ánh sáng trong tranh. Ảnh núi và thung lũng minh họa cho các phần nội dung, không mô tả địa điểm của trường. Thanh đầu trang dùng chung màu, cỡ chữ và kích thước của trang giới thiệu. Căn logo, nội dung và nhóm thao tác bằng `--oh-layout-width` và `--oh-layout-inset`. Giữ nguyên kích thước biểu tượng khi chữ dài. Chuyển bộ lọc xuống hàng khi không đủ chỗ. Dùng minh họa đỉnh núi đi cùng lời mời tạo tài khoản, sau đó đặt phần trải nghiệm, hỏi đáp và thông tin trường. Ghi rõ lịch thi mẫu là minh họa. Gắn nguồn và ngày đăng cho tin từ nhà trường, tách khỏi hồ sơ thành tích đã duyệt. Không dùng số liệu hay logo của đơn vị khác làm dữ liệu của nền tảng.
+<a id="req-ui-02"></a>**[UI-02](../product/TRACEABILITY.md#ui-02)** Guests SHALL see the landing page at `/`. The logo returns there and Trang chủ opens the `/home` feed. On opening `/` or signing in, route students and team leaders to the feed, lecturers to teaching, school representatives to the claims queue and administrators to the administration overview. Prefer a valid current internal destination after sign-in.
 
-## Trạng thái chờ
+Authentication pages share landing colors, scenery and header. Prioritize the form at narrow widths. Keep four navigation items and hide quick creation during sign-in. Replace the management sidebar with a selector on small screens.
 
-Trang giới thiệu hiển thị ngay khi ứng dụng khởi chạy. Bảng hạng và bài viết chờ xác định phiên trước khi gọi API. Dùng `Skeleton` cho từng khối dữ liệu và `PageSkeleton` khi tải màn hình. Giữ thông báo thao tác như lưu và nộp bài. Dùng `EmptyState` khi truy vấn thành công nhưng danh sách trống. Lỗi kết nối cần có cách thử lại.
+The [landing guide](LANDING_PAGE.md) describes content order, primary actions and component states. Use light blue backgrounds, navy text and blue primary buttons and chapter labels. Reserve gold for medals, ranks and light in artwork. Mountains and valleys illustrate content without depicting campus. Share header colors, typography and dimensions with the landing page. Align logo, content and actions via `--oh-layout-width` and `--oh-layout-inset`. Keep icons fixed with long text and wrap filters when space runs out. Pair the summit with an account invitation, followed by the experience, FAQ and school information. Label sample schedules as illustrative. Cite sources and dates for school news and keep it separate from verified achievements. Never present another organization's figures or logos as platform data.
 
-## Điều hướng và phản hồi
+## Loading states
 
-Dùng chung thanh đầu trang cao 64 px trên máy tính, 56 px trên điện thoại, có thể cao hơn khi phóng to chữ. Chọn biểu tượng mặt trăng để chuyển sang giao diện tối và mặt trời để chuyển sang giao diện sáng. Màu thanh đầu trang và nội dung đổi cùng lúc. Biểu tượng vòng nguyệt quế đi cùng Vinh danh. Cảnh bình minh nằm sau núi, dùng chung tông màu với trang xác thực và khu ôn luyện.
+<a id="req-ui-03"></a>**[UI-03](../product/TRACEABILITY.md#ui-03)** The landing page SHALL render at startup while rankings and posts wait for session resolution before API calls. Use `Skeleton` per data block and `PageSkeleton` for screen loads. Retain action feedback for saves and submissions. Use `EmptyState` for successful empty lists and offer retry on connection errors.
 
-Giữ khung đăng nhập Google cao 40 px trong lúc chuyển từ hình chờ sang nút chính thức. Đo chiều rộng vùng chứa và chỉ vẽ lại khi chiều rộng hữu dụng hoặc giao diện sáng tối thay đổi. Trong lúc xác minh hoặc khi cần thử lại, dùng cùng vị trí để giữ các ô email, mật khẩu và nút đăng nhập đứng yên. Thông báo lỗi qua Sonner và gắn mô tả cho nút thử lại. Kiểm tra khi mạng chậm, khi bị gián đoạn và khi Google trả kết quả trùng.
+## Navigation and feedback
 
-Dùng Toaster của shadcn/ui với Sonner cho thông báo ngắn. Lỗi trường nhập và phản hồi làm bài vẫn hiện cạnh thao tác. Tránh hiện hai thông báo cho cùng một kết quả. Trên điện thoại chừa chỗ cho thanh điều hướng và vùng an toàn của thiết bị.
+<a id="req-ui-04"></a>**[UI-04](../product/TRACEABILITY.md#ui-04)** The shared header SHALL default to 64 px on desktop and 56 px on phones, growing with enlarged text. The moon selects dark mode and the sun light mode. Switch header and content colors together. Pair the laurel icon with Vinh danh. Place sunrise behind the mountains using the authentication and practice palette.
 
-## Đọc tài liệu
+<a id="req-ui-05"></a>**[UI-05](../product/TRACEABILITY.md#ui-05)** The Google sign-in slot SHALL stay 40 px high from placeholder to official button. Measure its container and redraw only when usable width or theme changes. Keep verification and retry in that slot so email, password and sign-in controls remain stationary. Report errors through Sonner and describe the retry button. Test slow and interrupted connections and duplicate Google results.
 
-Cho phép chọn hoặc kéo tệp vào khung trống. Giữ khung xem cố định và hiển thị skeleton khi mở tệp hay vẽ lại trang. Trên điện thoại đặt các công cụ dưới tài liệu. Phóng to chỉ cuộn trong khung xem. Khi nhận dạng, cho phép hủy và giữ lại kết quả trước nếu xảy ra lỗi. Hiện lỗi chọn tệp ngay trong khung và cho phép chọn lại. Kết quả nhận dạng có thể chỉnh sửa. Khi đóng hộp thoại, đưa tiêu điểm về nút đã mở nó.
+Use the shadcn/ui Toaster with Sonner for brief notices. Keep field errors and answer feedback inline. Avoid duplicate notices. Reserve mobile space for navigation and device safe areas.
+
+## Document reader
+
+<a id="req-ui-06"></a>**[UI-06](../product/TRACEABILITY.md#ui-06)** The reader SHALL accept file selection or drop into the empty frame. Keep the viewport fixed with a skeleton during opening and page redraw. Put tools below the document on phones and confine zoom scrolling to the viewport. Allow OCR cancellation and retain previous results on failure. Show file errors inline and allow reselection. Make OCR results editable. Restore focus to the opener when closing the dialog.
+
+<a id="req-ui-07"></a>**[UI-07](../product/TRACEABILITY.md#ui-07)** The reader SHALL enforce the [document limits](../../README.md#document-reading-pdf-splitting-and-ocr) of 25 MB per file, 300 PDF pages, 32 megapixels per image and ten pages per OCR batch. Text-only extraction may exceed ten pages.

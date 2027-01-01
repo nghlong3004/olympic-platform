@@ -1,265 +1,276 @@
-# Olmypic Platform — Yêu cầu sản phẩm và đặc tả 22 màn hình
+# Olympic Platform requirements and 22-screen specification
 
-**Bản bàn giao 1.2** dựa trên PRD 1.1 ngày 16/12/2026.
+[Overview](../../README.md) · [Design](../design/DESIGN_SYSTEM.md) · [Screen index](#4-screen-specifications) · [Acceptance](#7-acceptance-tests) · [Traceability](TRACEABILITY.md)
 
-Đọc kèm [kiến trúc](../architecture/ARCHITECTURE.md) và [quy ước API](../api/API.md). Mã A01–F04 dùng để truy vết yêu cầu. Các đường dẫn hash, bộ chọn tài khoản, tua giờ và dữ liệu cục bộ mô tả prototype trong docs/design. Ứng dụng thật dùng TanStack Router, phiên do máy chủ quản lý, đồng hồ máy chủ và dữ liệu PostgreSQL. Không đưa công cụ giả lập vào môi trường thật.
+**Handoff 1.2** builds on PRD 1.1 dated 16/12/2026. Read with the [architecture](../architecture/ARCHITECTURE.md) and [API](../api/API.md). A01–F04 identify screens. Hash routes, account selection, time skipping and local state describe the [prototype](../design/prototype.html). The application uses TanStack Router, server-managed sessions, server time and PostgreSQL. Each linked requirement governs its accompanying details. Prototype-only instructions apply solely to the demo.
 
-**Điểm cần xác nhận** — Bản gốc ghi hai mức khác nhau cho giải Ba liên trường. Bản này tạm dùng 100 Honor theo bảng mục 5.2 và chỉnh kỳ vọng AT06–07 cho khớp. Chốt lại trước khi triển khai tính điểm.
+## Policy decision
 
-## 1. Mục tiêu và phạm vi
+**Open decision.** The original specified two values for inter-school third place. This edition provisionally uses 100 Honor in section 5.2 and AT06–07. The [implementation](../../apps/api/internal/modules/honors/domain/rules.go#L50) already uses 100 and its [test](../../apps/api/internal/modules/honors/domain/rules_test.go#L45) expects 100. Product confirmation remains outstanding. Implementation does not constitute policy approval.
 
-Sinh viên cần có lý do quay lại cả ngoài mùa Olympic. Mỗi ngày, họ có thể giải một thử thách ngắn ngay khi vào trang chủ. Mỗi tuần, họ có thể thi cùng một đề trong khung giờ mở, xem thứ hạng và luyện lại câu sai. Khi đạt giải, cá nhân hoặc đội tuyển có thể chia sẻ thành tích kèm chính bộ đề họ từng dùng.
+## 1. Goals and scope
 
-**Ba hành trình cần làm trọn vẹn**
+Students need reasons to return outside Olympic season. They can solve a short daily challenge on Home, take the same weekly paper during its window, compare ranks and retry mistakes. Award winners and teams can share achievements with the sets they used.
 
-1. Đọc bài của đội tuyển → mở bộ đề đính kèm → giải bài → xem lời giải → trang bị danh hiệu vừa mở khóa.
-2. Đăng ký thi tuần → làm bài có đồng hồ → nộp → xem kết quả sau khi công bố → so sánh Rating theo môn.
-3. Khai báo giải → xét minh chứng → ghi nhận Honor → thành viên xác nhận gắn thẻ → chia sẻ lên bảng tin.
+**Three complete journeys**
 
-| Nhóm nghiệp vụ | Trách nhiệm |
+1. Read a team post → open its set → solve a problem → review the solution → equip the newly unlocked title.
+2. Register for a weekly contest → take a timed exam → submit → view published results → compare subject Rating.
+3. Claim an award → review evidence → credit Honor → confirm member tags → share to the feed.
+
+| Area | Responsibilities |
 |---|---|
-| Tài khoản và tổ chức | Hồ sơ, trường, khoa, đội tuyển, quyền thao tác |
-| Ôn luyện | Đại số tuyến tính, Giải tích, Tiếng Anh, kho câu hỏi, thi thử, sổ câu sai |
-| Cuộc thi | Tạo đề, đăng ký, làm bài, chấm, công bố kết quả |
-| Cộng đồng | Bài viết, bình luận, chúc mừng, lưu bài và chia sẻ bộ đề |
-| Thành tích | Giải cá nhân và tập thể, minh chứng, xác thực, thu hồi |
-| Điểm và phần thưởng | Rating, hạng, Honor, XP, cấp độ, danh hiệu, huy hiệu, khung ảnh |
+| Accounts and organizations | Profiles, schools, faculties, teams, permissions |
+| Practice | Linear Algebra, Calculus, English, question bank, mock exams, mistake notebook |
+| Contests | Paper creation, registration, attempts, grading and publication |
+| Community | Posts, comments, congratulations, bookmarks and set sharing |
+| Achievements | Individual and team awards, evidence, verification and revocation |
+| Points and rewards | Rating, ranks, Honor, XP, levels, titles, badges and avatar frames |
 
-**Để sau MVP** — Ghép trận trực tiếp, liên đấu giữa các trường, cửa hàng vật phẩm, nhắn tin riêng, thi lập trình, thi AI và thực thi mã nguồn. Không cần nhiều người cùng trực tuyến để dùng demo.
+**After MVP** — live matchmaking, inter-school leagues, item store, private messaging, programming and AI contests and code execution. The demo works without concurrent participants.
 
-**Quy ước** — Các tên, sự kiện, kết quả và mốc giờ trong dữ liệu đều là giả lập. Các thông số tính điểm, giới hạn nhập, màu sắc và cách vận hành đồng hồ là đề xuất để prototype chạy được, có thể cấu hình lại sau thử nghiệm.
+**Fixture conventions** — names, events, results and times are simulated. Scoring parameters, input limits, colors and clock behavior are prototype proposals adjustable after trials.
 
-## 2. Điều hướng và quyền truy cập
+## 2. Navigation and access
 
-Thanh điều hướng có đúng bốn mục **Trang chủ**, **Ôn luyện**, **Cuộc thi**, **Vinh danh**. Logo về trang chủ. Bên phải có chuông và ảnh đại diện. Menu ảnh đại diện mở Hồ sơ, Bộ sưu tập, Lịch sử điểm, Quản lý (nếu có quyền), Đăng xuất. Khách thấy nút Đăng nhập.
+<a id="req-nav-01"></a>**[NAV-01](TRACEABILITY.md#nav-01)** Navigation SHALL expose exactly **Trang chủ**, **Ôn luyện**, **Cuộc thi** and **Vinh danh**. The demo logo leads home. Put bell and avatar on the right. The avatar menu opens Hồ sơ, Bộ sưu tập, Lịch sử điểm, Quản lý (if authorized) and Đăng xuất. Guests see Đăng nhập.
 
-| Vai trò mẫu | Quyền chính | Màn vào khi chuyển vai |
+| Sample role | Main permissions | Demo destination |
 |---|---|---|
-| Khách | Đọc bài công khai, xem đề giới thiệu, lịch thi, hồ sơ công khai và bảng hạng | `#/home` |
-| Sinh viên Dragon, An, Vy, Bình hoặc Khôi | Luyện, thi, đăng bài, khai giải, quản lý hồ sơ của mình | `#/home` |
-| Đội trưởng An | Quyền sinh viên và tạo bài chung cho đội TEAM1 | `#/teams/TEAM1` |
-| Giảng viên cô Mai, PTIT | Quản lý câu hỏi, kỳ thi và bài chấm do mình phụ trách | `#/manage/contests` |
-| Đại diện PTIT, thầy Dũng | Xét hồ sơ thuộc PTIT, xem minh chứng trong phạm vi phụ trách | `#/manage/claims` |
-| Quản trị viên | Xét duyệt liên trường, phân quyền, kiểm duyệt, xử lý khiếu nại và thu hồi | `#/manage/admin` |
+| Guest | Read public posts, preview sets, schedules, public profiles and rankings | `#/home` |
+| Students Dragon, An, Vy, Bình or Khôi | Practice, compete, post, claim awards and manage own profile | `#/home` |
+| Team leader An | Student rights plus TEAM1 shared posts | `#/teams/TEAM1` |
+| Lecturer cô Mai, PTIT | Manage assigned questions, contests and grading | `#/manage/contests` |
+| School representative thầy Dũng, PTIT | Review PTIT claims and evidence in scope | `#/manage/claims` |
+| Administrator | Cross-school review, roles, moderation, appeals and revocations | `#/manage/admin` |
 
-- **Đăng nhập demo** dùng danh sách tài khoản mẫu, không hỏi mật khẩu thật. Khi khách bấm một hành động riêng tư, mở hộp chọn tài khoản, nhớ đường dẫn và trở lại đúng chỗ sau khi đăng nhập. Không tự nộp bài hay đăng bài thay người dùng.
-- **Chuyển vai để kiểm thử** nằm trong ngăn “Mô phỏng” riêng, không chiếm vị trí trên thanh điều hướng. Thay vai giữ toàn bộ dữ liệu chung nhưng đổi người thao tác. Không cho đổi vai giữa bài thi đang làm, có thể thoát phòng thi sau khi lưu.
-- **Quyền truy cập trực tiếp** cũng áp dụng khi nhập hash. Sai quyền hiện “Bạn không có quyền xem nội dung này” và nút về trang chủ. Không tìm thấy ID hiện “Nội dung không còn tồn tại”. Bài đã ẩn chỉ quản trị viên được xem để xử lý.
-- **Giới hạn của demo** — Tất cả vai dùng chung dữ liệu trong một trình duyệt. Kiểm tra quyền giao diện và ẩn đáp án chỉ mô phỏng nghiệp vụ. Khi vận hành thật, máy chủ phải kiểm soát quyền, thời gian, đáp án, minh chứng và các giao dịch điểm.
+<a id="req-nav-02"></a>**[NAV-02](TRACEABILITY.md#nav-02)** The demo SHALL use sample accounts without real passwords. Private actions open account selection, remember the path and return after login without automatically submitting or posting. Keep role switching inside “Mô phỏng” off the main navigation. Preserve shared data and change only the actor. Block switching during an active exam in the room and allow exit after saving.
 
-## 3. Hướng thiết kế và thành phần dùng lại
+<a id="req-nav-03"></a>**[NAV-03](TRACEABILITY.md#nav-03)** Direct routes SHALL enforce the role table even on hash entry. Show “Bạn không có quyền xem nội dung này” with a Home action on denial and “Nội dung không còn tồn tại” for missing IDs. Only administrators may view hidden posts for moderation. The demo shares browser data across roles and only simulates UI authorization and hidden answers. In production the server controls permissions, time, answers, evidence and point transactions. Exclude simulation tools from production.
 
-### 3.1 Bố cục
+## 3. Design and reusable components
 
-- Phong cách học thuật, ưu tiên đề bài, tên người và kết quả. Nền sáng, chữ xanh than, nút chính xanh chàm. Tránh banner lớn, số liệu trang trí và thẻ lồng nhiều lớp.
-- Desktop từ 1.024 px, thanh trên cao 68 px, vùng nội dung tối đa 1.180 px, lề tối thiểu 24 px. Trang chủ chia cột nội dung và cột phụ theo tỷ lệ 2:1, khoảng cách 24 px. Bài đọc tối đa 760 px. Trang thi dùng toàn chiều rộng.
-- Tablet 768–1.023 px thu cột phụ xuống dưới. Mobile dưới 768 px dùng một cột, lề 16 px, bốn mục chuyển xuống thanh đáy. Ở phòng thi ẩn thanh đáy, giữ đồng hồ và nút chuyển câu. Bảng rộng cuộn trong khung riêng, không kéo ngang cả trang.
-- Màu nền `#F6F8FC`, bề mặt `#FFFFFF`, chữ `#14213D`, chữ phụ `#526079`, đường viền `#DDE3EE`, nút chính `#4338CA`, thành công `#087451`, cảnh báo `#92400E`, lỗi `#B42318`. Bo góc 12 px, khoảng cách theo bội số 4. Font hệ thống hỗ trợ tiếng Việt, thân bài 16 px, tiêu đề trang 28 px, số liệu dùng chữ số cùng độ rộng.
-- Dùng biểu tượng kèm nhãn, avatar chữ cái khi thiếu ảnh và ký hiệu toán Unicode hoặc MathML. Không cần ảnh, font hay thư viện tải từ mạng. Nút chạm lớn tối thiểu 44 px, có viền focus, trạng thái kèm chữ. Hộp thoại giữ focus, Esc đóng và trả focus về nút đã mở.
+### 3.1 Layout
 
-### 3.2 Quy ước tương tác
+<a id="req-ux-01"></a>**[UX-01](TRACEABILITY.md#ux-01)** The prototype SHALL follow these responsive rules. For production dimensions and type see the [design system](../design/DESIGN_SYSTEM.md).
 
-| Thành phần | Hành vi bắt buộc |
+- Academic styling prioritizes problems, names and results. Use a light background, navy text and indigo primary buttons. Avoid large banners, decorative metrics and deeply nested cards.
+- Desktop from 1,024 px uses a 68 px top bar, maximum 1,180 px content width and minimum 24 px margins. Home uses 2:1 main and sidebar columns with a 24 px gap. Reading width is at most 760 px. Exams use full width.
+- At 768–1,023 px move the sidebar below. Below 768 px use one column, 16 px margins and four bottom tabs. Hide bottom navigation in exams and retain clock and question controls. Scroll wide tables inside their frames without horizontal page scrolling.
+- Background `#F6F8FC`, surface `#FFFFFF`, text `#14213D`, secondary text `#526079`, border `#DDE3EE`, primary `#4338CA`, success `#087451`, warning `#92400E`, error `#B42318`. Use 12 px corners, spacing in multiples of four, a Vietnamese-capable system font, 16 px body, 28 px page titles and tabular numerals.
+- Pair icons with labels. Use initials for missing avatars and Unicode or MathML math. Require no remote images, fonts or libraries. Provide touch targets of at least 44 px, visible focus and text states. Trap dialog focus, close on Esc and restore focus to the opener.
+
+### 3.2 Interactions
+
+<a id="req-ux-02"></a>**[UX-02](TRACEABILITY.md#ux-02)** Shared controls SHALL exhibit the behaviors below.
+
+| Component | Required behavior |
 |---|---|
-| Thẻ người dùng | Bấm ảnh hoặc tên mở hồ sơ. Chỉ hiện một danh hiệu đang trang bị. Hạng luôn có tên bên cạnh màu. |
-| Bộ lọc | Giữ môn, trường, năm, tab trong query sau hash. Nút Quay lại phục hồi bộ lọc và vị trí cuộn. Có “Xóa bộ lọc” khi kết quả rỗng. |
-| Biểu mẫu | Ghi nhãn trường bắt buộc, báo lỗi ngay dưới trường, đưa focus tới lỗi đầu tiên, giữ nội dung nếu lưu lỗi. Khóa nút khi gửi. |
-| Thông báo | Thành công hiện thông báo ngắn có thể đóng. Hành động quan trọng cũng phải đổi trạng thái tại chỗ. Lỗi tải có nút “Thử lại”. |
-| Xác nhận | Nộp bài, hủy đăng ký, công bố, thu hồi và đặt lại dữ liệu đều nêu rõ hậu quả trước khi xác nhận. |
-| Trạng thái mẫu | Ngăn Mô phỏng có các lựa chọn Bình thường, Đang tải, Trống, Lỗi cho danh sách. Chế độ trống không xóa dữ liệu. |
-| Nhập nội dung | Hiển thị dữ liệu người dùng dưới dạng văn bản. Không chạy HTML hoặc JavaScript do người dùng nhập. Chỉ dùng dữ liệu và minh chứng giả. |
+| User card | Photo or name opens profile. Show one equipped title and always pair rank color with its name |
+| Filters | Keep subject, school, year and tab in the query after the demo hash. Back restores filters and scroll. Offer “Xóa bộ lọc” for empty results |
+| Forms | Label required fields, show errors below fields, focus the first error, retain input on failure and disable submission while pending |
+| Notices | Show dismissible success messages and update important actions in place. Offer “Thử lại” on load failure |
+| Confirmation | Explain consequences before submission, registration cancellation, publication, revocation and data reset |
+| Demo states | Mô phỏng offers Bình thường, Đang tải, Trống and Lỗi for lists. Empty mode preserves data |
+| Content | Render input as text. Never execute user HTML or JavaScript. Use only fictitious data and evidence in the demo |
 
-## 4. Đặc tả từng màn hình
+## 4. Screen specifications
 
-| Khu vực | Màn và ví dụ đường dẫn để mở nhanh |
+| Area | Screens and sample deep links |
 |---|---|
-| Cộng đồng | A01 `#/home`, A02 `#/posts/P1`, A03 `#/posts/new` |
-| Ôn luyện | B01 `#/practice`, B02 `#/sets/S1`, B03 `#/practice/run/daily` |
-| Cuộc thi | C01 `#/contests`, C02 `#/contests/C1`, C03 `#/exam/C1`, C04 `#/results/C2` |
-| Vinh danh | D01 `#/honors`, D02 `#/honors/H1`, D03 `#/teams/TEAM1`, D04 `#/claims`, D05 `#/honors/ranking` |
-| Cá nhân | E01 `#/users/U1`, E02 `#/collection`, E03 `#/notifications` và `#/points` |
-| Quản lý | F01 `#/manage/contests`, F02 `#/manage/contests/C2/grade`, F03 `#/manage/claims`, F04 `#/manage/admin` |
+| Community | A01 `#/home`, A02 `#/posts/P1`, A03 `#/posts/new` |
+| Practice | B01 `#/practice`, B02 `#/sets/S1`, B03 `#/practice/run/daily` |
+| Contests | C01 `#/contests`, C02 `#/contests/C1`, C03 `#/exam/C1`, C04 `#/results/C2` |
+| Honors | D01 `#/honors`, D02 `#/honors/H1`, D03 `#/teams/TEAM1`, D04 `#/claims`, D05 `#/honors/ranking` |
+| Personal | E01 `#/users/U1`, E02 `#/collection`, E03 `#/notifications` and `#/points` |
+| Management | F01 `#/manage/contests`, F02 `#/manage/contests/C2/grade`, F03 `#/manage/claims`, F04 `#/manage/admin` |
 
-Ưu tiên đường dẫn tĩnh trước mẫu có tham số, chẳng hạn `#/posts/new` trước `#/posts/:id`. Khi chưa đủ điều kiện vào phòng thi, đưa về trang chi tiết và nêu lý do.
+Prioritize static paths such as `#/posts/new` over `#/posts/:id`. Redirect ineligible exam entrants to details with a reason. Each ID represents a main screen or distinct mode. Parameters such as `:id` come from section 6. Demo tabs, filters and dialogs share one HTML file.
 
-Mỗi mã dưới đây tương ứng với một màn chính hoặc một chế độ riêng. Tham số như `:id` lấy từ mục 6. Các tab, bộ lọc và hộp thoại vẫn nằm trong cùng tệp HTML.
+### A. Home and community
 
-### A. Trang chủ và cộng đồng
+#### A01 — Feed `#/home`
 
-#### A01 — Bảng tin `#/home`
+<a id="req-a01"></a>**[A01](TRACEABILITY.md#a01)** The main column SHALL start with “Thử thách hôm nay”, subject, Q1 title, reward and “Giải ngay”. Follow with “Chia sẻ kinh nghiệm”, Mới nhất, Vinh danh and Đã lưu tabs and P1–P3 newest first.
 
-- **Cột chính** đặt “Thử thách hôm nay” lên đầu với môn, tên bài Q1, thưởng, nút “Giải ngay”. Tiếp theo là “Chia sẻ kinh nghiệm”, các tab Mới nhất, Vinh danh, Đã lưu và danh sách bài P1–P3 theo ngày giảm dần.
-- **Cột phụ** hiển thị môn đang chọn, Rating, tiến độ XP tới cấp tiếp theo, kỳ thi sắp tới và ba người dẫn đầu môn. Khách thấy lời mời đăng nhập thay số liệu cá nhân. Trên điện thoại đưa kỳ thi sắp tới ngay dưới thử thách.
-- **Thao tác** — “Giải ngay” mở B03 ở chế độ ngày. Hoàn tất đổi thành “Xem lời giải”. Bấm tên đội mở D03. Bấm bộ đề mở B02. Chúc mừng và Lưu bật/tắt một lần mỗi tài khoản. Bình luận mở A02 và focus ô nhập. Đã lưu trống hiện “Bạn chưa lưu bài nào” và nút về Mới nhất.
+- The sidebar shows selected subject, Rating, XP toward the next level, upcoming contest and subject top three. Replace personal figures with a sign-in invitation for guests. On phones put the upcoming contest immediately below the challenge.
+- “Giải ngay” opens daily B03 and becomes “Xem lời giải” on completion. Team name opens D03 and set opens B02. Toggle Chúc mừng and Lưu once per account. Bình luận opens A02 focused on input. Empty Đã lưu shows “Bạn chưa lưu bài nào” and a return to Mới nhất.
 
-#### A02 — Đọc bài và bình luận `#/posts/:id`
+#### A02 — Post and comments `#/posts/:id`
 
-Hiện tác giả, trường, thời điểm, danh hiệu, tiêu đề, toàn văn, giải đã xác thực nếu có, thành viên đã đồng ý gắn thẻ, bộ đề đính kèm và bình luận. Bấm “Chia sẻ” sao chép đường dẫn kèm hash, nếu trình duyệt chặn thì hiện ô chọn sẵn đường dẫn. Ô bình luận nhận 1–500 ký tự sau khi bỏ khoảng trắng hai đầu. Cho xóa bình luận của mình, báo cáo nội dung của người khác và chọn lý do. Giải bị thu hồi phải bỏ dấu xác thực ở mọi nơi.
+<a id="req-a02"></a>**[A02](TRACEABILITY.md#a02)** Posts SHALL show author, school, time, title worn, headline, full text, any verified award, consenting tagged members, attached set and comments. “Chia sẻ” copies the hash link or selects it in a field if blocked. Accept 1–500 trimmed characters per comment. Allow deleting own comments and reporting others' content with a reason. Remove revoked verification marks everywhere.
 
-#### A03 — Tạo bài `#/posts/new`
+#### A03 — Compose `#/posts/new`
 
-Chọn “Kinh nghiệm”, “Thảo luận” hoặc “Vinh danh”. Nhập tiêu đề 5–120 ký tự, nội dung 10–3.000 ký tự, chọn môn và tùy chọn một bộ đề. Bài vinh danh phải gắn một giải đã xác thực của bản thân hoặc đội mình phụ trách. Nếu chưa có giải, dẫn sang D04 và giữ bản nháp. Xem trước → Đăng bài → A02. Bài mới xuất hiện trên A01 và hồ sơ tác giả. Một giải tập thể chỉ có một bài chung, nếu đã tồn tại thì mở bài đó.
+<a id="req-a03"></a>**[A03](TRACEABILITY.md#a03)** Authors SHALL choose “Kinh nghiệm”, “Thảo luận” or “Vinh danh”, enter a 5–120 character title and 10–3,000 character body, select a subject and optionally one set. Honors posts require a verified personal or led-team award. Without one, preserve the draft and link to D04. Preview → Đăng bài → A02. Show new posts on A01 and the author profile. Allow one shared post per team award and open any existing post.
 
-### B. Ôn luyện
+### B. Practice
 
-#### B01 — Thư viện `#/practice`
+#### B01 — Library `#/practice`
 
-Ba tab môn học, ô tìm theo tên, bộ lọc chuyên đề và chế độ “Tất cả / Đã lưu / Câu sai”. Mỗi bộ đề có tên, số câu, số câu đã làm đúng, thời lượng thi thử và “Xem bộ đề”. Đếm theo ID câu riêng biệt. “Sổ câu sai” lấy lần làm đã chấm gần nhất của từng câu, cho luyện lại và tự gỡ câu sau khi làm đúng. Khi trống hiện “Bạn đã xử lý hết câu sai”.
+<a id="req-b01"></a>**[B01](TRACEABILITY.md#b01)** The library SHALL offer three subject tabs, name search, topic filtering and “Tất cả / Đã lưu / Câu sai”. Show set name, question count, correct count, mock duration and “Xem bộ đề”. Count distinct question IDs. “Sổ câu sai” uses each question's latest graded attempt, allows retries and removes corrected questions. Empty text is “Bạn đã xử lý hết câu sai”.
 
-#### B02 — Chi tiết bộ đề `#/sets/:id`
+#### B02 — Set details `#/sets/:id`
 
-Hiện môn, nguồn, chuyên đề, mục tiêu, số câu, thời lượng và danh sách câu theo trạng thái. “Luyện từng câu” mở B03 không giới hạn giờ. “Thi thử” mở C03 với đồng hồ riêng, chỉ hiện lời giải sau nộp và không đổi Rating. “Lưu bộ đề” thêm vào B01. Khi đến từ bài viết có liên kết quay lại bài gốc.
+<a id="req-b02"></a>**[B02](TRACEABILITY.md#b02)** Set details SHALL show subject, source, topic, goal, count, duration and question states. “Luyện từng câu” opens untimed B03. “Thi thử” opens independently timed C03 with solutions only after submission and no Rating change. “Lưu bộ đề” adds to B01. Provide a return link for post referrals.
 
-#### B03 — Làm bài luyện `#/practice/run/:id`
+#### B03 — Practice attempt `#/practice/run/:id`
 
-Dùng ID bộ đề, `daily` hoặc `mistakes`. Mọi câu đúng từ nút Kiểm tra đều xét XP theo câu. Chỉ chế độ `daily` mới xét thêm thưởng ngày. Có tiến độ, câu hỏi, vùng trả lời, “Kiểm tra”, “Xem gợi ý” và “Câu tiếp”. Trắc nghiệm chọn một đáp án, câu số dùng ô nhập, tự luận có ô trình bày và lời giải tham khảo để tự đối chiếu. Tự luận tự đối chiếu không tính điểm đúng. Sai thì nêu lý do, cho thử lại và ghi vào sổ câu sai. Đúng thì hiện lời giải, XP vừa nhận và phần thưởng mới. Thử thách ngày hoàn tất khi trả lời đúng. Đã làm đúng vẫn được xem lại mà không nhận XP lần nữa. Cuối bộ hiện số câu tự chấm được, số đúng và nút luyện câu sai.
+<a id="req-b03"></a>**[B03](TRACEABILITY.md#b03)** Practice SHALL accept a set ID, `daily` or `mistakes`. Evaluate per-question XP on each correct Kiểm tra and daily bonus only in `daily`. Show progress, question, response, “Kiểm tra”, “Xem gợi ý” and “Câu tiếp”. Provide single-choice selection, numeric input or essay composition with a reference solution for unscored self-review. Explain mistakes, allow retries and record them in the notebook. Show solutions, XP gained and new rewards on success. Complete the daily challenge on a correct answer. Allow review without repeat XP. End with auto-gradable and correct counts and a retry-mistakes action.
 
-### C. Cuộc thi
+### C. Contests
 
-#### C01 — Lịch thi `#/contests`
+#### C01 — Schedule `#/contests`
 
-Lọc theo môn, cấp tổ chức, trạng thái và “Đã đăng ký”. Mỗi dòng có tên cuộc thi, đơn vị tổ chức, thời gian mở và đóng, thời lượng mỗi lượt, số đăng ký, nhãn “Có tính Rating” hoặc “Không xếp hạng”, nút xem chi tiết. Trạng thái tính từ đồng hồ mô phỏng và dữ liệu bài nộp của chính người xem.
+<a id="req-c01"></a>**[C01](TRACEABILITY.md#c01)** The schedule SHALL filter by subject, organizer level, status and “Đã đăng ký”. Show name, organizer, opening and closing, attempt duration, registration count, “Có tính Rating” or “Không xếp hạng” and a details action. Derive status from the simulation clock and viewer's own submissions.
 
-#### C02 — Chi tiết cuộc thi `#/contests/:id`
+#### C02 — Contest details `#/contests/:id`
 
-Hiện thể lệ, môn, đối tượng được thi, thời hạn đăng ký, số câu theo dạng, tổng điểm, cách xếp hạng và yêu cầu chấm tay. Nút chính thay đổi theo bảng. Không đưa nội dung đề vào màn giới thiệu.
+<a id="req-c02"></a>**[C02](TRACEABILITY.md#c02)** Details SHALL show rules, subject, eligibility, registration deadline, question counts by type, total points, ranking method and manual grading needs without revealing the paper. Select the primary action as follows.
 
-| Điều kiện | Nút hoặc thông báo |
+| Condition | Action or message |
 |---|---|
-| Đang nhận đăng ký, đủ điều kiện | “Đăng ký” → xác nhận thể lệ → thêm một lượt, cho hủy trước hạn |
-| Đã đăng ký, chưa mở | “Đã đăng ký” và đếm ngược đến giờ mở |
-| Sai trường hoặc quá hạn chưa đăng ký | Nêu rõ lý do, cho quay lại danh sách |
-| Đề đang mở và đã đăng ký | “Vào thi” → xác nhận thời gian thực còn lại → C03 |
-| Có bài nháp còn hạn | “Tiếp tục làm bài” với thời gian còn lại, không đặt lại đồng hồ |
-| Đã nộp, chưa công bố | “Xem biên nhận” → C04, không cho thi lần hai |
-| Đã đóng, chưa nộp và chưa từng vào thi | “Đã hết giờ”, không tạo điểm 0 cho người vắng |
-| Đã công bố | “Xem kết quả” → C04, người vắng chỉ thấy bảng kết quả công khai |
+| Eligible during registration | “Đăng ký” → confirm rules → add one registration, allow cancellation before deadline |
+| Registered before opening | “Đã đăng ký” and countdown |
+| Wrong school or missed registration | Explain and allow return to list |
+| Open and registered | “Vào thi” → confirm actual time remaining → C03 |
+| Unexpired draft | “Tiếp tục làm bài” with remaining time and no reset |
+| Submitted before publication | “Xem biên nhận” → C04, no second attempt |
+| Closed without entry or submission | “Đã hết giờ”, no zero for absentees |
+| Published | “Xem kết quả” → C04, absentees see only public results |
 
-#### C03 — Phòng thi `#/exam/:id`
+#### C03 — Exam room `#/exam/:id`
 
-- Thanh trên cố định có tên đề, tiến độ, trạng thái “Đã lưu” và đồng hồ. Vùng trái hiển thị một câu, điểm tối đa, đáp án, nút Trước, Sau, Đánh dấu. Cột phải có lưới số câu kèm trạng thái chưa làm, đã làm, đang xem, đánh dấu và nút “Nộp bài”. Trên mobile mở lưới bằng ngăn kéo.
-- Chọn một phương án, nhập số hữu hạn hoặc viết tự luận tối đa 5.000 ký tự. Câu số chấp nhận cả dấu phẩy và dấu chấm thập phân. Đổi câu và tải lại trang phải giữ đáp án. Không hiện gợi ý, đáp án đúng hay điểm khi đang thi.
-- Hạn nộp là thời điểm sớm hơn giữa giờ bắt đầu cộng thời lượng và giờ đóng đề. Cảnh báo khi còn 60 giây. Hộp nộp ghi số câu trống và đánh dấu, cho quay lại sửa. Hết giờ tự nộp đúng một lần kể cả khi tải lại. Sau khi nộp chuyển C04.
+<a id="req-c03"></a>**[C03](TRACEABILITY.md#c03)** The fixed bar SHALL show paper name, progress, “Đã lưu” state and clock. Show one question on the left, maximum points, response and Trước, Sau, Đánh dấu. On the right show numbered unanswered, answered, current and flagged states plus “Nộp bài”. Use a drawer for the mobile grid.
 
-Thi thử dùng đường dẫn `#/exam/mock-S1` với S1 là mã bộ đề thay được. Tạo mã lượt riêng và mở `#/results/mock-S1` cho lượt gần nhất. Thi thử chỉ tự chấm câu khách quan, tách câu tự luận tham khảo khỏi mẫu số.
+- Accept one choice, a finite number with comma or period decimal separator or up to 5,000 essay characters. Retain answers across navigation and reload. Withhold hints, correct answers and scores during exams.
+- <a id="req-ex-01"></a>**[EX-01](TRACEABILITY.md#ex-01)** The server SHALL use the earlier of start plus duration and closing as deadline. Warn at 60 seconds. Submission confirmation counts blanks and flags and permits edits. Auto-submit exactly once on expiry even after reload. Continue to C04.
+- <a id="req-ex-02"></a>**[EX-02](TRACEABILITY.md#ex-02)** Each mock SHALL have a distinct attempt ID. Use `#/exam/mock-S1` with replaceable set ID S1 and `#/results/mock-S1` for the latest attempt. Auto-grade objective questions only and exclude reference essays from the denominator.
 
-#### C04 — Biên nhận, kết quả và chữa bài `#/results/:id`
+#### C04 — Receipt, results and review `#/results/:id`
 
-Trước công bố chỉ hiện mã bài, thời điểm nộp, số câu đã trả lời và trạng thái “Đã nhận bài” hoặc “Chờ chấm tự luận”. Sau công bố hiện điểm trên tổng, hạng đồng điểm, Rating trước và sau, lý do thay đổi, bảng kết quả và chi tiết từng câu của mình. Hiện đáp án đã chọn, đáp án đúng, lời giải và nhận xét giảng viên. “Luyện lại câu sai” về B03. “Gửi khiếu nại” chọn câu và nhập lý do, theo dõi phản hồi qua E03. Thi thử trả kết quả ngay, bỏ hạng và khiếu nại.
+<a id="req-c04"></a>**[C04](TRACEABILITY.md#c04)** Before publication results SHALL show only submission ID, time, answered count and “Đã nhận bài” or “Chờ chấm tự luận”. After publication show score out of total, tied rank, Rating before and after, reason, standings and own question details including response, correct answer, solution and lecturer comments. “Luyện lại câu sai” opens B03. “Gửi khiếu nại” takes question and reason, with feedback via E03. Mocks return immediate results without rank or appeals.
 
-### D. Vinh danh và xác thực
+### D. Honors and verification
 
-#### D01 — Vinh danh `#/honors`
+#### D01 — Honors `#/honors`
 
-Ba tab “Thành tích”, “Đội tuyển”, “Bảng xếp hạng”. Tab mặc định hiển thị giải đã xác thực, mới nhất trước, có lọc trường, môn, năm và cá nhân/tập thể. Mỗi thẻ nêu giải, tên người hoặc đội, kỳ thi, năm, trường, liên kết D02. Không hiển thị ảnh giấy chứng nhận. Hai nút “Khai báo thành tích” và “Hồ sơ đã gửi” mở D04. Tab Đội tuyển mở D03.
+<a id="req-d01"></a>**[D01](TRACEABILITY.md#d01)** Honors SHALL offer “Thành tích”, “Đội tuyển” and “Bảng xếp hạng”. Default to verified awards newest first with school, subject, year and individual/team filters. Cards show award, person or team, contest, year, school and D02 link. Hide certificate images. “Khai báo thành tích” and “Hồ sơ đã gửi” open D04. Đội tuyển opens D03.
 
-#### D02 — Chi tiết giải `#/honors/:id`
+#### D02 — Award details `#/honors/:id`
 
-Hiện tên giải, cấp, đơn vị tổ chức, thời điểm, chủ giải, danh sách thành viên đã đồng ý công khai và bài viết liên quan. Cá nhân đủ quyền có thể “Chia sẻ thành tích”. Thành viên đã xác thực nhưng chưa phản hồi có thể “Hiện trên hồ sơ” hoặc “Từ chối gắn thẻ”. Từ chối chỉ ẩn liên kết công khai của người đó. Khách không thấy nút xử lý. Giải thu hồi biến mất khỏi danh sách, đường dẫn cũ báo “Thành tích đã bị thu hồi”.
+<a id="req-d02"></a>**[D02](TRACEABILITY.md#d02)** Details SHALL show award name, level, organizer, time, owner, consenting public members and related posts. Authorized individuals can “Chia sẻ thành tích”. Verified members awaiting response can select “Hiện trên hồ sơ” or “Từ chối gắn thẻ”. Declining hides only that person's public link. Hide actions from guests. Remove revoked awards from lists and show “Thành tích đã bị thu hồi” on old links.
 
-#### D03 — Đội tuyển `#/teams/:id`
+#### D03 — Team `#/teams/:id`
 
-Tên đội, trường, môn, đội trưởng, danh sách thành viên đã đồng ý công khai, giải và bộ đề đội chia sẻ. Đội trưởng có thể khai giải tập thể, mở bài chung hoặc tạo bài nếu chưa có. Chọn thành viên để mở hồ sơ công khai. Phạm vi demo dùng đội có sẵn, chưa có quy trình tuyển thành viên mới.
+<a id="req-d03"></a>**[D03](TRACEABILITY.md#d03)** Teams SHALL display name, school, subject, leader, consenting public members, awards and shared sets. Leaders can claim team awards and open or create the shared post. Members link to public profiles. Demo teams already exist and recruitment is outside demo scope.
 
-#### D04 — Khai báo và theo dõi `#/claims`
+#### D04 — Claims and tracking `#/claims`
 
-- Tab “Khai báo” chọn cá nhân hoặc đội mình phụ trách. Điền tên kỳ thi, năm, đơn vị tổ chức, cấp thi, môn, nội dung thi, loại giải, tên người nhận hoặc đội, danh sách thành viên đúng theo kết quả. Tập thể chỉ được chọn trong danh sách đội. Bắt buộc ít nhất một thành viên.
-- Chọn “Dùng minh chứng mẫu” hoặc tệp giả PDF/JPG/PNG tối đa 5 MB, hoặc nhập liên kết HTTPS. Demo chỉ giữ tên và dung lượng tệp, dùng nội dung minh chứng giả lập để xem trước, không gửi tệp ra mạng. Liên kết là dữ liệu văn bản, không tự tải.
-- Xem lại → Gửi xét duyệt → tab “Đã gửi” có các trạng thái Chờ duyệt, Đã xác thực, Từ chối, Thu hồi. Trùng một giải đã gửi thì dẫn tới hồ sơ hiện có. Từ chối hiển thị lý do và “Sửa và gửi lại” trên cùng ID, lưu lịch sử.
-- Nếu sinh viên khai giải đội trước đội trưởng, cho phép họ gửi yêu cầu xác nhận phần của mình từ tab “Đã gửi”. Người xét duyệt đối chiếu cùng mã giải, bổ sung vào bản ghi chung. Không cấp quyền tạo bài chung cho thành viên.
+<a id="req-d04"></a>**[D04](TRACEABILITY.md#d04)** “Khai báo” SHALL support personal claims or teams led by the claimant. Enter contest, year, organizer, level, subject, discipline, prize, recipient or team and members matching results. Select team recipients only from the roster and require at least one member.
 
-#### D05 — Bảng xếp hạng `#/honors/ranking`
+- Choose “Dùng minh chứng mẫu”, fictitious PDF/JPG/PNG up to 5 MB or HTTPS link. The demo stores only filename and size, previews simulated content and never uploads files. Treat links as text without automatic fetching.
+- Review → Gửi xét duyệt → “Đã gửi” with Chờ duyệt, Đã xác thực, Từ chối and Thu hồi. Direct duplicates to the existing claim. Rejections show reasons and “Sửa và gửi lại” under the same ID with history.
+- If a student claims before the leader, allow confirmation requests for their own share from “Đã gửi”. Reviewers match award ID and add to the common record. Members gain no shared posting rights.
 
-Chọn Rating, Honor hoặc XP. Rating bắt buộc chọn môn, hai bảng còn lại tính tổng. Phạm vi toàn hệ thống hoặc một trường. Cột gồm vị trí, tên kèm danh hiệu, trường, điểm, biến động gần nhất. Ghim hàng của tôi nếu có trong phạm vi, nêu khoảng cách tới người ngay trên. Người đầu bảng thấy “Bạn đang dẫn đầu”. Bấm tên sang E01. Dữ liệu mẫu ít người, không tự thêm phần trăm hay số người giả.
+#### D05 — Rankings `#/honors/ranking`
 
-### E. Hồ sơ và cá nhân hóa
+<a id="req-d05"></a>**[D05](TRACEABILITY.md#d05)** Rankings SHALL offer subject-specific Rating and aggregate Honor or XP, globally or by school. Show position, name with title, school, points and latest movement. Pin the viewer in scope and show distance to the person above. Show “Bạn đang dẫn đầu” for first place. Names link to E01. Never invent percentages or population counts for small fixtures.
 
-#### E01 — Hồ sơ `#/users/:id`
+### E. Profiles and personalization
 
-Ảnh bìa, avatar có khung, tên hiển thị, một danh hiệu đang dùng, trường, khoa, tiểu sử và tối đa năm huy hiệu. Thẻ năng lực có bộ chọn môn, hạng, Rating, Honor, cấp và thanh XP. Các tab Thành tích, Bài viết, Lịch sử thi chỉ hiển thị dữ liệu công khai. Chủ tài khoản thấy thêm “Sửa hồ sơ”, “Bộ sưu tập” và “Lịch sử điểm”.
+#### E01 — Profile `#/users/:id`
 
-Hộp sửa hồ sơ cho chọn ảnh mẫu, đổi tiểu sử tối đa 160 ký tự, môn đại diện và tên hiển thị 3–30 ký tự, không trùng tên sau chuẩn hóa. Chỉ lưu thay đổi tên tối đa một lần trong 30 ngày. Nếu bị khóa, hiển thị ngày được đổi tiếp và vẫn cho sửa trường khác. Tên xác thực chỉ đọc trong vùng riêng tư. Màu tên theo hạng môn đại diện, không đổi khi người xem chuyển bộ lọc.
+<a id="req-e01"></a>**[E01](TRACEABILITY.md#e01)** Profiles SHALL show cover, framed avatar, display name, one equipped title, school, faculty, biography and up to five badges. The skill card includes subject selector, rank, Rating, Honor, level and XP bar. Thành tích, Bài viết and Lịch sử thi display only public data. Owners also see “Sửa hồ sơ”, “Bộ sưu tập” and “Lịch sử điểm”.
 
-#### E02 — Bộ sưu tập `#/collection`
+The editor offers sample images, biography up to 160 characters, representative subject and a unique normalized display name of 3–30 characters. Allow at most one saved rename in 30 days. Show next eligible date while locked and permit other edits. Keep verified name read-only and private. Color the name by representative subject rank regardless of viewer filters.
 
-Ba tab Danh hiệu, Huy hiệu, Khung ảnh. Mỗi thẻ có ảnh hoặc ký hiệu, tên, độ hiếm, điều kiện, tiến độ, trạng thái khóa/đã sở hữu/đang dùng. Chọn vật phẩm để xem trước ngay trên thẻ hồ sơ. Lưu hoặc hủy thay đổi. Tối đa một danh hiệu, một khung và năm huy hiệu. Khi chọn huy hiệu thứ sáu, báo “Bỏ một huy hiệu trước khi chọn thêm”. Danh hiệu mất quyền sở hữu tự gỡ, vẫn có lịch sử nhận và mất.
+#### E02 — Collection `#/collection`
 
-#### E03 — Thông báo và lịch sử điểm `#/notifications`, `#/points`
+<a id="req-e02"></a>**[E02](TRACEABILITY.md#e02)** Danh hiệu, Huy hiệu and Khung ảnh tabs SHALL show item image or symbol, name, rarity, conditions, progress and locked/owned/equipped state. Preview selections on the profile card. Save or cancel. Limit to one title, one frame and five badges. On the sixth show “Bỏ một huy hiệu trước khi chọn thêm”. Unequip lost titles automatically and preserve grant and loss history.
 
-Chuông mở danh sách lời mời gắn thẻ, kết quả thi, thay đổi danh hiệu, duyệt giải và khiếu nại. Bấm từng dòng để đánh dấu đã đọc và đến đúng bản ghi. Sổ điểm lọc Rating, Honor, XP. Mỗi dòng ghi ngày giờ, nguồn, số cũ, thay đổi có dấu và số mới. Sổ điểm chỉ dành cho chủ hồ sơ. Không có giao dịch thì hiện “Hoạt động đầu tiên của bạn sẽ xuất hiện ở đây”.
+#### E03 — Notifications and point history `#/notifications`, `#/points`
 
-### F. Không gian quản lý
+<a id="req-e03"></a>**[E03](TRACEABILITY.md#e03)** The bell SHALL list tag requests, exam results, title changes, award reviews and appeals. Opening a row marks it read and leads to its record. The owner-only ledger filters Rating, Honor and XP. Show timestamp, source, previous value, signed change and new value. Empty text is “Hoạt động đầu tiên của bạn sẽ xuất hiện ở đây”.
 
-Các màn quản lý dùng chung thanh bên theo quyền. Trên mobile chuyển thành danh sách chọn. Chỉ hiện công cụ phù hợp vai trò.
+### F. Management
 
-#### F01 — Quản lý đề và cuộc thi `#/manage/contests`
+Share a role-filtered sidebar, replaced with a selector on mobile. Show only tools appropriate to the role.
 
-- Bảng kỳ thi gồm tên, môn, trạng thái, số đăng ký, số bài chờ chấm và hành động phù hợp. Tab “Ngân hàng câu hỏi” cho tìm, lọc, tạo và xem trước câu hỏi. Sinh viên có thể mở “Đóng góp câu hỏi” từ B01 để dùng cùng biểu mẫu. Câu gửi lên chỉ hiện trong hàng chờ của giảng viên, chưa nằm trong đề công khai. Giảng viên duyệt để thêm vào kho hoặc từ chối kèm lý do và thông báo cho người gửi.
-- Tạo câu hỏi cần môn, chuyên đề, nội dung và lời giải. Trắc nghiệm có 2–6 lựa chọn riêng biệt với đúng một đáp án. Câu số có đáp án và sai số không âm. Tự luận có hướng dẫn chấm. Câu đang dùng trong kỳ thi đã mở không được sửa trực tiếp, chỉ tạo bản sao.
-- “Tạo kỳ thi” mở trình soạn ba bước. (1) Tên, môn, đối tượng, hạn đăng ký, giờ mở, giờ đóng, số phút, bật/tắt tính Rating. (2) Chọn câu cùng môn, không trùng, nhập điểm dương và xem tổng. (3) Xem trước, lưu nháp hoặc mở đăng ký. Hạn đăng ký không sau giờ mở, thời lượng không dài hơn khung thi, đề có ít nhất một câu. Một kỳ thi mới xuất hiện ở C01 ngay khi mở đăng ký.
+#### F01 — Papers and contests `#/manage/contests`
 
-#### F02 — Chấm và công bố `#/manage/contests/:id/grade`
+<a id="req-f01"></a>**[F01](TRACEABILITY.md#f01)** The contest table SHALL show name, subject, status, registrations, grading backlog and applicable actions. “Ngân hàng câu hỏi” offers search, filtering, creation and preview. Students open the same form from B01 via “Đóng góp câu hỏi”. Submissions appear only in the lecturer queue before approval. Approve into the bank or reject with a reason and notify the contributor.
 
-Lọc bài theo trạng thái. Xem mã bài, đáp án tự động, bài tự luận và thang điểm. Nhập điểm từ 0 đến điểm tối đa, nhận xét bắt buộc khi trừ điểm, lưu và chuyển bài kế. Nếu có giải chính thức, chọn người đạt giải và loại giải trước công bố. Chỉ cho công bố khi đã đóng đề và chấm đủ. Hộp xác nhận nêu số bài sẽ cập nhật. Công bố ghi kết quả, cập nhật Rating nếu đủ điều kiện, tạo giải chính thức nếu có và gửi thông báo. Khóa nút sau thành công.
+- Require subject, topic, prompt and solution. Multiple choice needs 2–6 distinct options and one correct answer. Numeric questions require an answer and nonnegative tolerance. Essays require grading guidance. Copy questions in opened contests instead of editing them directly.
+- <a id="req-ex-03"></a>**[EX-03](TRACEABILITY.md#ex-03)** “Tạo kỳ thi” SHALL offer three steps. (1) Name, subject, eligibility, registration deadline, opening, closing, minutes and Rating toggle. (2) Select distinct same-subject questions, assign positive points and review the total. (3) Preview, save draft or open registration. Registration ends by opening, duration fits the window and at least one question is required. List in C01 when registration opens.
 
-#### F03 — Duyệt thành tích `#/manage/claims`
+#### F02 — Grade and publish `#/manage/contests/:id/grade`
 
-Bảng người gửi, trường, kỳ thi, giải, ngày gửi, trạng thái. Chọn dòng mở khung đối chiếu khai báo với minh chứng mẫu, danh sách trùng và số Honor dự kiến từng thành viên. Chỉ duyệt người có trong minh chứng. Chấp thuận hoặc từ chối có lý do. Hiện người xử lý và thời điểm. Thu hồi cần quyền quản trị, lý do và xác nhận. Người duyệt không được tự nhập số Honor.
+<a id="req-f02"></a>**[F02](TRACEABILITY.md#f02)** Graders SHALL filter by status and see submission ID, automated responses, essays and rubric. Enter 0 through maximum points with mandatory deduction comments, save and advance. Select official winners and prizes before publication where applicable. Allow publication only after closing and full grading. Confirm affected count. Record results, update eligible Rating, create any official awards and notify. Disable the button after success.
 
-#### F04 — Quản trị `#/manage/admin`
+#### F03 — Award review `#/manage/claims`
 
-Ba tab Người dùng, Báo cáo, Khiếu nại. Tìm người theo tên/trường, đổi quyền và xác nhận, tránh gỡ quản trị viên duy nhất. Báo cáo mở bài gốc, cho giữ hoặc ẩn với lý do. Khiếu nại hiển thị câu, đáp án, nhận xét và người gửi. Quản trị viên phản hồi hoặc chuyển giảng viên xem lại. Trong demo, khiếu nại không tự sửa điểm đã công bố. Mọi thao tác ghi người thực hiện, lý do và thời điểm vào nhật ký.
+<a id="req-f03"></a>**[F03](TRACEABILITY.md#f03)** Reviewers SHALL see submitter, school, contest, prize, submission date and status. Open a row to compare claims with sample evidence, duplicates and projected Honor per member. Approve only documented recipients. Give reasons for approval or rejection and display reviewer and time. Require administration rights, reason and confirmation for revocation. Prevent manual Honor entry.
 
-## 5. Luật nghiệp vụ và mô phỏng
+#### F04 — Administration `#/manage/admin`
 
-### 5.1 Trạng thái và đồng hồ
+<a id="req-f04"></a>**[F04](TRACEABILITY.md#f04)** Administration SHALL offer Người dùng, Báo cáo and Khiếu nại. Search by name or school, confirm role changes and protect the sole administrator. Reports open the original post for retention or hiding with a reason. Appeals show question, answer, comment and submitter. Administrators respond or refer to a lecturer. Demo appeals never automatically change published scores. Log actor, reason and time for every action.
 
-- Dùng `location.hash` và sự kiện `hashchange`. Khởi tạo trạng thái từ JSON một lần. Lưu bản sao đã thay đổi ở `olymphub.demo.v1` trong localStorage, nếu không được phép thì dùng bộ nhớ trong phiên và báo rõ. Bài nháp lưu theo cặp người dùng và đề. Mọi màn đọc cùng một trạng thái.
-- Nút “Mô phỏng” cho chuyển tài khoản, chuyển đến giờ mở C1, đến giờ đóng C1, cộng 1 phút và đặt lại dữ liệu. Khởi đầu ở thời điểm cố định trong JSON. Từ lúc bắt đầu một lượt thi, đồng hồ chạy cả khi thoát phòng hoặc tải lại trang. Lưu giờ thực bắt đầu và độ lệch do tua giờ. Nếu không có bài đang làm thì giữ giờ mô phỏng. Với kỳ thi vừa tạo, cho chọn kỳ thi đích trước khi tua tới mốc mở hoặc đóng. Tính lại hạn bài khi vào lại hoặc tải lại. Không cho tua ngược trừ khi đặt lại toàn bộ.
-- Ngày giờ hiển thị theo Việt Nam, dạng DD/MM/YYYY và HH:mm. Cửa sổ thi gồm giờ mở và kết thúc ngay trước giờ đóng. Đăng ký trước hạn. Mỗi sinh viên có một bài chính thức cho mỗi kỳ thi. Các lượt thi thử độc lập, có thể làm lại.
-- Mục “Mô phỏng” còn có nút “Tua đến hạn nộp” khi đang thi và “Đóng đăng ký” khi đang nhận đăng ký. C1 có ba bài đối thủ giả, chỉ đưa vào lúc đóng đề nếu demo còn đúng dữ liệu mặc định. Nếu đang nhập vai đối thủ và đã nộp thật trong demo thì ưu tiên bài đó. Mỗi người chỉ có một kết quả. Không hiển thị điểm đối thủ trước công bố.
+## 5. Business and simulation rules
 
-### 5.2 Chấm điểm và xếp hạng
+### 5.1 State and clock
 
-| Quy tắc | Cách áp dụng |
+<a id="req-sim-01"></a>**[SIM-01](TRACEABILITY.md#sim-01)** The demo SHALL use `location.hash` and `hashchange`. Initialize once from JSON. Persist changes in localStorage under `olymphub.demo.v1` or clearly announce a fallback to session memory. Key drafts by user and paper. Share state across screens.
+
+- “Mô phỏng” switches accounts, jumps to C1 opening or closing, advances one minute and resets data. Start at the fixed JSON time. During attempts keep time running outside the room and across reloads. Store real start time and simulated offset. Freeze simulated time without active attempts. Select a newly created contest before jumping to its opening or closing. Recalculate deadlines on reentry or reload. Allow backward travel only through full reset.
+- Display Vietnam dates and times as DD/MM/YYYY and HH:mm. Include opening and exclude closing. Register before deadline. Permit one official submission per student and contest and independent repeatable mocks.
+- “Mô phỏng” includes “Tua đến hạn nộp” during exams and “Đóng đăng ký” during registration. Inject three simulated C1 opponents at closing only with default fixtures. Prefer an actual demo submission made while playing that opponent. Keep one result per person and hide opponents' scores before publication.
+
+### 5.2 Scoring and rankings
+
+<a id="req-sc-01"></a>**[SC-01](TRACEABILITY.md#sc-01)** Grading SHALL use the following score and rank rules.
+
+| Rule | Application |
 |---|---|
-| Điểm bài | Trắc nghiệm khớp mã đáp án, câu số đúng nếu trị tuyệt đối hiệu không vượt sai số. Câu trống 0 điểm. Tự luận chờ giảng viên. Tổng điểm bằng tổng các câu. |
-| Hạng cuộc thi | Giảm dần theo tổng điểm. Bằng điểm cùng hạng, ví dụ 1, 2, 2, 4. Không dùng tốc độ phá hòa. Người không dự thi bị loại khỏi phép tính. |
-| Rating | Khởi điểm 1.200 mỗi môn. Chỉ đổi sau công bố cuộc thi có tính hạng với ít nhất hai bài hợp lệ. Dùng cùng ảnh chụp Rating trước thi cho tất cả thí sinh. |
-| Hạng theo môn | Bronze dưới 1.000, Silver 1.000–1.199, Gold 1.200–1.399, Platinum 1.400–1.599, Diamond 1.600–1.899, Master 1.900–2.199, Grandmaster 2.200–2.499, Legend từ 2.500. |
-| XP | Lần đầu giải đúng một câu trong ôn luyện được 10 XP. Hoàn thành thử thách ngày thêm 20 XP một lần mỗi ngày. Câu đóng góp được duyệt thêm 30 XP một lần. Mỗi 100 XP lên một cấp, bắt đầu từ cấp 1. |
-| Honor | Tính theo cấp thi và giải đã được xác nhận. Mỗi thành viên có tên trong kết quả chính thức nhận đủ mức tương ứng. Không quy đổi Honor hay XP sang Rating. |
+| Score | Match choice code. Accept numeric answers when absolute difference is at most the tolerance. Blanks score zero. Essays await a lecturer. Sum question scores |
+| Contest rank | Descending total, equal scores share rank (1, 2, 2, 4). Never break ties by speed. Exclude absentees |
+| Rating | Start at 1,200 per subject. Change only after publication of a rated contest with at least two valid submissions. Use the same pre-contest Rating snapshot for everyone |
+| Subject rank | Bronze below 1,000, Silver 1,000–1,199, Gold 1,200–1,399, Platinum 1,400–1,599, Diamond 1,600–1,899, Master 1,900–2,199, Grandmaster 2,200–2,499, Legend from 2,500 |
+| XP | First correct practice answer per question earns 10 XP. Daily completion adds 20 XP once per day. Approved contribution earns 30 XP once. Start at level 1 and advance every 100 XP |
+| Honor | Based on verified contest level and prize. Every member on official results receives full credit. Never convert Honor or XP to Rating |
 
-**Cách tính Rating cho một cuộc thi nhiều người** — Với từng thí sinh i, so sánh với từng người j còn lại. Dùng lũy thừa trong JavaScript bằng toán tử `**`.
+<a id="req-sc-02"></a>**[SC-02](TRACEABILITY.md#sc-02)** For multiplayer Rating the system SHALL compare each contestant i with every other contestant j using the following formula. JavaScript exponentiation uses `**`.
 
 ```text
 Eij = 1 / (1 + 10 ** ((Rj - Ri) / 400))
-Sij = 1 nếu điểm i cao hơn j, 0.5 nếu bằng, 0 nếu thấp hơn
-delta_i = làm tròn(80 × tổng(Sij - Eij) / (N - 1))
+Sij = 1 if i outscores j, 0.5 for a tie, 0 otherwise
+delta_i = round(80 × sum(Sij - Eij) / (N - 1))
 Rating_mới = Ri + delta_i
 ```
 
-**Bảng Honor thử nghiệm**
+**Trial Honor table** — localized level and prize keys are retained. Inter-school third place remains [provisional](#policy-decision).
 
-| Cấp thi | Nhất | Nhì | Ba | Khuyến khích |
+| Level | Nhất | Nhì | Ba | Khuyến khích |
 |---|---:|---:|---:|---:|
 | Khoa | 50 | 35 | 20 | 10 |
 | Trường | 100 | 75 | 50 | 25 |
 | Liên trường | 200 | 150 | 100 | 50 |
 | Toàn quốc | 500 | 350 | 250 | 100 |
-| Quốc tế | 1.000 | 750 | 500 | 250 |
+| Quốc tế | 1,000 | 750 | 500 | 250 |
 
-### 5.3 Chống cộng trùng và quản lý vật phẩm
+### 5.3 Deduplication and items
 
-- Mỗi thay đổi có khóa duy nhất. Rating dùng kỳ thi + người + môn. XP dùng người + câu hoặc người + ngày + loại thưởng. Honor dùng kỳ thi chuẩn hóa + năm + môn + nội dung thi + người nhận. Hai hồ sơ cho cùng một giải quy về một sự kiện, không dùng ID lần gửi làm khóa. Khi sửa hạng giải phải thu hồi khoản cũ trước khi cấp lại.
-- Lưu giao dịch gồm mã nguồn phát sinh, chủ tài khoản, loại điểm, môn nếu có, số trước, mức thay đổi, số sau, thời điểm và người thực hiện. Thu hồi ghi giao dịch bù đúng một lần, giữ lịch sử gốc. Bảng tin, hồ sơ và bảng xếp hạng cập nhật ngay cùng giao dịch.
-- Khung “Khởi đầu” có sẵn. Khung “Học giả” mở ở cấp 11. Huy hiệu “Toàn điểm” mở khi đạt điểm tối đa kỳ thi có xếp hạng. Huy hiệu “Giải Nhất” chỉ còn hiệu lực khi còn ít nhất một giải Nhất đã xác thực.
-- Danh hiệu “Bậc thầy ma trận” vĩnh viễn khi giải đúng 100 câu ma trận khác nhau. “Vua Giải tích” thuộc người có Rating Giải tích cao nhất đã thi xếp hạng môn này. Nếu đồng điểm giữ chủ cũ nếu còn trong nhóm dẫn đầu, nếu chưa có chủ thì ưu tiên người đạt mốc sớm nhất. Khi đổi chủ, lưu lịch sử và thông báo cả hai.
-- Demo có ba độ hiếm hiển thị theo dữ liệu mẫu. Các biến thể vật phẩm theo mùa hoặc bí mật để phiên bản sau.
+<a id="req-sc-03"></a>**[SC-03](TRACEABILITY.md#sc-03)** Each change SHALL have a unique key. Use contest + person + subject for Rating, person + question or person + day + reward type for XP and normalized contest + year + subject + discipline + recipient for Honor. Resolve duplicate claims to one event independently of submission ID. Revoke the old credit before correcting prize level.
 
-## 6. Dữ liệu khởi tạo dùng chung
+Record source ID, account owner, point type, subject if applicable, before value, change, after value, time and actor. On revocation create exactly one compensating entry and retain history. Refresh feed, profile and rankings immediately in the same transaction.
 
-Dữ liệu dưới đây chỉ dùng làm fixture phát triển và kiểm thử. Không đưa đáp án hay minh chứng vào bundle ứng dụng thật. Trường `rating` dùng mã môn. `honor` và `xp` là số dư ban đầu đã bao gồm lịch sử, không cộng lại giải có sẵn. `matrixSolved` là số câu ma trận đã giải trước bộ dữ liệu này, không bao gồm Q1. Câu hỏi trắc nghiệm lưu mã đáp án, câu số lưu giá trị, tự luận dùng hướng dẫn chấm. Các mảng chưa có như bài nháp, giao dịch mới và bài đã lưu khởi tạo rỗng. Dùng ID mới cho bản ghi phát sinh.
+<a id="req-sc-04"></a>**[SC-04](TRACEABILITY.md#sc-04)** The collection SHALL provide “Khởi đầu” by default, unlock “Học giả” at level 11 and award “Toàn điểm” for a perfect rated contest. Keep “Giải Nhất” only while at least one verified first prize remains.
+
+“Bậc thầy ma trận” is permanent after solving 100 distinct matrix questions correctly. “Vua Giải tích” belongs to the highest Calculus Rating among rated participants in that subject. On ties retain the incumbent if still leading, otherwise prefer the earliest achiever when unowned. Record transfers and notify both owners. Demo data shows three rarity levels. Seasonal and secret variants are deferred.
+
+## 6. Shared initial data
+
+<a id="req-data-01"></a>**[DATA-01](TRACEABILITY.md#data-01)** The production bundle SHALL exclude demo answers and evidence. The JSON below is for development and testing only. `rating` uses subject codes. Opening `honor` and `xp` balances include history, so never add existing awards again. `matrixSolved` counts earlier solutions excluding Q1. Choices store answer codes, numbers store values and essays use rubrics. Initialize absent arrays such as drafts, new transactions and bookmarks empty. Assign new IDs to generated records.
 
 ```json
 {
@@ -329,27 +340,29 @@ Dữ liệu dưới đây chỉ dùng làm fixture phát triển và kiểm th�
 }
 ```
 
-**Quy ước đọc dữ liệu** — Người dùng mẫu đều đã có lịch sử thi trước thời điểm mô phỏng. Thiếu danh hiệu hoặc huy hiệu nghĩa là chưa trang bị. Ảnh mặc định dùng chữ cái đầu. Bài thi đối thủ giả chỉ có điểm tổng, hiển thị “Bài mô phỏng chỉ có điểm tổng” khi thiếu đáp án. Không suy diễn đáp án cá nhân. Tài khoản quản lý không tham gia bảng hạng. Với tệp HTML ngoại tuyến, liên kết chia sẻ chỉ có ý nghĩa trên máy đang chạy cùng bản demo.
+**Reading the fixtures** — all sample users have prior exam history. Missing titles or badges mean unequipped. Use initials for default avatars. Simulated opponents have totals only. Show “Bài mô phỏng chỉ có điểm tổng” for missing responses and never infer individual answers. Exclude management accounts from rankings. Offline HTML share links work only on a machine running the same demo.
 
-## 7. Kịch bản nghiệm thu có thể chạy trực tiếp
+## 7. Acceptance tests
 
-Đặt lại dữ liệu trước mỗi dòng, trừ khi có chỉ dẫn nối tiếp. Giữ trạng thái khi đổi vai trong cùng một dòng.
+Reset data before each row unless explicitly continuing. Preserve state across role changes within a row. Each ID links to its evidence and associated requirements.
 
-| Mã | Thao tác | Kết quả cần thấy |
+| ID | Steps | Expected result |
 |---|---|---|
-| AT01 | Dragon mở P1 → S1 → Q1, chọn C. Quay về giải lại Q1 từ thử thách ngày. | Lần đầu +10 XP, đạt 99 + 1 câu ma trận, mở “Bậc thầy ma trận”. Lần sau chỉ nhận +20 XP ngày. Tổng 1.010 XP, cấp 11, tiến độ 10/100, mở khung Học giả. Lặp lại không tăng. |
-| AT02 | Từ trạng thái AT01, trang bị danh hiệu, khung và 5 huy hiệu. Thử chọn huy hiệu thứ sáu. Lưu rồi bình luận P1. | Không vượt giới hạn. Bình luận hiện tên, khung và đúng một danh hiệu. Hồ sơ vẫn giữ cấu hình sau tải lại. |
-| AT03 | Dragon đăng ký C1, tua tới giờ mở, vào thi và điền D, 6, 2,5 theo thứ tự. Nộp, tua đến giờ đóng. Chuyển cô Mai, công bố rồi quay lại Dragon. | Trước công bố chỉ thấy biên nhận. Sau đó 10/10, hạng 1/4, Rating Đại số 1.200 → 1.240, mở Toàn điểm. An 1.213, Vy 1.187, Bình 1.160. Rating môn khác giữ nguyên. |
-| AT04 | Đăng ký C1, vào thi, chỉ làm Q8, tải lại, dùng “Cộng 1 phút” cho đến khi hết giờ. | Câu đã làm còn nguyên. Tự nộp một bài, hai câu trống 0 điểm. Vào lại không tạo bài mới. |
-| AT05 | Cô Mai mở C2, thử công bố khi chưa chấm, sau đó nhập 5/5 cho Q11 rồi công bố. | Lần đầu bị chặn. Lần sau Dragon thấy 10/10, nhận xét và lời giải. Rating Giải tích vẫn 1.460 vì C2 không xếp hạng. |
-| AT06 | Đại diện PTIT duyệt K1. An đăng bài chung, Dragon đồng ý gắn thẻ, Vy từ chối. Thử gửi lại cùng giải. | An và Vy mỗi người 450 Honor, Dragon 200. Bài liên kết hồ sơ Dragon, không liên kết hồ sơ Vy. Không cộng trùng. Khách không thấy minh chứng. |
-| AT07 | Nối tiếp AT06, quản trị viên thu hồi E23 và nhập lý do. | An, Vy về 350, Dragon về 100. Mỗi người có đúng một giao dịch −100. Dấu xác thực gỡ khỏi bài của E23, H1 vẫn giữ nguyên. |
-| AT08 | Dragon đổi tên thành “DragonMath”, thử đổi lại ngay. Dùng khách mở màn quản trị. | Hiện mốc được đổi lần sau, tên xác thực vẫn giữ nguyên. Khách bị chặn và không đọc được dữ liệu quản lý. |
-| AT09 | Bật chế độ lỗi ở C01, thử lại. Lọc Vinh danh theo tổ hợp không có kết quả rồi xóa lọc. Kiểm tra ở 390 px và 1.440 px. | Tải lại được, khôi phục danh sách, không mất dữ liệu. Không cuộn ngang toàn trang, thanh đáy không che nút nộp. |
-| AT10 | Giảng viên tạo đề mới chỉ có một người nộp hợp lệ, bật tính Rating và công bố. | Người thi xem được điểm, Rating không đổi, có giải thích “Cần ít nhất hai bài hợp lệ để tính Rating”. |
+| <a id="req-at01"></a>[AT01](TRACEABILITY.md#at01) | Dragon opens P1 → S1 → Q1, selects C and retries Q1 via the daily challenge. | First +10 XP, 99 + 1 matrix questions, “Bậc thầy ma trận” unlocked. Then only +20 daily XP. Total 1,010 XP, level 11, 10/100 progress, Học giả frame unlocked. Repeats add nothing. |
+| <a id="req-at02"></a>[AT02](TRACEABILITY.md#at02) | Continue AT01. Equip title, frame and five badges. Try a sixth. Save and comment on P1. | Enforce limits. Comment shows name, frame and exactly one title. Profile settings survive reload. |
+| <a id="req-at03"></a>[AT03](TRACEABILITY.md#at03) | Dragon registers for C1, jumps to opening, enters D, 6 and `2,5` in order, submits and jumps to closing. Switch to cô Mai, publish and return to Dragon. | Receipt only before publication. Then 10/10, rank 1/4, Algebra Rating 1,200 → 1,240, Toàn điểm unlocked. An 1,213, Vy 1,187, Bình 1,160. Other subjects unchanged. |
+| <a id="req-at04"></a>[AT04](TRACEABILITY.md#at04) | Register for C1, enter, answer only Q8, reload and use “Cộng 1 phút” until expiry. | Answer retained. One automatic submission with two blanks scoring zero. Reentry creates no new attempt. |
+| <a id="req-at05"></a>[AT05](TRACEABILITY.md#at05) | Cô Mai opens C2, tries publishing before grading, enters 5/5 for Q11 and publishes. | First attempt blocked. Then Dragon sees 10/10, feedback and solution. Calculus Rating remains 1,460 because C2 is unrated. |
+| <a id="req-at06"></a>[AT06](TRACEABILITY.md#at06) | PTIT representative approves K1. An posts for the team. Dragon accepts and Vy declines tagging. Try claiming again. | An and Vy each have 450 Honor, Dragon 200. Post links Dragon but excludes Vy. No duplicate credit. Guests cannot see evidence. |
+| <a id="req-at07"></a>[AT07](TRACEABILITY.md#at07) | Continue AT06. Administrator revokes E23 with a reason. | An and Vy return to 350, Dragon to 100. Exactly one −100 entry each. Remove verification from the E23 post while preserving H1. |
+| <a id="req-at08"></a>[AT08](TRACEABILITY.md#at08) | Dragon renames to “DragonMath” and immediately retries. Open administration as guest. | Show next eligible date. Verified name unchanged. Guest blocked without management data access. |
+| <a id="req-at09"></a>[AT09](TRACEABILITY.md#at09) | Simulate error on C01 and retry. Filter Vinh danh to no matches and clear. Check 390 px and 1,440 px. | Reload succeeds and list returns without data loss. No page-wide horizontal scrolling or bottom bar obscuring submit. |
+| <a id="req-at10"></a>[AT10](TRACEABILITY.md#at10) | Lecturer creates a rated contest with one valid submission and publishes. | Contestant sees score and unchanged Rating with “Cần ít nhất hai bài hợp lệ để tính Rating”. |
 
-## 8. Tiêu chí hoàn thành và đánh giá sau thử nghiệm
+## 8. Completion and post-trial evaluation
 
-- Kiểm tra bốn mục chính và các màn quản lý theo quyền. Với ứng dụng thật, chuyển AT01–AT10 thành kiểm thử dùng dữ liệu cô lập, người dùng kiểm thử và đồng hồ có thể kiểm soát trong môi trường test.
-- Đo tỷ lệ quay lại bằng số sinh viên có làm bài vào ngày 7–13 sau ngày đầu hoàn thành bài tập, chia cho số sinh viên đã đủ 14 ngày theo dõi. Theo dõi thêm tỷ lệ thi hai tuần liên tiếp và tỷ lệ người đọc bài vinh danh mở bộ đề đính kèm.
-- Nhật ký mô phỏng chỉ cần lưu cục bộ loại sự kiện, thời điểm, ID người dùng mẫu và ID đối tượng. Không gửi dữ liệu ra ngoài. Bản demo không chứng minh nhu cầu thực tế, mức độ công bằng của hệ số Elo hay khả năng chống gian lận của hệ thống thi thật.
+<a id="req-ver-01"></a>**[VER-01](TRACEABILITY.md#ver-01)** Verification SHALL check four main destinations and management screens by role. Adapt AT01–AT10 for the application with isolated data, test users and a controllable clock in the test environment.
+
+<a id="req-met-01"></a>**[MET-01](TRACEABILITY.md#met-01)** The evaluation SHALL measure return rate as students attempting exercises on days 7–13 after first exercise completion divided by students with 14 days of follow-up. Also track participation in two consecutive contest weeks and the fraction of honors post readers opening the attached set.
+
+<a id="req-sim-02"></a>**[SIM-02](TRACEABILITY.md#sim-02)** Demo logs SHALL keep only event type, timestamp, sample user ID and object ID locally without external transmission. The demo cannot establish real demand, Elo fairness or production anti-cheating capability.

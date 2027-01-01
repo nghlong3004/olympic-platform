@@ -1,33 +1,35 @@
-# Đề cương dữ liệu PostgreSQL
+# PostgreSQL data model
 
-[Các migration Goose](../../apps/api/db/migrations) là nguồn schema triển khai. 00001 tạo tài khoản và phiên. 00002–00004 thêm ôn luyện, thi, cộng đồng, giải và sổ điểm. 00005–00008 bổ sung nhật ký phân quyền, lưu minh chứng, quản lý đội và chuyển khiếu nại. 00009 bổ sung hồ sơ, 00010 thêm yêu cầu cấp quyền giảng viên và 00011 thêm liên kết Google. 00012 thêm chỉ mục GIN cho danh sách câu hỏi trong bộ đề, chỉ mục câu chờ duyệt và chỉ mục tra cứu đề thi theo câu. 00013 thêm nguồn câu hỏi tự biên soạn. Bảng miền bên dưới mô tả mô hình khái niệm.
+[Overview](../../README.md) · [API](../api/API.md) · [Traceability](../product/TRACEABILITY.md)
 
-Trước khi nâng cấp từ 00001, kiểm tra tên trùng bằng truy vấn sau. Nếu có kết quả, xử lý với chủ tài khoản trước khi chạy 00003. Ràng buộc duy nhất sẽ dừng migration để bảo vệ dữ liệu.
+[Goose migrations](../../apps/api/db/migrations) define the deployed schema. 00001 creates accounts and sessions. 00002–00004 add practice, contests, community, awards and ledgers. 00005–00008 add role audits, evidence storage, team management and appeal referrals. 00009 adds profiles, 00010 lecturer applications and 00011 Google links. 00012 adds a GIN index for question lists in sets and indexes for pending questions and contest lookup by question. 00013 adds editorial question provenance. The domain table below is conceptual.
+
+Before upgrading from 00001, check duplicate names with this query. Resolve matches with account owners before running 00003. The uniqueness constraint stops migration to protect data.
 
 ```sql
 SELECT lower(trim(regexp_replace(normalize(display_name,NFKC),'[[:space:]]+',' ','g'))) AS alias_key, count(*)
 FROM identity_users GROUP BY 1 HAVING count(*) > 1;
 ```
 
-Trong `apps/api`, dùng `sqlc generate` (v1.31.1) sau khi sửa truy vấn danh bạ. Các adapter còn lại dùng pgx. Dữ liệu minh họa nằm riêng trong `db/seeds`. Xem [README](../../README.md) để khởi tạo DB thử nghiệm.
+In `apps/api` run `sqlc generate` (v1.31.1) after editing directory queries. Other adapters use pgx. Keep illustrative data in `db/seeds`. See the [README](../../README.md) for test database setup.
 
-## Thư viện luyện tập
+## Practice library
 
-`cmd/catalog/lessons.json` chứa các bài tập tự biên soạn và đáp án ở phía máy chủ. `cmd/catalog` kiểm tra cấu trúc, gợi ý và đáp án bằng quy tắc miền trước khi nhập theo giao dịch. Mã bộ đề bắt đầu bằng `catalog-v1-`. Mã câu hỏi ghép mã bộ đề và vị trí cố định. Khi thay đổi nội dung đã phát hành, dùng mã phiên bản mới để bảo toàn lịch sử luyện tập.
+`cmd/catalog/lessons.json` contains server-side editorial exercises and answers. `cmd/catalog` validates structure, hints and answers against domain rules before transactional import. <a id="req-db-08"></a>**[DB-08](../product/TRACEABILITY.md#db-08)** Imports SHALL leave identical records unchanged and roll back the entire batch on conflicting IDs. Set IDs start with `catalog-v1-`. Question IDs combine set ID and fixed position. Use a new version ID when changing published content to preserve practice history.
 
-Câu do người dùng tạo luôn có tác giả. Chỉ câu có cờ `editorial`, mã hợp lệ, trạng thái đã duyệt và không gắn người duyệt mới được để trống tác giả. Không dùng tài khoản hệ thống để đứng tên nội dung này. Migration xuống 00012 sẽ dừng nếu vẫn còn câu tự biên soạn, tránh làm mất lịch sử và liên kết tới bộ đề.
+<a id="req-db-01"></a>**[DB-01](../product/TRACEABILITY.md#db-01)** User questions SHALL have an author. Only approved `editorial` questions with a valid ID and no reviewer may omit one. Do not assign editorial content to a system account. Downgrading to 00012 stops while editorial questions remain to preserve history and set links.
 
-## Xác thực và phân quyền
+## Authentication and authorization
 
-- `identity_users` chỉ chứa người đã xác minh email, mật khẩu băm bcrypt, một vai trò hiện tại cho mỗi tài khoản. `identity_role_changes` lưu người thao tác, người được đổi quyền, quyền cũ/mới và thời gian; API chỉ cho admin đổi quyền người khác. Đổi vai trò, ghi lịch sử và thu hồi các phiên của người được đổi nằm trong cùng giao dịch.
-- `identity_users.google_subject` là duy nhất khi có giá trị. Tài khoản tạo qua Google nhận mật khẩu ngẫu nhiên được băm và bỏ bản gốc. Bảng `identity_google_challenges` chỉ lưu HMAC của mã trình duyệt và nonce kèm hạn 10 phút.
-- `identity_lecturer_requests` lưu đề nghị, trường, người xét và phản hồi. Chỉ tài khoản sinh viên được gửi. Duyệt đề nghị, cấp quyền, cập nhật trường, ghi nhật ký, gửi thông báo và thu hồi phiên nằm trong một giao dịch. Thay đổi vai trò trực tiếp trong danh bạ cũng kết thúc yêu cầu đang chờ.
-- `identity_sessions` lưu mã phiên, người dùng, hạn tuyệt đối và HMAC của refresh token hiện tại. Khi làm mới, khóa dòng phiên và thay digest. Dùng lại token cũ đã ký hợp lệ sẽ thu hồi cả phiên đó. JWT truy cập chỉ hợp lệ nếu phiên còn tồn tại.
-- `identity_challenges` có khóa `(email,purpose)`, không lưu OTP thô. Thao tác tiêu thụ khóa dòng, tính cả lần sai, xóa mã thành công trong cùng giao dịch với tạo tài khoản hoặc đặt lại mật khẩu. `identity_limits` giới hạn theo HMAC của IP và email. Tiến trình API dọn các dòng hết hạn mỗi 15 phút.
+- `identity_users` contains only email-verified users with bcrypt password hashes and one current role per account. `identity_role_changes` records actor, target, old and new roles and time. Only admins can change another user's role. <a id="req-db-09"></a>**[DB-09](../product/TRACEABILITY.md#db-09)** Role changes, audit and target session revocation SHALL commit atomically.
+- `identity_users.google_subject` is unique when present. Google-created accounts receive a random password whose plaintext is discarded after hashing. `identity_google_challenges` stores only HMACs of the browser code and nonce with a ten-minute expiry.
+- `identity_lecturer_requests` records the application, school, reviewer and feedback. Only students can apply. <a id="req-db-10"></a>**[DB-10](../product/TRACEABILITY.md#db-10)** Approval, role assignment, school update, audit, notification and session revocation SHALL commit atomically. Direct directory role changes also close pending requests.
+- `identity_sessions` stores session ID, user, absolute expiry and the current refresh token HMAC. Refresh locks the session row and replaces the digest. Reuse of a validly signed old token revokes that session. Access JWTs require an existing session.
+- `identity_challenges` uses key `(email,purpose)` and stores no raw OTP. <a id="req-db-11"></a>**[DB-11](../product/TRACEABILITY.md#db-11)** OTP consumption SHALL lock the row, count failures and delete successful codes in the same transaction as account creation or password reset. `identity_limits` uses IP and email HMACs. The API removes expired rows every 15 minutes.
 
-### Cấp quyền quản trị đầu tiên
+### Grant the first administrator role
 
-Người quản trị DB phải kiểm tra danh tính ngoài hệ thống trước khi cấp quyền. Sau khi đăng ký, xác minh email và đối chiếu UUID, dùng `psql` trên đúng DB, thay hai giá trị mẫu. Chỉ dùng quy trình này khi chưa có admin; các thay đổi sau thực hiện qua giao diện quản trị.
+The database administrator must verify identity out of band before granting access. After registration, email verification and UUID confirmation, run `psql` against the intended database and replace both sample values. Use this procedure only when no admin exists. Use the administration UI for subsequent changes.
 
 ```sql
 BEGIN;
@@ -40,29 +42,29 @@ WITH promoted AS (
 )
 DELETE FROM identity_sessions WHERE user_id IN (SELECT id FROM promoted);
 SELECT id, email FROM identity_users WHERE role = 'admin';
--- Chỉ COMMIT khi đúng tài khoản; nếu không, ROLLBACK.
+-- COMMIT only for the intended account. Otherwise ROLLBACK.
 ```
 
-Đăng nhập lại sau khi cấp quyền. Không tạo sẵn tài khoản hoặc mật khẩu quản trị. Ghi nhận thao tác khởi tạo vào nhật ký vận hành. `goose down` của migration này xóa toàn bộ dữ liệu identity; sao lưu trước khi rollback.
+Sign in again. Never provision a default admin account or password. Record bootstrap in the operations log. Back up before rollback because `goose down` for the initial identity migration deletes all identity data.
 
-## Ranh giới dữ liệu dự kiến
+## Proposed data boundaries
 
-| Miền | Các thực thể cần xem xét | Ràng buộc quan trọng |
+| Domain | Candidate entities | Key constraints |
 |---|---|---|
-| identity | User, Session, School, Membership, Team, TeamMember | Tên hiển thị tách khỏi tên xác thực. Quyền đại diện gắn với trường |
-| learning | Subject, Topic, Question, QuestionVersion, PracticeSet, Attempt | Mỗi lần làm trỏ đến phiên bản câu hỏi cụ thể |
-| competition | Contest, ContestQuestion, Registration, Submission, Answer, ResultVersion | Đăng ký và bài nộp chính thức duy nhất cho mỗi người và kỳ thi. Chụp đề khi mở |
-| community | Post, Comment, Reaction, Bookmark | Một người chỉ lưu một bản ghi cho cùng bài |
-| achievement | Event, Award, Claim, Evidence, Recipient, Review, TagConsent | Tách nhận giải, duyệt minh chứng và đồng ý công khai |
-| gamification | Rating, RatingSnapshot, PointTransaction, TitleGrant, BadgeGrant | Rating theo người và môn. Các loại điểm có nguồn ghi nhận và sổ riêng |
+| identity | User, Session, School, Membership, Team, TeamMember | Separate display and verified names. Bind representatives to schools |
+| learning | Subject, Topic, Question, QuestionVersion, PracticeSet, Attempt | Each attempt references a specific question version |
+| competition | Contest, ContestQuestion, Registration, Submission, Answer, ResultVersion | One registration and official submission per person and contest. Snapshot the paper at opening |
+| community | Post, Comment, Reaction, Bookmark | One bookmark per user and post |
+| achievement | Event, Award, Claim, Evidence, Recipient, Review, TagConsent | Separate award receipt, evidence review and publication consent |
+| gamification | Rating, RatingSnapshot, PointTransaction, TitleGrant, BadgeGrant | Rating by user and subject. Separate point sources and ledgers |
 
-## Các ca phải kiểm tra trước khi chốt ERD
+## Checks before finalizing the ERD
 
-1. Nộp tay cùng lúc với tự nộp. Chỉ có một biên nhận cho cùng lượt thi.
-2. Đội trưởng và thành viên cùng khai một giải. Hai hồ sơ có thể tồn tại nhưng chỉ một khoản Honor cho từng cặp giải chuẩn và người nhận. Không ghép chỉ theo tên sự kiện, cần xét đơn vị, năm, môn và nội dung.
-3. Thu hồi không xóa giao dịch cũ. Tạo khoản bù duy nhất liên kết tới khoản gốc. Không cấp lại cho cùng sự kiện trước khi xử lý trường hợp sửa giải.
-4. Công bố lại cùng phiên bản kết quả không ghi delta Rating lần hai. Tất cả thí sinh dùng cùng snapshot. Một thí sinh hợp lệ giữ nguyên Rating.
-5. `practice_daily` có một câu cho mỗi ngày theo giờ Việt Nam. Khi có nhiều người mở cùng lúc, giao dịch đầu tiên ghi câu hỏi, các giao dịch khác đọc lại cùng lựa chọn. `practice_completed` có khóa theo ngày và người học. Đúng cùng câu hai lần chỉ nhận thưởng lần đầu. Thưởng ngày có khóa riêng theo ngày Việt Nam. Không dùng thời gian client để ghi điểm.
-6. Người từ chối gắn thẻ vẫn nhận Honor nếu là người được xác thực. Tệp minh chứng lưu riêng, chỉ tham chiếu object key có kiểm soát.
+1. <a id="req-db-02"></a>**[DB-02](../product/TRACEABILITY.md#db-02)** Concurrent manual and automatic submissions SHALL yield one receipt per attempt.
+2. <a id="req-db-03"></a>**[DB-03](../product/TRACEABILITY.md#db-03)** A captain and member may both claim an award. The ledger SHALL grant Honor only once per canonical award and recipient. Match organizer, year, subject and discipline as well as event name.
+3. <a id="req-db-04"></a>**[DB-04](../product/TRACEABILITY.md#db-04)** Revocation SHALL retain the original transaction and add one linked compensating entry. Resolve award corrections before reissuing for that event.
+4. <a id="req-db-05"></a>**[DB-05](../product/TRACEABILITY.md#db-05)** Repeating publication of the same result version SHALL produce no second Rating delta. Use a common snapshot and leave a lone eligible contestant's Rating unchanged.
+5. <a id="req-db-06"></a>**[DB-06](../product/TRACEABILITY.md#db-06)** `practice_daily` SHALL select one question per Vietnam calendar day. The first concurrent transaction records it and others reread that choice. Key `practice_completed` by day and learner. Reward only the first correct answer to the same question and key daily bonuses separately by Vietnam date. Never use client time for points.
+6. <a id="req-db-07"></a>**[DB-07](../product/TRACEABILITY.md#db-07)** Verified recipients SHALL retain Honor after declining tags. Store evidence separately and reference it only by an access-controlled object key.
 
-Đặc tả chi tiết cần thêm khóa ngoại, unique index, query phổ biến, hành vi khi xóa, thời hạn lưu dữ liệu và test đồng thời. Không tự tạo bảng mới chỉ vì có một màn hình mới.
+The detailed specification still needs foreign keys, unique indexes, common queries, deletion behavior, retention periods and concurrency tests. A new screen alone does not justify a new table.

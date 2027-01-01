@@ -1,33 +1,35 @@
 # Olympic Platform
 
-Nền tảng ôn luyện và thi Olympic cho sinh viên. Web và API hỗ trợ tài khoản và phân quyền, cộng đồng, đội tuyển, ôn luyện, thi thử và thi chính thức, chấm bài, khiếu nại, xét duyệt thành tích và bảng xếp hạng. [Prototype](docs/design/prototype.html) là bản tham khảo riêng, không phải ứng dụng thật.
+A student Olympic practice and competition platform. Web and API support accounts and authorization, community, teams, practice, mock and official exams, grading, appeals, award review and rankings. The [prototype](docs/design/prototype.html) is a separate reference.
 
-## Chạy bằng Docker trên máy cá nhân
+[Documentation](#documentation) · [Requirements](docs/product/PRD.md) · [Traceability and verification](docs/product/TRACEABILITY.md)
 
-Cần Docker Compose v2.24.4 trở lên. Từ thư mục gốc, tạo `.env` một lần nếu dùng **volume PostgreSQL mới**. Nếu đã có volume, đặt `POSTGRES_PASSWORD` trong `.env` theo mật khẩu hiện tại và giữ lại `JWT_SECRET` nếu đã có. Biến trong shell được ưu tiên hơn `.env`.
+## Local Docker setup
+
+Use Docker Compose v2.24.4 or later. From the repository root, create `.env` once for a **new PostgreSQL volume**. For existing volumes set `POSTGRES_PASSWORD` to the current password and retain any existing `JWT_SECRET`. Shell variables override `.env`.
 
 ```sh
 (umask 077; set -C; printf 'POSTGRES_PASSWORD=%s\nJWT_SECRET=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env)
 ```
 
-| Chạy từ thư mục gốc | Dịch vụ |
+| Run from root | Services |
 | --- | --- |
-| `./scripts/local.sh api` | PostgreSQL, Mailpit và [API](http://127.0.0.1:8080/ready). Goose tự chạy migration trước khi mở API. |
-| `./scripts/local.sh catalog` | Bật API và nạp 6 bộ luyện tập tự biên soạn vào DB local, gồm 30 câu Đại số tuyến tính, Giải tích và Tiếng Anh. |
-| `./scripts/local.sh web` | [Web](http://localhost:5173) qua Nginx. Nếu chưa bật API, chỉ có giao diện tĩnh, các thao tác cần dữ liệu sẽ báo lỗi. |
-| `./scripts/local.sh all` | Cả hệ thống. Mở http://localhost:5173 và lấy OTP ở [Mailpit](http://127.0.0.1:8025). |
+| `./scripts/local.sh api` | PostgreSQL, Mailpit and [API](http://127.0.0.1:8080/ready). Goose runs migrations before API startup |
+| `./scripts/local.sh catalog` | Start API and import six original practice sets with 30 Linear Algebra, Calculus and English questions into the local database |
+| `./scripts/local.sh web` | [Web](http://localhost:5173) via Nginx. Without the API only static UI works and data operations report errors |
+| `./scripts/local.sh all` | Full stack. Open http://localhost:5173 and retrieve OTPs in [Mailpit](http://127.0.0.1:8025) |
 
-Lệnh khởi động build lại khi mã nguồn thay đổi và giữ các dịch vụ đang chạy. Dùng `./scripts/local.sh ps` để xem trạng thái, `./scripts/local.sh logs` để đọc log và `./scripts/local.sh down` để dừng trước khi chuyển chế độ. Lệnh dừng giữ volume DB và xóa thư thử nghiệm trong Mailpit. Không tự nạp dữ liệu mẫu.
+Startup rebuilds on source changes and leaves services running. Use `./scripts/local.sh ps` for status, `./scripts/local.sh logs` for logs and `./scripts/local.sh down` before changing modes. Stopping preserves the database volume and clears Mailpit test mail. Startup never automatically seeds sample data.
 
-Dùng `./scripts/local.sh catalog` khi muốn có bộ đề đầu tiên tại `/practice` và thử thách ngày tại `/home`. Nếu chạy bằng Go trên máy, dùng `go run ./cmd/catalog` từ `apps/api` sau khi chạy migration, với `DATABASE_URL` trỏ tới PostgreSQL local ở `127.0.0.1`. Nội dung có nhãn “Olympic · Tự biên soạn” và dành cho luyện tập cá nhân. Đây là bài do nền tảng soạn, độc lập với đề thi chính thức của HUMG.
+Use `./scripts/local.sh catalog` for initial sets at `/practice` and a daily challenge at `/home`. For native Go run `go run ./cmd/catalog` from `apps/api` after migrations with `DATABASE_URL` targeting local PostgreSQL at `127.0.0.1`. “Olympic · Tự biên soạn” labels platform-authored personal practice independent of official HUMG exams.
 
-Có thể chạy lại lệnh này. Các bản ghi giống hệt được giữ nguyên. Nếu mã đã tồn tại với dữ liệu khác, toàn bộ lần nhập sẽ được hoàn tác. Lệnh không tạo tài khoản, kết quả, điểm hay thành tích. Dữ liệu minh họa có tài khoản riêng dùng cho kiểm thử vẫn nằm trong `db/seeds`.
+Repeated imports preserve identical rows. An ID collision with different data rolls back the entire import. The command creates no accounts, results, points or awards. Illustrative test accounts remain separate in `db/seeds`.
 
-`compose.apps.yaml` bổ sung hai ứng dụng vào `compose.yaml`. API dùng chung mạng với Mailpit để gửi OTP qua loopback, nên Docker hiển thị cổng 8080 trên Mailpit. Nginx chuyển tiếp `/api/` đến API trong Compose. Dừng các tiến trình chạy trực tiếp trên cùng cổng trước khi bật Docker. Dùng `./scripts/test-docker.sh` để kiểm tra ba chế độ và gửi OTP trên project tạm với cổng và volume riêng (cần OpenSSL, curl và gzip).
+`compose.apps.yaml` adds both applications to `compose.yaml`. API shares Mailpit networking for loopback OTP delivery, so Docker shows port 8080 on Mailpit. Nginx proxies `/api/` to the Compose API. Stop native processes on overlapping ports first. `./scripts/test-docker.sh` checks three modes and OTP delivery in a temporary project with separate ports and volume (requires OpenSSL, curl and gzip).
 
-## Khởi động API và hộp thư thử nghiệm
+## Native API and test mailbox
 
-Cần Go 1.27.4, Docker Compose, OpenSSL và [Goose](https://github.com/pressly/goose) v3.30.2. Từ thư mục gốc, chạy trong cùng một terminal. Dùng mật khẩu PostgreSQL đã đặt nếu volume `olymp-data` đã tồn tại. Ví dụ tạo mật khẩu ngẫu nhiên dưới đây dành cho volume mới; lưu lại ở nơi an toàn trước khi đóng terminal.
+Use Go 1.27.4, Docker Compose, OpenSSL and [Goose](https://github.com/pressly/goose) v3.30.2. Run from root in one terminal. For an existing `olymp-data` volume reuse the current PostgreSQL password. The random password below is for a new volume. Store it safely before closing the terminal.
 
 ```sh
 export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
@@ -41,22 +43,22 @@ goose -dir db/migrations postgres "$DATABASE_URL" up
 go run ./cmd/api
 ```
 
-Nếu Goose đã cài qua `go install` nhưng không có trong `PATH`, dùng `$(go env GOPATH)/bin/goose`. Không commit mật khẩu, khóa JWT hay đường dẫn DB thật. Dùng lại cùng khóa JWT giữa các lần khởi động để giữ phiên còn hiệu lực. `/health` kiểm tra tiến trình; `/ready` kiểm tra kết nối PostgreSQL, không kiểm tra migration.
+If Goose installed via `go install` is missing from `PATH`, use `$(go env GOPATH)/bin/goose`. Never commit real passwords, JWT keys or database URLs. Reuse the JWT key across restarts to preserve valid sessions. `/health` checks the process. `/ready` checks PostgreSQL connectivity only and cannot confirm migrations.
 
-## Dữ liệu minh họa tùy chọn
+## Optional illustrative data
 
-Chỉ trên cơ sở dữ liệu **thử nghiệm mới**, sau bước migrate và trước khi chạy API, từ `apps/api` chạy:
+Only on a **fresh test database**, after migration and before API startup, run from `apps/api`.
 
 ```sh
 export SEED_PASSWORD="$(openssl rand -hex 20)"
 go run ./cmd/seed
 ```
 
-Lệnh yêu cầu PostgreSQL ở `127.0.0.1`, `sslmode=disable` và bảng tài khoản rỗng. Dùng mật khẩu tạm trong `SEED_PASSWORD` với các địa chỉ `dragon@example.test` (sinh viên), `an@example.test` (đội trưởng), `mai@example.test` (giảng viên), `ptit@example.test` (đại diện trường) hoặc `admin@example.test`. Dữ liệu mẫu chỉ được nạp bằng lệnh riêng này. Không dùng DB đã seed để vận hành thật.
+Requires PostgreSQL at `127.0.0.1`, `sslmode=disable` and an empty account table. Use temporary `SEED_PASSWORD` for `dragon@example.test` (student), `an@example.test` (team leader), `mai@example.test` (lecturer), `ptit@example.test` (school representative) or `admin@example.test`. Only this separate command seeds sample data. Never operate production on a seeded database.
 
-## Chạy web
+## Native web setup
 
-Dùng Node.js 24 có Corepack. Chạy từ thư mục gốc của repo:
+Use Node.js 24 with Corepack. Start at repository root.
 
 ```sh
 cd apps/web
@@ -65,67 +67,69 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Mở `http://localhost:5173` trong trình duyệt và đăng ký. Đọc OTP ở [Mailpit](http://127.0.0.1:8025); hộp thư này chỉ dùng cho dev. Vite chuyển tiếp `/api` tới `127.0.0.1:8080`. Phải dùng đúng origin đã khai báo, kể cả cổng. Chỉ chạy pnpm trong `apps/web`; repo không dùng workspace ở root.
+Open `http://localhost:5173` and register. Read the OTP in [Mailpit](http://127.0.0.1:8025), a development-only mailbox. Vite proxies `/api` to `127.0.0.1:8080`. Match the configured origin including port. Run pnpm only in `apps/web`. There is no root workspace.
 
-### Thử các vai trò
+### Try each role
 
-- **Sinh viên và đội trưởng** vào `/home` để trao đổi, ôn luyện và tham gia kỳ thi.
-- **Giảng viên** chọn mục Giảng viên khi đăng ký hoặc gửi yêu cầu tại `/account` sau khi xác thực email. Quản trị viên kiểm tra thông tin tại `/manage/lecturers`. Khi được duyệt, đăng nhập lại để vào `/manage/contests`, quản lý câu hỏi, bộ đề, kỳ thi, chấm điểm và xử lý khiếu nại được chuyển đến.
-- **Đại diện trường** kiểm tra minh chứng tại `/manage/claims` trong phạm vi được giao.
-- **Quản trị viên** vào `/manage/overview` để xem số liệu, yêu cầu và lịch sử phân quyền. Mở một vai trò để lọc danh bạ. Xem [cách cấp quyền quản trị đầu tiên](docs/database/DATABASE.md#cấp-quyền-quản-trị-đầu-tiên) khi vận hành trên cơ sở dữ liệu mới.
+- **Students and team leaders** use `/home` for discussion, practice and contests.
+- **Lecturers** select Giảng viên at registration or apply at `/account` after email verification. Administrators review at `/manage/lecturers`. After approval sign in again at `/manage/contests` to manage questions, sets, contests, grading and referred appeals.
+- **School representatives** inspect evidence at `/manage/claims` within their assigned scope.
+- **Administrators** use `/manage/overview` for metrics, requests and role history. Open a role to filter the directory. See [first administrator setup](docs/database/DATABASE.md#grant-the-first-administrator-role) for new databases.
 
-### Bật đăng nhập Google
+### Enable Google sign-in
 
-1. Trong [Google Auth Platform](https://console.cloud.google.com/auth/clients), cấu hình màn hình đồng ý và tạo OAuth Client ID loại **Web application**. Thêm đúng origin của web vào **Authorized JavaScript origins**, gồm `http://localhost` và `http://localhost:5173` khi chạy cục bộ. Để trống **Authorized redirect URIs** vì thư viện Google Identity Services trả kết quả qua JavaScript trong cửa sổ bật lên. Nếu ứng dụng đang ở trạng thái Testing, thêm người dùng thử.
-2. Đặt `CLIENT_ID` (hoặc `GOOGLE_CLIENT_ID` nếu chưa đặt `CLIENT_ID`) bằng giá trị kết thúc bằng `.apps.googleusercontent.com` trong `.env` khi chạy Compose hoặc trong môi trường của tiến trình API. Chỉ cần ID công khai. API và web đều không sử dụng `CLIENT_SECRET`. Khởi động lại API và kiểm tra trạng thái tại `/manage/overview`.
-3. Mở `/login` hoặc `/register`. Tài khoản mới dùng Gmail hoặc Google Workspace nhận quyền sinh viên. Người đã có tài khoản cần đăng nhập bằng mật khẩu và mở **Tài khoản → Liên kết Google** với email trùng khớp. Với địa chỉ khác, xác thực qua OTP tại web trước khi liên kết.
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients) configure consent and create a **Web application** OAuth Client ID. Add exact **Authorized JavaScript origins** including `http://localhost` and `http://localhost:5173` locally. Leave **Authorized redirect URIs** empty because Google Identity Services returns results through popup JavaScript. Add test users in Testing mode.
+2. Set `CLIENT_ID` (fallback `GOOGLE_CLIENT_ID`) to the public ID ending in `.apps.googleusercontent.com` in Compose `.env` or the API process environment. Neither application uses `CLIENT_SECRET`. Restart the API and check `/manage/overview`.
+3. Open `/login` or `/register`. New Gmail or Google Workspace users receive student access. Existing users sign in with a password and open **Tài khoản → Liên kết Google** with matching email. Verify other addresses via web OTP before linking.
 
-Khi bỏ trống biến này, website giữ đăng nhập bằng email và không gọi Google. Xem [hướng dẫn của Google](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) và [cách API xác thực](docs/api/API.md#xác-thực-và-phân-quyền).
+Leave both variables empty for email-only sign-in without Google requests. See [Google instructions](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) and [API verification](docs/api/API.md#authentication-and-authorization).
 
-Kiểm tra từ `apps/web`:
+### Web checks
+
+From `apps/web` run the following.
 
 ```sh
-pnpm contract  # khi thay đổi API, cần Go trong PATH
+pnpm contract  # for API changes, requires Go on PATH
 pnpm lint
 pnpm test
 pnpm build
 ```
 
-## Kho tài liệu Toán
+## Mathematics library
 
-Mở **Ôn luyện → Tài liệu** tại `/practice?view=notes` hoặc **+ → Kho tài liệu** trên điện thoại. Bốn chuyên đề có sẵn ngay cả khi chưa nhập bộ đề hay có bài đăng cộng đồng.
+Open **Ôn luyện → Tài liệu** at `/practice?view=notes` or **+ → Kho tài liệu** on mobile. Four topics are available even without imported sets or community posts.
 
-**Đề Olympic Toán sinh viên 2026** gồm bốn bản quét, mỗi đề hai trang. Bạn có thể tìm theo môn và bảng, mở ngay trên web hoặc tải PDF.
+**Đề Olympic Toán sinh viên 2026** contains four scanned two-page papers. Search by subject and division, open online or download PDFs.
 
-- Đại số — [Bảng A](apps/web/public/study/2026/dai-so-a.pdf) · [Bảng B](apps/web/public/study/2026/dai-so-b.pdf)
-- Giải tích — [Bảng A](apps/web/public/study/2026/giai-tich-a.pdf) · [Bảng B](apps/web/public/study/2026/giai-tich-b.pdf)
+- Algebra — [Bảng A](apps/web/public/study/2026/dai-so-a.pdf) · [Bảng B](apps/web/public/study/2026/dai-so-b.pdf)
+- Calculus — [Bảng A](apps/web/public/study/2026/giai-tich-a.pdf) · [Bảng B](apps/web/public/study/2026/giai-tich-b.pdf)
 
-Trang chủ có 16 câu trắc nghiệm phỏng theo đề tự luận, kèm gợi ý và đường dẫn tới từng trang đề. Để tạo lại các PDF, đặt ảnh `A_1.jpg`, `A_2.jpg`, `B_1.jpg`, `B_2.jpg` trong từng thư mục `docs/data/Daisotuyentinh/2026` và `docs/data/Giaitich/2026`, rồi chạy `node scripts/papers-2026.mjs` từ `apps/web` với Node 24. Bản dựng web dùng các PDF có sẵn trong `public/study/2026`.
+Home offers 16 multiple-choice adaptations of written problems with hints and page links. To regenerate PDFs put `A_1.jpg`, `A_2.jpg`, `B_1.jpg` and `B_2.jpg` in each of `docs/data/Daisotuyentinh/2026` and `docs/data/Giaitich/2026` and run `node scripts/papers-2026.mjs` from `apps/web` with Node 24. Web builds use existing PDFs in `public/study/2026`.
 
-Trang chủ và `/contests` đếm tới ngày tập trung **29/03/2027** theo giờ Việt Nam. [Thông báo số 1 của Hội Toán học Việt Nam](https://www.vms.org.vn/post/thong-bao-so-1-olympic-toan-hoc-sinh-vien-va-hoc-sinh-nam-2027) công bố lịch dành cho sinh viên tại Trường Đại học Quảng Nam đến hết 03/04/2027. Chọn **Thêm vào lịch** để tải tệp lịch cho cả kỳ thi.
+Home and `/contests` count down to check-in on **29/03/2027** in Vietnam time. [Notice 1 of the Vietnam Mathematical Society](https://www.vms.org.vn/post/thong-bao-so-1-olympic-toan-hoc-sinh-vien-va-hoc-sinh-nam-2027) lists student events at Quảng Nam University through 03/04/2027. Select **Thêm vào lịch** to download the full event calendar.
 
-| Môn | Chuyên đề có ví dụ và lời giải | Phiếu phát cho lớp |
+| Subject | Topic with examples and solutions | Class handout |
 | --- | --- | --- |
-| Đại số tuyến tính | [Ma trận và định thức](apps/web/public/study/ma-tran.pdf) | [Tải phiếu](apps/web/public/study/ma-tran-phieu.pdf) |
-| Đại số tuyến tính | [Hệ tuyến tính và không gian nghiệm](apps/web/public/study/khong-gian.pdf) | [Tải phiếu](apps/web/public/study/khong-gian-phieu.pdf) |
-| Giải tích | [Giới hạn và chuỗi số](apps/web/public/study/gioi-han.pdf) | [Tải phiếu](apps/web/public/study/gioi-han-phieu.pdf) |
-| Giải tích | [Đạo hàm và tích phân](apps/web/public/study/dao-ham.pdf) | [Tải phiếu](apps/web/public/study/dao-ham-phieu.pdf) |
+| Linear Algebra | [Ma trận và định thức](apps/web/public/study/ma-tran.pdf) | [Download](apps/web/public/study/ma-tran-phieu.pdf) |
+| Linear Algebra | [Hệ tuyến tính và không gian nghiệm](apps/web/public/study/khong-gian.pdf) | [Download](apps/web/public/study/khong-gian-phieu.pdf) |
+| Calculus | [Giới hạn và chuỗi số](apps/web/public/study/gioi-han.pdf) | [Download](apps/web/public/study/gioi-han-phieu.pdf) |
+| Calculus | [Đạo hàm và tích phân](apps/web/public/study/dao-ham.pdf) | [Download](apps/web/public/study/dao-ham-phieu.pdf) |
 
-- **Sinh viên** có thể tìm không dấu, đọc ví dụ, xem gợi ý và làm lại bốn câu mỗi chuyên đề mà không cần đăng nhập. Câu tự luyện phỏng theo [kỷ yếu Olympic Toán học sinh viên 2024](https://www.vms.org.vn/storage/attachments/OTSH2024_Ky_yeu_1741825181.pdf), có liên kết đến từng trang nguồn. Đây là học liệu tự biên soạn. Điểm tự luyện chỉ hiện trong lần đọc đó. Dấu trang chuyên đề được lưu theo tài khoản trên trình duyệt hiện tại. Đăng nhập và luyện trong bộ đề để theo dõi tiến độ.
-- **Giảng viên** mở **Khu giảng dạy → Chuẩn bị bài cho lớp**, chọn chuyên đề và tải phiếu hai trang không kèm đáp án phần tự luyện. Có thể chọn một bộ đề cùng môn hoặc soạn bộ đề mới từ câu hỏi đủ điều kiện. Sau khi công khai bộ đề cùng môn, kiểm tra lựa chọn rồi sao chép liên kết và gửi cho lớp. Liên kết này công khai cả phần lời giải. Việc sao chép không gửi thông báo, đặt hạn nộp hay thu bài.
-- Sau khi sửa nội dung trong `apps/web/src/features/materials`, chạy `node scripts/study-pdf.mjs` từ `apps/web` với Node 24 và Chromium của Playwright. Kiểm tra bản đầy đủ ba trang và phiếu hai trang trong `public/study` trước khi commit.
+- **Students** can search without accents, read examples, view hints and retry four questions per topic without signing in. Original self-study adaptations link to individual pages of the [2024 student mathematics proceedings](https://www.vms.org.vn/storage/attachments/OTSH2024_Ky_yeu_1741825181.pdf). Scores last only for the reading session. Topic bookmarks persist per account in this browser. Sign in and practice in a set to track progress.
+- **Lecturers** open **Khu giảng dạy → Chuẩn bị bài cho lớp**, pick a topic and download a two-page handout without self-study answers. Choose a same-subject set or compose one from eligible questions. After publishing a matching set confirm the selection, copy the link and send it to the class. The public link includes solutions. Copying sends no notification, sets no deadline and collects no submissions.
+- After editing `apps/web/src/features/materials` run `node scripts/study-pdf.mjs` from `apps/web` using Node 24 and Playwright Chromium. Review the three-page full version and two-page handout in `public/study` before committing.
 
-## Đọc tài liệu, tách PDF và nhận dạng chữ
+## Document reading, PDF splitting and OCR
 
-Mở `/documents` qua **Ôn luyện → Đọc PDF và ảnh** hoặc menu **+** trên điện thoại. Trình đọc dùng [PDF.js](https://mozilla.github.io/pdf.js/), [pdf-lib](https://pdf-lib.js.org/) và [Tesseract.js](https://tesseract.projectnaptha.com/). Tệp, phần chữ trích xuất và ảnh từng trang được xử lý trong trình duyệt. Web phục vụ mã và dữ liệu nhận dạng từ cùng origin, chỉ tải khi dùng. Trình đọc không có API tải tệp lên.
+Open `/documents` via **Ôn luyện → Đọc PDF và ảnh** or mobile **+**. The reader uses [PDF.js](https://mozilla.github.io/pdf.js/), [pdf-lib](https://pdf-lib.js.org/) and [Tesseract.js](https://tesseract.projectnaptha.com/). It processes files, extracted text and page images in the browser. Same-origin code and recognition data load on demand. The reader has no upload API.
 
-- Chọn PDF, JPEG, PNG hoặc WebP tối đa 25 MB. PDF tối đa 300 trang và ảnh tối đa 32 megapixel. Dùng phím trái/phải khi con trỏ đang ở vùng xem và mức phóng không vượt 100%. Phép xoay và phóng chỉ áp dụng khi xem hoặc nhận dạng.
-- **Lấy chữ** ưu tiên lớp văn bản có sẵn. Khi không có chữ, trình đọc có thể tự nhận dạng tiếng Việt và tiếng Anh. Chọn tối đa 10 trang mỗi lượt nếu cần OCR. Chế độ “Chỉ lấy chữ có sẵn” cho phép đọc nhiều hơn. Kiểm tra lại dấu, số liệu, công thức toán và thứ tự cột trước khi dùng. Nhận dạng chữ viết tay hoặc công thức phức tạp có thể sai.
-- **Tìm kiếm** tìm chữ có sẵn trong PDF. **Tách PDF** giữ thứ tự trang nhập, ví dụ `3, 1-2`, và bỏ trang lặp. Tệp nguồn được giữ nguyên. PDF yêu cầu mật khẩu cần được mở bằng một bản có quyền đọc trước.
-- Trong ngân hàng câu hỏi, chọn **Nhập từ PDF hoặc ảnh**, kiểm tra văn bản rồi tạo bản nháp. Các dòng bắt đầu bằng “Câu 1.” hoặc “Question 1.” được tách tự động. Giảng viên cần kiểm tra từng câu, điền lời giải và chọn đáp án trước khi lưu. Tệp gốc không được gửi cùng câu hỏi.
-- Minh chứng thành tích vẫn được gửi riêng theo quy trình xét duyệt có phân quyền và giới hạn 5 MB. Người gửi có thể xem trước tệp. Người xét duyệt đủ quyền có thể mở tệp ngay trong hồ sơ.
+- Select a PDF, JPEG, PNG or WebP up to 25 MB. Limits are 300 PDF pages and 32 megapixels per image. Use left/right keys with focus in the viewport at up to 100% zoom. Rotation and zoom affect only viewing or recognition.
+- **Lấy chữ** prefers embedded text. Without text the reader can recognize Vietnamese and English automatically. Select up to ten pages per OCR batch. “Chỉ lấy chữ có sẵn” permits more. Verify accents, numbers, formulas and column order before use. Handwriting and complex formulas may be inaccurate.
+- **Tìm kiếm** finds embedded PDF text. **Tách PDF** preserves requested order such as `3, 1-2` and removes duplicates without modifying the source. For password-protected files first obtain a readable authorized copy.
+- In the question bank choose **Nhập từ PDF hoặc ảnh**, review text and create drafts. Lines starting with “Câu 1.” or “Question 1.” split automatically. Lecturers review each question, add solutions and select answers before saving. The original file is never sent with questions.
+- Award evidence follows a separate authorized review flow with a 5 MB limit. Submitters can preview files and authorized reviewers can open them inside claims.
 
-## Kiểm tra API
+## API checks
 
 ```sh
 cd apps/api
@@ -134,38 +138,39 @@ go test ./...
 go vet ./...
 ```
 
-Các bài kiểm thử tích hợp cần `TEST_DATABASE_URL` trỏ tới PostgreSQL thử nghiệm có quyền tạo schema. Nếu thiếu, phần kiểm thử tích hợp sẽ được bỏ qua. Test tạo và dọn schema riêng. Để chạy test trình duyệt dùng DB thử nghiệm đã migrate và Mailpit cục bộ, dừng web/API chạy thủ công, giữ các biến môi trường API, rồi chạy `pnpm exec playwright install chromium` và `pnpm test:e2e` trong `apps/web`. Test tạo tài khoản mới trong DB đã chỉ định bằng `DATABASE_URL`. Dùng DB đã seed và truyền cùng `SEED_PASSWORD` cho Playwright để chạy thêm các luồng nghiệp vụ. Nếu bỏ qua seed, hãy bỏ đặt biến này.
+Integration tests require `TEST_DATABASE_URL` targeting test PostgreSQL with schema creation rights. Otherwise integration coverage is skipped. Tests create and clean their own schemas. For browser tests use a migrated test database and local Mailpit, stop manual web/API processes, retain API environment variables and run `pnpm exec playwright install chromium` and `pnpm test:e2e` in `apps/web`. Tests create accounts in `DATABASE_URL`. For additional business flows use a seeded database and the same `SEED_PASSWORD` for Playwright. Unset it when skipping seed.
 
-## Quản trị và vận hành
+## Administration and operations
 
-- Mọi tài khoản mới đều là sinh viên. Không có mật khẩu admin mặc định. Xem [hướng dẫn cấp quyền lần đầu](docs/database/DATABASE.md) và [cấu hình SMTP, cookie, log](docs/api/API.md).
-- Từ thư mục gốc, `docker compose --profile dev down` dừng dịch vụ cục bộ và giữ dữ liệu PostgreSQL.
+- New accounts are students. There is no default administrator password. See [first administrator setup](docs/database/DATABASE.md#grant-the-first-administrator-role) and [SMTP, cookies and logs](docs/api/API.md).
+- From root `docker compose --profile dev down` stops local services while preserving PostgreSQL data.
 
 ## CI
 
-[GitHub Actions](.github/workflows/ci.yml) chạy khi có PR vào `main` hoặc push lên `main`. Web kiểm tra lockfile, lint, test và build. API kiểm tra module, test, vet, migration Goose, đồng bộ mã sinh từ OpenAPI và các luồng người dùng trên Chrome với PostgreSQL 17 và Mailpit.
+[GitHub Actions](.github/workflows/ci.yml) runs on PRs targeting `main` and pushes to `main`. Web checks lockfile, lint, tests and build. API checks modules, tests, vet, Goose migrations, generated OpenAPI consistency and Chrome user flows with PostgreSQL 17 and Mailpit.
 
-## Tạo PR và dọn nhánh
+## Pull requests and branch cleanup
 
-Stage đúng file cần bàn giao, từ `main` đã cập nhật hoặc nhánh công việc đã đồng bộ `origin/main`:
+Stage only intended files from current `main` or a task branch synchronized with `origin/main`.
 
 ```sh
 git add <files>
 bash scripts/ship.sh "feat(identity): update account behavior"
 ```
 
-Script kiểm tra web/API, commit những file đã stage, push nhánh, mở PR, chờ CI và merge đúng commit nếu GitHub cho phép. Chỉ sau khi xác minh merge mới cập nhật `main` và xóa nhánh công việc không bị bảo vệ. Script dừng nếu có file chưa stage, file chưa theo dõi, thiếu review bắt buộc, CI lỗi hoặc nhánh không khớp. Không tự stage toàn repo, không dùng quyền admin để bỏ qua bảo vệ. Quyền của công cụ chạy script vẫn áp dụng; script không đi vòng hạn chế merge của coding agent.
+The script checks web and API, commits staged files, pushes the branch, opens a PR, waits for CI and merges the exact commit if GitHub permits. Only after verifying merge does it update `main` and delete the unprotected task branch. It stops on unstaged or untracked files, missing required review, failed CI or branch mismatch. It never stages everything or uses administrator privileges to bypass protection. Tool permissions still apply, including coding agent merge restrictions.
 
-Chạy lại cùng lệnh trên cùng nhánh không đổi để tiếp tục sau khi review xong. Nếu muốn thêm commit vào nhánh đã push, dùng quy trình Git thông thường thay vì helper này. Test guard offline: `python3 -I scripts/test_ship.py`; chưa mô phỏng mọi lỗi mạng hay race của GitHub.
+Rerun the same command on the unchanged branch after review. Use ordinary Git for additional commits on a pushed branch. Offline guard tests run with `python3 -I scripts/test_ship.py` and do not simulate all GitHub network failures or races.
 
-## Tài liệu
+## Documentation
 
-| Tài liệu | Nội dung |
+| Document | Scope |
 |---|---|
-| [Quy tắc cho agent](AGENTS.md) | Phạm vi, ngôn ngữ, kiểm tra và quy trình Git |
-| [PRD](docs/product/PRD.md) | 22 màn hình, luồng người dùng và tiêu chí nghiệm thu |
-| [Công nghệ](docs/architecture/TECH_STACK.md) | Phiên bản và lựa chọn công cụ |
-| [Kiến trúc](docs/architecture/ARCHITECTURE.md) | Hexagonal Architecture cho API, tổ chức web theo tính năng |
-| [API](docs/api/API.md) | Hợp đồng HTTP dự kiến |
-| [Database](docs/database/DATABASE.md) | Ranh giới dữ liệu và ràng buộc nghiệp vụ |
-| [Design system](docs/design/DESIGN_SYSTEM.md) | Token, theme và responsive |
+| [Agent rules](AGENTS.md) | Scope, language, checks and Git workflow |
+| [PRD](docs/product/PRD.md) | 22 screens, user journeys and acceptance criteria |
+| [Traceability](docs/product/TRACEABILITY.md) | Requirements, implementation, tests, results and open decisions |
+| [Technology](docs/architecture/TECH_STACK.md) | Versions and tool selection |
+| [Architecture](docs/architecture/ARCHITECTURE.md) | Hexagonal API and feature-based web |
+| [API](docs/api/API.md) | HTTP contract and operations |
+| [Database](docs/database/DATABASE.md) | Data boundaries and business constraints |
+| [Design system](docs/design/DESIGN_SYSTEM.md) | Tokens, themes and responsive layout |
