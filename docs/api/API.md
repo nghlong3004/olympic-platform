@@ -6,7 +6,7 @@
 
 ## Contract-first workflow
 
-1. <a id="req-api-01"></a>**[API-01](../product/TRACEABILITY.md#api-01)** Web and API changes SHALL start in the [module contracts](modules/) before implementation. Specify parameters, schemas, permissions and errors. Declare public reads explicitly in the web `scripts/contract.mjs` where needed.
+1. <a id="req-api-01"></a>**[API-01](../product/TRACEABILITY.md#api-01)** For each new or changed HTTP operation, the team SHALL update the relevant [module contract](modules/) before implementation, regardless of whether the web or API team initiates the change. Specify parameters, schemas, permissions and errors. Declare public reads explicitly in the web `scripts/contract.mjs` where needed.
 2. In `apps/web` run `pnpm contract` with Go on PATH. It assembles YAML, validates with Redocly, runs Orval for models, TanStack Query client and MSW, then oapi-codegen for DTOs and the Gin interface. Commit outputs with sources. CI checks for drift.
 3. When the API is unavailable, use `src/generated/olympic.msw.ts` handlers with isolated fixtures. See `src/lib/api.test.ts`. Web uses Axios and generated models. Keep sessions separate from the Query cache. Show mutation toasts and use in-room status for exam autosave.
 4. Run PostgreSQL and Playwright integration checks. `TestContractRoutes` compares Gin methods and paths with the generated interface. Business tests verify content and access.

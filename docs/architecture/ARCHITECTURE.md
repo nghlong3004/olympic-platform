@@ -88,7 +88,7 @@ Keep commands and results in port/in to avoid port/application import cycles. Us
 
 ## Module coordination
 
-Competition owns official results. Gamification receives finalized results through an input port and calculates every delta from the same pre-contest Rating snapshot. Achievement sends award IDs and verified recipients to Gamification. Other modules must not write directly to points tables.
+Competition owns official results. The [SC-01](../product/PRD.md#req-sc-01) design calls for Gamification to receive finalized results through an input port and use the same pre-contest Rating snapshot for every [SC-02](../product/PRD.md#req-sc-02) delta. In the current API, [Publish](../../apps/api/internal/modules/honors/adapter/out/postgres/award.go#L14-L27) locks publication, reads current balances and passes that shared map to the calculation. An intervening result can therefore change the inputs. See the [overlapping-contest check](../product/TRACEABILITY.md#overlapping-contests). Achievement sends award IDs and verified recipients to Gamification. Other modules must not write directly to points tables.
 
 Prefer synchronous in-process calls for the MVP. For changes that must succeed or fail together, share a transaction boundary without importing pgx into the core. Post-commit processing requires a durable record, retries and a deduplication key. An in-memory event alone cannot guarantee completion.
 

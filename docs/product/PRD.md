@@ -220,11 +220,11 @@ Share a role-filtered sidebar, replaced with a selector on mobile. Show only too
 
 ### 5.1 State and clock
 
-<a id="req-sim-01"></a>**[SIM-01](TRACEABILITY.md#sim-01)** The demo SHALL use `location.hash` and `hashchange`. Initialize once from JSON. Persist changes in localStorage under `olymphub.demo.v1` or clearly announce a fallback to session memory. Key drafts by user and paper. Share state across screens.
+<a id="req-sim-01"></a>**[SIM-01](TRACEABILITY.md#sim-01)** The demo SHALL use `location.hash` and `hashchange`. Initialize once from JSON. Persist changes in localStorage under `olymphub.demo.v1` or clearly announce a fallback to session memory. Key drafts by user and paper. Share state across screens. The [prototype implementation](TRACEABILITY.md#simulation-and-evaluation) uses a different key and stores UI preferences separately.
 
 - “Mô phỏng” switches accounts, jumps to C1 opening or closing, advances one minute and resets data. Start at the fixed JSON time. During attempts keep time running outside the room and across reloads. Store real start time and simulated offset. Freeze simulated time without active attempts. Select a newly created contest before jumping to its opening or closing. Recalculate deadlines on reentry or reload. Allow backward travel only through full reset.
 - Display Vietnam dates and times as DD/MM/YYYY and HH:mm. Include opening and exclude closing. Register before deadline. Permit one official submission per student and contest and independent repeatable mocks.
-- “Mô phỏng” includes “Tua đến hạn nộp” during exams and “Đóng đăng ký” during registration. Inject three simulated C1 opponents at closing only with default fixtures. Prefer an actual demo submission made while playing that opponent. Keep one result per person and hide opponents' scores before publication.
+- “Mô phỏng” includes “Tua đến hạn nộp” (labeled “Tới hạn nộp”) during exams and “Đóng đăng ký” during registration. Inject three simulated C1 opponents at closing only with default fixtures. Prefer an actual demo submission made while playing that opponent. Keep one result per person and hide opponents' scores before publication.
 
 ### 5.2 Scoring and rankings
 
@@ -234,12 +234,12 @@ Share a role-filtered sidebar, replaced with a selector on mobile. Show only too
 |---|---|
 | Score | Match choice code. Accept numeric answers when absolute difference is at most the tolerance. Blanks score zero. Essays await a lecturer. Sum question scores |
 | Contest rank | Descending total, equal scores share rank (1, 2, 2, 4). Never break ties by speed. Exclude absentees |
-| Rating | Start at 1,200 per subject. Change only after publication of a rated contest with at least two valid submissions. Use the same pre-contest Rating snapshot for everyone |
+| Rating | Start at 1,200 per subject. Change only after publication of a rated contest with at least two valid submissions. Use the same pre-contest Rating snapshot for everyone. The API and prototype currently read balances at publication. See the [timing discrepancy](TRACEABILITY.md#overlapping-contests) |
 | Subject rank | Bronze below 1,000, Silver 1,000–1,199, Gold 1,200–1,399, Platinum 1,400–1,599, Diamond 1,600–1,899, Master 1,900–2,199, Grandmaster 2,200–2,499, Legend from 2,500 |
 | XP | First correct practice answer per question earns 10 XP. Daily completion adds 20 XP once per day. Approved contribution earns 30 XP once. Start at level 1 and advance every 100 XP |
 | Honor | Based on verified contest level and prize. Every member on official results receives full credit. Never convert Honor or XP to Rating |
 
-<a id="req-sc-02"></a>**[SC-02](TRACEABILITY.md#sc-02)** For multiplayer Rating the system SHALL compare each contestant i with every other contestant j using the following formula. JavaScript exponentiation uses `**`.
+<a id="req-sc-02"></a>**[SC-02](TRACEABILITY.md#sc-02)** For multiplayer Rating the system SHALL compare each contestant i with every other contestant j using the following formula and the pre-contest inputs specified in [SC-01](#req-sc-01). JavaScript exponentiation uses `**`.
 
 ```text
 Eij = 1 / (1 + 10 ** ((Rj - Ri) / 400))
@@ -260,7 +260,7 @@ Rating_mới = Ri + delta_i
 
 ### 5.3 Deduplication and items
 
-<a id="req-sc-03"></a>**[SC-03](TRACEABILITY.md#sc-03)** Each change SHALL have a unique key. Use contest + person + subject for Rating, person + question or person + day + reward type for XP and normalized contest + year + subject + discipline + recipient for Honor. Resolve duplicate claims to one event independently of submission ID. Revoke the old credit before correcting prize level.
+<a id="req-sc-03"></a>**[SC-03](TRACEABILITY.md#sc-03)** Each change SHALL have a unique key. Use contest + person + subject for Rating, person + question or person + day + reward type for XP and normalized contest + year + subject + discipline + recipient for Honor. Resolve duplicate claims to one event independently of submission ID. Revoke the old credit before correcting prize level. The [duplicate-claim review](TRACEABILITY.md#duplicate-claim-keys) records how each implementation differs from this rule and DB-03.
 
 Record source ID, account owner, point type, subject if applicable, before value, change, after value, time and actor. On revocation create exactly one compensating entry and retain history. Refresh feed, profile and rankings immediately in the same transaction.
 
@@ -351,13 +351,13 @@ Reset data before each row unless explicitly continuing. Preserve state across r
 | <a id="req-at01"></a>[AT01](TRACEABILITY.md#at01) | Dragon opens P1 → S1 → Q1, selects C and retries Q1 via the daily challenge. | First +10 XP, 99 + 1 matrix questions, “Bậc thầy ma trận” unlocked. Then only +20 daily XP. Total 1,010 XP, level 11, 10/100 progress, Học giả frame unlocked. Repeats add nothing. |
 | <a id="req-at02"></a>[AT02](TRACEABILITY.md#at02) | Continue AT01. Equip title, frame and five badges. Try a sixth. Save and comment on P1. | Enforce limits. Comment shows name, frame and exactly one title. Profile settings survive reload. |
 | <a id="req-at03"></a>[AT03](TRACEABILITY.md#at03) | Dragon registers for C1, jumps to opening, enters D, 6 and `2,5` in order, submits and jumps to closing. Switch to cô Mai, publish and return to Dragon. | Receipt only before publication. Then 10/10, rank 1/4, Algebra Rating 1,200 → 1,240, Toàn điểm unlocked. An 1,213, Vy 1,187, Bình 1,160. Other subjects unchanged. |
-| <a id="req-at04"></a>[AT04](TRACEABILITY.md#at04) | Register for C1, enter, answer only Q8, reload and use “Cộng 1 phút” until expiry. | Answer retained. One automatic submission with two blanks scoring zero. Reentry creates no new attempt. |
+| <a id="req-at04"></a>[AT04](TRACEABILITY.md#at04) | After reset, register Dragon for C1 before the deadline. In “Mô phỏng” select C1 and “Mở đề”. Enter C1, answer only Q8, reload and check the saved answer. Repeat “+1 phút” (the “Cộng 1 phút” step) until expiry. Reopen C1. | Answer retained. One automatic submission with two blanks scoring zero. Reentry creates no new attempt. |
 | <a id="req-at05"></a>[AT05](TRACEABILITY.md#at05) | Cô Mai opens C2, tries publishing before grading, enters 5/5 for Q11 and publishes. | First attempt blocked. Then Dragon sees 10/10, feedback and solution. Calculus Rating remains 1,460 because C2 is unrated. |
-| <a id="req-at06"></a>[AT06](TRACEABILITY.md#at06) | PTIT representative approves K1. An posts for the team. Dragon accepts and Vy declines tagging. Try claiming again. | An and Vy each have 450 Honor, Dragon 200. Post links Dragon but excludes Vy. No duplicate credit. Guests cannot see evidence. |
+| <a id="req-at06"></a>[AT06](TRACEABILITY.md#at06) | PTIT representative approves K1. An posts for the team. Dragon accepts and Vy declines tagging. Try claiming again. Open the post as a guest and inspect profile links and evidence visibility. | An and Vy each have 450 Honor, Dragon 200. The shared post links to Dragon’s profile and has no link to Vy’s profile. No duplicate credit. Guests cannot see evidence. |
 | <a id="req-at07"></a>[AT07](TRACEABILITY.md#at07) | Continue AT06. Administrator revokes E23 with a reason. | An and Vy return to 350, Dragon to 100. Exactly one −100 entry each. Remove verification from the E23 post while preserving H1. |
 | <a id="req-at08"></a>[AT08](TRACEABILITY.md#at08) | Dragon renames to “DragonMath” and immediately retries. Open administration as guest. | Show next eligible date. Verified name unchanged. Guest blocked without management data access. |
-| <a id="req-at09"></a>[AT09](TRACEABILITY.md#at09) | Simulate error on C01 and retry. Filter Vinh danh to no matches and clear. Check 390 px and 1,440 px. | Reload succeeds and list returns without data loss. No page-wide horizontal scrolling or bottom bar obscuring submit. |
-| <a id="req-at10"></a>[AT10](TRACEABILITY.md#at10) | Lecturer creates a rated contest with one valid submission and publishes. | Contestant sees score and unchanged Rating with “Cần ít nhất hai bài hợp lệ để tính Rating”. |
+| <a id="req-at09"></a>[AT09](TRACEABILITY.md#at09) | Repeat from reset at 390 px and 1,440 px. On C01 simulate “Lỗi” and retry. In D01 → Thành tích filter to Tiếng Anh and clear the empty result. Register Dragon for C1 and select C1 → “Mở đề” in “Mô phỏng”. Enter C03 and inspect “Nộp bài” during the active attempt. | Reload succeeds and list returns without data loss. No page-wide horizontal scrolling or bottom bar obscuring submit. |
+| <a id="req-at10"></a>[AT10](TRACEABILITY.md#at10) | As cô Mai create a rated Calculus contest with Q11 worth 5 points and future deadlines. Open registration to PTIT. Switch to Dragon, record the current Calculus Rating and register before the deadline. Leave all other learners unregistered. Select the new contest in “Mô phỏng”, choose “Mở đề”, enter as Dragon and submit an essay. Select that contest and “Đóng đề”. As cô Mai grade the sole submission, save and publish. Return to Dragon, open results and compare the profile Rating against its initial value. | The score is visible and Rating remains unchanged. Results explain the decision with “Cần ít nhất hai bài hợp lệ để tính Rating”. |
 
 ## 8. Completion and post-trial evaluation
 
@@ -365,4 +365,4 @@ Reset data before each row unless explicitly continuing. Preserve state across r
 
 <a id="req-met-01"></a>**[MET-01](TRACEABILITY.md#met-01)** The evaluation SHALL measure return rate as students attempting exercises on days 7–13 after first exercise completion divided by students with 14 days of follow-up. Also track participation in two consecutive contest weeks and the fraction of honors post readers opening the attached set.
 
-<a id="req-sim-02"></a>**[SIM-02](TRACEABILITY.md#sim-02)** Demo logs SHALL keep only event type, timestamp, sample user ID and object ID locally without external transmission. The demo cannot establish real demand, Elo fairness or production anti-cheating capability.
+<a id="req-sim-02"></a>**[SIM-02](TRACEABILITY.md#sim-02)** Demo logs SHALL keep only event type, timestamp, sample user ID and object ID locally without external transmission. No dedicated trial metric calculation or event log has been identified. Runtime network isolation remains [unverified](TRACEABILITY.md#simulation-and-evaluation). The demo cannot establish real demand, Elo fairness or production anti-cheating capability.
