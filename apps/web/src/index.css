@@ -116,8 +116,8 @@ dl {
 [hidden] {
 	display: none;
 }
-.workspace label > select {
-	display: block;
+.workspace label > [data-slot="select-trigger"] {
+	display: flex;
 	max-width: 100%;
 	margin-top: var(--oh-space-1-5);
 }

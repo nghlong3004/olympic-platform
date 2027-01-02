@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { chooseSelect } from './test/chooseSelect'
 import {
 	cleanup,
 	fireEvent,
@@ -197,7 +198,7 @@ it('resets a password using an OTP, logs in and shows the admin list', {
 	requests.request.mockResolvedValueOnce({
 		data: { ...student, role: 'admin' },
 	})
-	input(`Vai trò của ${student.email}`, 'admin')
+	await chooseSelect(`Vai trò của ${student.email}`, 'Quản trị viên')
 	input('Lý do cập nhật', 'Phụ trách hệ thống')
 	click('Lưu vai trò')
 	expect(confirm).toHaveBeenCalledWith(

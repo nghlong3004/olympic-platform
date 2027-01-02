@@ -9,7 +9,11 @@ import (
 )
 
 func (h Handler) providers(c *gin.Context) {
-	c.JSON(http.StatusOK, contract.LoginProviders{GoogleClientId: h.Service.GoogleClientID()})
+	var enabled *bool
+	if h.GoogleAuthorization != nil {
+		enabled = new(true)
+	}
+	c.JSON(http.StatusOK, contract.LoginProviders{GoogleClientId: h.Service.GoogleClientID(), GoogleRedirect: enabled})
 }
 
 func (h Handler) googleCookie() *http.Cookie {

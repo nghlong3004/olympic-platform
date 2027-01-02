@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, Bookmark, Download } from 'lucide-react'
 import type { useBookmarks } from '../lib/guides'
@@ -15,7 +16,8 @@ export function SaveGuide({
 }) {
 	const saved = bookmarks.has(guide)
 	return (
-		<button
+		<Button
+			variant="platform"
 			type="button"
 			className="icon-button"
 			aria-label={(saved ? 'Bỏ lưu ' : 'Lưu ') + guide.title}
@@ -26,7 +28,7 @@ export function SaveGuide({
 				className="icon-default"
 				fill={saved ? 'currentColor' : 'none'}
 			/>
-		</button>
+		</Button>
 	)
 }
 

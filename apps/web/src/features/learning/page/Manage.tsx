@@ -1,3 +1,8 @@
+import { FormCheckbox, Checkbox } from '@/components/ui/checkbox'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectItem, FormSelect } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { useQuestionBrowser } from '../lib/useQuestionBrowser'
 import { useNavigate, Link, useLocation } from '@tanstack/react-router'
 import {
@@ -52,14 +57,16 @@ export function Manage() {
 				{creating ? (
 					<Link to="/manage/contests">Về tổng quan</Link>
 				) : (
-					<Link
-						from="/"
-						className="primary"
-						href="/manage/contests?create=contest"
-					>
-						<FilePlus2 className="icon-default" />
-						Tạo kỳ thi
-					</Link>
+					<Button asChild variant="platform">
+						<Link
+							from="/"
+							className="primary"
+							href="/manage/contests?create=contest"
+						>
+							<FilePlus2 className="icon-default" />
+							Tạo kỳ thi
+						</Link>
+					</Button>
 				)}
 			</header>
 			{creating ? (
@@ -130,7 +137,8 @@ function Overview({ list }: { list: ContestList }) {
 	return (
 		<>
 			<div className="teach-summary">
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="surface"
 					aria-pressed={filter === '' && term === ''}
@@ -141,8 +149,9 @@ function Overview({ list }: { list: ContestList }) {
 				>
 					<strong>{list.contests.length}</strong>
 					<span>Kỳ thi phụ trách</span>
-				</button>
-				<button
+				</Button>
+				<Button
+					variant="platform"
 					type="button"
 					className="surface"
 					aria-pressed={filter === 'pending'}
@@ -153,7 +162,7 @@ function Overview({ list }: { list: ContestList }) {
 				>
 					<strong>{list.contests.reduce((n, c) => n + c.pending, 0)}</strong>
 					<span>Bài chờ chấm</span>
-				</button>
+				</Button>
 				<Link
 					from="/"
 					className="surface"
@@ -178,7 +187,8 @@ function Overview({ list }: { list: ContestList }) {
 			<div className="page-heading">
 				<h2>Kỳ thi của tôi</h2>
 				<div className="teaching-filters">
-					<input
+					<Input
+						platform
 						className="teach-search"
 						type="search"
 						aria-label="Tìm kỳ thi"
@@ -186,17 +196,17 @@ function Overview({ list }: { list: ContestList }) {
 						value={term}
 						onChange={(e) => search(e.target.value)}
 					/>
-					<select
+					<Select
 						aria-label="Lọc kỳ thi"
 						value={filter}
-						onChange={(e) => choose(e.target.value)}
+						onValueChange={(value) => choose(value)}
 					>
-						<option value="">Mọi trạng thái</option>
-						<option value="draft">Bản nháp</option>
-						<option value="open">Chưa kết thúc</option>
-						<option value="pending">Cần chấm</option>
-						<option value="published">Đã công bố</option>
-					</select>
+						<SelectItem value="">Mọi trạng thái</SelectItem>
+						<SelectItem value="draft">Bản nháp</SelectItem>
+						<SelectItem value="open">Chưa kết thúc</SelectItem>
+						<SelectItem value="pending">Cần chấm</SelectItem>
+						<SelectItem value="published">Đã công bố</SelectItem>
+					</Select>
 				</div>
 			</div>
 			{!contests.length && (
@@ -204,7 +214,8 @@ function Overview({ list }: { list: ContestList }) {
 					icon={CalendarDays}
 					action={
 						list.contests.length ? (
-							<button
+							<Button
+								variant="platform"
 								type="button"
 								onClick={() => {
 									search('')
@@ -212,7 +223,7 @@ function Overview({ list }: { list: ContestList }) {
 								}}
 							>
 								Xóa bộ lọc
-							</button>
+							</Button>
 						) : (
 							<Link from="/" href="/manage/contests?create=questions">
 								Mở ngân hàng câu hỏi
@@ -250,7 +261,8 @@ function Overview({ list }: { list: ContestList }) {
 							</span>
 						</div>
 						{c.draft ? (
-							<button
+							<Button
+								variant="platform"
 								type="button"
 								className="secondary"
 								disabled={command.isPending}
@@ -260,16 +272,18 @@ function Overview({ list }: { list: ContestList }) {
 								}}
 							>
 								Mở đăng ký
-							</button>
+							</Button>
 						) : (
-							<Link
-								from="/"
-								className="secondary"
-								href={`/manage/contests/${c.id}/grade`}
-							>
-								{c.published ? 'Xem kết quả' : 'Chấm và công bố'}
-								<ArrowRight className="icon-small" />
-							</Link>
+							<Button asChild variant="platform">
+								<Link
+									from="/"
+									className="secondary"
+									href={`/manage/contests/${c.id}/grade`}
+								>
+									{c.published ? 'Xem kết quả' : 'Chấm và công bố'}
+									<ArrowRight className="icon-small" />
+								</Link>
+							</Button>
 						)}
 					</div>
 				</article>
@@ -281,12 +295,13 @@ function Builder({ done }: { done: () => void }) {
 	const [chosen, choose] = useState<LearningQuestion[]>([])
 	const [step, move] = useState(1)
 	const [points, update] = useState<Record<string, number>>({})
-	const { register, watch, handleSubmit } = useForm<ExamSpec>({
+	const { control, register, watch, handleSubmit } = useForm<ExamSpec>({
 		defaultValues: {
 			subject: 'ALG',
 			school: '',
 			minutes: 30,
 			level: 'Trường',
+			rated: false,
 			rules: 'Mỗi thí sinh thi một lượt. Xếp hạng theo tổng điểm.',
 		},
 	})
@@ -349,34 +364,40 @@ function Builder({ done }: { done: () => void }) {
 				<>
 					<label>
 						Tên kỳ thi
-						<input required maxLength={200} {...register('name')} />
+						<Input platform required maxLength={200} {...register('name')} />
 					</label>
 					<div className="cluster">
 						<label>
 							Môn
-							<select {...register('subject')}>
+							<FormSelect control={control} name="subject">
 								{Object.entries(subjects).map(([id, n]) => (
-									<option key={id} value={id}>
+									<SelectItem key={id} value={id}>
 										{n}
-									</option>
+									</SelectItem>
 								))}
-							</select>
+							</FormSelect>
 						</label>
 						<label>
 							Đơn vị tổ chức
-							<input required maxLength={200} {...register('organizer')} />
+							<Input
+								platform
+								required
+								maxLength={200}
+								{...register('organizer')}
+							/>
 						</label>
 						<label>
 							Cấp tổ chức
-							<select {...register('level')}>
+							<FormSelect control={control} name="level">
 								{levels.map((s) => (
-									<option key={s}>{s}</option>
+									<SelectItem key={s}>{s}</SelectItem>
 								))}
-							</select>
+							</FormSelect>
 						</label>
 						<label>
 							Mã trường được thi
-							<input
+							<Input
+								platform
 								placeholder="Để trống cho mọi trường"
 								{...register('school')}
 							/>
@@ -384,25 +405,46 @@ function Builder({ done }: { done: () => void }) {
 					</div>
 					<label>
 						Thể lệ
-						<textarea required maxLength={5000} {...register('rules')} />
+						<Textarea
+							platform
+							required
+							maxLength={5000}
+							{...register('rules')}
+						/>
 					</label>
 					<strong>Giờ Việt Nam (UTC+7)</strong>
 					<div className="cluster">
 						<label>
 							Hạn đăng ký
-							<input required type="datetime-local" {...register('deadline')} />
+							<Input
+								platform
+								required
+								type="datetime-local"
+								{...register('deadline')}
+							/>
 						</label>
 						<label>
 							Giờ mở
-							<input required type="datetime-local" {...register('open')} />
+							<Input
+								platform
+								required
+								type="datetime-local"
+								{...register('open')}
+							/>
 						</label>
 						<label>
 							Giờ đóng
-							<input required type="datetime-local" {...register('close')} />
+							<Input
+								platform
+								required
+								type="datetime-local"
+								{...register('close')}
+							/>
 						</label>
 						<label>
 							Thời lượng (phút)
-							<input
+							<Input
+								platform
 								type="number"
 								min={1}
 								max={10080}
@@ -412,7 +454,7 @@ function Builder({ done }: { done: () => void }) {
 						</label>
 					</div>
 					<label>
-						<input type="checkbox" {...register('rated')} /> Có tính Rating
+						<FormCheckbox control={control} name="rated" /> Có tính Rating
 					</label>
 				</>
 			) : (
@@ -450,12 +492,11 @@ function Builder({ done }: { done: () => void }) {
 						<div className="stack" key={q.id}>
 							{step === 2 ? (
 								<label>
-									<input
-										type="checkbox"
+									<Checkbox
 										checked={points[q.id] !== undefined}
-										onChange={(e) => {
+										onCheckedChange={(checked) => {
 											const next = { ...points }
-											if (e.target.checked) {
+											if (checked) {
 												next[q.id] = 1
 												choose((old) => [...old, q])
 											} else {
@@ -478,7 +519,8 @@ function Builder({ done }: { done: () => void }) {
 							{step === 2 && points[q.id] !== undefined && (
 								<label>
 									Điểm
-									<input
+									<Input
+										platform
 										type="number"
 										step=".01"
 										min=".01"
@@ -510,7 +552,8 @@ function Builder({ done }: { done: () => void }) {
 			)}
 			<div className="cluster">
 				{step > 1 && (
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						disabled={command.isPending}
 						className="secondary"
@@ -520,30 +563,32 @@ function Builder({ done }: { done: () => void }) {
 						}}
 					>
 						Quay lại
-					</button>
+					</Button>
 				)}
 				{step < 3 ? (
-					<button type="submit" className="primary">
+					<Button variant="platform" type="submit" className="primary">
 						Tiếp tục
-					</button>
+					</Button>
 				) : (
 					<>
-						<button
+						<Button
+							variant="platform"
 							type="button"
 							className="secondary"
 							disabled={command.isPending}
 							onClick={() => create(true)}
 						>
 							Lưu nháp
-						</button>
-						<button
+						</Button>
+						<Button
+							variant="platform"
 							type="button"
 							className="primary"
 							disabled={command.isPending}
 							onClick={() => create(false)}
 						>
 							Mở đăng ký
-						</button>
+						</Button>
 					</>
 				)}
 			</div>
@@ -553,7 +598,7 @@ function Builder({ done }: { done: () => void }) {
 function SetBuilder({ guide }: { guide?: Guide }) {
 	const navigate = useNavigate()
 	const command = useCommand()
-	const { register, handleSubmit, watch } = useForm<PracticeSetDraft>({
+	const { control, register, handleSubmit, watch } = useForm<PracticeSetDraft>({
 		defaultValues: {
 			subject: guide?.subject ?? 'ALG',
 			minutes: 10,
@@ -586,26 +631,27 @@ function SetBuilder({ guide }: { guide?: Guide }) {
 			<h2>Thông tin bộ đề ôn luyện</h2>
 			<label>
 				Tên bộ đề
-				<input required maxLength={200} {...register('name')} />
+				<Input platform required maxLength={200} {...register('name')} />
 			</label>
 			<div className="cluster">
 				<label>
 					Môn
-					<select {...register('subject')}>
+					<FormSelect control={control} name="subject">
 						{Object.entries(subjects).map(([key, v]) => (
-							<option value={key} key={key}>
+							<SelectItem value={key} key={key}>
 								{v}
-							</option>
+							</SelectItem>
 						))}
-					</select>
+					</FormSelect>
 				</label>
 				<label>
 					Chuyên đề
-					<input required maxLength={100} {...register('topic')} />
+					<Input platform required maxLength={100} {...register('topic')} />
 				</label>
 				<label>
 					Thời lượng thi thử (phút)
-					<input
+					<Input
+						platform
 						type="number"
 						required
 						min={1}
@@ -616,7 +662,7 @@ function SetBuilder({ guide }: { guide?: Guide }) {
 			</div>
 			<label>
 				Mục tiêu
-				<textarea required maxLength={1000} {...register('goal')} />
+				<Textarea platform required maxLength={1000} {...register('goal')} />
 			</label>
 			<h3>Đã chọn {selected.length} câu</h3>
 			<p className="muted">
@@ -626,12 +672,11 @@ function SetBuilder({ guide }: { guide?: Guide }) {
 			<BankStatus bank={bank} />
 			{bank.questions.map((q) => (
 				<label key={q.id}>
-					<input
-						type="checkbox"
+					<Checkbox
 						checked={selected.includes(q.id)}
-						onChange={(e) =>
+						onCheckedChange={(checked) =>
 							select(
-								e.target.checked
+								checked
 									? [...chosen, q]
 									: chosen.filter((item) => item.id !== q.id),
 							)
@@ -641,13 +686,14 @@ function SetBuilder({ guide }: { guide?: Guide }) {
 				</label>
 			))}
 			<BankMore bank={bank} />
-			<button
+			<Button
+				variant="platform"
 				className="primary"
 				type="submit"
 				disabled={!selected.length || command.isPending}
 			>
 				Công khai bộ đề
-			</button>
+			</Button>
 		</form>
 	)
 }

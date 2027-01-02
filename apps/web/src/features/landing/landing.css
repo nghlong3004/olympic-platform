@@ -479,7 +479,7 @@
 	.cloud-low {
 		left: 65%;
 	}
-	.landing :is(a, button, select, summary) {
+	.landing :is(a, button) {
 		scroll-margin-bottom: calc(
 			var(--oh-bottom-clearance) +
 			env(safe-area-inset-bottom)
@@ -572,7 +572,7 @@
 	}
 }
 @media (min-width: 48rem) {
-	.landing :is(a, button, select, summary) {
+	.landing :is(a, button) {
 		scroll-margin-top: calc(var(--oh-header-height) + var(--oh-space-4));
 	}
 }

@@ -11,9 +11,11 @@ test('university stories stay separate from community awards and are filterable 
 	await expect(page).toHaveURL(/\/humg$/)
 	const stories = page.locator('main article')
 	await expect(stories).toHaveCount(11)
-	await page.getByLabel('Môn Olympic').selectOption({ label: 'Vật lý' })
+	await page.getByLabel('Môn Olympic').click()
+	await page.getByRole('option', { name: 'Vật lý', exact: true }).click()
 	await expect(stories).toHaveCount(4)
-	await page.getByLabel('Năm đăng').selectOption('2023')
+	await page.getByLabel('Năm đăng').click()
+	await page.getByRole('option', { name: '2023', exact: true }).click()
 	await expect(stories).toHaveCount(1)
 	await page.reload()
 	await expect(stories.getByRole('link')).toHaveAttribute(
@@ -21,7 +23,8 @@ test('university stories stay separate from community awards and are filterable 
 		/humg.edu.vn\/tin-tuc\/.*-8713$/,
 	)
 	await expect(stories).toContainText('Nhất toàn đoàn')
-	await page.getByLabel('Năm đăng').selectOption('2026')
+	await page.getByLabel('Năm đăng').click()
+	await page.getByRole('option', { name: '2026', exact: true }).click()
 	await expect(page.getByText('Không có bản tin phù hợp.')).toBeVisible()
 	await page.getByRole('button', { name: 'Xóa bộ lọc' }).click()
 	await expect(stories).toHaveCount(11)

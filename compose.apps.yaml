@@ -19,7 +19,9 @@ services:
       DATABASE_URL: "postgres://olymp@db:5432/olymp?sslmode=disable"
       PGPASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
       GOOGLE_CLIENT_ID: ${CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/ready"]
       interval: 3s

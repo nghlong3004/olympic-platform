@@ -1,3 +1,10 @@
+import {
+	Accordion,
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
+} from '@/components/ui/accordion'
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 import {
 	ArrowDown,
@@ -57,14 +64,18 @@ function Introduction() {
 				</h1>
 				<p>Luyện đề và thi thử cùng sinh viên Trường Đại học Mỏ – Địa chất.</p>
 				<div className="landing-actions">
-					<a className="landing-cta" href="#kham-pha">
-						<GlareHover />
-						Làm thử một câu <ArrowDown />
-					</a>
-					<Link to="/register">
-						<GlareHover />
-						Tạo tài khoản <ArrowRight />
-					</Link>
+					<Button asChild variant="platform">
+						<a className="landing-cta" href="#kham-pha">
+							<GlareHover />
+							Làm thử một câu <ArrowDown />
+						</a>
+					</Button>
+					<Button asChild variant="platform">
+						<Link to="/register">
+							<GlareHover />
+							Tạo tài khoản <ArrowRight />
+						</Link>
+					</Button>
 				</div>
 			</div>
 		</section>
@@ -77,11 +88,15 @@ function Finish() {
 			<Landscape scene="stars" />
 			<h2>Luyện đề và đăng ký dự thi</h2>
 			<div className="landing-actions">
-				<Link className="landing-cta" to="/register">
-					<GlareHover />
-					Tạo tài khoản <ArrowRight />
-				</Link>
-				<Link to="/contests">Xem lịch thi</Link>
+				<Button asChild variant="platform">
+					<Link className="landing-cta" to="/register">
+						<GlareHover />
+						Tạo tài khoản <ArrowRight />
+					</Link>
+				</Button>
+				<Button asChild variant="platform">
+					<Link to="/contests">Xem lịch thi</Link>
+				</Button>
 			</div>
 		</section>
 	)
@@ -102,15 +117,22 @@ function Questions() {
 					{groups.map(([label, ids]) => (
 						<section key={label}>
 							<h3>{label}</h3>
-							{ids.map((i) => (
-								<details name={label} key={questions[i].title}>
-									<summary>
-										{questions[i].title}
-										<Plus />
-									</summary>
-									<p>{questions[i].answer}</p>
-								</details>
-							))}
+							<Accordion type="single" collapsible>
+								{ids.map((i) => (
+									<AccordionItem
+										value={questions[i].title}
+										key={questions[i].title}
+									>
+										<AccordionTrigger>
+											{questions[i].title}
+											<Plus />
+										</AccordionTrigger>
+										<AccordionContent>
+											<p>{questions[i].answer}</p>
+										</AccordionContent>
+									</AccordionItem>
+								))}
+							</Accordion>
 						</section>
 					))}
 				</div>

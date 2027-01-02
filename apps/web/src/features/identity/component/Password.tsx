@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react'
 import { useState } from 'react'
@@ -35,7 +36,8 @@ export function Password({ creating }: { creating: boolean }) {
 					required
 					{...register('password')}
 				/>
-				<button
+				<Button
+					variant="platform"
 					className="icon-button"
 					type="button"
 					aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
@@ -46,7 +48,7 @@ export function Password({ creating }: { creating: boolean }) {
 					) : (
 						<Eye className="icon-nav" />
 					)}
-				</button>
+				</Button>
 			</div>
 			<small id="password-help" className={errors.password ? 'error' : ''}>
 				{errors.password?.message ??

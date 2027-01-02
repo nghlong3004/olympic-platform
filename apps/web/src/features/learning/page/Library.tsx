@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Link, useLocation, useRouter } from '@tanstack/react-router'
 import {
 	ArrowLeft,
@@ -116,19 +118,22 @@ export function Library({
 							Khu giảng dạy
 						</Link>
 					)}
-					<Link className="secondary" to="/documents">
-						<ScanText className="icon-small" />
-						Đọc PDF và ảnh
-					</Link>
+					<Button asChild variant="platform">
+						<Link className="secondary" to="/documents">
+							<ScanText className="icon-small" />
+							Đọc PDF và ảnh
+						</Link>
+					</Button>
 					{!notes && student(user) && !form && (
-						<button
+						<Button
+							variant="platform"
 							className="secondary"
 							type="button"
 							onClick={() => show(true)}
 						>
 							<Plus className="icon-small" />
 							Đóng góp câu hỏi
-						</button>
+						</Button>
 					)}
 				</div>
 			</header>
@@ -164,7 +169,8 @@ export function Library({
 				{!planned && (
 					<div className="study-search">
 						<Search className="icon-default" />
-						<input
+						<Input
+							platform
 							type="search"
 							aria-label="Tìm kiếm"
 							placeholder={
@@ -196,7 +202,8 @@ export function Library({
 					/>
 				)}
 				{student(user) && !mistakes && (
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="secondary"
 						aria-pressed={saved}
@@ -207,7 +214,7 @@ export function Library({
 							fill={saved ? 'currentColor' : 'none'}
 						/>
 						{planned ? 'Chỉ bộ đề đã lưu' : 'Đã lưu'}
-					</button>
+					</Button>
 				)}
 			</div>
 			{(term || current || (subject && !planned) || saved) && (
@@ -219,7 +226,8 @@ export function Library({
 								? retry.length + ' câu sai'
 								: shown.length + ' bộ đề'}
 					</small>
-					<button
+					<Button
+						variant="platform"
 						className="secondary"
 						type="button"
 						onClick={() =>
@@ -227,7 +235,7 @@ export function Library({
 						}
 					>
 						Xóa bộ lọc
-					</button>
+					</Button>
 				</div>
 			)}
 			{view === 'sets' &&
@@ -284,13 +292,15 @@ export function Library({
 									{q.text}
 								</div>
 							))}
-							<Link
-								from="/"
-								className="primary"
-								href={'/practice/run/mistakes?' + retryParams}
-							>
-								Luyện lại {retry.length} câu
-							</Link>
+							<Button asChild variant="platform">
+								<Link
+									from="/"
+									className="primary"
+									href={'/practice/run/mistakes?' + retryParams}
+								>
+									Luyện lại {retry.length} câu
+								</Link>
+							</Button>
 						</>
 					) : (
 						<p>
@@ -382,11 +392,14 @@ function SetRow({ set: s, user }: { set: PracticeSummary; user: Viewer }) {
 					</div>
 				)}
 				<div className="cluster">
-					<Link from="/" href={'/sets/' + s.id} className="secondary">
-						Xem bộ đề <ArrowRight className="icon-small" />
-					</Link>
+					<Button asChild variant="platform">
+						<Link from="/" href={'/sets/' + s.id} className="secondary">
+							Xem bộ đề <ArrowRight className="icon-small" />
+						</Link>
+					</Button>
 					{student(user) && (
-						<button
+						<Button
+							variant="platform"
 							type="button"
 							className="icon-button"
 							disabled={save.isPending}
@@ -400,7 +413,7 @@ function SetRow({ set: s, user }: { set: PracticeSummary; user: Viewer }) {
 								className="icon-default"
 								fill={s.saved ? 'currentColor' : 'none'}
 							/>
-						</button>
+						</Button>
 					)}
 				</div>
 				{save.error && <p role="alert">{save.error.message}</p>}
@@ -449,20 +462,24 @@ function Roadmap({
 					<p>Lưu bộ đề rồi chọn “Chỉ bộ đề đã lưu” để tạo lộ trình riêng.</p>
 				)}
 				{!user ? (
-					<Link
-						from="/"
-						className="primary"
-						href={login(location.pathname + location.search)}
-					>
-						Đăng nhập để theo dõi
-					</Link>
+					<Button asChild variant="platform">
+						<Link
+							from="/"
+							className="primary"
+							href={login(location.pathname + location.search)}
+						>
+							Đăng nhập để theo dõi
+						</Link>
+					</Button>
 				) : (
 					student(user) &&
 					(resume ? (
-						<Link from="/" className="primary" href={resume}>
-							{correct ? 'Học tiếp' : 'Bắt đầu học'}{' '}
-							<ArrowRight className="icon-small" />
-						</Link>
+						<Button asChild variant="platform">
+							<Link from="/" className="primary" href={resume}>
+								{correct ? 'Học tiếp' : 'Bắt đầu học'}{' '}
+								<ArrowRight className="icon-small" />
+							</Link>
+						</Button>
 					) : (
 						total > 0 && <strong>Đã đúng tất cả câu tự chấm.</strong>
 					))
@@ -606,14 +623,16 @@ function Notes({
 										Đọc bài <ArrowRight className="icon-small" />
 									</Link>
 									{p.set.id && (
-										<Link
-											from="/"
-											className="secondary"
-											href={`/sets/${p.set.id}?from=${p.id}`}
-										>
-											<BookOpen className="icon-small" />
-											{p.set.name}
-										</Link>
+										<Button asChild variant="platform">
+											<Link
+												from="/"
+												className="secondary"
+												href={`/sets/${p.set.id}?from=${p.id}`}
+											>
+												<BookOpen className="icon-small" />
+												{p.set.name}
+											</Link>
+										</Button>
 									)}
 									{p.saved && (
 										<Bookmark
@@ -627,14 +646,22 @@ function Notes({
 						))}
 						<div className="cluster">
 							{page > 0 && (
-								<button type="button" onClick={() => move(page - 1)}>
+								<Button
+									variant="platform"
+									type="button"
+									onClick={() => move(page - 1)}
+								>
 									<ArrowLeft className="icon-default" /> Trang trước
-								</button>
+								</Button>
 							)}
 							{items.length === 20 && (
-								<button type="button" onClick={() => move(page + 1)}>
+								<Button
+									variant="platform"
+									type="button"
+									onClick={() => move(page + 1)}
+								>
 									Trang sau <ArrowRight className="icon-default" />
-								</button>
+								</Button>
 							)}
 						</div>
 					</>

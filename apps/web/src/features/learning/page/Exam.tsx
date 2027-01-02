@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Link, useBlocker, useNavigate } from '@tanstack/react-router'
 import { Flag, Timer } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -213,14 +214,15 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 			{failed && (
 				<div role="alert" className="cluster">
 					Kiểm tra kết nối. Nếu đang mở nhiều thẻ, hãy tải lại bài đã lưu.
-					<button
+					<Button
+						variant="platform"
 						className="secondary"
 						type="button"
 						disabled={invalid || sending}
 						onClick={() => save(answers)}
 					>
 						Thử lưu lại
-					</button>
+					</Button>
 				</div>
 			)}
 			<div className="split">
@@ -229,7 +231,8 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 						<strong>
 							Câu {i + 1}/{v.questions.length} · {q.points} điểm
 						</strong>
-						<button
+						<Button
+							variant="platform"
 							className="secondary cluster"
 							type="button"
 							disabled={sending}
@@ -241,7 +244,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 								fill={current.flagged ? 'currentColor' : 'none'}
 							/>
 							{current.flagged ? 'Bỏ đánh dấu' : 'Đánh dấu'}
-						</button>
+						</Button>
 					</div>
 					<Answer
 						q={q}
@@ -250,48 +253,53 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 						disabled={sending}
 					/>
 					<div className="cluster">
-						<button
+						<Button
+							variant="platform"
 							className="secondary"
 							disabled={i === 0 || invalid}
 							type="button"
 							onClick={() => navigate(i - 1)}
 						>
 							Trước
-						</button>
-						<button
+						</Button>
+						<Button
+							variant="platform"
 							className="primary"
 							disabled={i === v.questions.length - 1 || invalid}
 							type="button"
 							onClick={() => navigate(i + 1)}
 						>
 							Sau
-						</button>
+						</Button>
 						{current.value && (
-							<button
+							<Button
+								variant="platform"
 								type="button"
 								className="secondary"
 								disabled={sending}
 								onClick={() => patch({ ...current, value: '' })}
 							>
 								Xóa đáp án
-							</button>
+							</Button>
 						)}
 					</div>
 				</section>
 				<aside className="surface stack">
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="secondary study-toggle"
 						aria-expanded={drawer}
 						onClick={() => toggle(!drawer)}
 					>
 						Danh sách câu hỏi
-					</button>
+					</Button>
 					<div className={`study-grid${drawer ? ' open' : ''}`}>
 						{v.questions.map((item, n) => {
 							const a = answers.find((ans) => ans.id === item.id)
 							return (
-								<button
+								<Button
+									variant="platform"
 									key={item.id}
 									type="button"
 									aria-current={i === n ? 'step' : undefined}
@@ -314,21 +322,22 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 											aria-hidden="true"
 										/>
 									)}
-								</button>
+								</Button>
 							)
 						})}
 					</div>
 					<small>
 						{flagged} đánh dấu · {v.questions.length - count} câu trống
 					</small>
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="primary"
 						disabled={sending || invalid}
 						onClick={submit}
 					>
 						{sending ? 'Đang nộp…' : 'Nộp bài'}
-					</button>
+					</Button>
 					<Link
 						from="/"
 						href={

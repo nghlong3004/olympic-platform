@@ -1,3 +1,9 @@
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 import {
 	BookOpen,
@@ -85,7 +91,8 @@ export function QuickActions({ user }: { user: User | null }) {
 	}
 	return (
 		<>
-			<button
+			<Button
+				variant="platform"
 				type="button"
 				aria-label="Thao tác nhanh"
 				className="quick-launch"
@@ -93,7 +100,7 @@ export function QuickActions({ user }: { user: User | null }) {
 				onClick={() => ref.current?.showModal()}
 			>
 				<Plus />
-			</button>
+			</Button>
 			{createPortal(
 				<dialog
 					className="quick-sheet"
@@ -114,21 +121,24 @@ export function QuickActions({ user }: { user: User | null }) {
 							}}
 						>
 							<h2>Bạn muốn làm gì?</h2>
-							<button
+							<Button
+								variant="platform"
 								className="icon-button"
 								type="button"
 								aria-label="Đóng"
 								onClick={() => ref.current?.close()}
 							>
 								<X />
-							</button>
+							</Button>
 						</header>
 						{items.slice(0, visible).map(renderAction)}
 						{items.length > visible && (
-							<details>
-								<summary>Thao tác khác</summary>
-								{items.slice(visible).map(renderAction)}
-							</details>
+							<Collapsible>
+								<CollapsibleTrigger>Thao tác khác</CollapsibleTrigger>
+								<CollapsibleContent forceMount>
+									{items.slice(visible).map(renderAction)}
+								</CollapsibleContent>
+							</Collapsible>
 						)}
 					</div>
 				</dialog>,

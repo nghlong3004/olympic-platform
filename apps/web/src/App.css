@@ -1,6 +1,6 @@
 @reference "./index.css";
 
-.directory-search button {
+.directory-search button:where(:not([data-slot="select-trigger"])) {
 	min-width: var(--oh-search-min);
 }
 .page-heading,
@@ -342,7 +342,7 @@ dd + dt {
 	flex-wrap: wrap;
 	min-width: 0;
 }
-.roles select {
+.roles [data-slot="select-trigger"] {
 	min-height: var(--oh-control-height);
 	max-width: 100%;
 	border: var(--oh-border-width) solid var(--oh-field-border);
@@ -526,7 +526,7 @@ dd + dt {
 	padding: var(--oh-space-1) var(--oh-space-2-5);
 }
 .workspace
-	:where(input:not([type="radio"], [type="checkbox"]), textarea, select) {
+	:where(input:not([type="radio"], [type="checkbox"]), textarea, [data-slot="select-trigger"]) {
 	max-width: 100%;
 	min-height: var(--oh-control-height);
 	resize: vertical;
@@ -749,7 +749,7 @@ body:has(.workspace) {
 .auth-form .primary:not(:disabled) {
 	box-shadow: var(--oh-shadow-action);
 }
-.workspace :is(input, textarea, select):focus-visible {
+.workspace :is(input, textarea, [data-slot="select-trigger"]):focus-visible {
 	outline-offset: var(--oh-space-px);
 	border-color: var(--oh-brand);
 }
@@ -790,7 +790,7 @@ body:has(.workspace) {
 	}
 }
 @variant compact-nav {
-	.workspace:not(.exam-view) :is(button, a, input, select, textarea) {
+	.workspace:not(.exam-view) :is(button, a, input, [data-slot="select-trigger"], textarea) {
 		scroll-margin-bottom: calc(
 			var(--oh-bottom-clearance) +
 			env(safe-area-inset-bottom)

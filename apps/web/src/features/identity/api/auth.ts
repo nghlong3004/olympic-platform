@@ -2,6 +2,8 @@ import axios, { type AxiosRequestConfig } from 'axios'
 import type {
 	AssignRoleBody,
 	GoogleCredential,
+	GoogleAuthorization,
+	GoogleAuthorizationInput,
 	GoogleChallenge,
 	GoogleLink,
 	LoginProviders,
@@ -22,6 +24,9 @@ export const roleNames = {
 }
 
 const messages: Record<string, string> = {
+	google_cancelled: 'Bạn đã hủy đăng nhập với Google.',
+	google_unavailable:
+		'Chưa thể đăng nhập với Google. Hãy thử lại hoặc dùng email và mật khẩu.',
 	google_disabled:
 		'Đăng nhập Google chưa được bật. Bạn có thể dùng email và mật khẩu.',
 	google_credential:
@@ -70,6 +75,21 @@ export function messageFor(error: unknown) {
 	return 'Chưa thể xử lý yêu cầu. Vui lòng thử lại.'
 }
 
+export function googleAuthorizationMessage(result: string) {
+	if (
+		[
+			'google_cancelled',
+			'google_disabled',
+			'google_credential',
+			'google_link_required',
+			'google_verify_email',
+			'google_unavailable',
+			'rate_limited',
+		].includes(result)
+	)
+		return messages[result]
+}
+
 function isUnauthorized(error: unknown) {
 	return axios.isAxiosError(error) && error.response?.status === 401
 }
@@ -100,9 +120,14 @@ export function createAuth(
 		for (const notify of listeners) notify()
 	}
 
-	async function post<T = void>(path: string, payload: object) {
+	async function post<T = void>(
+		path: string,
+		payload: object,
+		signal?: AbortSignal,
+	) {
 		const result = await http.post<T>(`/auth/${path}`, payload, {
 			headers: { 'X-CSRF-Protection': '1', 'Content-Type': 'application/json' },
+			signal,
 		})
 		return result.data
 	}
@@ -260,6 +285,8 @@ export function createAuth(
 			(await http.get<LoginProviders>('/auth/providers')).data,
 		googleChallenge: () =>
 			withCookieLock(() => post<GoogleChallenge>('google/challenge', {})),
+		authorizeGoogle: (data: GoogleAuthorizationInput, signal: AbortSignal) =>
+			post<GoogleAuthorization>('google/authorize', data, signal),
 		googleLogin: (data: GoogleCredential) => signIn('google', data),
 		googleLink: () => authorized<GoogleLink>('/account/google'),
 		linkGoogle: (data: GoogleCredential) =>

@@ -36,7 +36,7 @@
 	background: var(--oh-soft);
 	text-decoration: none;
 }
-.management-nav select {
+.management-nav [data-slot="select-trigger"] {
 	display: none;
 }
 .management-main {
@@ -87,10 +87,10 @@
 	align-items: start;
 	gap: var(--oh-space-4);
 }
-.teach-form label > select {
+.teach-form label > [data-slot="select-trigger"] {
 	width: 100%;
 }
-.teach-form label:has(> input[type="checkbox"]) {
+.teach-form label:has(> [data-slot="checkbox"]) {
 	cursor: pointer;
 }
 .teach-form input:not([type="checkbox"], [type="radio"]),
@@ -116,7 +116,7 @@
 		padding: 0 var(--oh-space-2);
 		border: none;
 	}
-	.management-shell .management-nav select {
+	.management-shell .management-nav [data-slot="select-trigger"] {
 		display: block;
 		flex: 1;
 		min-width: 0;
@@ -132,7 +132,7 @@
 		border: none;
 		box-shadow: none;
 	}
-	.management-shell .management-nav select {
+	.management-shell .management-nav [data-slot="select-trigger"] {
 		width: 100%;
 	}
 	.teach-summary {
@@ -166,7 +166,7 @@
 	.teaching-filters .teach-search {
 		padding-inline: var(--oh-space-2);
 	}
-	.teaching-filters select[aria-label] {
+	.teaching-filters [data-slot="select-trigger"][aria-label] {
 		width: 100%;
 		padding-inline: var(--oh-space-2);
 	}
@@ -209,20 +209,23 @@
 	height: var(--oh-space-2);
 	accent-color: var(--oh-ocean-accent);
 }
-.access-log details {
+.access-log [data-slot="collapsible"] {
 	border-block-start: 1px solid var(--oh-line);
 }
-.access-log summary {
+.access-log [data-slot="collapsible-trigger"] {
+	display: block;
+	text-align: start;
+	color: var(--oh-text);
 	padding-block: var(--oh-space-3);
 	cursor: pointer;
 }
-.access-log summary span {
+.access-log [data-slot="collapsible-trigger"] span {
 	display: block;
 	color: var(--oh-muted);
 	font-size: var(--oh-font-small);
 	margin-block-start: var(--oh-space-1);
 }
-.access-log details div {
+.access-log [data-slot="collapsible-content"] > div {
 	padding: var(--oh-space-3);
 	background: var(--oh-bg);
 	border-radius: var(--oh-radius-control);
@@ -250,7 +253,7 @@
 	font-weight: var(--oh-weight-action);
 	box-shadow: inset 3px 0 currentColor;
 }
-.management-shell .management-nav select {
+.management-shell .management-nav [data-slot="select-trigger"] {
 	background-color: var(--oh-coast-tint);
 	color: var(--oh-ocean-accent);
 	border-color: var(--oh-line);

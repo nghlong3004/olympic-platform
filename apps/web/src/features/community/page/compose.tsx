@@ -1,3 +1,7 @@
+import { Button } from '@/components/ui/button'
+import { FormSelect, SelectItem } from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -109,21 +113,23 @@ export function Compose({ user }: { user: User }) {
 						<p>Bộ đề · {sets.find((s) => s.id === preview.setId)?.name}</p>
 					)}
 					<div className="cluster">
-						<button
+						<Button
+							variant="platform"
 							className="secondary"
 							type="button"
 							onClick={() => setPreview(undefined)}
 						>
 							Chỉnh sửa
-						</button>
-						<button
+						</Button>
+						<Button
+							variant="platform"
 							className="primary"
 							type="button"
 							disabled={publish.isPending}
 							onClick={() => publish.mutate(preview)}
 						>
 							Đăng bài
-						</button>
+						</Button>
 					</div>
 				</>
 			) : (
@@ -146,15 +152,16 @@ export function Compose({ user }: { user: User }) {
 					)}
 					<label>
 						Loại bài *
-						<select {...register('kind')}>
-							<option>Kinh nghiệm</option>
-							<option>Thảo luận</option>
-							<option>Vinh danh</option>
-						</select>
+						<FormSelect control={control} name="kind">
+							<SelectItem>Kinh nghiệm</SelectItem>
+							<SelectItem>Thảo luận</SelectItem>
+							<SelectItem>Vinh danh</SelectItem>
+						</FormSelect>
 					</label>
 					<label>
 						Tiêu đề *
-						<input
+						<Input
+							platform
 							{...register('title', { validate: length(5, 120) })}
 							placeholder="5–120 ký tự"
 						/>
@@ -166,7 +173,8 @@ export function Compose({ user }: { user: User }) {
 					)}
 					<label>
 						Nội dung *
-						<textarea
+						<Textarea
+							platform
 							rows={8}
 							{...register('body', { validate: length(10, 3000) })}
 							placeholder="10–3.000 ký tự"
@@ -179,46 +187,50 @@ export function Compose({ user }: { user: User }) {
 					)}
 					<label>
 						Môn *
-						<select {...register('subject')}>
+						<FormSelect control={control} name="subject">
 							<Subjects />
-						</select>
+						</FormSelect>
 					</label>
 					<label>
 						Bộ đề đính kèm
-						<select
-							{...register('setId', {
+						<FormSelect
+							control={control}
+							name="setId"
+							rules={{
 								validate: (v) =>
 									!v || sets.some((s) => s.id === v) || 'Hãy chọn lại bộ đề.',
-							})}
+							}}
 						>
-							<option value="">Không đính kèm</option>
+							<SelectItem value="">Không đính kèm</SelectItem>
 							{sets.map((s) => (
-								<option key={s.id} value={s.id}>
+								<SelectItem key={s.id} value={s.id}>
 									{s.name}
-								</option>
+								</SelectItem>
 							))}
-						</select>
+						</FormSelect>
 					</label>
 					{errors.setId && <p role="alert">{errors.setId.message}</p>}
 					{kind === 'Vinh danh' && (
 						<>
 							<label>
 								Giải đã xác thực *
-								<select
-									{...register('awardId', {
+								<FormSelect
+									control={control}
+									name="awardId"
+									rules={{
 										validate: (v) =>
 											kind !== 'Vinh danh' ||
 											awards.some((a) => a.id === v) ||
 											'Hãy chọn một giải đã xác thực.',
-									})}
+									}}
 								>
-									<option value="">Chọn giải</option>
+									<SelectItem value="">Chọn giải</SelectItem>
 									{awards.map((a) => (
-										<option key={a.id} value={a.id}>
+										<SelectItem key={a.id} value={a.id}>
 											{a.name}
-										</option>
+										</SelectItem>
 									))}
-								</select>
+								</FormSelect>
 							</label>
 							{errors.awardId && (
 								<p role="alert" className="error">
@@ -234,9 +246,9 @@ export function Compose({ user }: { user: User }) {
 						</>
 					)}
 					<div className="cluster">
-						<button className="primary" type="submit">
+						<Button variant="platform" className="primary" type="submit">
 							Xem trước
-						</button>
+						</Button>
 						<Link to="/home">Về bảng tin</Link>
 					</div>
 				</form>

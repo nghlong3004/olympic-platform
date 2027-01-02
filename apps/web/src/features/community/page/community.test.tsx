@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { chooseSelect } from '@/test/chooseSelect'
 import { TestRoute } from '@/test/TestRoute'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -68,6 +69,7 @@ afterEach(() => {
 	sessionStorage.clear()
 	vi.resetAllMocks()
 	vi.restoreAllMocks()
+	vi.unstubAllGlobals()
 })
 
 it('renders text safely, links the team and set, and validates a trimmed comment', async () => {
@@ -98,8 +100,8 @@ it('renders text safely, links the team and set, and validates a trimmed comment
 it('retains a draft on the way to claims and requires a verified award before preview', async () => {
 	vi.mocked(api.get).mockResolvedValue({ awards: [], sets: [] })
 	const view = mount(<Compose user={student} />)
-	const kind = await screen.findByLabelText(/Loại bài/)
-	fireEvent.change(kind, { target: { value: 'Vinh danh' } })
+	await screen.findByRole('combobox', { name: /Loại bài/ })
+	await chooseSelect(/Loại bài/, 'Vinh danh')
 	fireEvent.change(screen.getByLabelText(/Tiêu đề/), {
 		target: { value: 'Giải đội tuyển' },
 	})
@@ -127,6 +129,15 @@ it('assigns the published rating thresholds', () => {
 	])
 })
 it('limits the roster to the verified school, includes its captain and requires confirmation', async () => {
+	// jsdom lacks the layout observer used by the Radix form control.
+	vi.stubGlobal(
+		'ResizeObserver',
+		class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		},
+	)
 	const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
 	vi.mocked(api.get).mockResolvedValue({
 		teams: [],
@@ -142,13 +153,9 @@ it('limits the roster to the verified school, includes its captain and requires 
 	fireEvent.change(screen.getByLabelText(/Tên đội/), {
 		target: { value: 'Đội Olympic' },
 	})
-	fireEvent.change(screen.getByLabelText(/Trường/), {
-		target: { value: 'PTIT' },
-	})
+	await chooseSelect(/Trường/, 'PTIT')
 	expect(screen.queryByText(/Khôi/)).toBeNull()
-	fireEvent.change(screen.getByLabelText(/Đội trưởng/), {
-		target: { value: '1' },
-	})
+	await chooseSelect(/Đội trưởng/, /^An ·/)
 	fireEvent.click(screen.getByRole('checkbox', { name: /Vy/ }))
 	fireEvent.click(screen.getByRole('checkbox', { name: /Giải tích/ }))
 	fireEvent.change(screen.getByLabelText(/Lý do/), {

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Award, Crown, Frame } from 'lucide-react'
 import { useState } from 'react'
@@ -57,26 +58,29 @@ export function Collection({
 					{eq.badges.length}/5 huy hiệu
 				</div>
 				<div className="cluster">
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="primary"
 						disabled={save.isPending}
 						onClick={() => save.mutate()}
 					>
 						Lưu thay đổi
-					</button>
-					<button
+					</Button>
+					<Button
+						variant="platform"
 						type="button"
 						className="secondary"
 						onClick={() => set(data.equipped)}
 					>
 						Hủy
-					</button>
+					</Button>
 				</div>
 			</section>
 			<div className="cluster">
 				{['Danh hiệu', 'Huy hiệu', 'Khung ảnh'].map((k) => (
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						key={k}
 						className={tab === k ? 'primary' : 'secondary'}
@@ -84,7 +88,7 @@ export function Collection({
 						onClick={() => setTab(k)}
 					>
 						{k}
-					</button>
+					</Button>
 				))}
 			</div>
 			<div className="grid-list">
@@ -107,7 +111,8 @@ export function Collection({
 									max={i.goal}
 								/>
 								{Math.min(i.progress, i.goal)}/{i.goal}
-								<button
+								<Button
+									variant="platform"
 									type="button"
 									className={equipped ? 'primary' : 'secondary'}
 									aria-pressed={equipped}
@@ -119,7 +124,7 @@ export function Collection({
 										: equipped
 											? 'Đang dùng · Gỡ'
 											: 'Đã sở hữu · Chọn'}
-								</button>
+								</Button>
 							</section>
 						)
 					})}

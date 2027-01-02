@@ -1,3 +1,13 @@
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+import { FormSelect, SelectItem } from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
 import { Evidence } from '../component/Evidence'
 import { useLocation, useNavigate, Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -25,10 +35,11 @@ const status: Record<string, string> = {
 }
 function Review({ claim: c, user }: { claim: HonorClaim; user: User }) {
 	const cache = useQueryClient()
-	const { register, getValues } = useForm<
+	const { register, getValues, watch, setValue } = useForm<
 		Pick<HonorReview, 'reason' | 'memberIds'>
 	>({ defaultValues: { memberIds: [], reason: '' } })
 	const [read, setRead] = useState(false)
+	const selected = watch('memberIds')
 	const mutation = useMutation({
 		mutationFn: (body: HonorReview) =>
 			api.post('/claims/' + c.id + '/review', body),
@@ -69,10 +80,9 @@ function Review({ claim: c, user }: { claim: HonorClaim; user: User }) {
 							<>
 								<Evidence value={data.evidence} />
 								<label>
-									<input
-										type="checkbox"
+									<Checkbox
 										checked={read}
-										onChange={(e) => setRead(e.target.checked)}
+										onCheckedChange={(checked) => setRead(checked)}
 									/>{' '}
 									Tôi đã đối chiếu minh chứng
 								</label>
@@ -82,7 +92,21 @@ function Review({ claim: c, user }: { claim: HonorClaim; user: User }) {
 					<h3>Chỉ chọn người có trong minh chứng</h3>
 					{c.members.map((m) => (
 						<label key={m.id}>
-							<input type="checkbox" value={m.id} {...register('memberIds')} />{' '}
+							<Checkbox
+								checked={selected.includes(m.id)}
+								onCheckedChange={(checked) =>
+									setValue(
+										'memberIds',
+										c.members
+											.filter((member) =>
+												member.id === m.id
+													? checked
+													: selected.includes(member.id),
+											)
+											.map((member) => member.id),
+									)
+								}
+							/>{' '}
 							{m.name} · +{c.points} Honor
 						</label>
 					))}
@@ -93,37 +117,40 @@ function Review({ claim: c, user }: { claim: HonorClaim; user: User }) {
 				<>
 					<label>
 						Lý do
-						<textarea maxLength={900} {...register('reason')} />
+						<Textarea platform maxLength={900} {...register('reason')} />
 					</label>
 					<div className="cluster">
 						{c.status === 'pending' ? (
 							<>
-								<button
+								<Button
+									variant="platform"
 									className="primary"
 									disabled={!read || mutation.isPending}
 									type="button"
 									onClick={() => act('verified')}
 								>
 									Chấp thuận
-								</button>
-								<button
+								</Button>
+								<Button
+									variant="platform"
 									className="danger"
 									disabled={mutation.isPending}
 									type="button"
 									onClick={() => act('rejected')}
 								>
 									Từ chối
-								</button>
+								</Button>
 							</>
 						) : (
-							<button
+							<Button
+								variant="platform"
 								className="danger"
 								type="button"
 								disabled={mutation.isPending}
 								onClick={() => act('revoked')}
 							>
 								Thu hồi
-							</button>
+							</Button>
 						)}
 					</div>
 				</>
@@ -144,13 +171,13 @@ function RecordRow({
 }) {
 	const [expanded, set] = useState(active)
 	return (
-		<details
+		<Collapsible
 			id={c.id}
 			open={expanded}
-			onToggle={(e) => set(e.currentTarget.open)}
+			onOpenChange={set}
 			className="surface"
 		>
-			<summary className="claim-heading">
+			<CollapsibleTrigger className="claim-heading">
 				<span className="badge">{status[c.status]}</span>{' '}
 				<strong>
 					{c.event} {c.year} · Giải {c.prize}
@@ -158,42 +185,44 @@ function RecordRow({
 				<small>
 					{c.author} · {c.school} · {date(c.submitted)}
 				</small>
-			</summary>
-			{expanded && (
-				<div className="stack">
-					<p>
-						{c.organizer} · {c.level} · {subjects[c.subject]} · {c.category}
-					</p>
-					<p>
-						{c.recipient} · {c.members.map((m) => m.name).join(', ')}
-					</p>
-					{c.reviewer && (
+			</CollapsibleTrigger>
+			<CollapsibleContent>
+				{expanded && (
+					<div className="stack">
 						<p>
-							{c.reviewer} · {date(c.reviewed)} · {c.reason}
+							{c.organizer} · {c.level} · {subjects[c.subject]} · {c.category}
 						</p>
-					)}
-					{c.status === 'verified' && (
-						<Link from="/" href={'/honors/' + c.awardId}>
-							Xem thành tích
-						</Link>
-					)}
-					{manage ? (
-						<Review key={c.revision} claim={c} user={user} />
-					) : (
-						c.status === 'rejected' && (
-							<Link from="/" href={'/claims?edit=' + c.id}>
-								Sửa và gửi lại
+						<p>
+							{c.recipient} · {c.members.map((m) => m.name).join(', ')}
+						</p>
+						{c.reviewer && (
+							<p>
+								{c.reviewer} · {date(c.reviewed)} · {c.reason}
+							</p>
+						)}
+						{c.status === 'verified' && (
+							<Link from="/" href={'/honors/' + c.awardId}>
+								Xem thành tích
 							</Link>
-						)
-					)}
-					{c.history.map((line) => (
-						<small key={line}>
-							{line.replace(/^\w+/, (k) => status[k] ?? k)}
-						</small>
-					))}
-				</div>
-			)}
-		</details>
+						)}
+						{manage ? (
+							<Review key={c.revision} claim={c} user={user} />
+						) : (
+							c.status === 'rejected' && (
+								<Link from="/" href={'/claims?edit=' + c.id}>
+									Sửa và gửi lại
+								</Link>
+							)
+						)}
+						{c.history.map((line) => (
+							<small key={line}>
+								{line.replace(/^\w+/, (k) => status[k] ?? k)}
+							</small>
+						))}
+					</div>
+				)}
+			</CollapsibleContent>
+		</Collapsible>
 	)
 }
 function readFile(file: File): Promise<string> {
@@ -221,7 +250,7 @@ function Form({
 	const joined = teams.filter((t) => t.joined || t.captain.id === user.id)
 	const defaultTeam = joined.find((t) => t.id === (initial?.teamId ?? teamId))
 	const [preview, set] = useState<HonorClaimInput>()
-	const { register, handleSubmit, watch, setValue, formState } =
+	const { control, register, handleSubmit, watch, setValue, formState } =
 		useForm<FormInput>({
 			defaultValues: {
 				teamId: defaultTeam?.id ?? '',
@@ -232,12 +261,13 @@ function Form({
 				level: initial?.level ?? 'Trường',
 				category: initial?.category ?? (defaultTeam ? 'Đồng đội' : 'Cá nhân'),
 				organizer: initial?.organizer,
-				prize: initial?.prize,
+				prize: initial?.prize ?? 'Nhất',
 				memberIds: initial?.members.map((m) => m.id) ?? [],
 				evidence: '',
 			},
 		})
 	const team = joined.find((t) => t.id === watch('teamId'))
+	const selected = watch('memberIds')
 	const mutation = useMutation({
 		mutationFn: (input: HonorClaimInput) =>
 			api.post<HonorRecord>('/claims', input),
@@ -289,24 +319,24 @@ function Form({
 			>
 				<label>
 					Đối tượng
-					<select
-						{...register('teamId', {
-							onChange: (e) => {
-								const t = joined.find((t) => t.id === e.target.value)
-								setValue('memberIds', [])
-								setValue('recipient', t?.name ?? user.displayName)
-								setValue('category', t ? 'Đồng đội' : 'Cá nhân')
-								if (t) setValue('subject', t.subject)
-							},
-						})}
+					<FormSelect
+						control={control}
+						name="teamId"
+						onValueChange={(value) => {
+							const t = joined.find((t) => t.id === value)
+							setValue('memberIds', [])
+							setValue('recipient', t?.name ?? user.displayName)
+							setValue('category', t ? 'Đồng đội' : 'Cá nhân')
+							if (t) setValue('subject', t.subject)
+						}}
 					>
-						<option value="">Cá nhân</option>
+						<SelectItem value="">Cá nhân</SelectItem>
 						{joined.map((t) => (
-							<option key={t.id} value={t.id}>
+							<SelectItem key={t.id} value={t.id}>
 								{t.name}
-							</option>
+							</SelectItem>
 						))}
-					</select>
+					</FormSelect>
 				</label>
 				<div className="grid-list">
 					{(
@@ -319,12 +349,13 @@ function Form({
 					).map(([k, label]) => (
 						<label key={k}>
 							{label}
-							<input required maxLength={160} {...register(k)} />
+							<Input platform required maxLength={160} {...register(k)} />
 						</label>
 					))}
 					<label>
 						Năm
-						<input
+						<Input
+							platform
 							type="number"
 							required
 							min={1900}
@@ -334,31 +365,31 @@ function Form({
 					</label>
 					<label>
 						Cấp thi
-						<select {...register('level')}>
+						<FormSelect control={control} name="level">
 							{['Khoa', 'Trường', 'Liên trường', 'Toàn quốc', 'Quốc tế'].map(
 								(v) => (
-									<option key={v}>{v}</option>
+									<SelectItem key={v}>{v}</SelectItem>
 								),
 							)}
-						</select>
+						</FormSelect>
 					</label>
 					<label>
 						Môn
-						<select {...register('subject')} disabled={!!team}>
+						<FormSelect control={control} name="subject" disabled={!!team}>
 							{Object.entries(subjects).map(([k, v]) => (
-								<option value={k} key={k}>
+								<SelectItem value={k} key={k}>
 									{v}
-								</option>
+								</SelectItem>
 							))}
-						</select>
+						</FormSelect>
 					</label>
 					<label>
 						Giải
-						<select {...register('prize')}>
+						<FormSelect control={control} name="prize">
 							{['Nhất', 'Nhì', 'Ba', 'Khuyến khích'].map((v) => (
-								<option key={v}>{v}</option>
+								<SelectItem key={v}>{v}</SelectItem>
 							))}
-						</select>
+						</FormSelect>
 					</label>
 				</div>
 				{team &&
@@ -367,10 +398,20 @@ function Form({
 							<h3>Thành viên có trong kết quả</h3>
 							{team.members.map((m) => (
 								<label key={m.id}>
-									<input
-										type="checkbox"
-										value={m.id}
-										{...register('memberIds')}
+									<Checkbox
+										checked={selected.includes(m.id)}
+										onCheckedChange={(checked) =>
+											setValue(
+												'memberIds',
+												team.members
+													.filter((member) =>
+														member.id === m.id
+															? checked
+															: selected.includes(member.id),
+													)
+													.map((member) => member.id),
+											)
+										}
 									/>{' '}
 									{m.name}
 								</label>
@@ -389,15 +430,21 @@ function Form({
 				</label>
 				<label>
 					Hoặc liên kết HTTPS
-					<input type="url" placeholder="https://" {...register('evidence')} />
+					<Input
+						platform
+						type="url"
+						placeholder="https://"
+						{...register('evidence')}
+					/>
 				</label>
-				<button
+				<Button
+					variant="platform"
 					className="primary"
 					type="submit"
 					disabled={formState.isSubmitting}
 				>
 					Xem lại
-				</button>
+				</Button>
 			</form>
 			{preview && (
 				<article className="surface stack">
@@ -416,21 +463,23 @@ function Form({
 						))}
 					<Evidence value={preview.evidence} />
 					<div className="cluster">
-						<button
+						<Button
+							variant="platform"
 							className="primary"
 							type="button"
 							disabled={mutation.isPending}
 							onClick={() => mutation.mutate(preview)}
 						>
 							Gửi xét duyệt
-						</button>
-						<button
+						</Button>
+						<Button
+							variant="platform"
 							className="secondary"
 							type="button"
 							onClick={() => set(undefined)}
 						>
 							Sửa
-						</button>
+						</Button>
 					</div>
 				</article>
 			)}
@@ -454,16 +503,20 @@ export function Claims({ user, manage }: { user: User; manage: boolean }) {
 			<h1>{manage ? 'Duyệt thành tích' : 'Hồ sơ thành tích'}</h1>
 			{!manage && (
 				<div className="cluster">
-					<Link className={sent ? 'secondary' : 'primary'} to="/claims">
-						Khai báo
-					</Link>
-					<Link
-						from="/"
-						className={sent ? 'primary' : 'secondary'}
-						href="/claims?sent=all"
-					>
-						Đã gửi
-					</Link>
+					<Button asChild variant="platform">
+						<Link className={sent ? 'secondary' : 'primary'} to="/claims">
+							Khai báo
+						</Link>
+					</Button>
+					<Button asChild variant="platform">
+						<Link
+							from="/"
+							className={sent ? 'primary' : 'secondary'}
+							href="/claims?sent=all"
+						>
+							Đã gửi
+						</Link>
+					</Button>
 				</div>
 			)}
 			<Resource<HonorClaim[]>
@@ -481,11 +534,10 @@ export function Claims({ user, manage }: { user: User; manage: boolean }) {
 							{manage && (
 								<div className="page-heading">
 									<label className="cluster">
-										<input
-											type="checkbox"
+										<Checkbox
 											checked={pendingOnly}
-											onChange={(e) => filterPending(e.target.checked)}
-										/>
+											onCheckedChange={(checked) => filterPending(checked)}
+										/>{' '}
 										Chỉ hiện hồ sơ chờ duyệt
 									</label>
 									<small role="status">

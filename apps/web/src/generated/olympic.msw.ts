@@ -36,6 +36,8 @@ import type {
   ExamRoom,
   FeedPost,
   ForgotPasswordBody,
+  GoogleAuthorization,
+  GoogleAuthorizationInput,
   GoogleChallenge,
   GoogleCredential,
   GoogleLink,
@@ -154,7 +156,9 @@ export const getMyMembershipsResponseMock = (overrideResponse?: OwnMembership[])
 
 export const getShowMembershipResponseMock = (overrideResponse: Partial<Extract<PostReceipt, object>> = {}): PostReceipt => ({id: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getGetLoginProvidersResponseMock = (overrideResponse: Partial<Extract<LoginProviders, object>> = {}): LoginProviders => ({googleClientId: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getGetLoginProvidersResponseMock = (overrideResponse: Partial<Extract<LoginProviders, object>> = {}): LoginProviders => ({googleClientId: faker.string.alpha({length: {min: 10, max: 20}}), googleRedirect: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
+
+export const getAuthorizeGoogleResponseMock = (overrideResponse: Partial<Extract<GoogleAuthorization, object>> = {}): GoogleAuthorization => ({authorizationUrl: faker.internet.url(), ...overrideResponse})
 
 export const getStartGoogleSignInResponseMock = (overrideResponse: Partial<Extract<GoogleChallenge, object>> = {}): GoogleChallenge => ({nonce: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
@@ -637,6 +641,28 @@ export const getGetLoginProvidersMockHandler = (overrideResponse?: LoginProvider
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getGetLoginProvidersResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getAuthorizeGoogleMockHandler = (overrideResponse?: GoogleAuthorization | ((info: Parameters<HttpResponseResolver<PathParams, GoogleAuthorizationInput>>[0]) => Promise<GoogleAuthorization> | GoogleAuthorization), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, GoogleAuthorizationInput>('*/api/v1/auth/google/authorize', async (info: Parameters<HttpResponseResolver<PathParams, GoogleAuthorizationInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getAuthorizeGoogleResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getCompleteGoogleAuthorizationMockHandler = (overrideResponse?: unknown | ((info: Parameters<HttpResponseResolver>[0]) => Promise<unknown> | unknown), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/auth/google/callback', async (info: Parameters<HttpResponseResolver>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
       { status: 200
       })
   }, options)
@@ -1267,6 +1293,8 @@ export const getOlympicPlatformAPIMock = () => [
   getMyMembershipsMockHandler(),
   getShowMembershipMockHandler(),
   getGetLoginProvidersMockHandler(),
+  getAuthorizeGoogleMockHandler(),
+  getCompleteGoogleAuthorizationMockHandler(),
   getStartGoogleSignInMockHandler(),
   getLoginWithGoogleMockHandler(),
   getGetGoogleLinkMockHandler(),

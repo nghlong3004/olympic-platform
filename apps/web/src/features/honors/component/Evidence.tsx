@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Suspense, useState } from 'react'
 import { Download, Eye, ExternalLink } from 'lucide-react'
 import { DocumentDialog } from '@/features/documents'
@@ -42,10 +43,15 @@ export function Evidence({ value }: { value: string }) {
 	}
 	return (
 		<div className="cluster">
-			<button type="button" className="secondary" onClick={open}>
+			<Button
+				variant="platform"
+				type="button"
+				className="secondary"
+				onClick={open}
+			>
 				<Eye className="icon-default" />
 				Xem minh chứng
-			</button>
+			</Button>
 			<a download={name} href={value}>
 				<Download className="icon-small" />
 				Tải minh chứng

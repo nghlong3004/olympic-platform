@@ -1,3 +1,9 @@
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Button } from '@/components/ui/button'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, GraduationCap, UsersRound } from 'lucide-react'
@@ -10,8 +16,8 @@ function ProviderStatus() {
 	const providers = useProviders()
 	if (providers.isPending) return <Skeleton shape="panel" />
 	return (
-		<details className="surface provider-status">
-			<summary>
+		<Collapsible className="surface provider-status">
+			<CollapsibleTrigger>
 				Đăng nhập Google{' '}
 				<span className="badge">
 					{providers.isError
@@ -20,29 +26,35 @@ function ProviderStatus() {
 							? 'Đã bật'
 							: 'Chưa bật'}
 				</span>
-			</summary>
-			{providers.isError ? (
-				<button type="button" onClick={() => providers.refetch()}>
-					Thử lại
-				</button>
-			) : (
+			</CollapsibleTrigger>
+			<CollapsibleContent forceMount>
+				{providers.isError ? (
+					<Button
+						variant="platform"
+						type="button"
+						onClick={() => providers.refetch()}
+					>
+						Thử lại
+					</Button>
+				) : (
+					<p>
+						{providers.data.googleClientId
+							? 'Người dùng có thể liên kết email trùng khớp trong Tài khoản. Các tài khoản mới mặc định là sinh viên.'
+							: 'Đặt CLIENT_ID của ứng dụng web vào cấu hình API và khởi động lại API.'}
+					</p>
+				)}
 				<p>
-					{providers.data.googleClientId
-						? 'Người dùng có thể liên kết email trùng khớp trong Tài khoản. Các tài khoản mới mặc định là sinh viên.'
-						: 'Đặt CLIENT_ID của ứng dụng web vào cấu hình API và khởi động lại API.'}
+					Trong Google Cloud, thêm địa chỉ sau vào{' '}
+					<strong>Authorized JavaScript origins</strong>. Để trống{' '}
+					<strong>Authorized redirect URIs</strong> khi dùng cửa sổ đăng nhập
+					Google.
 				</p>
-			)}
-			<p>
-				Trong Google Cloud, thêm địa chỉ sau vào{' '}
-				<strong>Authorized JavaScript origins</strong>. Để trống{' '}
-				<strong>Authorized redirect URIs</strong> khi dùng cửa sổ đăng nhập
-				Google.
-			</p>
-			<code>{window.location.origin}</code>
-			{window.location.hostname === 'localhost' && window.location.port && (
-				<code>http://localhost</code>
-			)}
-		</details>
+				<code>{window.location.origin}</code>
+				{window.location.hostname === 'localhost' && window.location.port && (
+					<code>http://localhost</code>
+				)}
+			</CollapsibleContent>
+		</Collapsible>
 	)
 }
 export function AdminHome() {
@@ -55,19 +67,25 @@ export function AdminHome() {
 		<>
 			<header className="page-heading">
 				<h1>Tổng quan quản trị</h1>
-				<Link to="/manage/admin" className="primary">
-					<UsersRound className="icon-default" />
-					Quản lý người dùng
-				</Link>
+				<Button asChild variant="platform">
+					<Link to="/manage/admin" className="primary">
+						<UsersRound className="icon-default" />
+						Quản lý người dùng
+					</Link>
+				</Button>
 			</header>
 			{query.isPending ? (
 				<Skeleton shape="rows" />
 			) : query.isError ? (
 				<div className="surface stack">
 					<p role="alert">{query.error.message}</p>
-					<button type="button" onClick={() => query.refetch()}>
+					<Button
+						variant="platform"
+						type="button"
+						onClick={() => query.refetch()}
+					>
 						Thử lại
-					</button>
+					</Button>
 				</div>
 			) : (
 				<>
@@ -119,8 +137,8 @@ export function AdminHome() {
 							) : (
 								<div className="access-log">
 									{query.data.changes.map((c) => (
-										<details key={c.id}>
-											<summary>
+										<Collapsible key={c.id}>
+											<CollapsibleTrigger>
 												<strong>{c.target}</strong>
 												<span>
 													{c.role !== c.previousRole
@@ -134,20 +152,22 @@ export function AdminHome() {
 														timeStyle: 'short',
 													})}
 												</span>
-											</summary>
-											<div>
-												<p>
-													Người cập nhật <strong>{c.actor}</strong>
-												</p>
-												{c.previousSchool !== c.school && (
+											</CollapsibleTrigger>
+											<CollapsibleContent forceMount>
+												<div>
 													<p>
-														{c.previousSchool || 'Chưa có trường'} →{' '}
-														{c.school || 'Bỏ xác minh trường'}
+														Người cập nhật <strong>{c.actor}</strong>
 													</p>
-												)}
-												<p>{c.reason || 'Chưa ghi nhận lý do.'}</p>
-											</div>
-										</details>
+													{c.previousSchool !== c.school && (
+														<p>
+															{c.previousSchool || 'Chưa có trường'} →{' '}
+															{c.school || 'Bỏ xác minh trường'}
+														</p>
+													)}
+													<p>{c.reason || 'Chưa ghi nhận lý do.'}</p>
+												</div>
+											</CollapsibleContent>
+										</Collapsible>
 									))}
 								</div>
 							)}

@@ -26,6 +26,14 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": {
+            "inputComponents": ["Input", "Textarea", "Select", "UISelect", "FormSelect", "Checkbox", "FormCheckbox"]
+          }
+        }
+      },
       "correctness": {
         "useHookAtTopLevel": "error"
       },

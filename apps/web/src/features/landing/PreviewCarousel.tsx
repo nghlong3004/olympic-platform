@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 type Props = {
@@ -20,20 +21,22 @@ export function PreviewCarousel({ title, nextLabel, slides, picker }: Props) {
 				{picker ? picker(() => setPosition(0)) : <span>{title}</span>}
 				{count > 1 && (
 					<div>
-						<button
+						<Button
+							variant="platform"
 							type="button"
 							aria-label="Nội dung trước"
 							onClick={() => move(-1)}
 						>
 							<ChevronLeft />
-						</button>
-						<button
+						</Button>
+						<Button
+							variant="platform"
 							type="button"
 							aria-label={nextLabel}
 							onClick={() => move(1)}
 						>
 							<ChevronRight />
-						</button>
+						</Button>
 					</div>
 				)}
 			</div>

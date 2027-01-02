@@ -152,12 +152,14 @@ test('submit private evidence, review at school and verify public listing', asyn
 		await pending.check()
 		await expect(
 			reviewer
-				.locator('main details summary')
+				.locator('main [data-slot="collapsible-trigger"]')
 				.filter({ hasText: 'Đã xác thực' }),
 		).toHaveCount(0)
 		await pending.uncheck()
-		const row = reviewer.locator('details').filter({ hasText: event })
-		await row.locator('summary').click()
+		const row = reviewer
+			.locator('[data-slot="collapsible"]')
+			.filter({ hasText: event })
+		await row.getByRole('button', { name: new RegExp(event) }).click()
 		await row.getByLabel(/Tôi đã đối chiếu/).check()
 		await row.getByLabel(/Vy ·/).check()
 		await row.getByRole('button', { name: 'Chấp thuận' }).click()
@@ -259,8 +261,10 @@ test('save a set, follow its roadmap and discuss the attached set', async ({
 	await button(page, 'Bỏ lưu').click()
 	await expect(button(page, 'Lưu bộ đề')).toBeVisible()
 	await page.getByRole('link', { name: 'Rủ bạn học cùng' }).click()
-	await expect(page.getByLabel(/Loại bài/)).toHaveValue('Thảo luận')
-	await expect(page.getByLabel(/Bộ đề đính kèm/)).toHaveValue('S1')
+	await expect(page.getByLabel(/Loại bài/)).toHaveText('Thảo luận')
+	await expect(page.getByLabel(/Bộ đề đính kèm/)).toHaveText(
+		'Ma trận và định thức',
+	)
 	const discussion = 'Cùng giải ' + randomUUID()
 	await page.getByLabel(/Tiêu đề/).fill(discussion)
 	await page.getByLabel(/Nội dung/).fill('Cùng trao đổi cách tính định thức.')
@@ -268,7 +272,10 @@ test('save a set, follow its roadmap and discuss the attached set', async ({
 	await button(page, 'Đăng bài').click()
 	await expect(page.getByRole('heading', { name: discussion })).toBeVisible()
 	await page.getByRole('link', { name: 'Học cùng', exact: true }).click()
-	await page.getByLabel('Môn thảo luận').selectOption('ALG')
+	await page.getByLabel('Môn thảo luận').click()
+	await page
+		.getByRole('option', { name: 'Đại số tuyến tính', exact: true })
+		.click()
 	await expect(page.getByRole('link', { name: discussion })).toBeVisible()
 	await expect(page.getByText(/Bạn nhớ giới từ/)).toHaveCount(0)
 })
@@ -313,8 +320,8 @@ test('keep the discussion subject through guest sign-in', async ({ page }) => {
 	await page.goto('/home?feed=study&course=ENG')
 	await page.getByRole('link', { name: 'Mở thảo luận' }).click()
 	await enterCredentials(page, 'vy')
-	await expect(page.getByLabel(/Loại bài/)).toHaveValue('Thảo luận')
-	await expect(page.getByLabel('Môn *')).toHaveValue('ENG')
+	await expect(page.getByLabel(/Loại bài/)).toHaveText('Thảo luận')
+	await expect(page.getByLabel('Môn *')).toHaveText('Tiếng Anh')
 })
 
 test('admin opens a role-filtered directory and can navigate from a small screen', async ({
@@ -326,7 +333,7 @@ test('admin opens a role-filtered directory and can navigate from a small screen
 		page.getByRole('heading', { name: 'Tổng quan quản trị' }),
 	).toBeVisible()
 	await page.getByRole('link', { name: /^Giảng viên \d+/ }).click()
-	await expect(page.getByLabel('Lọc theo vai trò')).toHaveValue('lecturer')
+	await expect(page.getByLabel('Lọc theo vai trò')).toHaveText('Giảng viên')
 	await expect(page.getByLabel('Vai trò của mai@example.test')).toBeVisible()
 	await expect(page.getByLabel('Vai trò của dragon@example.test')).toHaveCount(
 		0,
@@ -337,9 +344,8 @@ test('admin opens a role-filtered directory and can navigate from a small screen
 			page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
 		)
 		.toBe(true)
-	await page
-		.getByRole('combobox', { name: 'Công cụ quản lý' })
-		.selectOption('/manage/overview')
+	await page.getByRole('combobox', { name: 'Công cụ quản lý' }).click()
+	await page.getByRole('option', { name: 'Tổng quan', exact: true }).click()
 	await expect(
 		page.getByRole('heading', { name: 'Nhật ký phân quyền' }),
 	).toBeVisible()

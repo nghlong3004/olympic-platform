@@ -210,12 +210,18 @@ test('mixed document reads existing text and recognizes scanned pages on demand'
 		buffer: Buffer.from(await doc.save()),
 	})
 	await action(page, 'Tất cả 2 trang').click()
-	await page.getByLabel('Cách lấy chữ').selectOption('text')
+	await page.getByLabel('Cách lấy chữ').click()
+	await page
+		.getByRole('option', { name: 'Chỉ lấy chữ có sẵn', exact: true })
+		.click()
 	await action(page, 'Trích xuất văn bản').click()
 	const field = page.getByLabel('Văn bản trích xuất')
 	await expect(field).toHaveValue('HUMG - page 1')
 	await expect(page.getByText(/Không đọc được trang 2/)).toBeVisible()
-	await page.getByLabel('Cách lấy chữ').selectOption('auto')
+	await page.getByLabel('Cách lấy chữ').click()
+	await page
+		.getByRole('option', { name: 'Tự nhận dạng khi cần', exact: true })
+		.click()
 	await action(page, 'Trích xuất văn bản').click()
 	await expect(field).toHaveValue(
 		/HUMG - page 1\s+Đại học Mỏ Địa chất\s+Olympic\s+2026/i,

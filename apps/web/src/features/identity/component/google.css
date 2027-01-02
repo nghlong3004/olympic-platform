@@ -73,7 +73,8 @@
 .google-settings {
 	border-top: 1px solid var(--oh-line);
 }
-.google-settings summary {
+.google-settings [data-slot="collapsible-trigger"] {
+	width: 100%;
 	display: flex;
 	align-items: center;
 	gap: var(--oh-space-2);
@@ -83,15 +84,7 @@
 	min-height: var(--oh-control-height);
 	padding-block-start: var(--oh-space-3);
 }
-.google-settings summary::after {
-	content: "+";
-	margin-inline-start: auto;
-	font-size: var(--oh-font-display);
-}
-.google-settings[open] summary::after {
-	content: "−";
-}
-.google-settings > :not(summary) {
+.google-settings > [data-slot="collapsible-content"] {
 	margin-top: var(--oh-space-3);
 }
 .google-settings input {

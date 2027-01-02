@@ -854,7 +854,8 @@ paths:
     get:
       operationId: getLoginProviders
       security: []
-      description: Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+      description: Returns Google sign-in capabilities. An empty client ID disables Google. Redirect sign-in is optional and
+        account linking uses Google Identity Services.
       responses:
         "200":
           description: Available login options
@@ -865,6 +866,60 @@ paths:
         default:
           $ref: "#/components/responses/Error"
       summary: Get Login Providers
+  /api/v1/auth/google/authorize:
+    post:
+      operationId: authorizeGoogle
+      security: []
+      description: Creates a browser-bound, single-use OpenID Connect authorization request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoogleAuthorizationInput"
+      responses:
+        "200":
+          description: Google authorization destination and HttpOnly transaction cookie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoogleAuthorization"
+        default:
+          $ref: "#/components/responses/Error"
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+        - $ref: "#/components/parameters/CSRF"
+      summary: Authorize Google
+  /api/v1/auth/google/callback:
+    get:
+      operationId: completeGoogleAuthorization
+      security: []
+      description: Consumes the browser-bound transaction, exchanges the Google authorization code and redirects to a
+        same-origin auth page. A successful exchange sets the normal session refresh cookie.
+      parameters:
+        - in: query
+          name: state
+          schema:
+            type: string
+        - in: query
+          name: code
+          schema:
+            type: string
+        - in: query
+          name: error
+          schema:
+            type: string
+      responses:
+        "303":
+          description: Same-origin auth page with an optional application result code
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+      summary: Complete Google Authorization
   /api/v1/auth/google/challenge:
     post:
       operationId: startGoogleSignIn
@@ -2851,6 +2906,33 @@ components:
       properties:
         googleClientId:
           type: string
+        googleRedirect:
+          type: boolean
+          description: Whether browser redirect sign-in is configured.
+    GoogleAuthorizationInput:
+      type: object
+      additionalProperties: false
+      required:
+        - mode
+      properties:
+        mode:
+          type: string
+          enum:
+            - login
+            - register
+        teach:
+          type: boolean
+        returnTo:
+          type: string
+          maxLength: 512
+    GoogleAuthorization:
+      type: object
+      required:
+        - authorizationUrl
+      properties:
+        authorizationUrl:
+          type: string
+          format: uri
     GoogleChallenge:
       type: object
       required:

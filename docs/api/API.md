@@ -32,6 +32,8 @@ From `apps/api` set `DATABASE_URL` to the PostgreSQL connection string and confi
 | GET | `/auth/providers` | Public `googleClientId` or empty string if disabled |
 | POST | `/auth/google/challenge` | `{}` → single-use ten-minute nonce and browser-bound HttpOnly cookie |
 | POST | `/auth/google` | `{credential}` containing Google ID token → app session |
+| POST | `/auth/google/authorize` | Starts browser-bound Google OpenID Connect redirect sign-in when enabled |
+| GET | `/auth/google/callback` | Consumes the transaction, exchanges the code and redirects to the login or registration page |
 | GET | `/account/google` | Signed-in user's own link status |
 | POST | `/account/google` | Link with a fresh Google ID token matching the email |
 | DELETE | `/account/google` | Confirm with `{password}` to unlink and revoke all other sessions |
@@ -60,13 +62,16 @@ From `apps/api` set `DATABASE_URL` to the PostgreSQL connection string and confi
 
 Link by `sub`. Matching email on an unlinked account returns `409 google_link_required`. Non-Gmail and non-Google Workspace addresses require OTP verification and linking from a signed-in account. Never store Google ID tokens. The app requests no Gmail or Drive read access. Google registrants can use Quên mật khẩu to create a local password before unlinking.
 
+When the redirect flow is enabled, the start request uses the normal origin and CSRF checks. The OAuth callback uses a separate 10-minute HttpOnly SameSite Lax transaction cookie so Google can return via top-level navigation. Its state is tied to the nonce, PKCE verifier and local destination through an expiring digest consumed atomically before exchange. The server exchanges the code over HTTPS with PKCE S256, validates the ID token with the same verifier, and sets the usual refresh cookie. Requests use `openid email profile` for identity, verified email and display name. Discard Google's tokens after verification. Configure proxy and platform access and error logs to exclude callback queries, response headers and token exchange bodies. The bundled Nginx suppresses callback access and error logging.
+
 ### Configuration and operations
 
 | Variable | Default or rule |
 |---|---|
 | `DATABASE_URL` | Required, Goose migrations applied |
 | `JWT_SECRET` | Required, at least 32 random bytes. Rotation invalidates old tokens |
-| `CLIENT_ID`, `GOOGLE_CLIENT_ID` | Public web OAuth client ID. Prefer `CLIENT_ID` then `GOOGLE_CLIENT_ID` if empty. Leave both empty to disable Google Identity Services. The popup uses no client secret |
+| `CLIENT_ID`, `GOOGLE_CLIENT_ID` | Public web OAuth client ID. Prefer `CLIENT_ID` then `GOOGLE_CLIENT_ID` if empty. Leave both empty to disable Google |
+| `GOOGLE_CLIENT_SECRET` | Optional API-only secret for the same OAuth client. With an ID and this secret, use redirect sign-in at `WEB_ORIGIN` + `/api/v1/auth/google/callback`. The documented local callback is `http://localhost:5173/api/v1/auth/google/callback`. Without the secret, Google Identity Services remains available |
 | `WEB_ORIGIN` | `http://localhost:5173`, HTTPS required in production |
 | `HTTP_ADDR` | `127.0.0.1:8080`, behind a reverse proxy in production |
 | `SMTP_ADDR` | `127.0.0.1:1025` (local Mailpit) |

@@ -38,7 +38,8 @@
 .lecture-application {
 	border-top: 1px solid var(--oh-line);
 }
-.lecture-application summary {
+.lecture-application [data-slot="collapsible-trigger"] {
+	width: 100%;
 	display: flex;
 	align-items: center;
 	gap: var(--oh-space-2);
@@ -46,14 +47,6 @@
 	font-weight: var(--oh-weight-action);
 	color: var(--oh-brand);
 	padding-block: var(--oh-space-4);
-}
-.lecture-application summary::after {
-	content: "+";
-	margin-inline-start: auto;
-	font-size: var(--oh-font-display);
-}
-.lecture-application[open] summary::after {
-	content: "−";
 }
 .lecture-application textarea {
 	display: block;
@@ -90,14 +83,14 @@
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
 }
 .workspace .users .roles input,
-.workspace .users .roles select {
+.workspace .users .roles [data-slot="select-trigger"] {
 	width: 100%;
 }
 .users .roles input[aria-label="Lý do cập nhật"] {
 	grid-column: 1 / span 2;
 	grid-row: 2;
 }
-.users .roles button {
+.users .roles button:not([data-slot="select-trigger"]) {
 	grid-column: 3;
 	grid-row: 1;
 }
@@ -116,19 +109,19 @@
 	.workspace .directory-search input[type="search"] {
 		grid-column: 1 / -1;
 	}
-	.workspace .directory-search select[aria-label] {
+	.workspace .directory-search [data-slot="select-trigger"][aria-label] {
 		width: 100%;
 	}
 	.workspace .users .roles {
 		grid-template-columns: minmax(0, 1fr);
 	}
-	.users .roles button,
+	.users .roles button:not([data-slot="select-trigger"]),
 	.users .roles input[aria-label="Lý do cập nhật"] {
 		grid-column: auto;
 		grid-row: auto;
 	}
 }
-.provider-status summary {
+.provider-status [data-slot="collapsible-trigger"] {
 	cursor: pointer;
 	font-weight: var(--oh-weight-action);
 }

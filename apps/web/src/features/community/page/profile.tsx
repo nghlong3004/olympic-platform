@@ -1,3 +1,7 @@
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { FormSelect } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useForm, useWatch } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -46,14 +50,15 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 					<div className="cm-cover landscape" data-cover={p.cover} />
 					<div className="cm-between identity-line">
 						{own ? (
-							<button
+							<Button
+								variant="platform"
 								aria-label="Đổi ảnh đại diện"
 								type="button"
 								onClick={() => edit(true)}
 							>
 								{portrait}
 								<Camera className="icon-small" />
-							</button>
+							</Button>
 						) : (
 							portrait
 						)}
@@ -66,14 +71,15 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 							</small>
 						</div>
 						{own && (
-							<button
+							<Button
+								variant="platform"
 								type="button"
 								className="secondary"
 								onClick={() => edit(true)}
 							>
 								<Pencil className="icon-small" />
 								Sửa hồ sơ
-							</button>
+							</Button>
 						)}
 					</div>
 					{own && editing && (
@@ -183,7 +189,7 @@ function Edit({
 		defaultValues: {
 			name: p.person.name,
 			avatar: p.person.avatar,
-			subject: p.subject,
+			subject: p.subject || 'ALG',
 			bio: p.bio,
 			cover: p.cover ?? 'sunrise',
 			dailyGoal: p.dailyGoal ?? 5,
@@ -244,7 +250,8 @@ function Edit({
 								['dusk', 'Hoàng hôn'],
 								['night', 'Đêm sao'],
 							].map(([id, label]) => (
-								<button
+								<Button
+									variant="platform"
 									type="button"
 									key={id}
 									aria-pressed={draft.cover === id}
@@ -252,7 +259,7 @@ function Edit({
 								>
 									<span className="landscape" data-cover={id} />
 									{label}
-								</button>
+								</Button>
 							))}
 						</div>
 					</fieldset>
@@ -261,7 +268,12 @@ function Edit({
 					</p>
 					<label>
 						Tên hiển thị *
-						<input required readOnly={!!p.renameAfter} {...register('name')} />
+						<Input
+							platform
+							required
+							readOnly={!!p.renameAfter}
+							{...register('name')}
+						/>
 					</label>
 					<small>
 						{p.renameAfter
@@ -271,13 +283,14 @@ function Edit({
 					{invalid && <p role="alert">Tên hiển thị cần từ 3 đến 30 ký tự.</p>}
 					<label>
 						Môn đại diện *
-						<select {...register('subject')}>
+						<FormSelect control={control} name="subject">
 							<Subjects />
-						</select>
+						</FormSelect>
 					</label>
 					<label>
 						Mục tiêu mỗi ngày (số câu)
-						<input
+						<Input
+							platform
 							type="number"
 							min={1}
 							max={50}
@@ -287,24 +300,26 @@ function Edit({
 					</label>
 					<label>
 						Tiểu sử
-						<textarea rows={3} maxLength={160} {...register('bio')} />
+						<Textarea platform rows={3} maxLength={160} {...register('bio')} />
 					</label>
 					{save.error && <p role="alert">{save.error.message}</p>}
 					<div className="cluster edit-actions">
-						<button
+						<Button
+							variant="platform"
 							type="submit"
 							className="primary"
 							disabled={cropping || invalid}
 						>
 							Lưu thay đổi
-						</button>
-						<button
+						</Button>
+						<Button
+							variant="platform"
 							type="button"
 							className="secondary"
 							onClick={() => dialog.current?.close()}
 						>
 							Hủy
-						</button>
+						</Button>
 					</div>
 				</fieldset>
 			</form>

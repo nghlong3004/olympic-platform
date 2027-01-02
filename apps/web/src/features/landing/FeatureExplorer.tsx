@@ -1,3 +1,11 @@
+import {
+	Accordion,
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
+} from '@/components/ui/accordion'
+import { Select, SelectItem } from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight, Check, Lightbulb, Plus } from 'lucide-react'
 import { useState } from 'react'
@@ -31,20 +39,20 @@ function PracticeExample() {
 			title="Đề thi 2026"
 			nextLabel="Đổi câu"
 			picker={(reset) => (
-				<select
+				<Select
 					aria-label="Chọn môn làm thử"
 					value={subject}
-					onChange={(e) => {
-						setSubject(e.target.value as keyof typeof warmups)
+					onValueChange={(value) => {
+						setSubject(value as keyof typeof warmups)
 						reset()
 					}}
 				>
 					{subjects.map(([id, name]) => (
-						<option key={id} value={id}>
+						<SelectItem key={id} value={id}>
 							{name}
-						</option>
+						</SelectItem>
 					))}
-				</select>
+				</Select>
 			)}
 			slides={warmups[subject].map((problem) => {
 				const paper = papers.find(
@@ -61,7 +69,8 @@ function PracticeExample() {
 							<p className="example-prompt">{problem.question}</p>
 							<div className="example-options">
 								{problem.answers.map((value, i) => (
-									<button
+									<Button
+										variant="platform"
 										key={value}
 										aria-label={`${String.fromCharCode(65 + i)}. ${value}`}
 										type="button"
@@ -79,7 +88,7 @@ function PracticeExample() {
 										) : (
 											value
 										)}
-									</button>
+									</Button>
 								))}
 							</div>
 							<p role="status" data-correct={correct}>
@@ -90,14 +99,15 @@ function PracticeExample() {
 											{problem.hint}
 										</>
 									) : (
-										<button
+										<Button
+											variant="platform"
 											type="button"
 											className="warmup-hint"
 											onClick={() => showHint(problem.question)}
 										>
 											<Lightbulb />
 											Gợi ý
-										</button>
+										</Button>
 									)
 								) : correct ? (
 									<>
@@ -139,18 +149,20 @@ function Competition() {
 	return (
 		<OlympiadSchedule>
 			{() => (
-				<div className="agenda">
+				<Accordion type="single" collapsible className="agenda">
 					{milestones.map((m) => (
-						<details key={m.label} name="schedule">
-							<summary>
+						<AccordionItem key={m.label} value={m.label}>
+							<AccordionTrigger>
 								<span className="period">{m.period.replace(' – ', '–')}</span>
 								<span>{milestoneLabels[m.label] ?? m.title}</span>
 								<Plus />
-							</summary>
-							<p>{m.detail}</p>
-						</details>
+							</AccordionTrigger>
+							<AccordionContent>
+								<p>{m.detail}</p>
+							</AccordionContent>
+						</AccordionItem>
 					))}
-				</div>
+				</Accordion>
 			)}
 		</OlympiadSchedule>
 	)
@@ -162,14 +174,15 @@ function Ranking() {
 		<>
 			<div className="subjects">
 				{subjects.map(([id, name]) => (
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						key={id}
 						aria-pressed={selected === id}
 						onClick={() => setSelected(id)}
 					>
 						{name}
-					</button>
+					</Button>
 				))}
 			</div>
 			<Leaders subject={selected} />
@@ -190,9 +203,13 @@ function Leaders({ subject }: { subject: keyof typeof warmups }) {
 		return (
 			<p>
 				Chưa tải được bảng xếp hạng.{' '}
-				<button type="button" onClick={() => query.refetch()}>
+				<Button
+					variant="platform"
+					type="button"
+					onClick={() => query.refetch()}
+				>
 					Thử lại
-				</button>
+				</Button>
 			</p>
 		)
 	const rows = leaders?.length ? leaders : sampleRanking
@@ -248,9 +265,13 @@ function Community() {
 		return (
 			<p>
 				Chưa tải được bài viết.{' '}
-				<button type="button" onClick={() => query.refetch()}>
+				<Button
+					variant="platform"
+					type="button"
+					onClick={() => query.refetch()}
+				>
 					Thử lại
-				</button>
+				</Button>
 			</p>
 		)
 	const items: { id?: string; title: string; body: string }[] = posts?.length
@@ -348,10 +369,12 @@ export function FeatureExplorer() {
 						<div className="sample">
 							<Preview />
 						</div>
-						<Link className="destination" to={to}>
-							{action}
-							<ArrowRight />
-						</Link>
+						<Button asChild variant="platform">
+							<Link className="destination" to={to}>
+								{action}
+								<ArrowRight />
+							</Link>
+						</Button>
 					</div>
 				</section>
 			))}

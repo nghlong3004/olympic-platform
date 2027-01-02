@@ -1,0 +1,65 @@
+.google-redirect {
+	width: min(100%, 400px);
+	height: var(--oh-space-10);
+	margin-inline: auto;
+}
+
+.google-redirect-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	padding-inline: 12px;
+	border: 1px solid #747775;
+	border-radius: var(--oh-radius-pill);
+	background: #fff;
+	color: #1f1f1f;
+	font-size: var(--oh-font-small);
+	font-weight: var(--oh-weight-action);
+	line-height: var(--oh-leading-action);
+	cursor: pointer;
+}
+
+.google-redirect-button:focus-visible {
+	outline: var(--oh-focus-width) solid var(--oh-brand);
+	outline-offset: 2px;
+}
+
+.google-redirect-button[aria-disabled="true"] {
+	cursor: progress;
+}
+
+.google-redirect-button img {
+	flex: none;
+}
+
+.google-redirect-mark-dark,
+[data-theme="dark"] .google-redirect-mark-light {
+	display: none;
+}
+
+[data-theme="dark"] .google-redirect-button {
+	background: #131314;
+	color: #e3e3e3;
+	border-color: #8e918f;
+}
+
+[data-theme="dark"] .google-redirect-mark-dark {
+	display: block;
+}
+
+@media (pointer: coarse) {
+	/* Enlarge the hit area while preserving the 40px UI-05 slot. */
+	.google-redirect-button {
+		position: relative;
+	}
+
+	.google-redirect-button::after {
+		content: "";
+		position: absolute;
+		inset: -3px 0;
+	}
+}

@@ -26,7 +26,7 @@
 	line-height: 1.28;
 	letter-spacing: -0.028em;
 }
-.landing-journey :is(button, a, select, summary),
+.landing-journey :is(button, a),
 .base-links a {
 	min-height: 44px;
 	min-width: 44px;
@@ -115,12 +115,13 @@
 	color: var(--oh-muted);
 	margin-bottom: 18px;
 }
-.landing-journey .controls button {
+.landing-journey .controls button:where(:not([data-slot="select-trigger"])) {
 	justify-content: center;
 	border-radius: 50%;
 	color: var(--oh-text);
 }
-.landing-journey .controls select {
+.landing-journey .controls [data-slot="select-trigger"] {
+	justify-content: space-between;
 	font: inherit;
 	font-size: 16px;
 	font-weight: 500;
@@ -218,7 +219,7 @@
 .landing-journey .olympiad-schedule {
 	gap: 12px;
 }
-.landing-journey summary {
+.landing-journey [data-slot="accordion-trigger"] {
 	display: flex;
 	width: 100%;
 	justify-content: space-between;
@@ -226,23 +227,20 @@
 	padding-block: 16px;
 	color: var(--oh-text);
 }
-.landing-journey summary::-webkit-details-marker {
-	display: none;
-}
-.landing-journey summary svg {
+.landing-journey [data-slot="accordion-trigger"] svg {
 	color: var(--blue);
 }
-.landing-journey details[open] svg {
+.landing-journey [data-slot="accordion-trigger"][data-state="open"] svg {
 	transform: rotate(45deg);
 }
-.landing-journey details {
+.landing-journey [data-slot="accordion-item"] {
 	border-bottom: var(--line);
 }
-.landing-journey details p {
+.landing-journey [data-slot="accordion-item"] p {
 	padding: 0 20px 18px 0;
 	color: var(--oh-muted);
 }
-.landing-journey .agenda summary {
+.landing-journey .agenda [data-slot="accordion-trigger"] {
 	display: grid;
 	grid-template-columns: 36% 1fr 18px;
 	font-size: 17px;
@@ -336,7 +334,7 @@
 	gap: 48px;
 	margin-top: 36px;
 }
-.landing-journey .groups h3 {
+.landing-journey .groups > section > h3 {
 	font-size: 18px;
 	font-weight: 600;
 	color: var(--blue);
@@ -403,10 +401,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
 	.landing-journey .slide,
-	.landing-journey details[open] p {
+	.landing-journey [data-slot="accordion-item"][data-state="open"] p {
 		animation: appear 0.24s ease-out;
 	}
-	.landing-journey summary svg {
+	.landing-journey [data-slot="accordion-trigger"] svg {
 		transition: transform 0.2s;
 	}
 	@keyframes appear {
@@ -457,7 +455,7 @@
 	.landing-journey .news-links a {
 		font-size: 14px;
 	}
-	.landing-journey .agenda summary {
+	.landing-journey .agenda [data-slot="accordion-trigger"] {
 		font-size: 16px;
 		grid-template-columns: 40% 1fr 18px;
 		gap: 4px;
@@ -548,7 +546,7 @@
 .landing-journey .standings li span:nth-child(2) {
 	overflow-wrap: anywhere;
 }
-.landing-journey .agenda summary {
+.landing-journey .agenda [data-slot="accordion-trigger"] {
 	padding-block: 16px;
 }
 .landing-journey .example-options button {
@@ -558,7 +556,7 @@
 	grid-column: 2;
 }
 @media (max-width: 380px) {
-	.landing-journey .agenda summary {
+	.landing-journey .agenda [data-slot="accordion-trigger"] {
 		grid-template-columns: 36% 1fr 18px;
 		font-size: 15px;
 	}

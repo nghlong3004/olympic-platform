@@ -387,12 +387,13 @@ test('each mobile preview has a heading, a full destination and room for interac
 			links.map((link) => link.getAttribute('href')),
 		),
 	).toEqual(['/practice', '/contests', '/honors/ranking', '/home', '/honors'])
-	await cards.getByRole('combobox').selectOption('CAL')
+	await cards.getByRole('combobox').click()
+	await page.getByRole('option', { name: 'Giải tích', exact: true }).click()
 	await cards.getByRole('button', { name: 'C. 2', exact: true }).click()
 	await expect(page.locator('#practice').getByRole('status')).toContainText(
 		'Chính xác',
 	)
-	await cards.locator('.agenda summary').first().click()
+	await cards.locator('.agenda').getByRole('button').first().click()
 	await expect(cards.getByText(/các trường gửi danh sách/)).toBeVisible()
 	const fits = () =>
 		cards.evaluateAll((nodes) =>
@@ -412,16 +413,19 @@ test('illustrations stay separate from official destinations', async ({
 }) => {
 	await page.goto('/')
 	const subjects = page.getByRole('combobox', { name: 'Chọn môn làm thử' })
-	await expect(subjects.getByRole('option')).toHaveText([
+	await subjects.press('Space')
+	await expect(page.getByRole('option')).toHaveText([
 		'Đại số tuyến tính',
 		'Giải tích',
 	])
+	await page.keyboard.press('Escape')
+	await expect(subjects).toBeFocused()
 	await expect(page.locator('.landing')).not.toContainText('Tiếng Anh')
-	await expect(page.locator('.agenda summary')).toHaveCount(4)
+	await expect(page.locator('.agenda').getByRole('button')).toHaveCount(4)
 	await expect(
 		page.getByRole('link', { name: /Xem đề gốc Olympic Toán 2026, bài B.5a/ }),
 	).toHaveAttribute('href', '/study/2026/dai-so-b.pdf#page=2')
-	await page.locator('.agenda summary').nth(1).press('Enter')
+	await page.locator('.agenda').getByRole('button').nth(1).press('Enter')
 	await expect(page.getByText(/Các đoàn đến Trường/)).toBeVisible()
 	await expect(
 		page.locator('#honors').getByRole('link', { name: /HUMG · 11\/04\/2026/ }),
@@ -581,8 +585,8 @@ test('mobile hero copy stays together above full photos and desktop aligns examp
 	await page.setViewportSize({ width: 820, height: 1180 })
 	await checkScenes()
 	await page.setViewportSize({ width: 320, height: 568 })
-	await page.locator('.agenda summary').nth(1).press('Enter')
-	await page.locator('.questions summary').first().press('Enter')
+	await page.locator('.agenda').getByRole('button').nth(1).press('Enter')
+	await page.locator('.questions').getByRole('button').first().press('Enter')
 	await checkScenes()
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await expect(sections.first().locator('img')).toHaveCSS('object-fit', 'cover')
@@ -611,7 +615,8 @@ test('practice stays on the selected question until the visitor advances', async
 	await expect(deck.locator('.slide')).toHaveAttribute('aria-label', '1/8')
 	await deck.getByRole('button', { name: 'Đổi câu' }).click()
 	await expect(deck.locator('.slide')).toHaveAttribute('aria-label', '2/8')
-	await deck.getByRole('combobox').selectOption('CAL')
+	await deck.getByRole('combobox').click()
+	await page.getByRole('option', { name: 'Giải tích', exact: true }).click()
 	await expect(deck.locator('.slide')).toHaveAttribute('aria-label', '1/8')
 })
 
@@ -698,7 +703,8 @@ test('the national schedule changes at Vietnam midnight and stays separate from 
 	await expect(event.getByText(/các trường gửi danh sách/)).toBeVisible()
 	await expect(event.locator('dt')).toHaveCount(4)
 	await expect(event.getByText('Tổng kết và trao giải')).toBeVisible()
-	await page.getByLabel('Môn', { exact: true }).selectOption('ENG')
+	await page.getByLabel('Môn', { exact: true }).click()
+	await page.getByRole('option', { name: 'Tiếng Anh', exact: true }).click()
 	await expect(event).toHaveCount(0)
 })
 
@@ -706,12 +712,22 @@ test('schedule disclosures keep the selected milestone open', async ({
 	page,
 }) => {
 	await page.goto('/')
-	const summaries = page.locator('.agenda summary')
+	const summaries = page.locator('.agenda').getByRole('button')
 	await expect(summaries).toHaveCount(4)
 	for (const summary of await summaries.all()) {
 		await summary.press('Enter')
-		await expect(page.locator('.agenda details[open]')).toHaveCount(1)
-		await expect(summary.locator('..').locator('p')).toBeVisible()
+		await expect(
+			page.locator('.agenda').getByRole('button', { expanded: true }),
+		).toHaveCount(1)
+		await expect(
+			page
+				.locator(
+					'[id=' +
+						JSON.stringify(await summary.getAttribute('aria-controls')) +
+						']',
+				)
+				.locator('p'),
+		).toBeVisible()
 	}
 })
 

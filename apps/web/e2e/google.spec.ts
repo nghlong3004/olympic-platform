@@ -149,7 +149,9 @@ test('account owner explicitly links and unlinks Google', async ({ page }) => {
 		.getByLabel('Mật khẩu', { exact: true })
 		.fill(process.env.SEED_PASSWORD ?? '')
 	await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
-	const summary = page.locator('.google-settings summary')
+	const summary = page
+		.locator('.google-settings')
+		.getByRole('button', { name: /^(Đã liên kết Google|Liên kết Google)$/ })
 	await expect(summary).toHaveText(/Liên kết Google/)
 	await summary.click()
 	await page.getByRole('button', { name: googleLabel }).click()

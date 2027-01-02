@@ -73,7 +73,10 @@ test('read a guide, view its PDF and check answers without an account', async ({
 	await page.goto('/practice')
 	await page.getByRole('link', { name: /Tài liệu ôn tập/ }).click()
 	await expect(page.getByRole('link', { name: 'Đọc chuyên đề' })).toHaveCount(4)
-	await page.getByLabel('Môn học').selectOption('ALG')
+	await page.getByLabel('Môn học').click()
+	await page
+		.getByRole('option', { name: 'Đại số tuyến tính', exact: true })
+		.click()
 	await expect(page.getByRole('link', { name: 'Đọc chuyên đề' })).toHaveCount(2)
 	await page.getByRole('searchbox').fill('dinh thuc')
 	await page
@@ -178,7 +181,7 @@ test('lecturers prepare, publish and share a set with a two-page worksheet', asy
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.goto('/manage/contests')
 	await page.getByRole('button', { name: /Bài chờ chấm/ }).click()
-	await expect(page.getByLabel('Lọc kỳ thi')).toHaveValue('pending')
+	await expect(page.getByLabel('Lọc kỳ thi')).toHaveText('Cần chấm')
 	await page.getByRole('link', { name: /Câu chờ duyệt/ }).click()
 	await expect(page.getByRole('button', { name: 'Về kho' })).toBeVisible()
 	await page.getByRole('link', { name: 'Về tổng quan' }).click()
@@ -193,12 +196,12 @@ test('lecturers prepare, publish and share a set with a two-page worksheet', asy
 	await page.getByRole('link', { name: /Soạn bộ đề theo chuyên đề/ }).click()
 	await expect(
 		page.getByRole('combobox', { name: 'Môn', exact: true }),
-	).toHaveValue(subject)
+	).toHaveText('Giải tích')
 	await expect(page.getByLabel('Tên bộ đề')).toHaveValue(topic)
 	await page.getByLabel(exercise.text).check()
 	page.once('dialog', (d) => d.accept())
 	await page.getByRole('button', { name: 'Công khai bộ đề' }).click()
-	await expect(page.getByLabel('Bộ đề đi kèm')).toHaveValue('S1')
+	await expect(page.getByLabel('Bộ đề đi kèm')).toHaveText(practice.name)
 	await page.getByRole('button', { name: 'Sao chép liên kết cho lớp' }).click()
 	await expect
 		.poll(() => page.evaluate(() => navigator.clipboard.readText()))
@@ -208,7 +211,7 @@ test('lecturers prepare, publish and share a set with a two-page worksheet', asy
 	await expect(page.getByLabel('Chuyên đề', { exact: true })).toHaveValue(topic)
 	await expect(
 		page.getByRole('combobox', { name: 'Môn', exact: true }),
-	).toHaveValue('CAL')
+	).toHaveText('Giải tích')
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
 		390,
 	)
@@ -246,16 +249,17 @@ test('practice search and topic survive a reload and tab history', async ({
 	const search = page.getByRole('searchbox')
 	await search.fill('đạo hàm')
 	const picker = page.getByLabel('Chuyên đề', { exact: true })
-	await picker.selectOption(topic)
+	await picker.click()
+	await page.getByRole('option', { name: topic, exact: true }).click()
 	await page.reload()
 	await expect(search).toHaveValue('đạo hàm')
-	await expect(picker).toHaveValue(topic)
+	await expect(picker).toHaveText(topic)
 	await page.getByRole('link', { name: 'Tài liệu', exact: true }).click()
 	await expect(search).toHaveValue('')
 	await page.goBack()
 	await expect(search).toHaveValue('đạo hàm')
-	await expect(picker).toHaveValue(topic)
+	await expect(picker).toHaveText(topic)
 	await page.getByRole('button', { name: 'Xóa bộ lọc' }).click()
 	await expect(search).toHaveValue('')
-	await expect(picker).toHaveValue('')
+	await expect(picker).toHaveText('Mọi chuyên đề')
 })

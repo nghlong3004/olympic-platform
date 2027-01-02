@@ -247,7 +247,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
-	.study-tools select {
+	.study-tools [data-slot="select-trigger"] {
 		min-width: 0;
 		width: 100%;
 		grid-column: 1 / -1;
@@ -256,7 +256,7 @@
 		grid-column: 2;
 		grid-row: 1;
 	}
-	.study-tools:not(:has(button)) .study-search {
+	.study-tools:not(:has(button:where(:not([data-slot="select-trigger"])))) .study-search {
 		grid-column: 1 / -1;
 	}
 	.study-tools[data-view="roadmap"] .secondary {
@@ -290,8 +290,8 @@
 	gap: var(--oh-space-3);
 	grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
 }
-.contest-filters select,
-.study-tools select {
+.contest-filters [data-slot="select-trigger"],
+.study-tools [data-slot="select-trigger"] {
 	min-width: 0;
 }
 @media (max-width: 24rem) {
@@ -413,10 +413,10 @@
 	.study-tools.surface {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
-	.study-tools.surface select {
+	.study-tools.surface [data-slot="select-trigger"] {
 		grid-column: auto;
 	}
-	.study-tools.surface select:only-of-type {
+	.study-tools.surface [data-slot="select-trigger"]:not([data-slot="select-trigger"] ~ [data-slot="select-trigger"], :has(~ [data-slot="select-trigger"])) {
 		grid-column: 1 / -1;
 	}
 	.contest-filters label {
