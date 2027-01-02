@@ -690,10 +690,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.landing :is(.landing-journey, .base-links) :is(a, button) {
-		transition: color var(--oh-duration) ease-out;
-	}
-
 	.landing
 		:is(.landing-journey, .base-links)
 		:is(a, button):active:not(:focus-visible) {

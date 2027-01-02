@@ -338,7 +338,7 @@ test('the header, sky and cards switch together without waiting for color transi
 			saved: theme,
 			header: frame.landing,
 			landing: dark ? 'rgb(9, 23, 45)' : 'rgb(232, 245, 255)',
-			previewText: dark ? 'rgb(240, 246, 254)' : 'rgb(9, 40, 88)',
+			previewText: dark ? 'rgb(232, 245, 255)' : 'rgb(9, 40, 88)',
 			stars: dark ? '1' : '0',
 			transitions: [],
 		})
