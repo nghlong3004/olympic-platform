@@ -63,3 +63,32 @@
 		inset: -3px 0;
 	}
 }
+
+.google-placeholder {
+	width: min(100%, 400px);
+	height: var(--oh-space-10);
+	margin-inline: auto;
+	border-radius: var(--oh-radius-pill);
+	background: color-mix(in srgb, var(--oh-muted) 14%, transparent);
+}
+
+.auth-divider {
+	display: flex;
+	align-items: center;
+	gap: var(--oh-space-3);
+	color: var(--oh-muted);
+	font-size: var(--oh-font-small);
+	margin-block: var(--oh-space-4);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+	content: "";
+	height: var(--oh-border-width);
+	flex: 1;
+	background: var(--oh-line);
+}
+
+.auth-form:has(.auth-divider) .primary {
+	border-radius: var(--oh-radius-pill);
+}

@@ -39,7 +39,7 @@ test('guests can explore the platform and return from the feed', async ({
 	)
 	for (const [name, href] of [
 		['Lịch thi', '/contests'],
-		['Xem vinh danh', '/honors'],
+		['Vinh danh', '/honors'],
 	]) {
 		const link = demo.getByRole('link', { name })
 		await link.scrollIntoViewIfNeeded()
@@ -62,14 +62,14 @@ test('guests can explore the platform and return from the feed', async ({
 	for (const [name, path] of [
 		['Ôn luyện', '/practice'],
 		['Đăng nhập', '/login'],
-		['Đến bảng tin', '/home'],
+		['Bảng tin', '/home'],
 	] as const) {
 		await expect(main.getByRole('link', { name, exact: true })).toHaveAttribute(
 			'href',
 			path,
 		)
 	}
-	await main.getByRole('link', { name: 'Đến bảng tin' }).click()
+	await main.getByRole('link', { name: 'Bảng tin', exact: true }).click()
 	await expect(page).toHaveURL(/\/home$/)
 	await expect(page.getByRole('heading', { name: 'Bảng tin' })).toBeVisible()
 	await page.locator('.brand').click()
@@ -85,6 +85,8 @@ test('explore by keyboard and expand answers independently', async ({
 	await page.getByRole('link', { name: 'Làm thử một câu' }).press('Enter')
 	const demo = page.getByRole('region', { name: 'Khám phá tính năng' })
 	await expect(demo).toBeInViewport()
+	await page.keyboard.press('Tab')
+	await expect(demo.getByRole('link', { name: 'Ôn luyện' })).toBeFocused()
 	await page.keyboard.press('Tab')
 	await expect(
 		demo.getByRole('combobox', { name: 'Chọn môn làm thử' }),
@@ -153,7 +155,9 @@ test.describe('mobile exploration', () => {
 			'aria-pressed',
 			'true',
 		)
-		await demo.locator('.agenda').scrollIntoViewIfNeeded()
+		await demo
+			.getByRole('tablist', { name: 'Mốc lịch thi' })
+			.scrollIntoViewIfNeeded()
 		await expect(page.locator('.landing-sky .night-sky')).toHaveCSS(
 			'opacity',
 			'1',
@@ -334,7 +338,7 @@ test('the header, sky and cards switch together without waiting for color transi
 			saved: theme,
 			header: frame.landing,
 			landing: dark ? 'rgb(9, 23, 45)' : 'rgb(232, 245, 255)',
-			previewText: dark ? 'rgb(240, 246, 254)' : 'rgb(9, 40, 88)',
+			previewText: dark ? 'rgb(232, 245, 255)' : 'rgb(9, 40, 88)',
 			stars: dark ? '1' : '0',
 			transitions: [],
 		})
@@ -393,7 +397,7 @@ test('each mobile preview has a heading, a full destination and room for interac
 	await expect(page.locator('#practice').getByRole('status')).toContainText(
 		'Chính xác',
 	)
-	await cards.locator('.agenda').getByRole('button').first().click()
+	await cards.getByRole('tab', { name: /Đăng ký đội tuyển/ }).click()
 	await expect(cards.getByText(/các trường gửi danh sách/)).toBeVisible()
 	const fits = () =>
 		cards.evaluateAll((nodes) =>
@@ -421,11 +425,17 @@ test('illustrations stay separate from official destinations', async ({
 	await page.keyboard.press('Escape')
 	await expect(subjects).toBeFocused()
 	await expect(page.locator('.landing')).not.toContainText('Tiếng Anh')
-	await expect(page.locator('.agenda').getByRole('button')).toHaveCount(4)
+	await expect(
+		page.getByRole('tablist', { name: 'Mốc lịch thi' }).getByRole('tab'),
+	).toHaveCount(4)
+	await expect(
+		page.getByRole('heading', { name: 'Bài 5a', exact: true }),
+	).toBeVisible()
+	await expect(page.getByText('Đề thi 2026 · Bảng B')).toBeVisible()
 	await expect(
 		page.getByRole('link', { name: /Xem đề gốc Olympic Toán 2026, bài B.5a/ }),
 	).toHaveAttribute('href', '/study/2026/dai-so-b.pdf#page=2')
-	await page.locator('.agenda').getByRole('button').nth(1).press('Enter')
+	await page.getByRole('tab', { name: /Tập trung, 29\/03/ }).press('Enter')
 	await expect(page.getByText(/Các đoàn đến Trường/)).toBeVisible()
 	await expect(
 		page.locator('#honors').getByRole('link', { name: /HUMG · 11\/04\/2026/ }),
@@ -436,7 +446,7 @@ test('illustrations stay separate from official destinations', async ({
 		.click()
 	await expect(page.getByText(/HUMG giành giải Nhất Đại số/)).toBeVisible()
 	await expect(
-		page.getByRole('link', { name: 'Xem lịch thi' }),
+		page.getByRole('link', { name: 'Lịch thi', exact: true }),
 	).toHaveAttribute('href', '/contests')
 })
 
@@ -585,11 +595,28 @@ test('mobile hero copy stays together above full photos and desktop aligns examp
 	await page.setViewportSize({ width: 820, height: 1180 })
 	await checkScenes()
 	await page.setViewportSize({ width: 320, height: 568 })
-	await page.locator('.agenda').getByRole('button').nth(1).press('Enter')
+	await page.getByRole('tab', { name: /Tập trung, 29\/03/ }).press('Enter')
 	await page.locator('.questions').getByRole('button').first().press('Enter')
 	await checkScenes()
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await expect(sections.first().locator('img')).toHaveCSS('object-fit', 'cover')
+	for (const section of (await sections.all()).slice(1)) {
+		const photo = section.locator('picture img')
+		await expect(photo).toHaveCSS('object-fit', 'cover')
+		await expect
+			.poll(() =>
+				photo.evaluate((image) => ({
+					width: image.getBoundingClientRect().width,
+					height: image.getBoundingClientRect().height,
+				})),
+			)
+			.toEqual(
+				await section.evaluate((element) => ({
+					width: element.getBoundingClientRect().width,
+					height: element.getBoundingClientRect().height,
+				})),
+			)
+	}
 	for (const index of [0, 1, 2, 3, 4]) {
 		await expect(previews.nth(index)).toHaveCSS(
 			'background-color',
@@ -631,13 +658,12 @@ test('registration and footer keep guest destinations and mobile navigation clea
 			'Làm thử một câu',
 			'Tạo tài khoản',
 			'Tạo tài khoản',
-			'Xem lịch thi',
 		])
 		expect(
 			await links.evaluateAll((nodes) =>
 				nodes.map((a) => a.getAttribute('href')),
 			),
-		).toEqual(['#kham-pha', '/register', '/register', '/contests'])
+		).toEqual(['#kham-pha', '/register', '/register'])
 		await expect(page.locator('.closing h2')).toHaveText(
 			'Luyện đề và đăng ký dự thi',
 		)
@@ -649,8 +675,6 @@ test('registration and footer keep guest destinations and mobile navigation clea
 		).toEqual([
 			'https://humg.edu.vn/',
 			'/humg',
-			'/home',
-			'/practice',
 			'/practice?view=notes',
 			'/teams',
 			'/login',
@@ -694,7 +718,7 @@ test('the national schedule changes at Vietnam midnight and stays separate from 
 	).toHaveAttribute('download', 'Olympic-Toan-2027.ics')
 	await page.clock.fastForward(31000)
 	await expect(event.getByText('Đang diễn ra')).toBeVisible()
-	await page.getByRole('link', { name: 'Xem lịch thi', exact: true }).click()
+	await page.getByRole('link', { name: 'Lịch thi', exact: true }).click()
 	await expect(page).toHaveURL(/\/contests$/)
 	await expect(event.getByText('Đang diễn ra')).toBeVisible()
 	await expect(
@@ -710,27 +734,28 @@ test('the national schedule changes at Vietnam midnight and stays separate from 
 	await expect(event).toHaveCount(0)
 })
 
-test('schedule disclosures keep the selected milestone open', async ({
+test('timeline selection keeps the elapsed progress and follows the keyboard', async ({
 	page,
 }) => {
+	await page.clock.install({ time: new Date('2027-03-31T05:00:00Z') })
 	await page.goto('/')
-	const summaries = page.locator('.agenda').getByRole('button')
-	await expect(summaries).toHaveCount(4)
-	for (const summary of await summaries.all()) {
-		await summary.press('Enter')
-		await expect(
-			page.locator('.agenda').getByRole('button', { expanded: true }),
-		).toHaveCount(1)
-		await expect(
-			page
-				.locator(
-					'[id=' +
-						JSON.stringify(await summary.getAttribute('aria-controls')) +
-						']',
-				)
-				.locator('p'),
-		).toBeVisible()
-	}
+	const timeline = page.getByRole('tablist', { name: 'Mốc lịch thi' })
+	const tabs = timeline.getByRole('tab')
+	const current = tabs.nth(2)
+	const next = tabs.nth(3)
+	const elapsed = page.locator('.timeline-elapsed')
+	await expect(tabs).toHaveCount(4)
+	await expect(page.getByText('Hôm nay · 31/03 (giờ Việt Nam)')).toBeVisible()
+	await expect(current).toHaveAttribute('aria-selected', 'true')
+	await expect(elapsed).toHaveAttribute('style', /width: 64\.2857/)
+	const progress = await elapsed.getAttribute('style')
+	await current.press('ArrowRight')
+	await expect(next).toBeFocused()
+	await expect(next).toHaveAttribute('aria-selected', 'true')
+	await expect(page.getByRole('tabpanel')).toContainText(
+		'Tổng kết và trao giải',
+	)
+	await expect(elapsed).toHaveAttribute('style', progress ?? '')
 })
 
 test('ranking previews switch subjects without mixing standings', async ({

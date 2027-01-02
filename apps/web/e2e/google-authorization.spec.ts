@@ -48,7 +48,7 @@ for (const [width, mode] of [
 			await discovery.promise
 			discovered = true
 			await r.fulfill({
-				json: { googleClientId: 'fixture', googleRedirect: true },
+				json: { googleRedirect: true },
 			})
 		})
 		await page.route('https://accounts.google.com/**', (r) => {
@@ -136,40 +136,34 @@ for (const [width, mode] of [
 	})
 }
 
-test('Google redirect preserves disabled and client-ID-only provider behavior', async ({
+test('disabled Google leaves login and registration available by email', async ({
 	page,
 }) => {
-	let configured = false
+	let external = 0
+	await page.route('https://accounts.google.com/**', (r) => {
+		external++
+		return r.abort()
+	})
 	await page.route('**/api/v1/auth/refresh', (r) =>
 		r.fulfill({ status: 401, json: { code: 'unauthenticated' } }),
 	)
 	await page.route(providers, (r) =>
-		r.fulfill({ json: { googleClientId: configured ? 'fixture' : '' } }),
+		r.fulfill({ json: { googleRedirect: false } }),
 	)
-	await page.route('**/api/v1/auth/google/challenge', (r) =>
-		r.fulfill({ json: { nonce: 'fixture' } }),
-	)
-	await page.route('https://accounts.google.com/gsi/client**', (r) =>
-		r.fulfill({
-			contentType: 'text/javascript',
-			body: `window.google={accounts:{id:{initialize:()=>{},renderButton:target=>{
-			const button=document.createElement('button')
-			button.textContent='Tiếp tục với Google'
-			target.append(button)
-		}}}}`,
-		}),
-	)
-	await page.goto('/login')
-	await expect(
-		page.getByRole('textbox', { name: 'Email', exact: true }),
-	).toBeEnabled()
-	await expect(page.locator('.google-redirect-button')).toHaveCount(0)
-	configured = true
-	await page.reload()
-	await expect(page.locator('.google-button').getByRole('button')).toHaveText(
-		'Tiếp tục với Google',
-	)
-	await expect(page.locator('.google-redirect-button')).toHaveCount(0)
+	for (const mode of ['login', 'register']) {
+		const capability = page.waitForResponse((r) =>
+			r.url().endsWith('/api/v1/auth/providers'),
+		)
+		await page.goto(`/${mode}`)
+		await capability
+		await expect(
+			page.getByRole('textbox', { name: 'Email', exact: true }),
+		).toBeEnabled()
+		await expect(page.locator('input[type=password]')).toBeEnabled()
+		await expect(page.locator('.google-redirect-button')).toHaveCount(0)
+		await expect(page.locator('iframe')).toHaveCount(0)
+	}
+	expect(external).toBe(0)
 })
 
 test('browser blocking at the provider can return to the email form', async ({
@@ -179,7 +173,7 @@ test('browser blocking at the provider can return to the email form', async ({
 		r.fulfill({ status: 401, json: { code: 'unauthenticated' } }),
 	)
 	await page.route(providers, (r) =>
-		r.fulfill({ json: { googleClientId: 'fixture', googleRedirect: true } }),
+		r.fulfill({ json: { googleRedirect: true } }),
 	)
 	await page.route(authorization, (r) =>
 		r.fulfill({ json: { authorizationUrl: googlePage } }),
@@ -188,6 +182,10 @@ test('browser blocking at the provider can return to the email form', async ({
 		r.abort('blockedbyclient'),
 	)
 	await page.goto('/login')
+	const loginUrl = page.url()
+	const errorDocument = page.waitForEvent('framenavigated', {
+		predicate: (frame) => frame === page.mainFrame() && frame.url() !== loginUrl,
+	})
 	const blocked = page.waitForEvent(
 		'requestfailed',
 		(request) => request.url() === googlePage,
@@ -196,9 +194,8 @@ test('browser blocking at the provider can return to the email form', async ({
 	expect((await blocked).failure()?.errorText).toBe(
 		'net::ERR_BLOCKED_BY_CLIENT',
 	)
-	await page
-		.waitForEvent('framenavigated', { timeout: 5000 })
-		.catch(() => undefined)
+	await errorDocument
+	await page.waitForLoadState('load')
 	await page.goBack({ waitUntil: 'domcontentloaded' })
 	await expect(
 		page.getByRole('button', { name: 'Đăng nhập với Google' }),
@@ -222,7 +219,7 @@ test.describe('Google authorization on a touch viewport', () => {
 		let session = false
 		let starts = 0
 		await page.route(providers, (r) =>
-			r.fulfill({ json: { googleClientId: 'fixture', googleRedirect: true } }),
+			r.fulfill({ json: { googleRedirect: true } }),
 		)
 		await page.route('**/api/v1/auth/refresh', (r) =>
 			session

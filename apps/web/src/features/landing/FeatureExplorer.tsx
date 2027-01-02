@@ -1,23 +1,12 @@
-import {
-	Accordion,
-	AccordionContent,
-	AccordionItem,
-	AccordionTrigger,
-} from '@/components/ui/accordion'
 import { Select, SelectItem } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Check, Lightbulb, Plus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Lightbulb } from 'lucide-react'
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/identity'
 import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
-import {
-	news,
-	Publication,
-	OlympiadSchedule,
-	milestones,
-} from '@/features/university'
+import { news, Publication, OlympiadSchedule } from '@/features/university'
 import { Landscape } from './Landscape'
 import { PreviewCarousel } from './PreviewCarousel'
 import { papers } from '@/features/materials'
@@ -65,8 +54,12 @@ function PracticeExample() {
 					id: problem.question,
 					content: (
 						<>
-							<MathPrompt formula={problem.formula} />
+							<div className="question-heading">
+								<h3>Bài {problem.source.split('.')[1]}</h3>
+								<small>Đề thi 2026 · Bảng {problem.source[0]}</small>
+							</div>
 							<p className="example-prompt">{problem.question}</p>
+							<MathPrompt formula={problem.formula} />
 							<div className="example-options">
 								{problem.answers.map((value, i) => (
 									<Button
@@ -79,7 +72,9 @@ function PracticeExample() {
 											setAnswers((prev) => ({ ...prev, [problem.question]: i }))
 										}
 									>
-										<span>{String.fromCharCode(65 + i)}.</span>{' '}
+										<span className="option-letter">
+											{String.fromCharCode(65 + i)}.
+										</span>{' '}
 										{value.startsWith('2ⁿ') ? (
 											<span className="power">
 												2<sup>n{value === '2ⁿ⁻¹' ? '−1' : ''}</sup>
@@ -127,7 +122,7 @@ function PracticeExample() {
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									Phỏng theo đề 2026 · {problem.source} <ArrowUpRight />
+									Phỏng theo đề gốc <ArrowUpRight />
 								</a>
 							)}
 						</>
@@ -138,34 +133,8 @@ function PracticeExample() {
 	)
 }
 
-const milestoneLabels: Record<string, string> = {
-	'12/03': 'Đăng ký đội tuyển',
-	'29/03': 'Tập trung',
-	'30/03': 'Khai mạc và thi',
-	'03/04': 'Trao giải',
-}
-
 function Competition() {
-	return (
-		<OlympiadSchedule>
-			{() => (
-				<Accordion type="single" collapsible className="agenda">
-					{milestones.map((m) => (
-						<AccordionItem key={m.label} value={m.label}>
-							<AccordionTrigger>
-								<span className="period">{m.period.replace(' – ', '–')}</span>
-								<span>{milestoneLabels[m.label] ?? m.title}</span>
-								<Plus />
-							</AccordionTrigger>
-							<AccordionContent>
-								<p>{m.detail}</p>
-							</AccordionContent>
-						</AccordionItem>
-					))}
-				</Accordion>
-			)}
-		</OlympiadSchedule>
-	)
+	return <OlympiadSchedule timeline />
 }
 
 function Ranking() {
@@ -324,7 +293,6 @@ function Awards() {
 						</p>
 						<div className="news-links">
 							<Publication item={item} />
-							<Link to="/humg">Tất cả tin HUMG</Link>
 						</div>
 					</article>
 				),
@@ -349,8 +317,8 @@ const chapters = [
 		'Bảng xếp hạng',
 		'reflection',
 	],
-	['Cùng giải toán', Community, '/home', 'Đến bảng tin', 'boats'],
-	['Vinh danh', Awards, '/honors', 'Xem vinh danh', 'cabin'],
+	['Cùng giải toán', Community, '/home', 'Bảng tin', 'boats'],
+	['', Awards, '/honors', 'Vinh danh', 'cabin'],
 ] as const
 
 export function FeatureExplorer() {
@@ -361,20 +329,21 @@ export function FeatureExplorer() {
 					key={to}
 					id={to.slice(1).replace('/', '-')}
 					className="chapter"
-					aria-label={title}
+					aria-label={action}
 				>
 					<Landscape scene={scene} />
 					<div className="measure">
-						<h2>{title}</h2>
+						<header className="chapter-header">
+							<h2>
+								<Link className="destination" to={to}>
+									{action} <ArrowRight aria-hidden="true" />
+								</Link>
+							</h2>
+							{title && <p>{title}</p>}
+						</header>
 						<div className="sample">
 							<Preview />
 						</div>
-						<Button asChild variant="platform">
-							<Link className="destination" to={to}>
-								{action}
-								<ArrowRight />
-							</Link>
-						</Button>
 					</div>
 				</section>
 			))}

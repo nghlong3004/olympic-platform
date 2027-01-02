@@ -24,15 +24,18 @@ func TestGoogleClientID(t *testing.T) {
 		want string
 	}{
 		{config{}, ""},
-		{config{ClientID: id}, id},
-		{config{GoogleClientID: id}, id},
-		{config{ClientID: id, GoogleClientID: "other.apps.googleusercontent.com"}, id},
+		{config{ClientID: id}, ""},
+		{config{ClientID: id, GoogleClientSecret: " "}, ""},
+		{config{GoogleClientSecret: "fixture"}, ""},
+		{config{ClientID: id, GoogleClientSecret: "fixture"}, id},
+		{config{GoogleClientID: id, GoogleClientSecret: "fixture"}, id},
+		{config{ClientID: id, GoogleClientID: "other.apps.googleusercontent.com", GoogleClientSecret: "fixture"}, id},
 	} {
 		if got, err := tc.cfg.googleID(); err != nil || got != tc.want {
 			t.Fatalf("client configuration got %q, %v", got, err)
 		}
 	}
-	if got, err := (config{ClientID: "invalid-value"}).googleID(); err == nil || got != "" || strings.Contains(err.Error(), "invalid-value") {
+	if got, err := (config{ClientID: "invalid-value", GoogleClientSecret: "fixture"}).googleID(); err == nil || got != "" || strings.Contains(err.Error(), "invalid-value") {
 		t.Fatal("invalid ID exposed or accepted")
 	}
 }

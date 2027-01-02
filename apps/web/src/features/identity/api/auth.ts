@@ -1,15 +1,13 @@
 import axios, { type AxiosRequestConfig } from 'axios'
 import type {
 	AssignRoleBody,
-	GoogleCredential,
+	Credentials,
 	GoogleAuthorization,
 	GoogleAuthorizationInput,
-	GoogleChallenge,
 	GoogleLink,
 	LoginProviders,
-	UnlinkGoogleBody,
-	Credentials,
 	BrowserSession as Session,
+	UnlinkGoogleBody,
 	User,
 } from '@/generated/model'
 
@@ -149,7 +147,7 @@ export function createAuth(
 		return pending
 	}
 
-	function signIn(path: 'login' | 'verify-email' | 'google', payload: object) {
+	function signIn(path: 'login' | 'verify-email', payload: object) {
 		return withCookieLock(async () => {
 			const session = await post<Session>(path, payload)
 			generation++
@@ -283,14 +281,16 @@ export function createAuth(
 		logout: () => endSession('logout', {}),
 		providers: async () =>
 			(await http.get<LoginProviders>('/auth/providers')).data,
-		googleChallenge: () =>
-			withCookieLock(() => post<GoogleChallenge>('google/challenge', {})),
 		authorizeGoogle: (data: GoogleAuthorizationInput, signal: AbortSignal) =>
 			post<GoogleAuthorization>('google/authorize', data, signal),
-		googleLogin: (data: GoogleCredential) => signIn('google', data),
 		googleLink: () => authorized<GoogleLink>('/account/google'),
-		linkGoogle: (data: GoogleCredential) =>
-			authorized<void>('/account/google', { method: 'POST', data }),
+		authorizeGoogleLink: (signal: AbortSignal) =>
+			authorized<GoogleAuthorization>('/account/google/authorize', {
+				method: 'POST',
+				signal,
+			}),
+		completeGoogleLink: () =>
+			authorized<void>('/account/google/complete', { method: 'POST' }),
 		unlinkGoogle: (data: UnlinkGoogleBody) =>
 			authorized<void>('/account/google', { method: 'DELETE', data }),
 		login: (data: Credentials) => signIn('login', data),

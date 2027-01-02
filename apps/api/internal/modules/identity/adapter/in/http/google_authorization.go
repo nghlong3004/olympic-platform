@@ -18,6 +18,7 @@ import (
 )
 
 const GoogleCallbackPath = "/api/v1/auth/google/callback"
+const googleLinkPath = "/api/v1/account/google/complete"
 
 type GoogleAuthorization interface {
 	URL(state, nonce, verifier string) string
@@ -28,12 +29,22 @@ type googleTransaction struct {
 	State, Nonce, Verifier string
 	Mode, ReturnTo         string
 	Teach                  bool
+	SessionID, UserID      string
+}
+
+type googleLinkContinuation struct {
+	Code, Nonce, Verifier string
+	SessionID, UserID     string
 }
 
 func (h Handler) authorizationCookie() *http.Cookie {
-	cookie := &http.Cookie{Name: "google_authorization", Path: GoogleCallbackPath, SameSite: http.SameSiteLaxMode, HttpOnly: true, Secure: h.Secure, MaxAge: 600}
+	return h.googleCookie("google_authorization", GoogleCallbackPath, http.SameSiteLaxMode)
+}
+
+func (h Handler) googleCookie(name, path string, sameSite http.SameSite) *http.Cookie {
+	cookie := &http.Cookie{Name: name, Path: path, SameSite: sameSite, HttpOnly: true, Secure: h.Secure, MaxAge: 600}
 	if h.Secure {
-		cookie.Name = "__Host-google_authorization"
+		cookie.Name = "__Host-" + name
 		cookie.Path = "/"
 	}
 	return cookie
@@ -54,12 +65,35 @@ func (h Handler) authorizeGoogle(c *gin.Context) {
 		return
 	}
 	transaction := googleTransaction{
-		State: rand.Text(), Nonce: rand.Text(), Verifier: oauth2.GenerateVerifier(), Mode: mode,
+		Mode:  mode,
 		Teach: mode == "register" && input.Teach != nil && *input.Teach,
 	}
 	if input.ReturnTo != nil {
 		transaction.ReturnTo = googleReturnTo(*input.ReturnTo)
 	}
+	h.beginGoogleAuthorization(c, transaction)
+}
+
+func (h Handler) authorizeGoogleLink(c *gin.Context) {
+	if h.GoogleAuthorization == nil {
+		fail(c, domain.ErrGoogleUnavailable)
+		return
+	}
+	if !decode(c, &struct{}{}) {
+		return
+	}
+	sess, err := h.Service.GoogleLinkSession(c.Request.Context(), bearer(c))
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	h.beginGoogleAuthorization(c, googleTransaction{Mode: "link", SessionID: sess.ID, UserID: sess.UserID})
+}
+
+func (h Handler) beginGoogleAuthorization(c *gin.Context, transaction googleTransaction) {
+	transaction.State = rand.Text()
+	transaction.Nonce = rand.Text()
+	transaction.Verifier = oauth2.GenerateVerifier()
 	payload, err := json.Marshal(transaction)
 	if err != nil {
 		fail(c, err)
@@ -92,8 +126,11 @@ func googleReturnTo(raw string) string {
 
 func redirectGoogle(c *gin.Context, transaction googleTransaction, result string) {
 	target := url.URL{Path: "/login"}
-	if transaction.Mode == "register" {
+	switch transaction.Mode {
+	case "register":
 		target.Path = "/register"
+	case "link":
+		target.Path = "/account"
 	}
 	query := target.Query()
 	if safe := googleReturnTo(transaction.ReturnTo); safe != "" {
@@ -147,6 +184,14 @@ func (h Handler) completeGoogleAuthorization(c *gin.Context) {
 		redirectGoogle(c, transaction, result)
 		return
 	}
+	if transaction.Mode == "link" {
+		h.continueGoogleLink(c, transaction, code[0])
+		return
+	}
+	if transaction.Mode != "login" && transaction.Mode != "register" {
+		redirectGoogle(c, googleTransaction{}, "google_credential")
+		return
+	}
 	rawToken, err := h.GoogleAuthorization.Exchange(ctx, code[0], transaction.Verifier)
 	if err != nil {
 		redirectGoogle(c, transaction, googleAuthorizationError(err))
@@ -162,6 +207,66 @@ func (h Handler) completeGoogleAuthorization(c *gin.Context) {
 		return
 	}
 	redirectGoogle(c, transaction, "")
+}
+
+// The existing strict refresh cookie is available again after the browser returns
+// to the same-origin account page. That session must complete the link.
+func (h Handler) continueGoogleLink(c *gin.Context, tx googleTransaction, code string) {
+	payload, err := json.Marshal(googleLinkContinuation{
+		Code: code, Nonce: tx.Nonce, Verifier: tx.Verifier, SessionID: tx.SessionID, UserID: tx.UserID,
+	})
+	if err != nil || base64.RawURLEncoding.EncodedLen(len(payload)) > 3600 {
+		redirectGoogle(c, tx, "google_credential")
+		return
+	}
+	cookie := h.googleCookie("google_link", googleLinkPath, http.SameSiteStrictMode)
+	cookie.Value = base64.RawURLEncoding.EncodeToString(payload)
+	if err := h.Service.IssueGoogleAuthorization(c.Request.Context(), cookie.Value, c.ClientIP()); err != nil {
+		redirectGoogle(c, tx, googleAuthorizationError(err))
+		return
+	}
+	http.SetCookie(c.Writer, cookie)
+	redirectGoogle(c, tx, "google_link_pending")
+}
+
+func (h Handler) completeGoogleLink(c *gin.Context) {
+	if h.GoogleAuthorization == nil {
+		fail(c, domain.ErrGoogleUnavailable)
+		return
+	}
+	if !decode(c, &struct{}{}) {
+		return
+	}
+	ctx := c.Request.Context()
+	sess, err := h.Service.GoogleLinkSession(ctx, bearer(c))
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	cookie := h.googleCookie("google_link", googleLinkPath, http.SameSiteStrictMode)
+	raw, _ := c.Cookie(cookie.Name)
+	var link googleLinkContinuation
+	payload, err := base64.RawURLEncoding.DecodeString(raw)
+	if err != nil || len(raw) > 3600 || json.Unmarshal(payload, &link) != nil ||
+		link.SessionID != sess.ID || link.UserID != sess.UserID {
+		fail(c, domain.ErrGoogleCredential)
+		return
+	}
+	if err := h.Service.ConsumeGoogleAuthorization(ctx, raw, c.ClientIP()); err != nil {
+		fail(c, err)
+		return
+	}
+	cookie.MaxAge = -1
+	http.SetCookie(c.Writer, cookie)
+	credential, err := h.GoogleAuthorization.Exchange(ctx, link.Code, link.Verifier)
+	if err == nil {
+		err = h.Service.GoogleAuthorizationLink(ctx, sess, credential, link.Nonce)
+	}
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
 }
 
 func googleAuthorizationError(err error) string {

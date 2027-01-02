@@ -21,7 +21,6 @@ type authorizationIdentity struct {
 	logins int
 }
 
-func (*authorizationIdentity) GoogleClientID() string { return "fixture-public-id" }
 func (s *authorizationIdentity) IssueGoogleAuthorization(_ context.Context, raw, _ string) error {
 	s.issued[raw] = true
 	return nil

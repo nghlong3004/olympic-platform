@@ -36,7 +36,7 @@ The [landing guide](LANDING_PAGE.md) describes content order, primary actions an
 
 <a id="req-ui-04"></a>**[UI-04](../product/TRACEABILITY.md#ui-04)** The shared header SHALL default to 64 px on desktop and 56 px on phones, growing with enlarged text. The moon selects dark mode and the sun light mode. Switch header and content colors together. Pair the laurel icon with Vinh danh. Place sunrise behind the mountains using the authentication and practice palette.
 
-<a id="req-ui-05"></a>**[UI-05](../product/TRACEABILITY.md#ui-05)** The Google sign-in slot SHALL stay 40 px high from placeholder to official button. Measure its container and redraw only when usable width or theme changes. Keep verification and retry in that slot so email, password and sign-in controls remain stationary. Report errors through Sonner and describe the retry button. Test slow and interrupted connections and duplicate Google results.
+<a id="req-ui-05"></a>**[UI-05](../product/TRACEABILITY.md#ui-05)** The locally rendered Google redirect slot SHALL stay 40 px high through loading, navigation and retry. Draw the matching logo variant for each theme, keep email and password controls stationary through failures, and describe retry feedback accessibly. Test keyboard activation, touch hit area, slow requests, cancellation and repeated activation. Hide the Google control once the API reports that Google is unavailable.
 
 Use the shadcn/ui Toaster with Sonner for brief notices. Keep field errors and answer feedback inline. Avoid duplicate notices. Reserve mobile space for navigation and device safe areas.
 

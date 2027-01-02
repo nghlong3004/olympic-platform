@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"regexp"
+	"strings"
 	"syscall"
 	"time"
 
@@ -48,6 +49,9 @@ type config struct {
 }
 
 func (c config) googleID() (string, error) {
+	if strings.TrimSpace(c.GoogleClientSecret) == "" {
+		return "", nil
+	}
 	id := c.ClientID
 	if id == "" {
 		id = c.GoogleClientID
@@ -115,9 +119,7 @@ func run(ctx context.Context, log *slog.Logger) error {
 	}
 	if googleID != "" {
 		provider = google.New(ctx, googleID)
-		if cfg.GoogleClientSecret != "" {
-			authorization = google.NewAuthorization(googleID, cfg.GoogleClientSecret, cfg.Origin+httpadapter.GoogleCallbackPath)
-		}
+		authorization = google.NewAuthorization(googleID, cfg.GoogleClientSecret, cfg.Origin+httpadapter.GoogleCallbackPath)
 	}
 	service, err := application.New(store, token.New(key), mailer, key, provider)
 	if err != nil {

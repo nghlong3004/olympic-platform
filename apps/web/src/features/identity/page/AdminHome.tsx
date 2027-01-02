@@ -1,16 +1,16 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { ArrowRight, GraduationCap, UsersRound } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
 } from '@/components/ui/collapsible'
-import { Button } from '@/components/ui/button'
-import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { ArrowRight, GraduationCap, UsersRound } from 'lucide-react'
-import { useProviders } from '../hook/useProviders'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { AdminOverview, Role } from '@/generated/model'
 import { auth, roleNames } from '../api/auth'
+import { useProviders } from '../hook/useProviders'
 
 function ProviderStatus() {
 	const providers = useProviders()
@@ -22,7 +22,7 @@ function ProviderStatus() {
 				<span className="badge">
 					{providers.isError
 						? 'Chưa xác định'
-						: providers.data.googleClientId
+						: providers.data.googleRedirect
 							? 'Đã bật'
 							: 'Chưa bật'}
 				</span>
@@ -38,21 +38,16 @@ function ProviderStatus() {
 					</Button>
 				) : (
 					<p>
-						{providers.data.googleClientId
+						{providers.data.googleRedirect
 							? 'Người dùng có thể liên kết email trùng khớp trong Tài khoản. Các tài khoản mới mặc định là sinh viên.'
-							: 'Đặt CLIENT_ID của ứng dụng web vào cấu hình API và khởi động lại API.'}
+							: 'Đặt CLIENT_ID và GOOGLE_CLIENT_SECRET của ứng dụng web vào cấu hình API và khởi động lại API.'}
 					</p>
 				)}
 				<p>
 					Trong Google Cloud, thêm địa chỉ sau vào{' '}
-					<strong>Authorized JavaScript origins</strong>. Để trống{' '}
-					<strong>Authorized redirect URIs</strong> khi dùng cửa sổ đăng nhập
-					Google.
+					<strong>Authorized redirect URIs</strong>.
 				</p>
-				<code>{window.location.origin}</code>
-				{window.location.hostname === 'localhost' && window.location.port && (
-					<code>http://localhost</code>
-				)}
+				<code>{window.location.origin}/api/v1/auth/google/callback</code>
 			</CollapsibleContent>
 		</Collapsible>
 	)

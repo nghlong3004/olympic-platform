@@ -44,14 +44,15 @@ test('guest can select by keyboard and move between schedule entries', async ({
 	await expect(subject).toHaveText('Giải tích')
 	await expect(subject).toBeFocused()
 
-	const schedule = page.locator('.agenda').getByRole('button')
+	const schedule = page
+		.getByRole('tablist', { name: 'Mốc lịch thi' })
+		.getByRole('tab')
 	await schedule.first().press('Enter')
-	await expect(schedule.first()).toHaveAttribute('aria-expanded', 'true')
-	await page.keyboard.press('ArrowDown')
+	await expect(schedule.first()).toHaveAttribute('aria-selected', 'true')
+	await page.keyboard.press('ArrowRight')
 	await expect(schedule.nth(1)).toBeFocused()
-	await page.keyboard.press('Space')
-	await expect(schedule.first()).toHaveAttribute('aria-expanded', 'false')
-	await expect(schedule.nth(1)).toHaveAttribute('aria-expanded', 'true')
+	await expect(schedule.first()).toHaveAttribute('aria-selected', 'false')
+	await expect(schedule.nth(1)).toHaveAttribute('aria-selected', 'true')
 })
 
 test('account disclosures expose state and retain the lecturer draft', async ({
