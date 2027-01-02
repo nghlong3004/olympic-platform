@@ -24,7 +24,10 @@ for (const [width, mode] of [
 		let scripts = 0
 		const discovery = Promise.withResolvers<void>()
 		await page.addInitScript(() => {
+			let batch = 0
 			const observer = new MutationObserver(() => {
+				batch++
+				const startTime = performance.now()
 				for (const [mark, selector] of [
 					['email-control', 'input[type=email]'],
 					['google-control', '.google-redirect-button'],
@@ -33,7 +36,7 @@ for (const [width, mode] of [
 						!performance.getEntriesByName(mark).length &&
 						document.querySelector(selector)
 					)
-						performance.mark(mark)
+						performance.mark(mark, { startTime, detail: batch })
 				}
 			})
 			observer.observe(document, { childList: true, subtree: true })
@@ -87,19 +90,20 @@ for (const [width, mode] of [
 		)
 		expect(discovered).toBe(false)
 		const timing = await page.evaluate(() =>
-			['email-control', 'google-control'].map((mark) =>
-				Math.round(performance.getEntriesByName(mark)[0].startTime),
-			),
+			['email-control', 'google-control'].map((name) => {
+				const mark = performance.getEntriesByName(name)[0] as PerformanceMark
+				return { ms: Math.round(mark.startTime), batch: mark.detail as number }
+			}),
 		)
-		expect(timing[1]).toBe(timing[0])
+		expect(timing[1].batch).toBe(timing[0].batch)
 		if (reports)
 			await appendFile(
 				`${reports}/first-render.ndjson`,
 				JSON.stringify({
 					mode,
 					width,
-					emailMs: timing[0],
-					googleMs: timing[1],
+					emailMs: timing[0].ms,
+					googleMs: timing[1].ms,
 				}) + '\n',
 			)
 		if (reports)

@@ -25,7 +25,9 @@ test('mobile guest actions, focus and course filters', async ({ page }) => {
 		.click()
 	await expect(page).toHaveURL(/subject=ALG/)
 	await page.reload()
-	await expect(page.getByLabel('Môn', { exact: true })).toHaveValue('ALG')
+	await expect(
+		page.getByRole('combobox', { name: 'Môn', exact: true }),
+	).toHaveText('Đại số tuyến tính')
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
 		320,
 	)
