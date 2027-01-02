@@ -14,7 +14,7 @@ import {
 	type UseControllerProps,
 	useController,
 } from 'react-hook-form'
-import './select.css'
+import { cn } from '@/lib/utils'
 
 // Radix reserves the empty string for displaying the placeholder.
 const itemPrefix = 'option:'
@@ -75,11 +75,17 @@ export function Select({
 				{...props}
 				ref={setTrigger}
 				data-slot="select-trigger"
-				className={className}
+				className={cn(
+					'justify-between max-w-full min-w-0 min-h-(--oh-control-height) gap-2 text-start text-foreground bg-surface border border-field-border rounded-control px-3 py-2.5 text-base [&>span]:overflow-hidden [&>span]:text-ellipsis [&>span]:whitespace-nowrap aria-invalid:border-destructive focus-visible:border-brand focus-visible:outline-offset-px',
+					className,
+				)}
 			>
 				<SelectPrimitive.Value />
 				<SelectPrimitive.Icon asChild>
-					<ChevronDown aria-hidden="true" className="select-icon" />
+					<ChevronDown
+						aria-hidden="true"
+						className="select-icon size-[1em] flex-none"
+					/>
 				</SelectPrimitive.Icon>
 			</SelectPrimitive.Trigger>
 			{name && <input type="hidden" name={name} value={currentValue} />}
@@ -87,14 +93,20 @@ export function Select({
 				<SelectPrimitive.Content
 					position="popper"
 					sideOffset={4}
-					className="select-content"
+					className="select-content z-70 min-w-(--radix-select-trigger-width) max-w-(--radix-select-content-available-width) max-h-(--radix-select-content-available-height) overflow-hidden text-foreground bg-surface border border-field-border rounded-control p-1 text-base"
 				>
-					<SelectPrimitive.ScrollUpButton className="select-scroll">
-						<ChevronUp aria-hidden="true" className="select-icon" />
+					<SelectPrimitive.ScrollUpButton className="select-scroll flex items-center justify-center gap-2 min-h-(--oh-control-height)">
+						<ChevronUp
+							aria-hidden="true"
+							className="select-icon size-[1em] flex-none"
+						/>
 					</SelectPrimitive.ScrollUpButton>
 					<SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport>
-					<SelectPrimitive.ScrollDownButton className="select-scroll">
-						<ChevronDown aria-hidden="true" className="select-icon" />
+					<SelectPrimitive.ScrollDownButton className="select-scroll flex items-center justify-center gap-2 min-h-(--oh-control-height)">
+						<ChevronDown
+							aria-hidden="true"
+							className="select-icon size-[1em] flex-none"
+						/>
 					</SelectPrimitive.ScrollDownButton>
 				</SelectPrimitive.Content>
 			</SelectPrimitive.Portal>
@@ -114,11 +126,14 @@ export function SelectItem({
 	return (
 		<SelectPrimitive.Item
 			value={itemValue(String(value ?? text))}
-			className="select-item"
+			className="select-item flex items-center justify-between gap-2 min-h-(--oh-control-height) rounded-control px-3 outline-none data-[highlighted]:bg-accent data-[highlighted]:text-brand"
 		>
 			<SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
 			<SelectPrimitive.ItemIndicator>
-				<Check aria-hidden="true" className="select-icon" />
+				<Check
+					aria-hidden="true"
+					className="select-icon size-[1em] flex-none"
+				/>
 			</SelectPrimitive.ItemIndicator>
 		</SelectPrimitive.Item>
 	)

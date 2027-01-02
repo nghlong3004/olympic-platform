@@ -120,8 +120,8 @@ function Home({ user }: Viewer) {
 						<small>{roleNames[user.role]}</small>
 						<h2>{user.displayName}</h2>
 						<div className="cm-between">
-							<Button asChild variant="platform">
-								<Link to={homeFor(user.role)} className="primary">
+							<Button asChild variant="default">
+								<Link to={homeFor(user.role)}>
 									Vào khu quản lý <ArrowRight className="icon-small" />
 								</Link>
 							</Button>
@@ -185,7 +185,7 @@ function Home({ user }: Viewer) {
 								<label>
 									Từ khóa
 									<Input
-										platform
+										
 										name="search"
 										type="search"
 										maxLength={120}
@@ -207,7 +207,7 @@ function Home({ user }: Viewer) {
 									</Select>
 								</label>
 								<div className="cluster">
-									<Button variant="platform" className="primary" type="submit">
+									<Button variant="default" type="submit">
 										Tìm bài viết
 									</Button>
 									<Link

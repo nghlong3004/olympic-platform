@@ -22,7 +22,7 @@ export function PreviewCarousel({ title, nextLabel, slides, picker }: Props) {
 				{count > 1 && (
 					<div>
 						<Button
-							variant="platform"
+							variant="unstyled"
 							type="button"
 							aria-label="Nội dung trước"
 							onClick={() => move(-1)}
@@ -30,7 +30,7 @@ export function PreviewCarousel({ title, nextLabel, slides, picker }: Props) {
 							<ChevronLeft />
 						</Button>
 						<Button
-							variant="platform"
+							variant="unstyled"
 							type="button"
 							aria-label={nextLabel}
 							onClick={() => move(1)}

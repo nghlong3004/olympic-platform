@@ -179,7 +179,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 					<fieldset className="reader-tabs" aria-label="Chế độ">
 						{tools.map(([value, name, Icon]) => (
 							<Button
-								variant="platform"
+								variant="ghost" size="plain"
 								key={value}
 								type="button"
 								aria-pressed={tool === value}
@@ -202,7 +202,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 						<label>
 							Tìm chữ có sẵn trong PDF
 							<Input
-								platform
+								
 								type="search"
 								required
 								maxLength={120}
@@ -218,7 +218,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 									<label>
 										Các trang cần {tool === 'split' ? 'tách' : 'đọc'}
 										<Input
-											platform
+											
 											type="text"
 											maxLength={1400}
 											{...register('range')}
@@ -237,7 +237,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 									</small>
 									<div className="cluster">
 										<Button
-											variant="platform"
+											variant="ghost" size="plain"
 											type="button"
 											disabled={!!status || !range}
 											onClick={() => setValue('range', '')}
@@ -245,7 +245,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 											Trang hiện tại
 										</Button>
 										<Button
-											variant="platform"
+											variant="ghost" size="plain"
 											type="button"
 											disabled={!!status}
 											onClick={() => setValue('range', `1-${source.count}`)}
@@ -291,17 +291,15 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 								value={status.percent || undefined}
 								aria-label="Tiến độ xử lý"
 							/>
-							<Button
-								variant="platform"
+							<Button variant="secondary"
 								type="button"
-								className="secondary"
 								onClick={cancel}
 							>
 								Hủy xử lý
 							</Button>
 						</div>
 					) : (
-						<Button variant="platform" type="submit" className="primary">
+						<Button variant="default" type="submit">
 							{tool === 'search' ? (
 								<>
 									<Search />
@@ -331,7 +329,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 					<div className="reader-matches">
 						{matches.map((m) => (
 							<Button
-								variant="platform"
+								variant="ghost" size="plain"
 								key={m.page}
 								type="button"
 								aria-current={m.page === page ? 'page' : undefined}
@@ -396,7 +394,7 @@ function TextResult({
 			<label>
 				Văn bản trích xuất
 				<Textarea
-					platform
+					
 					rows={9}
 					ref={field}
 					value={text}
@@ -410,20 +408,16 @@ function TextResult({
 				/>
 			</label>
 			<div className="cluster">
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					disabled={disabled || !text.trim()}
 					onClick={copy}
 				>
 					<Copy className="icon-small" />
 					Sao chép
 				</Button>
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					disabled={disabled || !text.trim()}
 					onClick={() => {
 						download(
@@ -445,10 +439,8 @@ function TextResult({
 				</p>
 			)}
 			{onInsert && (
-				<Button
-					variant="platform"
+				<Button variant="default"
 					type="button"
-					className="primary"
 					disabled={disabled || !text.trim()}
 					onClick={() => setError(onInsert(text) ?? '')}
 				>

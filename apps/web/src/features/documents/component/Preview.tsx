@@ -49,8 +49,7 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 			<div className="reader-tools">
 				{pdf && (
 					<div className="reader-controls">
-						<Button
-							variant="platform"
+						<Button variant="icon" size="icon"
 							className="icon-button"
 							type="button"
 							aria-label="Trang trước"
@@ -60,7 +59,7 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 							<ChevronLeft />
 						</Button>
 						<Input
-							platform
+							
 							type="text"
 							inputMode="numeric"
 							aria-label="Số trang"
@@ -81,8 +80,7 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 							onBlur={jump}
 						/>
 						<span>/ {source.count}</span>
-						<Button
-							variant="platform"
+						<Button variant="icon" size="icon"
 							className="icon-button"
 							type="button"
 							aria-label="Trang sau"
@@ -94,8 +92,7 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 					</div>
 				)}
 				<div className="reader-controls">
-					<Button
-						variant="platform"
+					<Button variant="icon" size="icon"
 						className="icon-button"
 						type="button"
 						aria-label="Thu nhỏ"
@@ -105,7 +102,7 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 						<ZoomOut />
 					</Button>
 					<Button
-						variant="platform"
+						variant="ghost" size="plain"
 						type="button"
 						aria-label="Vừa chiều rộng"
 						title="Vừa chiều rộng"
@@ -113,8 +110,7 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 					>
 						{zoom}%
 					</Button>
-					<Button
-						variant="platform"
+					<Button variant="icon" size="icon"
 						className="icon-button"
 						type="button"
 						aria-label="Phóng to"
@@ -123,8 +119,7 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 					>
 						<ZoomIn />
 					</Button>
-					<Button
-						variant="platform"
+					<Button variant="icon" size="icon"
 						className="icon-button"
 						type="button"
 						aria-label="Xoay phải 90 độ"
@@ -233,10 +228,8 @@ function PageCanvas({
 			{status === 'error' && (
 				<div className="stack reader-warning" role="alert">
 					Không hiển thị được trang này.
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary"
 						onClick={retry}
 					>
 						Thử lại

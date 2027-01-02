@@ -35,9 +35,8 @@ function ConnectionError() {
 				Không thể kiểm tra phiên đăng nhập của bạn.
 			</p>
 			<Button
-				variant="platform"
 				type="button"
-				className="primary"
+				size="lg"
 				onClick={() => refreshSession()}
 			>
 				Thử lại

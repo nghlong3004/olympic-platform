@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:mock": "VITE_ENABLE_MSW=true vite",
     "build": "tsc -b && vite build",
     "lint": "biome lint --error-on-warnings .",
     "test": "vitest run src",

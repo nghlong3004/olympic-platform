@@ -6,7 +6,7 @@ type Browser = ReturnType<typeof useQuestionBrowser>
 export function BankSearch({ bank }: { bank: Browser }) {
 	return (
 		<Input
-			platform
+			
 			type="search"
 			aria-label="Tìm câu hỏi"
 			maxLength={300}
@@ -25,10 +25,8 @@ export function BankStatus({ bank }: { bank: Browser }) {
 		return (
 			<div role="alert">
 				Chưa tải được câu hỏi.{' '}
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					onClick={() => bank.query.refetch()}
 				>
 					Thử lại
@@ -42,9 +40,7 @@ export function BankStatus({ bank }: { bank: Browser }) {
 export function BankMore({ bank }: { bank: Browser }) {
 	if (bank.loading || !bank.query.hasNextPage) return null
 	return (
-		<Button
-			variant="platform"
-			className="secondary"
+		<Button variant="secondary"
 			type="button"
 			disabled={bank.query.isFetching}
 			onClick={() => bank.query.fetchNextPage()}

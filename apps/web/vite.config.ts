@@ -1,9 +1,33 @@
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { readerAssets } from './readerAssets.ts'
+
+// Serve MSW's service worker only when explicitly opted into during local dev.
+function devMockWorker(): Plugin {
+	const workerPath = fileURLToPath(
+		new URL('./src/mocks/mockServiceWorker.js', import.meta.url),
+	)
+	return {
+		name: 'olympic-dev-mock-worker',
+		apply: 'serve',
+		configureServer(server) {
+			server.middlewares.use('/mockServiceWorker.js', async (_req, res, next) => {
+				try {
+					const script = await readFile(workerPath, 'utf8')
+					res.setHeader('Content-Type', 'application/javascript; charset=utf-8')
+					res.setHeader('Cache-Control', 'no-store')
+					res.end(script)
+				} catch (err) {
+					next(err)
+				}
+			})
+		},
+	}
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
@@ -31,6 +55,9 @@ export default defineConfig(({ command }) => ({
 	resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 	plugins: [
 		readerAssets(),
+		command === 'serve' &&
+			process.env.VITE_ENABLE_MSW === 'true' &&
+			devMockWorker(),
 		tailwindcss(),
 		react(),
 		// Keep React Compiler for shipped code. Vite already transpiles development modules.

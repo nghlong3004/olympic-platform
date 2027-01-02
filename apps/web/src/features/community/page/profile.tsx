@@ -51,7 +51,7 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 					<div className="cm-between identity-line">
 						{own ? (
 							<Button
-								variant="platform"
+								variant="ghost" size="plain"
 								aria-label="Đổi ảnh đại diện"
 								type="button"
 								onClick={() => edit(true)}
@@ -71,10 +71,8 @@ export function Profile({ id, user }: Viewer & { id: string }) {
 							</small>
 						</div>
 						{own && (
-							<Button
-								variant="platform"
+							<Button variant="secondary"
 								type="button"
-								className="secondary"
 								onClick={() => edit(true)}
 							>
 								<Pencil className="icon-small" />
@@ -251,7 +249,7 @@ function Edit({
 								['night', 'Đêm sao'],
 							].map(([id, label]) => (
 								<Button
-									variant="platform"
+									variant="ghost" size="plain"
 									type="button"
 									key={id}
 									aria-pressed={draft.cover === id}
@@ -269,7 +267,7 @@ function Edit({
 					<label>
 						Tên hiển thị *
 						<Input
-							platform
+							
 							required
 							readOnly={!!p.renameAfter}
 							{...register('name')}
@@ -290,7 +288,7 @@ function Edit({
 					<label>
 						Mục tiêu mỗi ngày (số câu)
 						<Input
-							platform
+							
 							type="number"
 							min={1}
 							max={50}
@@ -300,22 +298,18 @@ function Edit({
 					</label>
 					<label>
 						Tiểu sử
-						<Textarea platform rows={3} maxLength={160} {...register('bio')} />
+						<Textarea  rows={3} maxLength={160} {...register('bio')} />
 					</label>
 					{save.error && <p role="alert">{save.error.message}</p>}
 					<div className="cluster edit-actions">
-						<Button
-							variant="platform"
+						<Button variant="default"
 							type="submit"
-							className="primary"
 							disabled={cropping || invalid}
 						>
 							Lưu thay đổi
 						</Button>
-						<Button
-							variant="platform"
+						<Button variant="secondary"
 							type="button"
-							className="secondary"
 							onClick={() => dialog.current?.close()}
 						>
 							Hủy

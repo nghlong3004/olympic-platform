@@ -92,7 +92,7 @@ export function QuickActions({ user }: { user: User | null }) {
 	return (
 		<>
 			<Button
-				variant="platform"
+				variant="unstyled"
 				type="button"
 				aria-label="Thao tác nhanh"
 				className="quick-launch"
@@ -122,7 +122,8 @@ export function QuickActions({ user }: { user: User | null }) {
 						>
 							<h2>Bạn muốn làm gì?</h2>
 							<Button
-								variant="platform"
+								variant="icon"
+								size="icon"
 								className="icon-button"
 								type="button"
 								aria-label="Đóng"

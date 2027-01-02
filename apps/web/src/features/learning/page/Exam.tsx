@@ -214,9 +214,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 			{failed && (
 				<div role="alert" className="cluster">
 					Kiểm tra kết nối. Nếu đang mở nhiều thẻ, hãy tải lại bài đã lưu.
-					<Button
-						variant="platform"
-						className="secondary"
+					<Button variant="secondary"
 						type="button"
 						disabled={invalid || sending}
 						onClick={() => save(answers)}
@@ -231,9 +229,8 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 						<strong>
 							Câu {i + 1}/{v.questions.length} · {q.points} điểm
 						</strong>
-						<Button
-							variant="platform"
-							className="secondary cluster"
+						<Button variant="secondary"
+							className="cluster"
 							type="button"
 							disabled={sending}
 							aria-pressed={current.flagged}
@@ -253,18 +250,14 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 						disabled={sending}
 					/>
 					<div className="cluster">
-						<Button
-							variant="platform"
-							className="secondary"
+						<Button variant="secondary"
 							disabled={i === 0 || invalid}
 							type="button"
 							onClick={() => navigate(i - 1)}
 						>
 							Trước
 						</Button>
-						<Button
-							variant="platform"
-							className="primary"
+						<Button variant="default"
 							disabled={i === v.questions.length - 1 || invalid}
 							type="button"
 							onClick={() => navigate(i + 1)}
@@ -272,10 +265,8 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 							Sau
 						</Button>
 						{current.value && (
-							<Button
-								variant="platform"
+							<Button variant="secondary"
 								type="button"
-								className="secondary"
 								disabled={sending}
 								onClick={() => patch({ ...current, value: '' })}
 							>
@@ -285,10 +276,9 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 					</div>
 				</section>
 				<aside className="surface stack">
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary study-toggle"
+						className="study-toggle"
 						aria-expanded={drawer}
 						onClick={() => toggle(!drawer)}
 					>
@@ -298,8 +288,7 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 						{v.questions.map((item, n) => {
 							const a = answers.find((ans) => ans.id === item.id)
 							return (
-								<Button
-									variant="platform"
+								<Button variant="secondary"
 									key={item.id}
 									type="button"
 									aria-current={i === n ? 'step' : undefined}
@@ -309,7 +298,6 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 										(a?.value ? ' đã làm' : ' chưa làm') +
 										(a?.flagged ? ' đánh dấu' : '')
 									}
-									className="secondary"
 									data-answered={!!a?.value}
 									disabled={invalid}
 									onClick={() => navigate(n)}
@@ -329,10 +317,8 @@ function Room({ id, initial: v }: { id: string; initial: ExamRoom }) {
 					<small>
 						{flagged} đánh dấu · {v.questions.length - count} câu trống
 					</small>
-					<Button
-						variant="platform"
+					<Button variant="default"
 						type="button"
-						className="primary"
 						disabled={sending || invalid}
 						onClick={submit}
 					>

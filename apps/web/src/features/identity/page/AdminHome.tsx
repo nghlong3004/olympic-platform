@@ -17,9 +17,9 @@ function ProviderStatus() {
 	if (providers.isPending) return <Skeleton shape="panel" />
 	return (
 		<Collapsible className="surface provider-status">
-			<CollapsibleTrigger>
+			<CollapsibleTrigger className="cursor-pointer font-action">
 				Đăng nhập Google{' '}
-				<span className="badge">
+				<span className="badge ms-2">
 					{providers.isError
 						? 'Chưa xác định'
 						: providers.data.googleRedirect
@@ -27,10 +27,11 @@ function ProviderStatus() {
 							: 'Chưa bật'}
 				</span>
 			</CollapsibleTrigger>
-			<CollapsibleContent forceMount>
+			<CollapsibleContent forceMount className="[&_p]:my-3">
 				{providers.isError ? (
 					<Button
-						variant="platform"
+						variant="ghost"
+						size="plain"
 						type="button"
 						onClick={() => providers.refetch()}
 					>
@@ -47,7 +48,9 @@ function ProviderStatus() {
 					Trong Google Cloud, thêm địa chỉ sau vào{' '}
 					<strong>Authorized redirect URIs</strong>.
 				</p>
-				<code>{window.location.origin}/api/v1/auth/google/callback</code>
+				<code className="block break-anywhere text-muted-foreground select-all">
+					{window.location.origin}/api/v1/auth/google/callback
+				</code>
 			</CollapsibleContent>
 		</Collapsible>
 	)
@@ -62,8 +65,8 @@ export function AdminHome() {
 		<>
 			<header className="page-heading">
 				<h1>Tổng quan quản trị</h1>
-				<Button asChild variant="platform">
-					<Link to="/manage/admin" className="primary">
+				<Button asChild>
+					<Link to="/manage/admin">
 						<UsersRound className="icon-default" />
 						Quản lý người dùng
 					</Link>
@@ -75,7 +78,8 @@ export function AdminHome() {
 				<div className="surface stack">
 					<p role="alert">{query.error.message}</p>
 					<Button
-						variant="platform"
+						variant="ghost"
+						size="plain"
 						type="button"
 						onClick={() => query.refetch()}
 					>

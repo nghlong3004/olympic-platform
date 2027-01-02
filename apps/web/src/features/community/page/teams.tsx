@@ -86,9 +86,7 @@ export function Teams({ user }: { user: User }) {
 		<div className="stack">
 			<div className="cm-between">
 				<h1>Quản lý đội tuyển</h1>
-				<Button
-					variant="platform"
-					className="primary"
+				<Button variant="default"
 					type="button"
 					onClick={() => setEditing(empty)}
 				>
@@ -115,10 +113,8 @@ export function Teams({ user }: { user: User }) {
 							Đội trưởng · {people.find((p) => p.id === team.captainId)?.name}
 						</small>
 					</div>
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary"
 						onClick={() => setEditing(team)}
 					>
 						<Pencil className="icon-small" />
@@ -191,7 +187,7 @@ function Editor({
 			<h1>{team.id ? 'Chỉnh sửa đội tuyển' : 'Tạo đội tuyển'}</h1>
 			<label>
 				Tên đội *
-				<Input platform {...register('name', { validate: length(3, 100) })} />
+				<Input  {...register('name', { validate: length(3, 100) })} />
 			</label>
 			{errors.name && <p role="alert">{errors.name.message}</p>}
 			{team.id ? (
@@ -282,25 +278,21 @@ function Editor({
 			<label>
 				Lý do thay đổi *
 				<Textarea
-					platform
+					
 					{...register('reason', { validate: length(1, 500) })}
 				/>
 			</label>
 			{errors.reason && <p role="alert">{errors.reason.message}</p>}
 			{save.error && <p role="alert">{save.error.message}</p>}
 			<div className="cluster">
-				<Button
-					variant="platform"
-					className="primary"
+				<Button variant="default"
 					type="submit"
 					disabled={save.isPending || !leaders.length}
 				>
 					Lưu đội tuyển
 				</Button>
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					disabled={save.isPending}
 					onClick={close}
 				>

@@ -69,6 +69,20 @@ pnpm dev
 
 Open `http://localhost:5173` and register. Read the OTP in [Mailpit](http://127.0.0.1:8025), a development-only mailbox. Vite proxies `/api` to `127.0.0.1:8080`. Match the configured origin including port. Run pnpm only in `apps/web`. There is no root workspace.
 
+### Opt-in frontend MSW mode (development & tests)
+
+Normal `pnpm dev` and production builds (`pnpm build`) always call the real API and never register a mock service worker or bundle mock fixtures. To preview populated guest states offline using contract-aligned [MSW](https://mswjs.io/) handlers and separate fixtures (`apps/web/src/mocks/`), start Vite explicitly in mock mode:
+
+```sh
+cd apps/web
+pnpm dev:mock
+# Or on another port when 5173 is already used by the real API preview:
+VITE_ENABLE_MSW=true pnpm exec vite --port 5174 --strictPort --bypass-lock
+```
+
+- **Dependencies**: `msw` devDependency and `apps/web/src/mocks/mockServiceWorker.js` (served only by Vite dev middleware when `VITE_ENABLE_MSW=true`).
+- **Limitations**: Mock handlers cover public guest read paths (rankings, posts, honors, teams, and guest `401` refresh) with synthetic demo data; authenticated writes and email OTP flows require the real local API and Mailpit.
+
 ### Try each role
 
 - **Students and team leaders** use `/home` for discussion, practice and contests.
@@ -106,6 +120,16 @@ Open **Ôn luyện → Tài liệu** at `/practice?view=notes` or **+ → Kho t�
 - Calculus — [Bảng A](apps/web/public/study/2026/giai-tich-a.pdf) · [Bảng B](apps/web/public/study/2026/giai-tich-b.pdf)
 
 Home offers 16 multiple-choice adaptations of written problems with hints and page links. To regenerate PDFs put `A_1.jpg`, `A_2.jpg`, `B_1.jpg` and `B_2.jpg` in each of `docs/data/Daisotuyentinh/2026` and `docs/data/Giaitich/2026` and run `node scripts/papers-2026.mjs` from `apps/web` with Node 24. Web builds use existing PDFs in `public/study/2026`.
+
+### Runtime public JSON datasets
+
+Three intentionally public datasets live in `apps/web/public/data/` and are fetched at runtime relative to Vite's `BASE_URL` (never bundled into JS chunks):
+
+- `apps/web/public/data/warmups.json` — 2026 practice warmup adaptations (`fetchWarmups` / `useWarmups` in `apps/web/src/features/landing/warmups.ts`).
+- `apps/web/public/data/olympiad.json` — 2027 national student Olympiad schedule (`fetchOlympiadSchedule` / `useOlympiadSchedule` in `apps/web/src/features/university/data/olympiad.ts`).
+- `apps/web/public/data/humg.json` — editorial HUMG news archive (`fetchUniversityNews` / `useUniversityNews` in `apps/web/src/features/university/data/news.ts`). Run `node scripts/verify-humg.mjs` from `apps/web` when updating news entries.
+
+**Static deployment, caching, and future API switch**: Editing files in `public/data/` (or `dist/data/` on a static host) updates rendered content without rebuilding JS. `apps/web/nginx.conf` serves `/data/` with `try_files $uri =404` and `Cache-Control: no-cache` so updates revalidate cleanly and missing files fail with 404 rather than `index.html`. Keep only public learning/editorial content there (never restricted exam keys, personal records, or credentials). To switch any dataset to a backend API later, replace its `fetch*` function while preserving the typed validator and TanStack Query hook.
 
 Home and `/contests` count down to check-in on **29/03/2027** in Vietnam time. [Notice 1 of the Vietnam Mathematical Society](https://www.vms.org.vn/post/thong-bao-so-1-olympic-toan-hoc-sinh-vien-va-hoc-sinh-nam-2027) lists student events at Quảng Nam University through 03/04/2027. Select **Thêm vào lịch** to download the full event calendar.
 

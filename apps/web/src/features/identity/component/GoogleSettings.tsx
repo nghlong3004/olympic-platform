@@ -15,7 +15,6 @@ import type { UnlinkGoogleBody, User } from '@/generated/model'
 import { auth, googleAuthorizationMessage } from '../api/auth'
 import { useProviders } from '../hook/useProviders'
 import { GoogleRedirectButton } from './GoogleRedirectButton'
-import './google-settings.css'
 
 function Unlink({ done }: { done: () => void }) {
 	const {
@@ -47,7 +46,7 @@ function Unlink({ done }: { done: () => void }) {
 			<label>
 				Mật khẩu HUMG Olympic
 				<Input
-					platform
+					className="mt-2"
 					required
 					type="password"
 					autoComplete="current-password"
@@ -60,8 +59,7 @@ function Unlink({ done }: { done: () => void }) {
 			</small>
 			{error && <p role="alert">{error}</p>}
 			<Button
-				variant="platform"
-				className="secondary"
+				variant="secondary"
 				type="submit"
 				disabled={isSubmitting}
 			>
@@ -116,15 +114,28 @@ export function GoogleSettings({ user }: { user: User }) {
 	const linked = status.data?.linked
 	if (!available && !linked && !error && !completing) return null
 	return (
-		<Collapsible className="google-settings" open={open} onOpenChange={toggle}>
-			<CollapsibleTrigger indicator={false}>
+		<Collapsible
+			className="google-settings border-t border-border"
+			open={open}
+			onOpenChange={toggle}
+		>
+			<CollapsibleTrigger
+				indicator={false}
+				className="flex w-full cursor-pointer items-center gap-2 pt-3 font-action text-brand"
+			>
 				<Link2 className="icon-default" />
 				{linked ? 'Đã liên kết Google' : 'Liên kết Google'}
 
-				<Plus aria-hidden="true" className="disclosure-plus" />
-				<Minus aria-hidden="true" className="disclosure-minus" />
+				<Plus
+					aria-hidden="true"
+					className="disclosure-plus size-[1em] flex-none ms-auto group-data-[state=open]:hidden"
+				/>
+				<Minus
+					aria-hidden="true"
+					className="disclosure-minus size-[1em] flex-none ms-auto group-data-[state=closed]:hidden"
+				/>
 			</CollapsibleTrigger>
-			<CollapsibleContent>
+			<CollapsibleContent className="mt-3">
 				{open && error && <p role="alert">{error}</p>}
 				{open &&
 					(completing ? (
@@ -133,7 +144,8 @@ export function GoogleSettings({ user }: { user: User }) {
 						<>
 							<p role="alert">{status.error.message}</p>
 							<Button
-								variant="platform"
+								variant="ghost"
+								size="plain"
 								type="button"
 								onClick={() => status.refetch()}
 							>

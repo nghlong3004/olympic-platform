@@ -4,6 +4,7 @@ import {
 	CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useEffect, useState } from 'react'
 import { OlympiadTimeline } from './OlympiadTimeline'
 import { ArrowRight, ArrowUpRight, CalendarPlus } from 'lucide-react'
@@ -11,18 +12,16 @@ import {
 	eventCalendar,
 	eventPhase,
 	milestoneIndex,
-	milestones,
-	notice,
 	timeUntilVietnamMidnight,
+	useOlympiadSchedule,
 } from '../data/olympiad'
+import { useUniversityNews } from '../data/news'
 import { Link } from '@tanstack/react-router'
-import news from '../data/humg.json'
 import './olympiad.css'
 
-const teamStory = news.find((item) => item.id === '9290')
 const teamPhoto = '/humg/HUMG-2026-doi-tuyen.webp'
 
-function useOlympiad() {
+function useVietnamToday() {
 	const [today, update] = useState(Date.now)
 	useEffect(() => {
 		// Align the next update to midnight in Vietnam. Refresh on return from sleep.
@@ -40,19 +39,42 @@ function useOlympiad() {
 			document.removeEventListener('visibilitychange', sync)
 		}
 	}, [])
-	return { today, phase: eventPhase(today) }
+	return today
 }
 
 export function OlympiadCard() {
-	const { phase } = useOlympiad()
+	const today = useVietnamToday()
+	const query = useOlympiadSchedule()
+
+	if (query.isPending) return <Skeleton shape="panel" />
+	if (query.isError) {
+		return (
+			<div className="surface stack" role="alert">
+				<p>Chưa tải được lịch Olympic Toán sinh viên.</p>
+				<Button
+					variant="ghost"
+					size="plain"
+					type="button"
+					onClick={() => void query.refetch()}
+				>
+					Thử lại
+				</Button>
+			</div>
+		)
+	}
+
+	const schedule = query.data
+	const phase = eventPhase(schedule, today)
 	return (
 		<Link className="olympiad-card" to="/contests">
 			<img src={teamPhoto} alt="" />
 			<div>
 				<small>Ảnh HUMG · Quy Nhơn 2026</small>
-				<h2>Olympic Toán 2027</h2>
+				<h2>{schedule.cardTitle}</h2>
 				<div className="olympiad-card-foot">
-					<span>{typeof phase === 'number' ? '29/03 · Quảng Nam' : phase}</span>
+					<span>
+						{typeof phase === 'number' ? schedule.cardLocation : phase}
+					</span>
 					<span>
 						Xem lịch <ArrowRight className="icon-small" />
 					</span>
@@ -63,6 +85,8 @@ export function OlympiadCard() {
 }
 
 export function OlympiadBanner() {
+	const newsQuery = useUniversityNews()
+	const teamStory = newsQuery.data?.find((item) => item.id === '9290')
 	return (
 		<div className="olympiad-banner">
 			<OlympiadSchedule />
@@ -73,9 +97,13 @@ export function OlympiadBanner() {
 				/>
 				<figcaption>
 					Quy Nhơn 2026 ·{' '}
-					<a href={teamStory?.url} target="_blank" rel="noreferrer">
-						Ảnh HUMG <ArrowUpRight className="icon-small" />
-					</a>
+					{teamStory ? (
+						<a href={teamStory.url} target="_blank" rel="noopener noreferrer">
+							Ảnh HUMG <ArrowUpRight className="icon-small" />
+						</a>
+					) : (
+						<span>Ảnh HUMG</span>
+					)}
 				</figcaption>
 			</figure>
 		</div>
@@ -83,63 +111,114 @@ export function OlympiadBanner() {
 }
 
 export function OlympiadSchedule({ timeline = false }: { timeline?: boolean }) {
-	const { today, phase } = useOlympiad()
+	const today = useVietnamToday()
+	const query = useOlympiadSchedule()
+
+	if (query.isPending) {
+		return <Skeleton shape={timeline ? 'preview' : 'panel'} />
+	}
+
+	if (query.isError) {
+		return (
+			<div
+				className={timeline ? 'landing-state' : 'surface stack'}
+				role="alert"
+			>
+				<p>Chưa tải được lịch Olympic Toán sinh viên.</p>
+				<Button
+					variant="ghost"
+					size="plain"
+					type="button"
+					onClick={() => void query.refetch()}
+				>
+					Thử lại
+				</Button>
+			</div>
+		)
+	}
+
+	const schedule = query.data
+	const phase = eventPhase(schedule, today)
+
 	return (
 		<section
 			className={timeline ? 'olympiad-schedule' : 'olympiad-schedule surface'}
-			aria-label="Lịch Olympic Toán sinh viên 2027"
+			aria-label={
+				schedule.shortTitle
+					? `Lịch ${schedule.shortTitle}`
+					: 'Lịch Olympic Toán sinh viên'
+			}
 		>
 			{timeline ? (
 				<>
 					<div className="olympiad-heading">
-						<h3>Olympic Toán sinh viên 2027</h3>
-						<p>Trường Đại học Quảng Nam</p>
+						<h3>{schedule.title}</h3>
+						<p>
+							{schedule.organizer} tổ chức · {schedule.location} ·{' '}
+							{schedule.dateRange}
+						</p>
 					</div>
-					<OlympiadTimeline
-						today={today}
-						initialIndex={milestoneIndex(today)}
-					/>
+					{schedule.milestones.length ? (
+						<OlympiadTimeline
+							schedule={schedule}
+							today={today}
+							initialIndex={milestoneIndex(schedule, today)}
+						/>
+					) : (
+						<div className="landing-state">
+							<p>Chưa có mốc lịch Olympic Toán sinh viên được công bố.</p>
+						</div>
+					)}
 				</>
 			) : (
 				<>
-					<small className="muted">Toàn quốc · 29/03 – 03/04/2027</small>
-					<h2>Olympic Toán sinh viên 2027</h2>
+					<small className="muted">Toàn quốc · {schedule.dateRange}</small>
+					<h2>{schedule.shortTitle}</h2>
 					<p className="olympiad-count">
 						{typeof phase === 'number' ? (
 							<>
-								<strong>Còn {phase} ngày</strong> đến ngày tập trung tại Trường
-								Đại học Quảng Nam
+								<strong>Còn {phase} ngày</strong> đến ngày tập trung tại{' '}
+								{schedule.location}
 							</>
 						) : (
 							<>
-								<strong>{phase}</strong> · Trường Đại học Quảng Nam
+								<strong>{phase}</strong> · {schedule.location}
 							</>
 						)}
 					</p>
-					<dl>
-						{milestones.map(({ period, title, detail }) => (
-							<div key={period}>
-								<dt>{period}</dt>
-								<dd>
-									<Collapsible>
-										<CollapsibleTrigger>{title}</CollapsibleTrigger>
-										<CollapsibleContent forceMount>
-											<p>{detail}</p>
-										</CollapsibleContent>
-									</Collapsible>
-								</dd>
-							</div>
-						))}
-					</dl>
+					{schedule.milestones.length ? (
+						<dl>
+							{schedule.milestones.map(({ period, title, detail }) => (
+								<div key={period}>
+									<dt>{period}</dt>
+									<dd>
+										<Collapsible>
+											<CollapsibleTrigger>{title}</CollapsibleTrigger>
+											<CollapsibleContent forceMount>
+												<p>{detail}</p>
+											</CollapsibleContent>
+										</Collapsible>
+									</dd>
+								</div>
+							))}
+						</dl>
+					) : (
+						<p className="muted">
+							Chưa có mốc lịch Olympic Toán sinh viên được công bố.
+						</p>
+					)}
 				</>
 			)}
 			<div className="olympiad-links">
 				{phase !== 'Đã kết thúc' && (
-					<Button asChild variant="platform">
+					<Button
+						asChild
+						variant={timeline ? 'ghost' : 'default'}
+						size={timeline ? 'plain' : 'default'}
+					>
 						<a
-							className={timeline ? undefined : 'primary'}
-							href={eventCalendar(today)}
-							download="Olympic-Toan-2027.ics"
+							href={eventCalendar(schedule, today)}
+							download={schedule.downloadName}
 						>
 							<CalendarPlus />
 							Thêm vào lịch
@@ -147,12 +226,12 @@ export function OlympiadSchedule({ timeline = false }: { timeline?: boolean }) {
 					</Button>
 				)}
 				<a
-					href={notice}
-					aria-label="Thông báo số 1 · Hội Toán học Việt Nam"
+					href={schedule.notice}
+					aria-label={schedule.noticeLabel}
 					target="_blank"
-					rel="noreferrer"
+					rel="noopener noreferrer"
 				>
-					Thông báo số 1 <span>· VMS</span>
+					{schedule.noticeLabel}
 					<ArrowUpRight />
 				</a>
 			</div>

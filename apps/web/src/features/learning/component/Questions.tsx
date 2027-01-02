@@ -86,10 +86,8 @@ export function Questions({
 	return (
 		<section className="stack question-bank">
 			<div className="cluster bank-actions">
-				<Button
-					variant="platform"
+				<Button variant="default"
 					type="button"
-					className="primary"
 					onClick={() =>
 						edit({
 							source: { subject: subject || 'ALG', topic },
@@ -100,19 +98,15 @@ export function Questions({
 					<Plus className="icon-default" />
 					Tạo câu hỏi
 				</Button>
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					onClick={() => open(true)}
 				>
 					<FileInput className="icon-default" />
 					Nhập từ PDF hoặc ảnh
 				</Button>
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					onClick={() => {
 						toggle(!pending)
 
@@ -258,10 +252,8 @@ function QuestionCard({
 				</Collapsible>
 			</div>
 			{!q.pending ? (
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					onClick={copy}
 				>
 					<Copy className="icon-small" />
@@ -275,10 +267,8 @@ function QuestionCard({
 				/>
 			) : (
 				<div className="cluster">
-					<Button
-						variant="platform"
+					<Button variant="default"
 						type="button"
-						className="primary"
 						disabled={command.isPending}
 						onClick={() =>
 							command.mutate({
@@ -289,10 +279,8 @@ function QuestionCard({
 					>
 						Duyệt
 					</Button>
-					<Button
-						variant="platform"
+					<Button variant="destructive"
 						type="button"
-						className="danger"
 						disabled={command.isPending}
 						onClick={() => decline(true)}
 					>

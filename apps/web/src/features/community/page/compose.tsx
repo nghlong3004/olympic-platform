@@ -113,17 +113,13 @@ export function Compose({ user }: { user: User }) {
 						<p>Bộ đề · {sets.find((s) => s.id === preview.setId)?.name}</p>
 					)}
 					<div className="cluster">
-						<Button
-							variant="platform"
-							className="secondary"
+						<Button variant="secondary"
 							type="button"
 							onClick={() => setPreview(undefined)}
 						>
 							Chỉnh sửa
 						</Button>
-						<Button
-							variant="platform"
-							className="primary"
+						<Button variant="default"
 							type="button"
 							disabled={publish.isPending}
 							onClick={() => publish.mutate(preview)}
@@ -161,7 +157,7 @@ export function Compose({ user }: { user: User }) {
 					<label>
 						Tiêu đề *
 						<Input
-							platform
+							
 							{...register('title', { validate: length(5, 120) })}
 							placeholder="5–120 ký tự"
 						/>
@@ -174,7 +170,7 @@ export function Compose({ user }: { user: User }) {
 					<label>
 						Nội dung *
 						<Textarea
-							platform
+							
 							rows={8}
 							{...register('body', { validate: length(10, 3000) })}
 							placeholder="10–3.000 ký tự"
@@ -246,7 +242,7 @@ export function Compose({ user }: { user: User }) {
 						</>
 					)}
 					<div className="cluster">
-						<Button variant="platform" className="primary" type="submit">
+						<Button variant="default" type="submit">
 							Xem trước
 						</Button>
 						<Link to="/home">Về bảng tin</Link>

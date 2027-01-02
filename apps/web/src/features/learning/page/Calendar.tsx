@@ -225,10 +225,9 @@ function Schedule({
 							<Action c={c} now={now} user={user} />
 						</>
 					) : (
-						<Button asChild variant="platform">
+						<Button asChild variant="secondary">
 							<Link
 								from="/"
-								className="secondary"
 								href={`/contests/${c.id}${searchStr}`}
 							>
 								Xem chi tiết <ArrowRight className="icon-default" />
@@ -254,8 +253,8 @@ function Action({
 	const state = phase(c, now)
 	if (c.published || state === 'Đã nộp')
 		return (
-			<Button asChild variant="platform">
-				<Link from="/" className="primary" href={`/results/${c.id}`}>
+			<Button asChild variant="default">
+				<Link from="/" href={`/results/${c.id}`}>
 					{c.published ? 'Xem kết quả' : 'Xem biên nhận'}
 				</Link>
 			</Button>
@@ -263,8 +262,8 @@ function Action({
 	if (state === 'Đã đóng') return <p>Đã hết giờ</p>
 	if (!user)
 		return (
-			<Button asChild variant="platform">
-				<Link from="/" className="primary" href={login(`/contests/${c.id}`)}>
+			<Button asChild variant="default">
+				<Link from="/" href={login(`/contests/${c.id}`)}>
 					Đăng nhập để đăng ký
 				</Link>
 			</Button>
@@ -281,9 +280,7 @@ function Action({
 					<strong>Mở sau {countdown(Date.parse(c.spec.open) - now)}</strong>
 				)}
 				{state === 'Đang nhận đăng ký' && (
-					<Button
-						variant="platform"
-						className={c.registered ? 'secondary' : 'primary'}
+					<Button variant={c.registered ? 'secondary' : 'default'}
 						type="button"
 						disabled={command.isPending}
 						onClick={() => {
@@ -313,16 +310,14 @@ function Action({
 	)
 	if (c.attempt)
 		return (
-			<Button asChild variant="platform">
-				<Link from="/" className="primary" href={`/exam/${c.id}`}>
+			<Button asChild variant="default">
+				<Link from="/" href={`/exam/${c.id}`}>
 					Tiếp tục làm bài · {time}
 				</Link>
 			</Button>
 		)
 	return (
-		<Button
-			variant="platform"
-			className="primary"
+		<Button variant="default"
 			disabled={command.isPending}
 			type="button"
 			onClick={() => {

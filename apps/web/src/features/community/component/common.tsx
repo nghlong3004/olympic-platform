@@ -17,10 +17,8 @@ export function Status({
 		<div className="surface stack">
 			<p role="alert">{query.error.message}</p>
 			<div className="cluster">
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					onClick={() => query.refetch()}
 				>
 					Thử lại

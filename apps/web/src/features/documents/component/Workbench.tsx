@@ -175,7 +175,7 @@ export function Workbench({ file: initial, onInsert, onDirty }: Props) {
 					{!initial && (
 						<>
 							<Button
-								variant="platform"
+								variant="ghost" size="plain"
 								type="button"
 								aria-label="Chọn tệp"
 								onClick={() => picker.current?.click()}
@@ -195,7 +195,7 @@ export function Workbench({ file: initial, onInsert, onDirty }: Props) {
 								<Cover />
 								<strong>Mở PDF hoặc ảnh</strong>
 								<span>Kéo tệp vào đây hoặc chọn từ thiết bị.</span>
-								<span className="primary">
+								<span className="primary inline-flex w-fit max-w-full items-center justify-center gap-2 rounded-control bg-primary px-4 py-2.5 min-h-(--oh-control-height) text-sm font-action leading-action text-primary-foreground">
 									<Upload className="icon-default" />
 									Chọn tệp
 								</span>
@@ -231,10 +231,8 @@ export function Workbench({ file: initial, onInsert, onDirty }: Props) {
 				<section className="stack">
 					<Skeleton shape="preview" />
 					{!initial && (
-						<Button
-							variant="platform"
+						<Button variant="secondary"
 							type="button"
-							className="secondary"
 							onClick={() => choose(undefined)}
 						>
 							Hủy mở tệp
@@ -255,10 +253,8 @@ export function Workbench({ file: initial, onInsert, onDirty }: Props) {
 							</small>
 						</div>
 						{!initial && (
-							<Button
-								variant="platform"
+							<Button variant="secondary"
 								type="button"
-								className="secondary"
 								onClick={() => picker.current?.click()}
 							>
 								<FolderOpen className="icon-default" />
@@ -281,8 +277,8 @@ export function DocumentPage() {
 					<FilePlus2 className="icon-large" />
 					Đọc tài liệu
 				</h1>
-				<Button asChild variant="platform">
-					<Link from="/" className="secondary" href="/practice?view=notes">
+				<Button asChild variant="secondary">
+					<Link from="/" href="/practice?view=notes">
 						Kho tài liệu
 					</Link>
 				</Button>

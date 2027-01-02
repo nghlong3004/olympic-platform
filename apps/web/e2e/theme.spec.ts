@@ -154,6 +154,10 @@ test('landing and student pages share header colors, edges and control positions
 		const login = header.locator('.sign-in')
 		await expect(login).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
 		await expect(login).not.toHaveCSS('box-shadow', 'none')
+		await expect(header.locator('.brand-mark')).toHaveCSS(
+			'background-color',
+			'rgba(0, 0, 0, 0)',
+		)
 		for (const path of ['/home', '/practice', '/contests', '/honors']) {
 			await page
 				.getByRole('navigation', { name: 'Điều hướng chính' })
@@ -162,7 +166,12 @@ test('landing and student pages share header colors, edges and control positions
 			await expect(page.locator('main h1')).toBeVisible()
 			await expect(page.locator('main .skeleton')).toHaveCount(0)
 			expect(await measure()).toEqual(expected)
-			await expect(login).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+			await expect(login).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+			await expect(login).not.toHaveCSS('box-shadow', 'none')
+			await expect(header.locator('.brand-mark')).toHaveCSS(
+				'background-color',
+				'rgba(0, 0, 0, 0)',
+			)
 			const edges = await page.locator('main').evaluate((main) => {
 				const style = getComputedStyle(main)
 				const box = main.getBoundingClientRect()

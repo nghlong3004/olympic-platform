@@ -188,15 +188,13 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 				</p>
 				{student(user) ? (
 					<div className="cluster">
-						<Button asChild variant="platform">
-							<Link from="/" className="primary" href={`/practice/run/${s.id}`}>
+						<Button asChild variant="default">
+							<Link from="/" href={`/practice/run/${s.id}`}>
 								Luyện từng câu
 							</Link>
 						</Button>
-						<Button
-							variant="platform"
+						<Button variant="secondary"
 							type="button"
-							className="secondary"
 							disabled={command.isPending}
 							onClick={() => {
 								if (confirm(`Bắt đầu thi thử trong ${s.minutes} phút?`))
@@ -214,9 +212,7 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 						>
 							Thi thử
 						</Button>
-						<Button
-							variant="platform"
-							className="secondary"
+						<Button variant="secondary"
 							type="button"
 							disabled={command.isPending}
 							onClick={() =>
@@ -239,8 +235,8 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 					</div>
 				) : (
 					!user && (
-						<Button asChild variant="platform">
-							<Link from="/" className="primary" href={login(`/sets/${s.id}`)}>
+						<Button asChild variant="default">
+							<Link from="/" href={login(`/sets/${s.id}`)}>
 								Đăng nhập để luyện
 							</Link>
 						</Button>
@@ -292,14 +288,14 @@ function Runner({
 					<p>{items.length - graded} câu tự luận tự đối chiếu với lời giải.</p>
 				)}
 				<div className="cluster">
-					<Button asChild variant="platform">
-						<Link from="/" className="primary" href={back}>
+					<Button asChild variant="default">
+						<Link from="/" href={back}>
 							{back === '/practice' ? 'Về thư viện' : 'Về lộ trình'}
 						</Link>
 					</Button>
 					{graded > count && (
-						<Button asChild variant="platform">
-							<Link className="secondary" to="/practice/run/mistakes">
+						<Button asChild variant="secondary">
+							<Link to="/practice/run/mistakes">
 								Luyện câu sai
 							</Link>
 						</Button>
@@ -398,10 +394,8 @@ function Exercise({
 			)}
 			<div className="cluster">
 				{!done && (
-					<Button
-						variant="platform"
+					<Button variant="default"
 						type="button"
-						className="primary"
 						disabled={
 							check.isPending ||
 							!answer.trim() ||
@@ -413,10 +407,9 @@ function Exercise({
 					</Button>
 				)}
 				{q.hint && !f && (
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary cluster"
+						className="cluster"
 						onClick={() => toggle(!hint)}
 					>
 						<Lightbulb className="icon-default" />
@@ -424,10 +417,8 @@ function Exercise({
 					</Button>
 				)}
 				{f && (!daily || done) && (
-					<Button
-						variant="platform"
+					<Button variant={done ? 'default' : 'secondary'}
 						type="button"
-						className={done ? 'primary' : 'secondary'}
 						onClick={() => next(f.correct)}
 					>
 						{last ? 'Kết thúc' : 'Câu tiếp'}

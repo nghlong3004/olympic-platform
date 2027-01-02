@@ -2,7 +2,11 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
+import { readPublicDataJson } from '@/test/publicDataHandlers'
+import { parseOlympiadSchedule } from '../data/olympiad'
 import { OlympiadTimeline } from './OlympiadTimeline'
+
+const schedule = parseOlympiadSchedule(readPublicDataJson('olympiad.json'))
 
 afterEach(() => {
 	cleanup()
@@ -14,6 +18,7 @@ it('opens the applicable event and keeps calendar progress independent of select
 	const user = userEvent.setup()
 	const { container } = render(
 		<OlympiadTimeline
+			schedule={schedule}
 			today={Date.parse('2027-03-31T00:00:00+07:00')}
 			initialIndex={2}
 		/>,
@@ -55,11 +60,13 @@ it('updates the initial event and progress at date rollover and preserves an exp
 	const today = Date.parse('2027-03-31T00:00:00+07:00')
 	const next = Date.parse('2027-04-03T00:00:00+07:00')
 	const { container, rerender } = render(
-		<OlympiadTimeline today={today} initialIndex={2} />,
+		<OlympiadTimeline schedule={schedule} today={today} initialIndex={2} />,
 	)
 	const elapsed = container.querySelector<HTMLElement>('.timeline-elapsed')
 	const initialWidth = elapsed?.style.width
-	rerender(<OlympiadTimeline today={next} initialIndex={3} />)
+	rerender(
+		<OlympiadTimeline schedule={schedule} today={next} initialIndex={3} />,
+	)
 	expect(screen.getByRole('tab', { selected: true }).textContent).toContain(
 		'Trao giải',
 	)
@@ -67,7 +74,13 @@ it('updates the initial event and progress at date rollover and preserves an exp
 	expect(screen.getByRole('status').textContent).toContain('03/04')
 
 	await user.click(screen.getByRole('tab', { name: /Tập trung/ }))
-	rerender(<OlympiadTimeline today={next + 86_400_000} initialIndex={3} />)
+	rerender(
+		<OlympiadTimeline
+			schedule={schedule}
+			today={next + 86_400_000}
+			initialIndex={3}
+		/>,
+	)
 	expect(screen.getByRole('tab', { selected: true }).textContent).toContain(
 		'Tập trung',
 	)
@@ -87,7 +100,11 @@ it('clamps progress at both ends and keeps a single progress dot on boundary dat
 
 	for (const [iso, index, expectedPercent, expectedStatus] of cases) {
 		const { container, unmount } = render(
-			<OlympiadTimeline today={Date.parse(iso)} initialIndex={index} />,
+			<OlympiadTimeline
+				schedule={schedule}
+				today={Date.parse(iso)}
+				initialIndex={index}
+			/>,
 		)
 		const elapsed = container.querySelector<HTMLElement>('.timeline-elapsed')
 		expect(Number.parseFloat(elapsed?.style.width ?? ''), iso).toBeCloseTo(
@@ -122,7 +139,7 @@ it('animates once on viewport entry when motion is allowed and skips entry delay
 
 	const date = Date.parse('2027-03-31T00:00:00+07:00')
 	const { container, rerender, unmount } = render(
-		<OlympiadTimeline today={date} initialIndex={2} />,
+		<OlympiadTimeline schedule={schedule} today={date} initialIndex={2} />,
 	)
 	const elapsed = container.querySelector<HTMLElement>('.timeline-elapsed')
 	expect(observe).toHaveBeenCalledTimes(1)
@@ -143,6 +160,7 @@ it('animates once on viewport entry when motion is allowed and skips entry delay
 
 	rerender(
 		<OlympiadTimeline
+			schedule={schedule}
 			today={Date.parse('2027-04-03T00:00:00+07:00')}
 			initialIndex={3}
 		/>,
@@ -157,7 +175,9 @@ it('animates once on viewport entry when motion is allowed and skips entry delay
 		'matchMedia',
 		vi.fn().mockReturnValue({ matches: true }),
 	)
-	const reduced = render(<OlympiadTimeline today={date} initialIndex={2} />)
+	const reduced = render(
+		<OlympiadTimeline schedule={schedule} today={date} initialIndex={2} />,
+	)
 	expect(
 		Number.parseFloat(
 			reduced.container.querySelector<HTMLElement>('.timeline-elapsed')?.style

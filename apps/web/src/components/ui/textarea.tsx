@@ -3,20 +3,17 @@ import { cn } from '@/lib/utils'
 
 function Textarea({
 	className,
-	platform,
 	...props
-}: React.ComponentProps<'textarea'> & { platform?: boolean }) {
+}: React.ComponentProps<'textarea'>) {
 	return (
 		<textarea
 			data-slot="textarea"
-			className={
-				platform
-					? className
-					: cn(
-							'flex field-sizing-content min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-(length:--oh-focus-width) focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-(--oh-opacity-disabled) aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:ring-destructive/40',
-							className,
-						)
-			}
+			className={cn(
+				'w-full max-w-full min-h-(--oh-textarea-height) resize-y rounded-control border border-field-border bg-surface px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground/85 transition-[color,border-color,box-shadow] outline-none disabled:cursor-not-allowed disabled:opacity-(--oh-opacity-disabled)',
+				'focus-visible:border-brand focus-visible:outline-(length:--oh-focus-width) focus-visible:outline-ring focus-visible:outline-offset-px',
+				'aria-invalid:border-destructive',
+				className,
+			)}
 			{...props}
 		/>
 	)

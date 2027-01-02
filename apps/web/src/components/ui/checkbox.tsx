@@ -7,7 +7,7 @@ import {
 	type FieldValues,
 	useController,
 } from 'react-hook-form'
-import './checkbox.css'
+import { cn } from '@/lib/utils'
 
 type CheckboxProps = Omit<
 	ComponentProps<typeof CheckboxPrimitive.Root>,
@@ -20,17 +20,22 @@ type CheckboxProps = Omit<
 export function Checkbox({
 	checked,
 	onCheckedChange,
+	className,
 	...props
 }: CheckboxProps) {
 	return (
 		<CheckboxPrimitive.Root
 			data-slot="checkbox"
 			{...props}
+			className={cn(
+				'relative inline-flex flex-none items-center justify-center align-middle me-1 size-(--oh-check-size) min-w-0 min-h-0 rounded-[4px] border border-field-border bg-surface text-primary-foreground data-[state=checked]:border-primary data-[state=checked]:bg-primary',
+				className,
+			)}
 			checked={checked}
 			onCheckedChange={(state) => onCheckedChange(state === true)}
 		>
 			<CheckboxPrimitive.Indicator>
-				<Check aria-hidden="true" />
+				<Check aria-hidden="true" className="block size-[0.75em]" />
 			</CheckboxPrimitive.Indicator>
 		</CheckboxPrimitive.Root>
 	)

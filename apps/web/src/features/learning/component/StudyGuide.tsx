@@ -57,10 +57,8 @@ function Prepare({
 					))}
 				</Select>
 			</label>
-			<Button
-				variant="platform"
+			<Button variant="default"
 				type="button"
-				className="primary"
 				onClick={copy}
 			>
 				<Copy className="icon-small" />
@@ -70,7 +68,7 @@ function Prepare({
 				<label>
 					Sao chép thủ công
 					<Input
-						platform
+						
 						readOnly
 						value={url}
 						onFocus={(e) => e.target.select()}
@@ -81,8 +79,8 @@ function Prepare({
 				Liên kết cho phép tự luyện và xem lời giải. Để phát trên lớp, dùng phiếu
 				không kèm đáp án.
 			</small>
-			<Button asChild variant="platform">
-				<a download className="secondary" href={pdfPath(guide, true)}>
+			<Button asChild variant="secondary">
+				<a download href={pdfPath(guide, true)}>
 					<Download className="icon-small" />
 					Tải phiếu không đáp án
 				</a>
@@ -113,9 +111,8 @@ function PracticeNext({
 }) {
 	if (!set)
 		return (
-			<Button asChild variant="platform">
+			<Button asChild variant="secondary">
 				<Link
-					className="secondary"
 					from="/"
 					href={'/practice?subject=' + guide.subject}
 				>
@@ -144,8 +141,8 @@ function PracticeNext({
 					</Link>
 				</h3>
 			</div>
-			<Button asChild variant="platform">
-				<Link from="/" href={path} className="primary">
+			<Button asChild variant="default">
+				<Link from="/" href={path}>
 					{resume ? 'Học tiếp' : student(user) ? 'Luyện từng câu' : 'Xem bộ đề'}
 					<ArrowRight className="icon-small" />
 				</Link>
@@ -194,11 +191,9 @@ function Checkpoint({
 					<p>{question.question}</p>
 					<div className="guide-options">
 						{question.answers.map((a, i) => (
-							<Button
-								variant="platform"
+							<Button variant="secondary"
 								key={a}
 								type="button"
-								className="secondary"
 								aria-pressed={answer === i}
 								disabled={answer !== undefined}
 								data-answer={
@@ -218,10 +213,8 @@ function Checkpoint({
 					</div>
 					{answer === undefined ? (
 						<>
-							<Button
-								variant="platform"
+							<Button variant="secondary"
 								type="button"
-								className="secondary"
 								aria-expanded={hint}
 								onClick={() => toggle(!hint)}
 							>
@@ -244,9 +237,7 @@ function Checkpoint({
 								</strong>{' '}
 								{question.solution}
 							</div>
-							<Button
-								variant="platform"
-								className="primary"
+							<Button variant="default"
 								type="button"
 								onClick={() => go(index + 1)}
 							>
@@ -279,9 +270,7 @@ function Checkpoint({
 								</div>
 							),
 					)}
-					<Button
-						variant="platform"
-						className="secondary"
+					<Button variant="secondary"
 						type="button"
 						onClick={() => go(0)}
 					>
@@ -334,10 +323,8 @@ export function StudyGuide({
 				<p>{guide.goal}</p>
 				<div className="cluster">
 					{!teacher && (
-						<Button
-							variant="platform"
+						<Button variant="default"
 							type="button"
-							className="primary"
 							onClick={() => {
 								practice.current?.focus({ preventScroll: true })
 								practice.current?.scrollIntoView({ block: 'start' })

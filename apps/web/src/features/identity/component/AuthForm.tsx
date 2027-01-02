@@ -74,9 +74,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
 				<p role="status" className="intro">
 					Đăng nhập lại bằng mật khẩu mới của bạn.
 				</p>
-				<Link className="primary" search={true} to="/login">
-					Đăng nhập
-				</Link>
+				<Button asChild size="lg" className="shadow-action whitespace-normal">
+					<Link search={true} to="/login">
+						Đăng nhập
+					</Link>
+				</Button>
 			</>
 		)
 	if (challenge)
@@ -105,18 +107,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
 						: 'Nhập email đã đăng ký để nhận mã đặt lại mật khẩu.'}
 			</p>
 			{signup && (
-				<div className="intent">
+				<div className="intent mb-4 grid grid-cols-2 gap-1 rounded-inset bg-background p-1">
 					<Button
-						variant="platform"
+						variant="unstyled"
 						type="button"
+						className="rounded-control text-muted-foreground aria-pressed:bg-surface aria-pressed:text-brand aria-pressed:shadow-panel"
 						aria-pressed={!teaching}
 						onClick={() => chooseRole(false)}
 					>
 						Sinh viên
 					</Button>
 					<Button
-						variant="platform"
+						variant="unstyled"
 						type="button"
+						className="rounded-control text-muted-foreground aria-pressed:bg-surface aria-pressed:text-brand aria-pressed:shadow-panel"
 						aria-pressed={teaching}
 						onClick={() => chooseRole(true)}
 					>
@@ -133,6 +137,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 							<div className="auth-field">
 								<UserRound className="icon-default" aria-hidden="true" />
 								<Input
+									fieldSize="lg"
 									id="displayName"
 									placeholder="Họ và tên"
 									autoComplete="name"
@@ -152,6 +157,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 						<div className="auth-field">
 							<Mail className="icon-default" aria-hidden="true" />
 							<Input
+								fieldSize="lg"
 								type="email"
 								placeholder="ten@truong.edu.vn"
 								id="email"
@@ -171,7 +177,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
 					</div>
 					{(login || signup) && <Password creating={signup} />}
 					{error && <p role="alert">{error}</p>}
-					<Button type="submit" className="primary">
+					<Button
+						type="submit"
+						size="lg"
+						className="shadow-action whitespace-normal"
+					>
 						{isSubmitting
 							? 'Đang xử lý…'
 							: login

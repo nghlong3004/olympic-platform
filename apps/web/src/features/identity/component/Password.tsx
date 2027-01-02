@@ -14,12 +14,16 @@ export function Password({ creating }: { creating: boolean }) {
 	const [visible, setVisible] = useState(false)
 	return (
 		<div>
-			<div className="auth-label">
+			<div className="auth-label flex flex-wrap items-baseline justify-between gap-2">
 				<label htmlFor="password">
 					{creating ? 'Mật khẩu mới' : 'Mật khẩu'}
 				</label>
 				{!creating && (
-					<Link className="forgot" search={true} to="/forgot-password">
+					<Link
+						className="forgot m-0 min-h-(--oh-control-height) py-2 text-small"
+						search={true}
+						to="/forgot-password"
+					>
 						Quên mật khẩu?
 					</Link>
 				)}
@@ -27,6 +31,7 @@ export function Password({ creating }: { creating: boolean }) {
 			<div className="password auth-field">
 				<LockKeyhole className="icon-default" aria-hidden="true" />
 				<Input
+					fieldSize="lg"
 					id="password"
 					placeholder={creating ? 'Tạo mật khẩu' : 'Nhập mật khẩu'}
 					type={visible ? 'text' : 'password'}
@@ -37,7 +42,8 @@ export function Password({ creating }: { creating: boolean }) {
 					{...register('password')}
 				/>
 				<Button
-					variant="platform"
+					variant="icon"
+					size="icon"
 					className="icon-button"
 					type="button"
 					aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}

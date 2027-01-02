@@ -3,118 +3,124 @@
 @source "./";
 @source not "./generated";
 
-* {
-	box-sizing: border-box;
-	scrollbar-width: none;
-}
-
-::-webkit-scrollbar {
-	display: none;
-}
-
-body {
-	margin: 0;
-	font:
-		var(--oh-weight-body) var(--oh-font-size) / var(--oh-leading-body)
-		var(--oh-font-sans);
-	color: var(--oh-text);
-	background: var(--oh-bg);
-	overflow-wrap: anywhere;
-}
-
-button,
-a {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--oh-space-2);
-	min-height: var(--oh-control-height);
-	background: transparent;
-	border: 0;
-	padding: 0;
-	color: var(--oh-brand);
-	font: inherit;
-	font-weight: var(--oh-weight-action);
-	text-decoration: none;
-	cursor: pointer;
-	transition:
-		color var(--oh-duration),
-		background-color var(--oh-duration);
-}
-
-button:disabled {
-	color: var(--oh-muted);
-	cursor: not-allowed;
-}
-
-:focus-visible {
-	outline: var(--oh-focus-width) solid var(--oh-focus);
-	outline-offset: var(--oh-focus-offset);
-}
-
-h1,
-p,
-dd,
-ul {
-	margin: 0;
-}
-
-h1 {
-	font-size: var(--oh-font-title);
-	line-height: var(--oh-leading-heading);
-	letter-spacing: var(--oh-tracking-heading);
-}
-
-p,
-small,
-dt {
-	color: var(--oh-muted);
-}
-
-small,
-dt {
-	font-size: var(--oh-font-small);
-}
-
-@media (hover: hover) {
-	button:not(:disabled):hover,
-	a:hover {
-		color: var(--oh-brand-hover);
+@layer base {
+	* {
+		box-sizing: border-box;
+		scrollbar-width: none;
 	}
-	a:not(.primary, .brand):hover {
-		text-decoration: underline;
-		text-underline-offset: var(--oh-focus-offset);
+
+	::-webkit-scrollbar {
+		display: none;
 	}
-}
-h1,
-h2,
-h3,
-h4,
-strong {
-	font-weight: var(--oh-weight-heading);
-}
-h2,
-h3,
-h4 {
-	line-height: var(--oh-leading-heading);
-	letter-spacing: var(--oh-tracking-heading);
-}
-h2 {
-	font-size: var(--oh-font-section);
-}
-h3 {
-	font-size: var(--oh-font-subheading);
-}
-dt,
-dd,
-li {
-	min-width: 0;
-}
-dl {
-	margin-block: var(--oh-space-4);
-}
-[hidden] {
-	display: none;
+
+	body {
+		margin: 0;
+		font:
+			var(--oh-weight-body) var(--oh-font-size) / var(--oh-leading-body)
+			var(--oh-font-sans);
+		color: var(--oh-text);
+		background: var(--oh-bg);
+		overflow-wrap: anywhere;
+	}
+
+	button,
+	a {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--oh-space-2);
+		min-height: var(--oh-control-height);
+		background: transparent;
+		border: 0;
+		padding: 0;
+		color: var(--oh-brand);
+		font: inherit;
+		font-weight: var(--oh-weight-action);
+		text-decoration: none;
+		cursor: pointer;
+		transition:
+			color var(--oh-duration),
+			background-color var(--oh-duration);
+	}
+
+	button:disabled {
+		color: var(--oh-muted);
+		cursor: not-allowed;
+	}
+
+	:focus-visible {
+		outline: var(--oh-focus-width) solid var(--oh-focus);
+		outline-offset: var(--oh-focus-offset);
+	}
+
+	h1,
+	p,
+	dd,
+	ul {
+		margin: 0;
+	}
+
+	h1 {
+		font-size: var(--oh-font-title);
+		line-height: var(--oh-leading-heading);
+		letter-spacing: var(--oh-tracking-heading);
+	}
+
+	p,
+	small,
+	dt {
+		color: var(--oh-muted);
+	}
+
+	small,
+	dt {
+		font-size: var(--oh-font-small);
+	}
+
+	@media (hover: hover) {
+		button:not(:disabled):hover,
+		a:hover {
+			color: var(--oh-brand-hover);
+		}
+		a:not(.primary, .brand):hover {
+			text-decoration: underline;
+			text-underline-offset: var(--oh-focus-offset);
+		}
+	}
+	h1,
+	h2,
+	h3,
+	h4,
+	strong {
+		font-weight: var(--oh-weight-heading);
+	}
+	h2,
+	h3,
+	h4 {
+		line-height: var(--oh-leading-heading);
+		letter-spacing: var(--oh-tracking-heading);
+	}
+	h2 {
+		font-size: var(--oh-font-section);
+	}
+	h3 {
+		font-size: var(--oh-font-subheading);
+	}
+	dt,
+	dd,
+	li {
+		min-width: 0;
+	}
+	dl {
+		margin-block: var(--oh-space-4);
+	}
+	[hidden] {
+		display: none;
+	}
+	label:has([data-slot="checkbox"]) {
+		min-height: var(--oh-control-height);
+		cursor: pointer;
+	}
 }
 .workspace label > [data-slot="select-trigger"] {
 	display: flex;
@@ -158,23 +164,6 @@ dl {
 .lucide,
 .brand-mark {
 	flex: none;
-}
-.portrait {
-	display: inline-grid;
-	place-items: center;
-	border-radius: 50%;
-	flex: none;
-	overflow: hidden;
-	width: var(--oh-space-8);
-	height: var(--oh-space-8);
-	background: var(--oh-soft);
-	color: var(--oh-brand);
-	font-weight: var(--oh-weight-heading);
-}
-.portrait img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
 }
 :is(.cm-avatar, .avatar, .honor-frame, .avatar-option) > .portrait {
 	width: 100%;

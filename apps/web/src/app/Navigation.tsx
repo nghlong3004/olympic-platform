@@ -33,17 +33,20 @@ function Profile({ user }: { user: User }) {
 	const logout = useLogout()
 	return (
 		<DropdownMenu.Root>
-			<DropdownMenu.Trigger className="avatar" aria-label="Mở menu tài khoản">
+			<DropdownMenu.Trigger
+				className="avatar w-(--oh-control-height) rounded-full bg-primary text-primary-foreground text-subheading hover:bg-primary-hover hover:text-primary-foreground"
+				aria-label="Mở menu tài khoản"
+			>
 				<MyAvatar user={user} />
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Portal>
 				<DropdownMenu.Content
-					className="profile-menu"
+					className="profile-menu z-(--oh-layer-menu) w-(--oh-menu-width) max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto rounded-card border border-border bg-surface p-2 shadow-dialog [&_svg]:size-(--oh-icon-nav) [&_[role=menuitem]]:flex [&_[role=menuitem]]:justify-start [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-3 [&_[role=menuitem]]:px-3 [&_[role=menuitem]]:py-2.5 [&_[role=menuitem]]:min-h-(--oh-control-height) [&_[role=menuitem]]:font-medium [&_[role=menuitem]]:text-foreground [&_[role=menuitem]]:rounded-chip [&_[role=menuitem]]:cursor-pointer [&_[role=menuitem][data-highlighted]]:bg-accent [&_[role=menuitem][data-highlighted]]:text-brand [&_[role=menuitem][data-highlighted]]:no-underline [&_[role=menuitem][data-highlighted]]:outline-none [&_[role=separator]]:border-t [&_[role=separator]]:border-border [&_[role=separator]]:my-1"
 					sideOffset={10}
 					align="end"
 					collisionPadding={12}
 				>
-					<DropdownMenu.Label>
+					<DropdownMenu.Label className="font-heading px-3 py-2.5">
 						{user.displayName}
 						<small>{roleNames[user.role]}</small>
 					</DropdownMenu.Label>
@@ -124,14 +127,18 @@ function Notices() {
 	})
 	const count = notices.data?.filter((n) => !n.seen).length ?? 0
 	return (
-		<Button asChild variant="platform">
+		<Button asChild variant="icon" size="icon">
 			<Link
-				className="icon-button notice-link"
+				className="icon-button notice-link relative text-inherit"
 				to="/notifications"
 				aria-label={count ? `Thông báo, ${count} chưa đọc` : 'Thông báo'}
 			>
 				<Bell className="icon-nav" />
-				{count > 0 && <span>{count > 99 ? '99+' : count}</span>}
+				{count > 0 && (
+					<span className="absolute top-0 right-0 rounded-inset bg-danger px-1 py-px text-small text-surface">
+						{count > 99 ? '99+' : count}
+					</span>
+				)}
 			</Link>
 		</Button>
 	)
@@ -145,9 +152,10 @@ function AppearanceToggle() {
 	const Icon = dark ? Sun : Moon
 	return (
 		<Button
-			variant="platform"
+			variant="icon"
+			size="icon"
 			type="button"
-			className="icon-button appearance-toggle"
+			className="icon-button appearance-toggle text-inherit"
 			aria-label={dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
 			onClick={toggle}
 		>
@@ -159,15 +167,16 @@ function AppearanceToggle() {
 export function Navigation({ user }: { user: User | null }) {
 	const { pathname } = useLocation()
 	const header = useRef<HTMLElement>(null)
+	const exam = pathname.startsWith('/exam/')
 	useEffect(() => {
 		const element = header.current
-		if (pathname !== '/' || !element) return
-		const compact = window.matchMedia('(width < 48rem)')
+		if (!pathname || exam || !element) return
+		const compact = window.matchMedia?.('(width < 48rem)')
 		let anchor = window.scrollY
 		function followScroll() {
 			const y = Math.max(0, window.scrollY)
 			element?.toggleAttribute('data-scrolled', y > 8)
-			if (!compact.matches || (y > 0 && Math.abs(y - anchor) < 12)) return
+			if (!compact?.matches || (y > 0 && Math.abs(y - anchor) < 12)) return
 			element?.toggleAttribute(
 				'data-retreat',
 				y > element.offsetHeight && y > anchor,
@@ -181,8 +190,7 @@ export function Navigation({ user }: { user: User | null }) {
 			element.removeAttribute('data-retreat')
 			element.removeAttribute('data-scrolled')
 		}
-	}, [pathname])
-	const exam = pathname.startsWith('/exam/')
+	}, [exam, pathname])
 	const authPage = authModeFor(pathname)
 	return (
 		<header
@@ -218,7 +226,7 @@ export function Navigation({ user }: { user: User | null }) {
 						))}
 					</nav>
 				)}
-				<div className="tools">
+				<div className="tools col-start-3 justify-self-end flex items-center gap-3">
 					<AppearanceToggle />
 					{user ? (
 						<>
@@ -227,7 +235,10 @@ export function Navigation({ user }: { user: User | null }) {
 						</>
 					) : (
 						!authPage && (
-							<Link className="sign-in" to="/login">
+							<Link
+								className="sign-in rounded-full bg-transparent px-4 py-2 text-sm hover:bg-primary-hover hover:text-primary-foreground hover:no-underline"
+								to="/login"
+							>
 								Đăng nhập
 							</Link>
 						)

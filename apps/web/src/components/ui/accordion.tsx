@@ -1,6 +1,6 @@
 import { Accordion as AccordionPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
-import './disclosure.css'
+import { cn } from '@/lib/utils'
 
 export function Accordion(
 	props: ComponentProps<typeof AccordionPrimitive.Root>,
@@ -14,12 +14,17 @@ export function AccordionItem(
 	return <AccordionPrimitive.Item data-slot="accordion-item" {...props} />
 }
 
-export function AccordionTrigger(
-	props: ComponentProps<typeof AccordionPrimitive.Trigger>,
-) {
+export function AccordionTrigger({
+	className,
+	...props
+}: ComponentProps<typeof AccordionPrimitive.Trigger>) {
 	return (
-		<AccordionPrimitive.Header className="accordion-heading">
-			<AccordionPrimitive.Trigger data-slot="accordion-trigger" {...props} />
+		<AccordionPrimitive.Header className="accordion-heading m-0 font-[inherit]">
+			<AccordionPrimitive.Trigger
+				data-slot="accordion-trigger"
+				className={cn('min-h-(--oh-control-height) text-start', className)}
+				{...props}
+			/>
 		</AccordionPrimitive.Header>
 	)
 }

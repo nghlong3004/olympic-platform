@@ -41,25 +41,21 @@ export function ReviewDecision({ action, id, cancel }: Props) {
 			<label>
 				{label}
 				<Textarea
-					platform
+					
 					required
 					maxLength={action === 'decline' ? 2000 : 3000}
 					{...register('message')}
 				/>
 			</label>
 			<div className="cluster">
-				<Button
-					variant="platform"
+				<Button variant={action === 'decline' ? 'destructive' : 'default'}
 					type="submit"
 					disabled={command.isPending || !watch('message').trim()}
-					className={action === 'decline' ? 'danger' : 'primary'}
 				>
 					{confirm}
 				</Button>
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					disabled={command.isPending}
 					onClick={cancel}
 				>

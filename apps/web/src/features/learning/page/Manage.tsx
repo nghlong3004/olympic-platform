@@ -57,10 +57,9 @@ export function Manage() {
 				{creating ? (
 					<Link to="/manage/contests">Về tổng quan</Link>
 				) : (
-					<Button asChild variant="platform">
+					<Button asChild variant="default">
 						<Link
 							from="/"
-							className="primary"
 							href="/manage/contests?create=contest"
 						>
 							<FilePlus2 className="icon-default" />
@@ -138,7 +137,7 @@ function Overview({ list }: { list: ContestList }) {
 		<>
 			<div className="teach-summary">
 				<Button
-					variant="platform"
+					variant="unstyled"
 					type="button"
 					className="surface"
 					aria-pressed={filter === '' && term === ''}
@@ -151,7 +150,7 @@ function Overview({ list }: { list: ContestList }) {
 					<span>Kỳ thi phụ trách</span>
 				</Button>
 				<Button
-					variant="platform"
+					variant="unstyled"
 					type="button"
 					className="surface"
 					aria-pressed={filter === 'pending'}
@@ -188,7 +187,7 @@ function Overview({ list }: { list: ContestList }) {
 				<h2>Kỳ thi của tôi</h2>
 				<div className="teaching-filters">
 					<Input
-						platform
+						
 						className="teach-search"
 						type="search"
 						aria-label="Tìm kỳ thi"
@@ -215,7 +214,7 @@ function Overview({ list }: { list: ContestList }) {
 					action={
 						list.contests.length ? (
 							<Button
-								variant="platform"
+								variant="ghost" size="plain"
 								type="button"
 								onClick={() => {
 									search('')
@@ -261,10 +260,8 @@ function Overview({ list }: { list: ContestList }) {
 							</span>
 						</div>
 						{c.draft ? (
-							<Button
-								variant="platform"
+							<Button variant="secondary"
 								type="button"
-								className="secondary"
 								disabled={command.isPending}
 								onClick={() => {
 									if (confirm('Mở đăng ký cho kỳ thi này?'))
@@ -274,10 +271,9 @@ function Overview({ list }: { list: ContestList }) {
 								Mở đăng ký
 							</Button>
 						) : (
-							<Button asChild variant="platform">
+							<Button asChild variant="secondary">
 								<Link
 									from="/"
-									className="secondary"
 									href={`/manage/contests/${c.id}/grade`}
 								>
 									{c.published ? 'Xem kết quả' : 'Chấm và công bố'}
@@ -364,7 +360,7 @@ function Builder({ done }: { done: () => void }) {
 				<>
 					<label>
 						Tên kỳ thi
-						<Input platform required maxLength={200} {...register('name')} />
+						<Input  required maxLength={200} {...register('name')} />
 					</label>
 					<div className="cluster">
 						<label>
@@ -380,7 +376,7 @@ function Builder({ done }: { done: () => void }) {
 						<label>
 							Đơn vị tổ chức
 							<Input
-								platform
+								
 								required
 								maxLength={200}
 								{...register('organizer')}
@@ -397,7 +393,7 @@ function Builder({ done }: { done: () => void }) {
 						<label>
 							Mã trường được thi
 							<Input
-								platform
+								
 								placeholder="Để trống cho mọi trường"
 								{...register('school')}
 							/>
@@ -406,7 +402,7 @@ function Builder({ done }: { done: () => void }) {
 					<label>
 						Thể lệ
 						<Textarea
-							platform
+							
 							required
 							maxLength={5000}
 							{...register('rules')}
@@ -417,7 +413,7 @@ function Builder({ done }: { done: () => void }) {
 						<label>
 							Hạn đăng ký
 							<Input
-								platform
+								
 								required
 								type="datetime-local"
 								{...register('deadline')}
@@ -426,7 +422,7 @@ function Builder({ done }: { done: () => void }) {
 						<label>
 							Giờ mở
 							<Input
-								platform
+								
 								required
 								type="datetime-local"
 								{...register('open')}
@@ -435,7 +431,7 @@ function Builder({ done }: { done: () => void }) {
 						<label>
 							Giờ đóng
 							<Input
-								platform
+								
 								required
 								type="datetime-local"
 								{...register('close')}
@@ -444,7 +440,7 @@ function Builder({ done }: { done: () => void }) {
 						<label>
 							Thời lượng (phút)
 							<Input
-								platform
+								
 								type="number"
 								min={1}
 								max={10080}
@@ -520,7 +516,7 @@ function Builder({ done }: { done: () => void }) {
 								<label>
 									Điểm
 									<Input
-										platform
+										
 										type="number"
 										step=".01"
 										min=".01"
@@ -552,11 +548,9 @@ function Builder({ done }: { done: () => void }) {
 			)}
 			<div className="cluster">
 				{step > 1 && (
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
 						disabled={command.isPending}
-						className="secondary"
 						onClick={() => {
 							move(step - 1)
 							warn('')
@@ -566,24 +560,20 @@ function Builder({ done }: { done: () => void }) {
 					</Button>
 				)}
 				{step < 3 ? (
-					<Button variant="platform" type="submit" className="primary">
+					<Button variant="default" type="submit">
 						Tiếp tục
 					</Button>
 				) : (
 					<>
-						<Button
-							variant="platform"
+						<Button variant="secondary"
 							type="button"
-							className="secondary"
 							disabled={command.isPending}
 							onClick={() => create(true)}
 						>
 							Lưu nháp
 						</Button>
-						<Button
-							variant="platform"
+						<Button variant="default"
 							type="button"
-							className="primary"
 							disabled={command.isPending}
 							onClick={() => create(false)}
 						>
@@ -631,7 +621,7 @@ function SetBuilder({ guide }: { guide?: Guide }) {
 			<h2>Thông tin bộ đề ôn luyện</h2>
 			<label>
 				Tên bộ đề
-				<Input platform required maxLength={200} {...register('name')} />
+				<Input  required maxLength={200} {...register('name')} />
 			</label>
 			<div className="cluster">
 				<label>
@@ -646,12 +636,12 @@ function SetBuilder({ guide }: { guide?: Guide }) {
 				</label>
 				<label>
 					Chuyên đề
-					<Input platform required maxLength={100} {...register('topic')} />
+					<Input  required maxLength={100} {...register('topic')} />
 				</label>
 				<label>
 					Thời lượng thi thử (phút)
 					<Input
-						platform
+						
 						type="number"
 						required
 						min={1}
@@ -662,7 +652,7 @@ function SetBuilder({ guide }: { guide?: Guide }) {
 			</div>
 			<label>
 				Mục tiêu
-				<Textarea platform required maxLength={1000} {...register('goal')} />
+				<Textarea  required maxLength={1000} {...register('goal')} />
 			</label>
 			<h3>Đã chọn {selected.length} câu</h3>
 			<p className="muted">
@@ -686,9 +676,7 @@ function SetBuilder({ guide }: { guide?: Guide }) {
 				</label>
 			))}
 			<BankMore bank={bank} />
-			<Button
-				variant="platform"
-				className="primary"
+			<Button variant="default"
 				type="submit"
 				disabled={!selected.length || command.isPending}
 			>
