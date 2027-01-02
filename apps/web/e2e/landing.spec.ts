@@ -103,11 +103,11 @@ test('explore by keyboard and expand answers independently', async ({
 	await second.press('Space')
 	await expect(page.getByText(/Bạn có thể đọc bảng tin/)).toBeVisible()
 	await expect(
-		page.getByText(/Đăng nhập bằng tài khoản sinh viên/),
+		page.getByText(/Kỳ thi thử và vòng tuyển trên hệ thống/),
 	).toBeVisible()
 	await second.press('Enter')
 	await expect(
-		page.getByText(/Đăng nhập bằng tài khoản sinh viên/),
+		page.getByText(/Kỳ thi thử và vòng tuyển trên hệ thống/),
 	).toBeHidden()
 	await expect(second).toBeFocused()
 })
@@ -219,10 +219,12 @@ test('sample answers persist across questions and the empty feed offers tips', a
 	await page
 		.locator('#home')
 		.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-	await page.getByRole('button', { name: 'Nội dung tiếp theo' }).click()
 	await expect(
-		page.getByText('Làm thế nào để tính tổng 1 + 2 + … + n?'),
+		page.locator('#home').getByText(/Chưa có bài viết nào trên bảng tin/),
 	).toBeInViewport()
+	await expect(
+		page.locator('#home').getByRole('link', { name: /Mở bảng tin/ }),
+	).toHaveAttribute('href', '/home')
 })
 
 test('mobile sky changes from clouds above the title to twinkling stars alone', async ({
@@ -402,7 +404,7 @@ test('each mobile preview has a heading, a full destination and room for interac
 		await actions.evaluateAll((links) =>
 			links.map((link) => link.getAttribute('href')),
 		),
-	).toEqual(['/practice', '/contests', '/honors/ranking', '/home', '/honors'])
+	).toEqual(['/practice', '/contests', '/home', '/honors/ranking', '/honors'])
 	await cards.getByRole('combobox').click()
 	await page.getByRole('option', { name: 'Giải tích', exact: true }).click()
 	await cards.getByRole('button', { name: 'C. 2', exact: true }).click()
@@ -452,11 +454,12 @@ test('illustrations stay separate from official destinations', async ({
 	await expect(
 		page.locator('#honors').getByRole('link', { name: /HUMG · 11\/04\/2026/ }),
 	).toHaveAttribute('href', /humg.edu.vn\/tin-tuc\/.*-9290$/)
-	await page
-		.locator('#honors')
-		.getByRole('button', { name: 'Tiếp theo' })
-		.click()
-	await expect(page.getByText(/HUMG giành giải Nhất Đại số/)).toBeVisible()
+	await expect(
+		page.locator('#honors').getByText(/Đội tuyển HUMG giành năm giải/),
+	).toBeVisible()
+	await expect(
+		page.locator('#honors').getByRole('link', { name: /Tất cả tin HUMG/ }),
+	).toHaveAttribute('href', '/humg')
 	await expect(
 		page.getByRole('link', { name: 'Lịch thi', exact: true }),
 	).toHaveAttribute('href', '/contests')
@@ -623,11 +626,18 @@ test('mobile hero copy stays together above full photos and desktop aligns examp
 		)
 		await expect(previews.nth(index)).toHaveCSS('box-shadow', 'none')
 	}
-	await expect(previews.locator('.preview-carousel')).toHaveCount(3)
+	await expect(previews.locator('.preview-carousel')).toHaveCount(1)
 	const positions = await previews.evaluateAll((nodes) =>
-		nodes.map((node) => node.getBoundingClientRect().left),
+		nodes.map((node) => Math.round(node.getBoundingClientRect().left)),
 	)
-	expect(new Set(positions).size).toBe(1)
+	expect(positions[1]).toBe(positions[3])
+	expect(positions[2]).toBe(positions[4])
+	expect(positions[0]).toBeGreaterThan(positions[1])
+	expect(positions[2]).toBeGreaterThan(positions[0])
+	const faqLeft = await page
+		.locator('#hoi-dap .groups')
+		.evaluate((node) => Math.round(node.getBoundingClientRect().left))
+	expect(faqLeft).toBe(positions[0])
 })
 
 test('practice stays on the selected question until the visitor advances', async ({
@@ -657,9 +667,10 @@ test('registration and footer keep guest destinations and mobile navigation clea
 			page.locator('#contests').getByRole('heading', { level: 2, name: 'Lịch thi' }),
 		).toBeVisible()
 		await expect(
-			page
-				.locator('#contests')
-				.getByRole('heading', { level: 3, name: 'Olympic Toán sinh viên 2027' }),
+			page.locator('#contests').getByRole('heading', {
+				level: 3,
+				name: 'Olympic Toán học sinh viên toàn quốc 2027',
+			}),
 		).toBeVisible()
 		await expect(page.locator('#dang-ky, .closing')).toHaveCount(0)
 		const links = page.locator('.landing-actions a')
@@ -676,12 +687,12 @@ test('registration and footer keep guest destinations and mobile navigation clea
 				.evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
 		).toEqual([
 			'https://humg.edu.vn/',
-			'/humg',
 			'/practice?view=notes',
 			'/teams',
+			'/humg',
+			'/register',
 			'/login',
 			'/forgot-password',
-			'#hoi-dap',
 			'#dau-trang',
 		])
 		await page.evaluate(() =>
@@ -829,12 +840,14 @@ test('published posts replace the illustrated conversation and hidden posts stay
 					hidden: true,
 					title: 'Bài đã ẩn',
 					body: 'Không hiển thị',
+					author: { id: 'a0', name: 'Ẩn danh' },
 				},
 				{
 					id: 'published',
 					hidden: false,
 					title: 'Hỏi về ma trận',
 					body: 'Khi nào ma trận khả nghịch?',
+					author: { id: 'a1', name: 'Sinh viên HUMG' },
 				},
 			],
 		}),
