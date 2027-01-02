@@ -10,6 +10,14 @@
     "includes": ["**", "!!src/generated"],
     "ignoreUnknown": false
   },
+  "overrides": [
+    {
+      "includes": ["public/mark.svg", "public/favicon.svg"],
+      "linter": {
+        "rules": {"a11y": {"noSvgWithoutTitle": "off"}}
+      }
+    }
+  ],
   "formatter": {
     "enabled": true,
     "useEditorconfig": true

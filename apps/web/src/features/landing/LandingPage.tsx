@@ -13,7 +13,7 @@ import { Landscape } from './Landscape'
 
 const questions = [
 	{
-		title: 'Chưa có tài khoản, mình làm được gì?',
+		title: 'Khách xem được gì?',
 		answer:
 			'Bạn có thể đọc bảng tin, xem bộ đề, lịch thi và thành tích. Để làm bài luyện hoặc đăng ký thi, bạn cần đăng nhập.',
 	},
@@ -23,22 +23,22 @@ const questions = [
 			'Đăng nhập bằng tài khoản sinh viên, mở mục Cuộc thi và chọn kỳ thi đang nhận đăng ký. Kiểm tra điều kiện dự thi, chọn “Đăng ký” rồi xác nhận thể lệ.',
 	},
 	{
-		title: 'Khi nào mình xem được điểm thi?',
+		title: 'Khi nào có điểm thi?',
 		answer:
 			'Bạn có thể xem biên nhận ngay sau khi nộp bài. Khi ban tổ chức công bố điểm, mở lại kỳ thi và chọn “Xem kết quả”.',
 	},
 	{
-		title: 'Tạo tài khoản cần những gì?',
+		title: 'Cách tạo tài khoản?',
 		answer:
 			'Dùng tài khoản Google hoặc đăng ký bằng email. Nếu chọn email, hãy nhập mã xác thực được gửi đến hộp thư của bạn.',
 	},
 	{
-		title: 'Làm sao để luyện lại câu sai?',
+		title: 'Luyện lại câu sai thế nào?',
 		answer:
 			'Mở bộ đề trong mục Ôn luyện, chọn câu cần luyện và thử giải lại trước khi đối chiếu với lời giải.',
 	},
 	{
-		title: 'Thông tin nào mình nên giữ riêng tư?',
+		title: 'Cần giữ kín thông tin gì?',
 		answer:
 			'Khách có thể đọc bảng tin. Bạn nên kiểm tra nội dung trước khi đăng và giữ kín mật khẩu, mã xác thực cùng thông tin liên hệ cá nhân.',
 	},
@@ -73,43 +73,45 @@ function Introduction() {
 
 function Finish() {
 	return (
-		<section id="dang-ky" className="trail-chapter landing-finish">
+		<section id="dang-ky" className="closing">
 			<Landscape scene="stars" />
-			<div className="landing-inner">
-				<h2>Sẵn sàng thử sức?</h2>
-				<ol className="start-steps">
-					<li>Đăng ký bằng email hoặc Google.</li>
-					<li>Chọn bộ đề theo môn và luyện từng câu.</li>
-					<li>Thi thử trước khi đăng ký kỳ thi chính thức.</li>
-				</ol>
-				<div className="landing-actions">
-					<Link className="landing-cta" to="/register">
-						Đăng ký ngay <ArrowRight />
-					</Link>
-					<Link to="/contests">
-						Lịch thi chính thức <ArrowRight />
-					</Link>
-				</div>
+			<h2>Luyện đề và đăng ký dự thi</h2>
+			<div className="landing-actions">
+				<Link className="landing-cta" to="/register">
+					<GlareHover />
+					Tạo tài khoản <ArrowRight />
+				</Link>
+				<Link to="/contests">Xem lịch thi</Link>
 			</div>
 		</section>
 	)
 }
 
 function Questions() {
+	const groups = [
+		['Tài khoản', [0, 3, 5]],
+		['Ôn luyện và thi', [4, 1, 2]],
+	] as const
 	return (
-		<section id="hoi-dap" className="trail-chapter landing-faq">
+		<section id="hoi-dap" className="questions">
 			<Landscape scene="ridge" />
-			<div className="landing-inner">
+
+			<div className="measure">
 				<h2>Câu hỏi thường gặp</h2>
-				<div>
-					{questions.map(({ title, answer }) => (
-						<details key={title}>
-							<summary>
-								{title}
-								<Plus />
-							</summary>
-							<p>{answer}</p>
-						</details>
+				<div className="groups">
+					{groups.map(([label, ids]) => (
+						<section key={label}>
+							<h3>{label}</h3>
+							{ids.map((i) => (
+								<details name={label} key={questions[i].title}>
+									<summary>
+										{questions[i].title}
+										<Plus />
+									</summary>
+									<p>{questions[i].answer}</p>
+								</details>
+							))}
+						</section>
 					))}
 				</div>
 			</div>
@@ -127,40 +129,36 @@ export function LandingPage() {
 				<Questions />
 				<Finish />
 			</div>
-			<footer className="landing-footer">
-				<div className="landing-inner">
-					<div>
+			<footer className="base-links">
+				<div className="measure">
+					<div className="institution">
 						<h3 className="foot-brand">
-							<img src="/mark.svg" width="28" height="28" alt="" />
+							<img src="/mark.svg" width="48" height="48" alt="" />
 							HUMG Olympic
 						</h3>
 						<a href="https://humg.edu.vn/">
 							Trường Đại học Mỏ – Địa chất <ArrowUpRight />
 						</a>
 						<p>18 Phố Viên, Đông Ngạc, Hà Nội</p>
+						<Link to="/humg">Tin HUMG</Link>
 					</div>
 					<div>
 						<h3>Khám phá</h3>
+						<Link to="/home">Bảng tin</Link>
 						<Link to="/practice">Thư viện bộ đề</Link>
 						<Link from="/" href="/practice?view=notes">
 							Tài liệu ôn tập
 						</Link>
 						<Link to="/teams">Đội tuyển</Link>
-						<Link to="/humg">Tin Olympic HUMG</Link>
-						<Link to="/home">
-							Mở bảng tin <ArrowRight />
-						</Link>
 					</div>
 					<div>
 						<h3>Hỗ trợ</h3>
-						<a href="#hoi-dap">Câu hỏi thường gặp</a>
+						<Link to="/login">Đăng nhập</Link>
 						<Link to="/forgot-password">Quên mật khẩu</Link>
-						<Link to="/login">
-							Đăng nhập <ArrowRight />
-						</Link>
+						<a href="#hoi-dap">Hỏi đáp</a>
 					</div>
 				</div>
-				<div className="landing-inner foot-base">
+				<div className="measure legal">
 					<small>© HUMG Olympic</small>
 					<a href="#dau-trang">
 						Về đầu trang <ArrowUp />

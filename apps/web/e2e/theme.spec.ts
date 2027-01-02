@@ -137,7 +137,6 @@ test('landing and student pages share header colors, edges and control positions
 				getComputedStyle(brand).fontSize,
 				brand.getBoundingClientRect().left,
 				action.getBoundingClientRect().right,
-				getComputedStyle(action).backgroundColor,
 			]
 		})
 	for (const [width, theme] of [
@@ -152,6 +151,9 @@ test('landing and student pages share header colors, edges and control positions
 		await expect(page.locator('.landing')).toBeVisible()
 		await page.evaluate(() => document.fonts.ready)
 		const expected = await measure()
+		const login = header.locator('.sign-in')
+		await expect(login).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+		await expect(login).not.toHaveCSS('box-shadow', 'none')
 		for (const path of ['/home', '/practice', '/contests', '/honors']) {
 			await page
 				.getByRole('navigation', { name: 'Điều hướng chính' })
@@ -160,6 +162,7 @@ test('landing and student pages share header colors, edges and control positions
 			await expect(page.locator('main h1')).toBeVisible()
 			await expect(page.locator('main .skeleton')).toHaveCount(0)
 			expect(await measure()).toEqual(expected)
+			await expect(login).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
 			const edges = await page.locator('main').evaluate((main) => {
 				const style = getComputedStyle(main)
 				const box = main.getBoundingClientRect()
@@ -238,4 +241,42 @@ test('themed Sonner feedback stays above mobile navigation and can be dismissed'
 	await dismiss.click()
 	await expect(toast).toHaveCount(0)
 	await expect(page.getByRole('alert')).toBeVisible()
+})
+
+test('landing marks sit directly on both theme surfaces', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'light' })
+	await page.goto('/')
+	for (const theme of ['tối', 'sáng']) {
+		const toggle = page.getByRole('button', { name: `Dùng giao diện ${theme}` })
+		await expect(toggle).toBeVisible()
+		for (const selector of ['.landing-header .brand-mark', '.foot-brand img']) {
+			await expect(page.locator(selector)).toHaveCSS(
+				'background-color',
+				'rgba(0, 0, 0, 0)',
+			)
+		}
+		await toggle.click()
+	}
+})
+
+test('HUMG home link keeps its name with a compact mobile mark', async ({
+	page,
+}) => {
+	await page.goto('/login')
+	const brand = page.getByRole('link', { name: 'HUMG Olympic · Trang chủ' })
+	await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+		'href',
+		'/favicon.svg',
+	)
+	await expect(brand.locator('img')).toHaveAttribute('src', '/mark.svg')
+	for (const width of [360, 390, 1440]) {
+		await page.setViewportSize({ width, height: 844 })
+		await expect(brand).toBeVisible()
+		await expect(brand.locator('img')).toBeVisible()
+		for (const word of ['HUMG', 'Olympic']) {
+			await expect(brand.getByText(word, { exact: true })).toBeVisible({
+				visible: width === 1440,
+			})
+		}
+	}
 })

@@ -1,0 +1,92 @@
+@media (min-width: 801px) {
+	.landing-journey #practice {
+		--mist: url("./atmosphere/alpine.webp");
+	}
+	.landing-journey #contests {
+		--mist: url("./atmosphere/valley.webp");
+	}
+	.landing-journey #honors-ranking {
+		--mist: url("./atmosphere/reflection.webp");
+	}
+	.landing-journey #home {
+		--mist: url("./atmosphere/boats.webp");
+	}
+	.landing-journey #honors {
+		--mist: url("./atmosphere/cabin.webp");
+	}
+	.landing-journey #hoi-dap {
+		--mist: url("./atmosphere/ridge.webp");
+	}
+	.landing-journey #dang-ky {
+		--mist: url("./atmosphere/peak-day.webp");
+	}
+}
+@media (max-width: 800px) {
+	.landing-journey #practice {
+		--mist: url("./atmosphere/alpine-phone.webp");
+	}
+	.landing-journey #contests {
+		--mist: url("./atmosphere/valley-phone.webp");
+	}
+	.landing-journey #honors-ranking {
+		--mist: url("./atmosphere/reflection-phone.webp");
+	}
+	.landing-journey #home {
+		--mist: url("./atmosphere/boats-phone.webp");
+	}
+	.landing-journey #honors {
+		--mist: url("./atmosphere/cabin-phone.webp");
+	}
+	.landing-journey #hoi-dap {
+		--mist: url("./atmosphere/ridge-phone.webp");
+	}
+	.landing-journey #dang-ky {
+		--mist: url("./atmosphere/peak-day-phone.webp");
+	}
+}
+@media (min-width: 801px) {
+	[data-theme="dark"] .landing-journey #practice {
+		--mist: url("./atmosphere/alpine-night.webp");
+	}
+	[data-theme="dark"] .landing-journey #contests {
+		--mist: url("./atmosphere/valley-night.webp");
+	}
+	[data-theme="dark"] .landing-journey #honors-ranking {
+		--mist: url("./atmosphere/reflection-night.webp");
+	}
+	[data-theme="dark"] .landing-journey #home {
+		--mist: url("./atmosphere/boats-night.webp");
+	}
+	[data-theme="dark"] .landing-journey #honors {
+		--mist: url("./atmosphere/cabin-night.webp");
+	}
+	[data-theme="dark"] .landing-journey #hoi-dap {
+		--mist: url("./atmosphere/ridge-night.webp");
+	}
+	[data-theme="dark"] .landing-journey #dang-ky {
+		--mist: url("./atmosphere/peak-day-night.webp");
+	}
+}
+@media (max-width: 800px) {
+	[data-theme="dark"] .landing-journey #practice {
+		--mist: url("./atmosphere/alpine-night-phone.webp");
+	}
+	[data-theme="dark"] .landing-journey #contests {
+		--mist: url("./atmosphere/valley-night-phone.webp");
+	}
+	[data-theme="dark"] .landing-journey #honors-ranking {
+		--mist: url("./atmosphere/reflection-night-phone.webp");
+	}
+	[data-theme="dark"] .landing-journey #home {
+		--mist: url("./atmosphere/boats-night-phone.webp");
+	}
+	[data-theme="dark"] .landing-journey #honors {
+		--mist: url("./atmosphere/cabin-night-phone.webp");
+	}
+	[data-theme="dark"] .landing-journey #hoi-dap {
+		--mist: url("./atmosphere/ridge-night-phone.webp");
+	}
+	[data-theme="dark"] .landing-journey #dang-ky {
+		--mist: url("./atmosphere/peak-day-night-phone.webp");
+	}
+}

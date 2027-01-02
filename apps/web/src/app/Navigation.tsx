@@ -188,9 +188,14 @@ export function Navigation({ user }: { user: User | null }) {
 			}
 		>
 			<div className="bar">
-				<Link to={user ? homeFor(user.role) : '/'} className="brand">
+				<Link
+					to={user ? homeFor(user.role) : '/'}
+					className="brand"
+					aria-label="HUMG Olympic · Trang chủ"
+				>
 					<img src="/mark.svg" className="brand-mark" alt="" />
-					HUMG<span>Olympic</span>
+					<span className="brand-name">HUMG</span>
+					<span className="brand-accent">Olympic</span>
 				</Link>
 				{!exam && (
 					<nav aria-label="Điều hướng chính">
