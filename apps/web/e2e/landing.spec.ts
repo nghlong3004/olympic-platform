@@ -697,7 +697,9 @@ test('the national schedule changes at Vietnam midnight and stays separate from 
 	await page.getByRole('link', { name: 'Xem lịch thi', exact: true }).click()
 	await expect(page).toHaveURL(/\/contests$/)
 	await expect(event.getByText('Đang diễn ra')).toBeVisible()
-	await expect(event.getByRole('button', { name: 'Đăng ký' })).toHaveCount(0)
+	await expect(
+		event.getByRole('button', { name: 'Đăng ký', exact: true }),
+	).toHaveCount(0)
 	await expect(event.locator('dt').first()).toBeVisible()
 	await event.getByText('Hạn đăng ký đội tuyển').click()
 	await expect(event.getByText(/các trường gửi danh sách/)).toBeVisible()
