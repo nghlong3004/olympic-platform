@@ -82,24 +82,6 @@ function Introduction() {
 	)
 }
 
-function Finish() {
-	return (
-		<section id="dang-ky" className="closing">
-			<Landscape scene="stars" />
-			<div className="measure">
-				<h2>Luyện đề và đăng ký dự thi</h2>
-				<div className="landing-actions">
-					<Button asChild variant="platform">
-						<Link className="landing-cta" to="/register">
-							Tạo tài khoản <ArrowRight />
-						</Link>
-					</Button>
-				</div>
-			</div>
-		</section>
-	)
-}
-
 function Questions() {
 	const groups = [
 		['Tài khoản', [0, 3, 5]],
@@ -147,7 +129,6 @@ export function LandingPage() {
 			<div className="landing-journey">
 				<FeatureExplorer />
 				<Questions />
-				<Finish />
 			</div>
 			<footer className="base-links">
 				<div className="measure">

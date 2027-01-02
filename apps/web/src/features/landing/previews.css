@@ -29,45 +29,145 @@
 	margin-inline: auto;
 }
 
-.landing-journey :is(.chapter, .questions, .closing) {
+.landing {
+	--scene-overlap: clamp(4.5rem, 9vw, 8rem);
+	--scene-padding: clamp(2.75rem, 5vw, 4rem);
+	--footer-overlap: 2rem;
+}
+
+.landing-journey :is(.chapter, .questions) {
+	--scene-tone: var(--scene-day);
+	--scene-tone-strength: var(--scene-day-strength, 74%);
+	--scene-tint: color-mix(
+		in srgb,
+		var(--scene-tone) var(--scene-tone-strength),
+		transparent
+	);
+	--blue: color-mix(in srgb, var(--oh-landing-blue) 78%, var(--oh-landing-ink));
+	--timeline-accent: var(--blue);
+	--scene-muted: color-mix(in srgb, var(--oh-muted) 36%, var(--oh-landing-ink));
+	--oh-muted: var(--scene-muted);
 	position: relative;
-	isolation: isolate;
-	padding-block: clamp(6rem, 28vw, 11rem) var(--oh-space-8);
+	display: grid;
+	align-items: center;
+	min-height: clamp(21rem, 90vw, 26rem);
+	padding-block: var(--scene-padding);
 }
 
-.landing-journey :is(.chapter, .questions, .closing)::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -2;
-	pointer-events: none;
-	background: var(--mist) center / 100% 100% no-repeat;
-	opacity: 0.48;
+[data-theme="dark"] .landing-journey :is(.chapter, .questions) {
+	--scene-tone: var(--scene-night);
+	--scene-tone-strength: var(--scene-night-strength, 46%);
+	--blue: var(--oh-landing-blue);
+	--timeline-accent: var(--blue);
+	--scene-muted: color-mix(in srgb, var(--oh-muted) 52%, var(--oh-landing-ink));
+	--oh-muted: var(--scene-muted);
 }
 
-.landing-journey #practice::before {
-	top: -18svh;
-	mask-image: linear-gradient(transparent, black 24svh);
-}
-
+/* Later photos feather over the preceding scene in the landing stacking context. */
 .landing-journey .landscape-photo {
-	height: clamp(8rem, 40vw, 16rem);
+	inset: calc(-1 * var(--scene-overlap)) 0 0;
+	z-index: -2;
+	background: var(--mist) var(--scene-crop, center) / cover no-repeat;
 	mask-image: linear-gradient(
 		transparent,
-		black 28%,
-		black 44%,
-		transparent 95%
+		#0002 calc(var(--scene-overlap) * 0.2),
+		#000c calc(var(--scene-overlap) * 0.66),
+		black var(--scene-overlap)
 	);
 }
 
 .landing .landing-journey .landscape-photo img {
+	display: block;
 	object-fit: cover;
-	object-position: var(--focal-point, center 60%);
+	object-position: var(--scene-crop, center);
+	mask-image: none;
 }
 
-.landing-journey #practice .landscape-photo {
-	top: -8svh;
-	height: calc(clamp(8rem, 40vw, 16rem) + 8svh);
+.landing-journey #practice {
+	--scene-day-strength: 76%;
+	--scene-night-strength: 62%;
+	--scene-day: #edf2f8;
+	--scene-night: #101b31;
+	--scene-crop: 58% 56%;
+	--scene-overlap: clamp(13rem, 16vw, 15rem);
+}
+
+.landing-journey #contests {
+	--scene-day-strength: 78%;
+	--scene-night-strength: 58%;
+	--scene-day: #ecf1f3;
+	--scene-night: #111c30;
+	--scene-crop: 53% 74%;
+}
+
+.landing-journey #honors-ranking {
+	--scene-day-strength: 78%;
+	--scene-day: #f5eae5;
+	--scene-night: #112035;
+	--scene-crop: 61% 65%;
+}
+
+.landing-journey #home {
+	--scene-day-strength: 76%;
+	--scene-night-strength: 62%;
+	--scene-day: #ecf0f3;
+	--scene-night: #0e1e2d;
+	--scene-crop: 32% 71%;
+}
+
+.landing-journey #honors {
+	--scene-day-strength: 74%;
+	--scene-night-strength: 60%;
+	--scene-day: #edf1ed;
+	--scene-night: #101e2c;
+	--scene-crop: 73% 65%;
+}
+
+.landing-journey #hoi-dap {
+	--scene-day-strength: 74%;
+	--scene-night-strength: 0%;
+	--scene-day: #eceee5;
+	--scene-night: #1a3043;
+	--scene-crop: 53% 61%;
+}
+
+.landing-journey #hoi-dap .landscape-photo {
+	bottom: calc(-1 * var(--footer-overlap));
+	mask-image: linear-gradient(
+		transparent,
+		#0002 calc(var(--scene-overlap) * 0.2),
+		#000c calc(var(--scene-overlap) * 0.66),
+		black var(--scene-overlap),
+		black calc(100% - var(--footer-overlap) - 4rem),
+		transparent
+	);
+}
+
+.landing-journey :is(.chapter, .questions) .measure::before {
+	content: "";
+	position: absolute;
+	inset: calc(-0.55 * var(--scene-padding)) 0;
+	z-index: -1;
+	pointer-events: none;
+	background: linear-gradient(
+		to bottom,
+		transparent 0%,
+		color-mix(in srgb, var(--scene-tint) 68%, transparent)
+			calc(var(--scene-padding) * 0.7),
+		var(--scene-tint) calc(var(--scene-padding) * 1.25),
+		var(--scene-tint) calc(100% - var(--scene-padding) * 1.25),
+		color-mix(in srgb, var(--scene-tint) 68%, transparent)
+			calc(100% - var(--scene-padding) * 0.7),
+		transparent 100%
+	);
+}
+
+.landing-journey #practice .measure::before {
+	top: calc(-0.25 * var(--scene-padding));
+}
+
+.landing-journey #hoi-dap .measure::before {
+	bottom: 0;
 }
 
 .landing .landing-journey :is(h2, h3) {
@@ -88,7 +188,7 @@
 
 .landing-journey .chapter-header p {
 	font-size: var(--oh-font-size);
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 }
 
 .landing-journey .sample {
@@ -131,7 +231,7 @@
 }
 
 .landing .landing-journey :is(.sample-source, .news-links a, .post-preview a) {
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 	text-decoration: underline;
 	text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
 }
@@ -150,7 +250,7 @@
 .landing-journey .controls {
 	gap: var(--oh-space-2);
 	font-size: var(--oh-font-small);
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 	margin-block-end: var(--oh-space-4);
 	border-bottom: var(--line);
 }
@@ -226,7 +326,7 @@
 
 .landing-journey .option-letter {
 	font-size: var(--oh-font-small);
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 }
 
 .landing .landing-journey .example-options button[aria-pressed="true"] {
@@ -262,7 +362,7 @@
 	display: flex;
 	align-items: baseline;
 	gap: var(--oh-space-2);
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 	font-size: var(--oh-font-size);
 }
 
@@ -280,15 +380,28 @@
 	justify-self: end;
 }
 
-.landing-journey .olympiad-overview {
-	font-size: var(--oh-font-size);
+.landing-journey .olympiad-schedule {
+	gap: var(--oh-space-3);
+}
+
+.landing-journey .exam-timeline {
+	--timeline-accent: var(--blue);
+}
+
+.landing-journey .olympiad-heading {
+	display: grid;
+	gap: var(--oh-space-1);
+}
+
+.landing-journey :where(.olympiad-heading) h3 {
+	font-size: var(--oh-font-subheading);
+	font-weight: var(--oh-weight-action);
 	color: var(--oh-text);
 }
 
-.landing-journey .olympiad-overview span {
-	display: block;
-	color: var(--oh-muted);
+.landing-journey .olympiad-heading p {
 	font-size: var(--oh-font-small);
+	color: var(--scene-muted, var(--oh-muted));
 }
 
 .landing-journey .olympiad-links {
@@ -303,7 +416,7 @@
 .landing .landing-journey .subjects button {
 	min-width: var(--oh-control-height);
 	border-bottom: 2px solid transparent;
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 	font-size: var(--oh-font-size);
 	font-weight: var(--oh-weight-medium);
 }
@@ -317,7 +430,7 @@
 	display: flex;
 	justify-content: space-between;
 	gap: var(--oh-space-2);
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 	margin-block-start: var(--oh-space-3);
 }
 
@@ -337,7 +450,7 @@
 }
 
 .landing-journey .standings li > :first-child {
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 }
 
 .landing-journey .standings li:first-child > :first-child {
@@ -383,7 +496,7 @@
 
 .landing-journey .thread p {
 	margin-block-start: var(--oh-space-1);
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 	overflow-wrap: anywhere;
 }
 
@@ -422,7 +535,7 @@
 .landing-journey :where(.groups > section) > h3 {
 	font-size: var(--oh-font-size);
 	font-weight: var(--oh-weight-action);
-	color: var(--oh-muted);
+	color: var(--scene-muted, var(--oh-muted));
 	margin-block-end: var(--oh-space-2);
 }
 
@@ -450,24 +563,23 @@
 .landing-journey [data-slot="accordion-item"] p {
 	padding: 0 var(--oh-space-6) var(--oh-space-4) 0;
 	font-size: var(--oh-font-size);
-	color: var(--oh-muted);
-}
-
-.landing-journey .closing h2 {
-	margin-block-end: var(--oh-space-3);
-}
-
-.landing .closing .landing-actions .landing-cta {
-	color: var(--oh-landing-ground);
-	font-size: var(--oh-font-size);
+	color: var(--scene-muted, var(--oh-muted));
 }
 
 .landing .base-links {
-	background: var(--oh-landing-night);
 	color: var(--oh-landing-light);
 	--line: 1px solid color-mix(in srgb, currentColor 22%, transparent);
 	--oh-focus: var(--oh-landing-light);
 	font-size: var(--oh-font-size);
+}
+
+.landing .base-links::before {
+	content: "";
+	position: absolute;
+	inset: -4rem 0 0;
+	z-index: -3;
+	pointer-events: none;
+	background: linear-gradient(transparent, var(--oh-landing-night) 4rem);
 }
 
 .base-links .measure:first-child {
@@ -514,7 +626,7 @@
 }
 
 @media (min-width: 64rem) {
-	.landing-journey :is(.chapter, .questions, .closing) {
+	.landing-journey :is(.chapter, .questions) {
 		--scene-column: 0.49;
 		--scene-column-max: 48rem;
 		--scene-start: max(
@@ -532,13 +644,11 @@
 			)
 		);
 		--scene-feather: clamp(5rem, 10vw, 10rem);
-		display: grid;
-		align-items: center;
-		min-height: clamp(25rem, 36vw, 39rem);
-		padding-block: clamp(var(--oh-space-16), 7vw, 8rem);
+		--scene-padding: clamp(3rem, 4.5vw, 5rem);
+		min-height: clamp(23rem, 29vw, 34rem);
 	}
 
-	.landing-journey :is(.chapter, .questions, .closing) .measure {
+	.landing-journey :is(.chapter, .questions) .measure {
 		display: grid;
 		grid-template-columns: minmax(
 				0,
@@ -549,57 +659,48 @@
 
 	.landing-journey
 		.measure
-		> :is(.chapter-header, .sample, .groups, h2, .landing-actions) {
+		> :is(.chapter-header, .sample, .groups, h2) {
 		grid-column: 1;
 	}
 
-	.landing-journey :is(.chapter, .questions, .closing)::before {
-		content: none;
-	}
-
-	.landing-journey :is(.chapter, .questions, .closing) .landscape-photo {
-		inset: 0;
-		height: 100%;
-		mask-image: none;
-	}
-
-	.landing-journey #practice .landscape-photo {
-		inset: 0;
-		height: 100%;
-	}
-
-	.landing-journey :is(.chapter, .questions, .closing) .landscape-photo::after {
-		content: "";
-		position: absolute;
-		inset: 0;
+	.landing-journey :is(.chapter, .questions) .measure::before {
+		--scene-veil-bleed: clamp(2.5rem, 4.5vw, 4.5rem);
+		inset: calc(-1 * var(--scene-veil-bleed)) 0;
 		background: linear-gradient(
-			180deg,
-			color-mix(in srgb, var(--oh-landing-night) 23%, transparent),
-			transparent var(--oh-space-8),
-			transparent calc(100% - var(--oh-space-8)),
-			color-mix(in srgb, var(--oh-landing-night) 23%, transparent)
+			96deg,
+			var(--scene-tint) 0%,
+			var(--scene-tint)
+				calc(var(--scene-start) + (var(--scene-end) - var(--scene-start)) * 0.68),
+			color-mix(in srgb, var(--scene-tint) 82%, transparent) var(--scene-end),
+			color-mix(in srgb, var(--scene-tint) 42%, transparent)
+				calc(var(--scene-end) + var(--scene-feather) * 0.75),
+			color-mix(in srgb, var(--scene-tint) 14%, transparent)
+				calc(var(--scene-end) + var(--scene-feather) * 1.5),
+			transparent calc(var(--scene-end) + var(--scene-feather) * 2.2)
+		);
+		mask-image: linear-gradient(
+			transparent 0%,
+			#0006 calc(var(--scene-veil-bleed) * 0.65),
+			black calc(var(--scene-veil-bleed) + var(--scene-padding) * 0.45),
+			black
+				calc(100% - var(--scene-veil-bleed) - var(--scene-padding) * 0.45),
+			#0006 calc(100% - var(--scene-veil-bleed) * 0.65),
+			transparent 100%
 		);
 	}
 
-	.landing-journey :is(.chapter, .questions, .closing) .measure::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		pointer-events: none;
-		background: linear-gradient(
-			to right,
-			color-mix(in srgb, var(--oh-landing-sky) 32%, transparent),
-			color-mix(in srgb, var(--oh-landing-sky) 83%, transparent)
-				var(--scene-start),
-			color-mix(in srgb, var(--oh-landing-sky) 81%, transparent)
-				var(--scene-end),
-			transparent calc(var(--scene-end) + var(--scene-feather))
-		);
-		mask-image: radial-gradient(
-			ellipse 115% 72% at var(--scene-start) 50%,
-			black 46%,
-			transparent 79%
+	.landing-journey #practice .measure::before {
+		top: calc(-0.35 * var(--scene-padding));
+	}
+
+	.landing-journey #hoi-dap .measure::before {
+		bottom: 0;
+		mask-image: linear-gradient(
+			transparent 0%,
+			#0006 calc(var(--scene-veil-bleed) * 0.75),
+			black calc(var(--scene-veil-bleed) + var(--scene-padding) * 0.6),
+			black calc(100% - var(--scene-padding) * 0.85),
+			transparent 100%
 		);
 	}
 
@@ -607,51 +708,12 @@
 		font-size: var(--oh-font-display);
 	}
 
-	.landing-journey #practice {
-		--focal-point: center 56%;
-	}
-
-	.landing-journey #contests {
-		--focal-point: center 74%;
-	}
-
-	.landing-journey #honors-ranking {
-		--focal-point: center 65%;
-	}
-
-	.landing-journey #home {
-		--focal-point: center 71%;
-	}
-
-	.landing-journey #honors {
-		--focal-point: center 65%;
-	}
-
-	.landing-journey #hoi-dap {
-		--focal-point: center 61%;
-	}
-
-	.landing-journey #dang-ky {
-		--focal-point: center 65%;
-		--scene-column: 0.44;
-		--scene-column-max: 29rem;
-		min-height: clamp(21rem, 31vw, 34rem);
-	}
-
-	.landing-journey #practice .landscape-photo::after {
-		background: linear-gradient(var(--oh-landing-sky), transparent 17%);
-	}
-
-	.landing-journey #dang-ky .landscape-photo::after {
-		background: linear-gradient(transparent 83%, var(--oh-landing-night));
+	.landing-journey :where(.olympiad-heading) h3 {
+		font-size: var(--oh-font-section);
 	}
 
 	.landing-journey .groups {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.landing-journey .closing h2 {
-		margin-block-end: 0;
 	}
 }
 
@@ -678,10 +740,6 @@
 		.landing-journey
 		:is(.destination, .sample-source, .warmup-hint, .olympiad-links a):hover {
 		color: var(--oh-brand-hover);
-	}
-
-	.landing .closing .landing-actions .landing-cta:hover {
-		color: var(--oh-button-text);
 	}
 
 	.landing .base-links a:hover {

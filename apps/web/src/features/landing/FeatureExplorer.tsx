@@ -303,13 +303,7 @@ function Awards() {
 
 const chapters = [
 	['Làm thử một câu', PracticeExample, '/practice', 'Ôn luyện', 'alpine'],
-	[
-		'Olympic Toán sinh viên 2027',
-		Competition,
-		'/contests',
-		'Lịch thi',
-		'valley',
-	],
+	['', Competition, '/contests', 'Lịch thi', 'valley'],
 	[
 		'Dẫn đầu theo môn',
 		Ranking,

@@ -74,7 +74,6 @@
 
 .landing-hero {
 	position: relative;
-	isolation: isolate;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
@@ -94,7 +93,7 @@
 .landing-summit {
 	position: absolute;
 	inset: 0;
-	z-index: -1;
+	z-index: -2;
 	overflow-x: clip;
 	pointer-events: none;
 }
@@ -102,7 +101,7 @@
 	position: absolute;
 	inset: auto 0 0;
 	height: 83%;
-	mask-image: linear-gradient(transparent, black 26% 74%, transparent);
+	mask-image: linear-gradient(transparent, black 26% 84%, #000c);
 }
 .summit-art img {
 	width: 100%;
@@ -126,7 +125,7 @@
 	height: 100lvh;
 	mask-image: linear-gradient(black 66%, transparent 94svh);
 	overflow: clip;
-	z-index: -2;
+	z-index: -3;
 	pointer-events: none;
 	background: var(--oh-landing-horizon);
 }
@@ -233,20 +232,10 @@
 		transform: translateX(55%);
 	}
 }
-@keyframes summit-exit {
-	to {
-		opacity: 0;
-	}
-}
 @keyframes intro-exit {
 	to {
 		opacity: 0;
 		transform: translateY(-5svh);
-	}
-}
-@keyframes valley-enter {
-	from {
-		opacity: 0;
 	}
 }
 @keyframes dawn-descent {
@@ -282,16 +271,6 @@
 			animation: intro-exit ease-in both;
 			animation-timeline: --descent;
 			animation-range: exit 0% exit 60%;
-		}
-		.landing-summit {
-			animation: summit-exit ease-in-out both;
-			animation-timeline: --descent;
-			animation-range: exit 10% exit 84%;
-		}
-		.landing #practice .landscape-photo {
-			animation: valley-enter ease-out both;
-			animation-timeline: --descent;
-			animation-range: exit 0% exit 72%;
 		}
 		.sky-dawn {
 			animation: dawn-descent ease-in-out both;
@@ -534,22 +513,11 @@
 	inset: 0;
 	z-index: -1;
 	pointer-events: none;
-	mask-image: linear-gradient(transparent, black 14% 86%, transparent);
 }
 .landscape-photo img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	object-position: var(--focal-point, center);
-}
-.landing #practice {
-	--focal-point: 78% center;
-}
-.landing #home {
-	--focal-point: 25% center;
-}
-.landing #honors {
-	--focal-point: 72% center;
 }
 .site-header.landing-header {
 	position: sticky;
@@ -585,7 +553,12 @@
 		aspect-ratio: 3 / 2;
 		margin-inline: auto;
 		width: 100%;
-		mask-image: linear-gradient(transparent, black 30% 72%, transparent);
+		mask-image: linear-gradient(
+			transparent,
+			black 30% 72%,
+			#0009 90%,
+			transparent
+		);
 	}
 	.landing picture img {
 		object-fit: contain;
@@ -601,16 +574,6 @@
 	}
 	.sky-clouds {
 		height: 2.5rem;
-	}
-}
-@media (aspect-ratio > 1.15) and (max-height: 26.999rem) {
-	.landing .landscape-photo img {
-		mask-image: linear-gradient(
-			to right,
-			transparent,
-			black 8% 92%,
-			transparent
-		);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
