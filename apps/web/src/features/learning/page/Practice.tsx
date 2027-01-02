@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useLocation, useNavigate, Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, CheckCircle, Lightbulb, MessagesSquare } from 'lucide-react'
@@ -187,10 +188,13 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 				</p>
 				{student(user) ? (
 					<div className="cluster">
-						<Link from="/" className="primary" href={`/practice/run/${s.id}`}>
-							Luyện từng câu
-						</Link>
-						<button
+						<Button asChild variant="platform">
+							<Link from="/" className="primary" href={`/practice/run/${s.id}`}>
+								Luyện từng câu
+							</Link>
+						</Button>
+						<Button
+							variant="platform"
 							type="button"
 							className="secondary"
 							disabled={command.isPending}
@@ -209,8 +213,9 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 							}}
 						>
 							Thi thử
-						</button>
-						<button
+						</Button>
+						<Button
+							variant="platform"
 							className="secondary"
 							type="button"
 							disabled={command.isPending}
@@ -222,7 +227,7 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 							}
 						>
 							{s.saved ? 'Bỏ lưu' : 'Lưu bộ đề'}
-						</button>
+						</Button>
 						<Link
 							from="/"
 							href={`/posts/new?kind=discussion&subject=${s.subject}&set=${encodeURIComponent(s.id)}`}
@@ -234,9 +239,11 @@ function Detail({ set: s, user }: { set: PracticeSet; user: Viewer }) {
 					</div>
 				) : (
 					!user && (
-						<Link from="/" className="primary" href={login(`/sets/${s.id}`)}>
-							Đăng nhập để luyện
-						</Link>
+						<Button asChild variant="platform">
+							<Link from="/" className="primary" href={login(`/sets/${s.id}`)}>
+								Đăng nhập để luyện
+							</Link>
+						</Button>
 					)
 				)}
 			</section>
@@ -285,13 +292,17 @@ function Runner({
 					<p>{items.length - graded} câu tự luận tự đối chiếu với lời giải.</p>
 				)}
 				<div className="cluster">
-					<Link from="/" className="primary" href={back}>
-						{back === '/practice' ? 'Về thư viện' : 'Về lộ trình'}
-					</Link>
-					{graded > count && (
-						<Link className="secondary" to="/practice/run/mistakes">
-							Luyện câu sai
+					<Button asChild variant="platform">
+						<Link from="/" className="primary" href={back}>
+							{back === '/practice' ? 'Về thư viện' : 'Về lộ trình'}
 						</Link>
+					</Button>
+					{graded > count && (
+						<Button asChild variant="platform">
+							<Link className="secondary" to="/practice/run/mistakes">
+								Luyện câu sai
+							</Link>
+						</Button>
 					)}
 				</div>
 			</section>
@@ -387,7 +398,8 @@ function Exercise({
 			)}
 			<div className="cluster">
 				{!done && (
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="primary"
 						disabled={
@@ -398,26 +410,28 @@ function Exercise({
 						onClick={() => check.mutate()}
 					>
 						Kiểm tra
-					</button>
+					</Button>
 				)}
 				{q.hint && !f && (
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="secondary cluster"
 						onClick={() => toggle(!hint)}
 					>
 						<Lightbulb className="icon-default" />
 						{hint ? 'Ẩn' : 'Xem'} gợi ý
-					</button>
+					</Button>
 				)}
 				{f && (!daily || done) && (
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className={done ? 'primary' : 'secondary'}
 						onClick={() => next(f.correct)}
 					>
 						{last ? 'Kết thúc' : 'Câu tiếp'}
-					</button>
+					</Button>
 				)}
 			</div>
 		</>

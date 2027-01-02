@@ -1,3 +1,11 @@
+import { Button } from '@/components/ui/button'
+import {
+	FormSelect,
+	SelectItem,
+	Select as UISelect,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { Input } from '@/components/ui/input'
 import { ReviewDecision } from '../component/ReviewDecision'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
@@ -123,13 +131,14 @@ function Result({ board: b, id }: { board: ExamBoard; id: string }) {
 							<p>
 								Cần ôn · {[...new Set(wrong.map((q) => q.topic))].join(', ')}
 							</p>
-							<button
+							<Button
+								variant="platform"
 								type="button"
 								className="primary"
 								onClick={() => start(true)}
 							>
 								Luyện lại câu sai ({wrong.length})
-							</button>
+							</Button>
 						</>
 					)}
 				</section>
@@ -200,16 +209,18 @@ function Retry({
 				</div>
 			)}
 			<div className="cluster">
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="primary"
 					disabled={!answer.trim() || (numeric && !validNumber(answer))}
 					onClick={() => check(true)}
 				>
 					Kiểm tra
-				</button>
+				</Button>
 				{index + 1 < questions.length && (
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="secondary"
 						onClick={() => {
@@ -219,11 +230,11 @@ function Retry({
 						}}
 					>
 						Câu tiếp
-					</button>
+					</Button>
 				)}
-				<button type="button" onClick={exit}>
+				<Button variant="platform" type="button" onClick={exit}>
 					Về kết quả
-				</button>
+				</Button>
 			</div>
 		</section>
 	)
@@ -254,7 +265,9 @@ function Review({ board, entry }: { board: ExamBoard; entry: ExamReview }) {
 }
 function AppealForm({ board, id }: { board: ExamBoard; id: string }) {
 	const command = useCommand()
-	const { register, handleSubmit, reset } = useForm<SubmissionAppeal>()
+	const { control, register, handleSubmit, reset } = useForm<SubmissionAppeal>({
+		defaultValues: { question: board.questions[0]?.id ?? '' },
+	})
 	return (
 		<form
 			className="surface stack"
@@ -266,20 +279,25 @@ function AppealForm({ board, id }: { board: ExamBoard; id: string }) {
 			)}
 		>
 			<h2>Gửi khiếu nại</h2>
-			<select aria-label="Câu khiếu nại" {...register('question')}>
+			<FormSelect aria-label="Câu khiếu nại" control={control} name="question">
 				{board.questions.map((q, i) => (
-					<option value={q.id} key={q.id}>
+					<SelectItem value={q.id} key={q.id}>
 						Câu {i + 1}
-					</option>
+					</SelectItem>
 				))}
-			</select>
+			</FormSelect>
 			<label>
 				Lý do
-				<textarea required maxLength={3000} {...register('reason')} />
+				<Textarea platform required maxLength={3000} {...register('reason')} />
 			</label>
-			<button type="submit" disabled={command.isPending} className="secondary">
+			<Button
+				variant="platform"
+				type="submit"
+				disabled={command.isPending}
+				className="secondary"
+			>
 				Gửi khiếu nại
-			</button>
+			</Button>
 			{command.isSuccess && (
 				<Link to="/notifications">Theo dõi phản hồi trong thông báo</Link>
 			)}
@@ -333,21 +351,23 @@ function AppealCard({
 			) : (
 				<div className="cluster">
 					{admin && !a.referral && (
-						<button
+						<Button
+							variant="platform"
 							type="button"
 							className="secondary"
 							onClick={() => choose('refer')}
 						>
 							Chuyển giảng viên xem lại
-						</button>
+						</Button>
 					)}
-					<button
+					<Button
+						variant="platform"
 						className="primary"
 						type="button"
 						onClick={() => choose('respond')}
 					>
 						Phản hồi
-					</button>
+					</Button>
 				</div>
 			)}
 		</article>
@@ -373,7 +393,8 @@ function Grading({ board: b, id }: { board: ExamBoard; id: string }) {
 					{b.entries.length} bài · {pending} chờ chấm
 				</h2>
 				<p>Đóng đề lúc {format(b.close)}</p>
-				<button
+				<Button
+					variant="platform"
 					className="primary"
 					type="button"
 					disabled={blocked || command.isPending}
@@ -387,7 +408,7 @@ function Grading({ board: b, id }: { board: ExamBoard; id: string }) {
 					}}
 				>
 					{b.published ? 'Đã công bố' : 'Công bố kết quả'}
-				</button>
+				</Button>
 				<div className="cluster">
 					<Select
 						label="Trạng thái"
@@ -397,17 +418,17 @@ function Grading({ board: b, id }: { board: ExamBoard; id: string }) {
 						change={change}
 					/>
 					{entry && (
-						<select
+						<UISelect
 							aria-label="Chọn bài"
 							value={entry.attempt}
-							onChange={(e) => choose(e.target.value)}
+							onValueChange={(value) => choose(value)}
 						>
 							{list.map((v) => (
-								<option key={v.attempt} value={v.attempt}>
+								<SelectItem key={v.attempt} value={v.attempt}>
 									{v.name} · {v.attempt}
-								</option>
+								</SelectItem>
 							))}
-						</select>
+						</UISelect>
 					)}
 				</div>
 			</section>
@@ -443,7 +464,7 @@ function GradeForm({
 }) {
 	const command = useCommand()
 	const essays = b.questions.filter((q) => q.kind === 'essay')
-	const { register, handleSubmit, watch } = useForm<ExamGrade>({
+	const { control, register, handleSubmit, watch } = useForm<ExamGrade>({
 		defaultValues: {
 			attempt: entry.attempt,
 			prize: entry.prize || '',
@@ -468,7 +489,8 @@ function GradeForm({
 				<section key={q.id} className="stack">
 					<label>
 						Điểm câu {b.questions.indexOf(q) + 1} (tối đa {q.points})
-						<input
+						<Input
+							platform
 							type="number"
 							required
 							step=".01"
@@ -479,7 +501,8 @@ function GradeForm({
 					</label>
 					<label>
 						Nhận xét khi trừ điểm
-						<textarea
+						<Textarea
+							platform
 							maxLength={5000}
 							required={(watch(`marks.${i}.score`) ?? 0) < (q.points ?? 0)}
 							{...register(`marks.${i}.comment`)}
@@ -489,16 +512,21 @@ function GradeForm({
 			))}
 			<label>
 				Giải chính thức
-				<select {...register('prize')}>
-					<option value="">Không trao giải</option>
+				<FormSelect control={control} name="prize">
+					<SelectItem value="">Không trao giải</SelectItem>
 					{['Nhất', 'Nhì', 'Ba', 'Khuyến khích'].map((s) => (
-						<option key={s}>{s}</option>
+						<SelectItem key={s}>{s}</SelectItem>
 					))}
-				</select>
+				</FormSelect>
 			</label>
-			<button className="primary" type="submit" disabled={command.isPending}>
+			<Button
+				variant="platform"
+				className="primary"
+				type="submit"
+				disabled={command.isPending}
+			>
 				Lưu và chuyển bài kế
-			</button>
+			</Button>
 		</form>
 	)
 }

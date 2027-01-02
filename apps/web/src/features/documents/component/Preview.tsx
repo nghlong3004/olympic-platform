@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { useEffect, useState, useRef } from 'react'
 import {
 	ChevronLeft,
@@ -47,7 +49,8 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 			<div className="reader-tools">
 				{pdf && (
 					<div className="reader-controls">
-						<button
+						<Button
+							variant="platform"
 							className="icon-button"
 							type="button"
 							aria-label="Trang trước"
@@ -55,8 +58,9 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 							onClick={() => move(page - 1)}
 						>
 							<ChevronLeft />
-						</button>
-						<input
+						</Button>
+						<Input
+							platform
 							type="text"
 							inputMode="numeric"
 							aria-label="Số trang"
@@ -77,7 +81,8 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 							onBlur={jump}
 						/>
 						<span>/ {source.count}</span>
-						<button
+						<Button
+							variant="platform"
 							className="icon-button"
 							type="button"
 							aria-label="Trang sau"
@@ -85,11 +90,12 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 							onClick={() => move(page + 1)}
 						>
 							<ChevronRight />
-						</button>
+						</Button>
 					</div>
 				)}
 				<div className="reader-controls">
-					<button
+					<Button
+						variant="platform"
 						className="icon-button"
 						type="button"
 						aria-label="Thu nhỏ"
@@ -97,16 +103,18 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 						onClick={() => changeZoom(zoom - 25)}
 					>
 						<ZoomOut />
-					</button>
-					<button
+					</Button>
+					<Button
+						variant="platform"
 						type="button"
 						aria-label="Vừa chiều rộng"
 						title="Vừa chiều rộng"
 						onClick={() => changeZoom(100)}
 					>
 						{zoom}%
-					</button>
-					<button
+					</Button>
+					<Button
+						variant="platform"
 						className="icon-button"
 						type="button"
 						aria-label="Phóng to"
@@ -114,15 +122,16 @@ export function Preview({ source, page, move, angle, rotate }: PreviewProps) {
 						onClick={() => changeZoom(zoom + 25)}
 					>
 						<ZoomIn />
-					</button>
-					<button
+					</Button>
+					<Button
+						variant="platform"
 						className="icon-button"
 						type="button"
 						aria-label="Xoay phải 90 độ"
 						onClick={rotate}
 					>
 						<RotateCw />
-					</button>
+					</Button>
 				</div>
 			</div>
 			<section
@@ -224,9 +233,14 @@ function PageCanvas({
 			{status === 'error' && (
 				<div className="stack reader-warning" role="alert">
 					Không hiển thị được trang này.
-					<button type="button" className="secondary" onClick={retry}>
+					<Button
+						variant="platform"
+						type="button"
+						className="secondary"
+						onClick={retry}
+					>
 						Thử lại
-					</button>
+					</Button>
 				</div>
 			)}
 			<div ref={paper} className="reader-paper" style={{ width: `${zoom}%` }} />

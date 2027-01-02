@@ -98,7 +98,7 @@
 	}
 }
 
-.quick-sheet summary {
+.quick-sheet [data-slot="collapsible-trigger"] {
 	padding-block: 0.875rem;
 	cursor: pointer;
 	font-weight: 500;

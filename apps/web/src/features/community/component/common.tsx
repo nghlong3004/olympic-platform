@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+import { SelectItem, Select } from '@/components/ui/select'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { PostAuthor, PublicProfile } from '@/generated/model'
@@ -15,13 +17,14 @@ export function Status({
 		<div className="surface stack">
 			<p role="alert">{query.error.message}</p>
 			<div className="cluster">
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					onClick={() => query.refetch()}
 				>
 					Thử lại
-				</button>
+				</Button>
 				<Link to="/home">Về trang chủ</Link>
 			</div>
 		</div>
@@ -52,9 +55,9 @@ export function Person({ person: p }: { person: PostAuthor }) {
 }
 export function Subjects() {
 	return Object.entries(subjects).map(([id, name]) => (
-		<option key={id} value={id}>
+		<SelectItem key={id} value={id}>
 			{name}
-		</option>
+		</SelectItem>
 	))
 }
 export function Progress({
@@ -72,18 +75,18 @@ export function Progress({
 	return (
 		<section className="surface stack">
 			{personal ? <Person person={p.person} /> : <h2>Năng lực</h2>}
-			<select
+			<Select
 				aria-label="Môn đang xem"
 				value={subject}
-				onChange={(e) =>
+				onValueChange={(value) =>
 					void navigate({
-						href: filter({ subject: e.target.value }),
+						href: filter({ subject: value }),
 						resetScroll: false,
 					})
 				}
 			>
 				<Subjects />
-			</select>
+			</Select>
 			<div className="cm-between">
 				<span>
 					<small>Rating · {rank(rating)}</small>

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useEffect, useRef, useState } from 'react'
 import { Camera } from 'lucide-react'
 import { presets } from '@/components/ui/avatar-presets'
@@ -74,7 +75,8 @@ export function AvatarPicker({
 			<legend>Ảnh đại diện</legend>
 			<div className="cluster">
 				{['', ...Object.keys(presets)].map((id, i) => (
-					<button
+					<Button
+						variant="platform"
 						className="avatar-option"
 						type="button"
 						key={id}
@@ -86,7 +88,7 @@ export function AvatarPicker({
 						}}
 					>
 						<Avatar value={id} name={name} />
-					</button>
+					</Button>
 				))}
 				{value && !Object.hasOwn(presets, value) && (
 					<Avatar value={value} name={name} />
@@ -156,7 +158,8 @@ export function AvatarPicker({
 									onChange={(e) => moveY(e.target.valueAsNumber)}
 								/>
 							</label>
-							<button
+							<Button
+								variant="platform"
 								className="secondary"
 								type="button"
 								onClick={() => {
@@ -170,12 +173,12 @@ export function AvatarPicker({
 								}}
 							>
 								Dùng ảnh này
-							</button>
+							</Button>
 						</>
 					)}
-					<button type="button" onClick={cancel}>
+					<Button variant="platform" type="button" onClick={cancel}>
 						Bỏ cắt ảnh
-					</button>
+					</Button>
 				</div>
 			)}
 		</fieldset>

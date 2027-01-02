@@ -1,3 +1,9 @@
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Button } from '@/components/ui/button'
 import { type ReactNode, useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarPlus } from 'lucide-react'
 import {
@@ -133,10 +139,12 @@ export function OlympiadSchedule({
 							<div key={period}>
 								<dt>{period}</dt>
 								<dd>
-									<details>
-										<summary>{title}</summary>
-										<p>{detail}</p>
-									</details>
+									<Collapsible>
+										<CollapsibleTrigger>{title}</CollapsibleTrigger>
+										<CollapsibleContent forceMount>
+											<p>{detail}</p>
+										</CollapsibleContent>
+									</Collapsible>
 								</dd>
 							</div>
 						))}
@@ -145,14 +153,16 @@ export function OlympiadSchedule({
 			)}
 			<div className="olympiad-links">
 				{phase !== 'Đã kết thúc' && (
-					<a
-						className={children ? undefined : 'primary'}
-						href={eventCalendar(today)}
-						download="Olympic-Toan-2027.ics"
-					>
-						<CalendarPlus />
-						Thêm vào lịch
-					</a>
+					<Button asChild variant="platform">
+						<a
+							className={children ? undefined : 'primary'}
+							href={eventCalendar(today)}
+							download="Olympic-Toan-2027.ics"
+						>
+							<CalendarPlus />
+							Thêm vào lịch
+						</a>
+					</Button>
 				)}
 				<a
 					href={notice}

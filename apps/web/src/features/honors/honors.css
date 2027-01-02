@@ -36,7 +36,7 @@
 .honor-form input[type="checkbox"] {
 	width: auto;
 }
-.honor-form summary {
+.honor-form [data-slot="collapsible-trigger"] {
 	cursor: pointer;
 }
 .honor-form [type="file"] {
@@ -61,27 +61,27 @@
 	margin-bottom: 0;
 }
 .honor-filters label,
-.honor-form label:not(:has(input[type="checkbox"])) {
+.honor-form label:not(:has(input[type="checkbox"], [data-slot="checkbox"])) {
 	display: grid;
 	min-width: 0;
 	gap: var(--oh-space-1-5);
 	font-size: var(--oh-font-size);
 	font-weight: var(--oh-weight-action);
 }
-.honor-form label :is(input, textarea, select),
-.honor-filters select {
+.honor-form label :is(input, textarea, [data-slot="select-trigger"]),
+.honor-filters [data-slot="select-trigger"] {
 	min-width: 0;
 	font-weight: var(--oh-weight-body);
 }
-.honor-form details[open] summary {
+.honor-form [data-slot="collapsible"][data-state="open"] [data-slot="collapsible-trigger"] {
 	margin-bottom: var(--oh-space-4);
 	padding-bottom: var(--oh-space-3);
 	border-bottom: var(--oh-border-width) solid var(--oh-card-border);
 }
-.honor-form details {
+.honor-form [data-slot="collapsible"] {
 	scroll-margin-top: calc(var(--oh-header-height) + var(--oh-space-6));
 }
-.honor-form details:target {
+.honor-form [data-slot="collapsible"]:target {
 	border-color: var(--oh-brand);
 }
 .honor-form form.surface {

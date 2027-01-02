@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Spotlight } from '@/features/university'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -96,13 +97,15 @@ function Gallery({
 				<h2>Thành tích đã xác thực</h2>
 				{(!user || user.role === 'student' || user.role === 'team_leader') && (
 					<div className="cluster">
-						<Link
-							className="primary"
-							from="/"
-							href={user ? '/claims' : '/login?returnTo=/claims'}
-						>
-							<Plus className="icon-default" /> Khai báo thành tích
-						</Link>
+						<Button asChild variant="platform">
+							<Link
+								className="primary"
+								from="/"
+								href={user ? '/claims' : '/login?returnTo=/claims'}
+							>
+								<Plus className="icon-default" /> Khai báo thành tích
+							</Link>
+						</Button>
 						{user && (
 							<Link from="/" href="/claims?sent=all">
 								<FileCheck className="icon-default" /> Hồ sơ đã gửi
@@ -143,9 +146,14 @@ function Gallery({
 						value={type}
 						onChange={set('type')}
 					/>
-					<button type="button" className="secondary" onClick={reset}>
+					<Button
+						variant="platform"
+						type="button"
+						className="secondary"
+						onClick={reset}
+					>
 						<ListRestart className="icon-default" /> Xóa lọc
-					</button>
+					</Button>
 				</div>
 			)}
 			<Awards items={filtered} />
@@ -164,9 +172,11 @@ function Share({
 		)
 	return (
 		user?.id === a.ownerId && (
-			<Link from="/" className="primary" href={'/posts/new?award=' + a.id}>
-				{a.teamId ? 'Tạo bài chung' : 'Chia sẻ thành tích'}
-			</Link>
+			<Button asChild variant="platform">
+				<Link from="/" className="primary" href={'/posts/new?award=' + a.id}>
+					{a.teamId ? 'Tạo bài chung' : 'Chia sẻ thành tích'}
+				</Link>
+			</Button>
 		)
 	)
 }
@@ -206,21 +216,23 @@ function Detail({
 				<>
 					<p>Bạn đã nhận Honor. Bạn có muốn công khai thành tích trên hồ sơ?</p>
 					<div className="cluster">
-						<button
+						<Button
+							variant="platform"
 							type="button"
 							disabled={tag.isPending}
 							onClick={() => tag.mutate(true)}
 						>
 							Hiện trên hồ sơ
-						</button>
-						<button
+						</Button>
+						<Button
+							variant="platform"
 							type="button"
 							disabled={tag.isPending}
 							className="secondary"
 							onClick={() => tag.mutate(false)}
 						>
 							Từ chối gắn thẻ
-						</button>
+						</Button>
 					</div>
 				</>
 			)}
@@ -283,14 +295,15 @@ function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
 								{sets
 									.filter((s) => t.setIds.includes(s.id))
 									.map((s) => (
-										<Link
-											from="/"
-											className="secondary"
-											key={s.id}
-											href={'/sets/' + s.id}
-										>
-											{s.name}
-										</Link>
+										<Button asChild variant="platform" key={s.id}>
+											<Link
+												from="/"
+												className="secondary"
+												href={'/sets/' + s.id}
+											>
+												{s.name}
+											</Link>
+										</Button>
 									))}
 							</div>
 						)}
@@ -378,25 +391,29 @@ function Standings({ user }: Pick<Props, 'user'>) {
 	return (
 		<>
 			<div className="cluster honor-switch">
-				<Link
-					activeOptions={{ exact: true }}
-					className="secondary"
-					aria-current={!teams ? 'page' : undefined}
-					to="/honors/ranking"
-				>
-					<UserRound className="icon-small" />
-					Cá nhân
-				</Link>
-				<Link
-					activeOptions={{ exact: true }}
-					from="/"
-					className="secondary"
-					aria-current={teams ? 'page' : undefined}
-					href="/honors/ranking?group=teams"
-				>
-					<Users className="icon-small" />
-					Đội tuyển
-				</Link>
+				<Button asChild variant="platform">
+					<Link
+						activeOptions={{ exact: true }}
+						className="secondary"
+						aria-current={!teams ? 'page' : undefined}
+						to="/honors/ranking"
+					>
+						<UserRound className="icon-small" />
+						Cá nhân
+					</Link>
+				</Button>
+				<Button asChild variant="platform">
+					<Link
+						activeOptions={{ exact: true }}
+						from="/"
+						className="secondary"
+						aria-current={teams ? 'page' : undefined}
+						href="/honors/ranking?group=teams"
+					>
+						<Users className="icon-small" />
+						Đội tuyển
+					</Link>
+				</Button>
 			</div>
 			{teams ? (
 				<Resource<HonorAward[]> url="/honors" user={user}>

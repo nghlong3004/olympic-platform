@@ -19,10 +19,15 @@ test('mobile guest actions, focus and course filters', async ({ page }) => {
 	await expect(page.getByLabel('Từ khóa')).toHaveValue('ma trận')
 	await expect(page).toHaveURL(/search=ma/)
 	await page.goto('/contests')
-	await page.getByLabel('Môn', { exact: true }).selectOption('ALG')
+	await page.getByLabel('Môn', { exact: true }).click()
+	await page
+		.getByRole('option', { name: 'Đại số tuyến tính', exact: true })
+		.click()
 	await expect(page).toHaveURL(/subject=ALG/)
 	await page.reload()
-	await expect(page.getByLabel('Môn', { exact: true })).toHaveValue('ALG')
+	await expect(
+		page.getByRole('combobox', { name: 'Môn', exact: true }),
+	).toHaveText('Đại số tuyến tính')
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
 		320,
 	)

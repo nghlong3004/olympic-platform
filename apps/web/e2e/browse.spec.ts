@@ -16,13 +16,11 @@ test('ranking preview and mobile standings request only the selected page', asyn
 	await page.getByRole('button', { name: 'Về trang đầu' }).click()
 	const board = page.getByRole('table', { name: 'Bảng xếp hạng cá nhân' })
 	await expect(board).toBeVisible()
-	await page
-		.getByRole('combobox', { name: 'Môn', exact: true })
-		.selectOption('CAL')
+	await page.getByRole('combobox', { name: 'Môn', exact: true }).click()
+	await page.getByRole('option', { name: 'Giải tích', exact: true }).click()
 	await expect(page).toHaveURL(/subject=CAL/)
-	await page
-		.getByRole('combobox', { name: 'Điểm', exact: true })
-		.selectOption('XP')
+	await page.getByRole('combobox', { name: 'Điểm', exact: true }).click()
+	await page.getByRole('option', { name: 'XP', exact: true }).click()
 	await expect(page).toHaveURL(/metric=XP/)
 	await expect(board).toBeVisible()
 	await expect(

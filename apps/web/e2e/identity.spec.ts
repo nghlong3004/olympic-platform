@@ -174,9 +174,10 @@ test('registration as a lecturer requires independent approval and another login
 	await expect(
 		page.getByRole('heading', { name: 'Khu giảng dạy' }),
 	).toBeVisible()
+	await page.getByRole('combobox', { name: 'Công cụ quản lý' }).click()
 	await page
-		.getByRole('combobox', { name: 'Công cụ quản lý' })
-		.selectOption('/manage/contests?create=questions')
+		.getByRole('option', { name: 'Ngân hàng câu hỏi', exact: true })
+		.click()
 	await expect(
 		page.getByRole('heading', { name: 'Ngân hàng câu hỏi' }),
 	).toBeVisible()

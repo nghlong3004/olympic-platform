@@ -1,3 +1,7 @@
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { FormSelect, SelectItem } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { useEffect, useState, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import {
@@ -29,7 +33,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 	const [page, move] = useState(1)
 	const [tool, choose] = useState<Tool>('extract')
 	const [angle, turn] = useState(0)
-	const { register, handleSubmit, setValue, watch } = useForm<Fields>({
+	const { control, register, handleSubmit, setValue, watch } = useForm<Fields>({
 		defaultValues: { range: '', mode: pdf ? 'auto' : 'scan', term: '' },
 	})
 	const [status, report] = useState<Progress>()
@@ -174,7 +178,8 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 				{pdf ? (
 					<fieldset className="reader-tabs" aria-label="Chế độ">
 						{tools.map(([value, name, Icon]) => (
-							<button
+							<Button
+								variant="platform"
 								key={value}
 								type="button"
 								aria-pressed={tool === value}
@@ -183,7 +188,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 							>
 								<Icon className="icon-default" />
 								{name}
-							</button>
+							</Button>
 						))}
 					</fieldset>
 				) : (
@@ -196,7 +201,8 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 					{tool === 'search' ? (
 						<label>
 							Tìm chữ có sẵn trong PDF
-							<input
+							<Input
+								platform
 								type="search"
 								required
 								maxLength={120}
@@ -211,7 +217,8 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 								<div className="reader-range">
 									<label>
 										Các trang cần {tool === 'split' ? 'tách' : 'đọc'}
-										<input
+										<Input
+											platform
 											type="text"
 											maxLength={1400}
 											{...register('range')}
@@ -229,20 +236,22 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 										Để trống để dùng trang đang xem.
 									</small>
 									<div className="cluster">
-										<button
+										<Button
+											variant="platform"
 											type="button"
 											disabled={!!status || !range}
 											onClick={() => setValue('range', '')}
 										>
 											Trang hiện tại
-										</button>
-										<button
+										</Button>
+										<Button
+											variant="platform"
 											type="button"
 											disabled={!!status}
 											onClick={() => setValue('range', `1-${source.count}`)}
 										>
 											Tất cả {source.count} trang
-										</button>
+										</Button>
 									</div>
 								</div>
 							)}
@@ -250,11 +259,15 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 								<>
 									<label>
 										Cách lấy chữ
-										<select {...register('mode')} disabled={!!status}>
-											<option value="auto">Tự nhận dạng khi cần</option>
-											<option value="text">Chỉ lấy chữ có sẵn</option>
-											<option value="scan">Nhận dạng ảnh (OCR)</option>
-										</select>
+										<FormSelect
+											control={control}
+											name="mode"
+											disabled={!!status}
+										>
+											<SelectItem value="auto">Tự nhận dạng khi cần</SelectItem>
+											<SelectItem value="text">Chỉ lấy chữ có sẵn</SelectItem>
+											<SelectItem value="scan">Nhận dạng ảnh (OCR)</SelectItem>
+										</FormSelect>
 									</label>
 									<small>
 										Nhận dạng tiếng Việt và tiếng Anh, tối đa {scanLimit} trang
@@ -278,12 +291,17 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 								value={status.percent || undefined}
 								aria-label="Tiến độ xử lý"
 							/>
-							<button type="button" className="secondary" onClick={cancel}>
+							<Button
+								variant="platform"
+								type="button"
+								className="secondary"
+								onClick={cancel}
+							>
 								Hủy xử lý
-							</button>
+							</Button>
 						</div>
 					) : (
-						<button type="submit" className="primary">
+						<Button variant="platform" type="submit" className="primary">
 							{tool === 'search' ? (
 								<>
 									<Search />
@@ -300,7 +318,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 									{pdf ? 'Trích xuất văn bản' : 'Nhận dạng chữ'}
 								</>
 							)}
-						</button>
+						</Button>
 					)}
 					{error && (
 						<p role="alert" className="error">
@@ -312,7 +330,8 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 				{tool === 'search' && matches.length > 0 && (
 					<div className="reader-matches">
 						{matches.map((m) => (
-							<button
+							<Button
+								variant="platform"
 								key={m.page}
 								type="button"
 								aria-current={m.page === page ? 'page' : undefined}
@@ -322,7 +341,7 @@ export function Reader({ source, onInsert, onDirty }: Props) {
 									<strong>Trang {m.page}</strong> {m.snippet}
 								</span>
 								<ChevronRight className="icon-small" />
-							</button>
+							</Button>
 						))}
 					</div>
 				)}
@@ -376,7 +395,8 @@ function TextResult({
 		<div className="stack reader-output">
 			<label>
 				Văn bản trích xuất
-				<textarea
+				<Textarea
+					platform
 					rows={9}
 					ref={field}
 					value={text}
@@ -390,7 +410,8 @@ function TextResult({
 				/>
 			</label>
 			<div className="cluster">
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					disabled={disabled || !text.trim()}
@@ -398,8 +419,9 @@ function TextResult({
 				>
 					<Copy className="icon-small" />
 					Sao chép
-				</button>
-				<button
+				</Button>
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					disabled={disabled || !text.trim()}
@@ -414,7 +436,7 @@ function TextResult({
 				>
 					<FileDown className="icon-small" />
 					Tải TXT
-				</button>
+				</Button>
 			</div>
 			{notice && <small role="status">{notice}</small>}
 			{insertError && (
@@ -423,7 +445,8 @@ function TextResult({
 				</p>
 			)}
 			{onInsert && (
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="primary"
 					disabled={disabled || !text.trim()}
@@ -431,7 +454,7 @@ function TextResult({
 				>
 					<FileInput className="icon-small" />
 					Tạo nháp câu hỏi
-				</button>
+				</Button>
 			)}
 		</div>
 	)

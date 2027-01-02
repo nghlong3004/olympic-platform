@@ -144,16 +144,21 @@ export function Verify({
 								: 'Xác thực và đăng nhập'}
 					</Button>
 					<div className="actions">
-						<button type="button" onClick={onBack}>
+						<Button variant="platform" type="button" onClick={onBack}>
 							<ArrowLeft className="icon-default" /> Đổi email
-						</button>
-						<button type="button" disabled={waiting > 0} onClick={resend}>
+						</Button>
+						<Button
+							variant="platform"
+							type="button"
+							disabled={waiting > 0}
+							onClick={resend}
+						>
 							{sending
 								? 'Đang gửi…'
 								: waiting
 									? `Gửi lại sau ${waiting}s`
 									: 'Gửi lại mã'}
-						</button>
+						</Button>
 					</div>
 				</fieldset>
 			</form>

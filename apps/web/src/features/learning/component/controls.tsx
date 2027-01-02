@@ -1,3 +1,7 @@
+import { Button } from '@/components/ui/button'
+import { Select as UISelect, SelectItem } from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -25,13 +29,14 @@ export function Load<T>({
 		return (
 			<div className="surface stack" role="alert">
 				{query.error.message}
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					onClick={() => query.refetch()}
 				>
 					Thử lại
-				</button>
+				</Button>
 			</div>
 		)
 	return children(query.data)
@@ -53,18 +58,18 @@ export function Select({
 		? options.map((v) => [v, v])
 		: Object.entries(options)
 	return (
-		<select
+		<UISelect
 			aria-label={label}
 			value={value}
-			onChange={(e) => change(e.target.value)}
+			onValueChange={(value) => change(value)}
 		>
-			{all && <option value="">{all}</option>}
+			{all && <SelectItem value="">{all}</SelectItem>}
 			{list.map(([v, text]) => (
-				<option key={v} value={v}>
+				<SelectItem key={v} value={v}>
 					{text}
-				</option>
+				</SelectItem>
 			))}
-		</select>
+		</UISelect>
 	)
 }
 export function Answer({
@@ -99,7 +104,8 @@ export function Answer({
 			) : q.kind === 'number' ? (
 				<label>
 					Đáp án số
-					<input
+					<Input
+						platform
 						disabled={disabled}
 						inputMode="decimal"
 						maxLength={100}
@@ -114,7 +120,8 @@ export function Answer({
 			) : (
 				<label>
 					Trình bày lời giải
-					<textarea
+					<Textarea
+						platform
 						disabled={disabled}
 						maxLength={5000}
 						rows={8}

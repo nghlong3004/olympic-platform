@@ -1,3 +1,14 @@
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogTitle,
+	DialogTrigger,
+} from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { FormSelect, SelectItem } from '@/components/ui/select'
 import { UniversityDigest } from '@/features/university'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
@@ -233,7 +244,8 @@ function Article({
 			<div className="cm-actions">
 				{(!user || student(user)) && !p.hidden && (
 					<>
-						<button
+						<Button
+							variant="platform"
 							type="button"
 							aria-pressed={p.liked}
 							disabled={react.isPending}
@@ -241,8 +253,9 @@ function Article({
 						>
 							<Heart className="icon-default" />
 							{p.kind === 'Vinh danh' ? 'Chúc mừng' : 'Thích'} · {p.likes}
-						</button>
-						<button
+						</Button>
+						<Button
+							variant="platform"
 							type="button"
 							aria-pressed={p.saved}
 							disabled={react.isPending}
@@ -250,7 +263,7 @@ function Article({
 						>
 							<Bookmark className="icon-default" />
 							{p.saved ? 'Đã lưu' : 'Lưu'}
-						</button>
+						</Button>
 					</>
 				)}
 				<Link
@@ -264,16 +277,17 @@ function Article({
 					<MessageCircle className="icon-default" />
 					Bình luận · {p.commentCount}
 				</Link>
-				<button type="button" onClick={share}>
+				<Button variant="platform" type="button" onClick={share}>
 					<Share2 className="icon-default" />
 					Chia sẻ
-				</button>
+				</Button>
 				{detail && user && user.id !== p.author.id && !p.hidden && (
 					<Report path={path} />
 				)}
 			</div>
 			{copy && (
-				<input
+				<Input
+					platform
 					readOnly
 					aria-label="Liên kết bài viết"
 					value={copy}
@@ -319,7 +333,8 @@ function Comments({ post: p, user }: Props) {
 			{student(user) && !p.hidden ? (
 				<form className="stack" onSubmit={handleSubmit((d) => add.mutate(d))}>
 					<label htmlFor="comment">Bình luận của bạn *</label>
-					<textarea
+					<Textarea
+						platform
 						{...field}
 						ref={(node) => {
 							field.ref(node)
@@ -338,9 +353,14 @@ function Comments({ post: p, user }: Props) {
 						</p>
 					)}
 					<div>
-						<button type="submit" className="primary" disabled={add.isPending}>
+						<Button
+							variant="platform"
+							type="submit"
+							className="primary"
+							disabled={add.isPending}
+						>
 							Gửi bình luận
-						</button>
+						</Button>
 					</div>
 				</form>
 			) : (
@@ -366,7 +386,8 @@ function Comments({ post: p, user }: Props) {
 					<p className="cm-text">{c.body}</p>
 					<div>
 						{user?.id === c.author.id ? (
-							<button
+							<Button
+								variant="platform"
 								className="cm-link"
 								type="button"
 								disabled={remove.isPending}
@@ -375,7 +396,7 @@ function Comments({ post: p, user }: Props) {
 								}}
 							>
 								Xóa bình luận
-							</button>
+							</Button>
 						) : (
 							user &&
 							!c.hidden &&
@@ -394,51 +415,66 @@ function Report({
 	path: string
 	commentId?: string
 }) {
-	const dialog = useRef<HTMLDialogElement>(null)
-	const { register, handleSubmit } = useForm<{ reason: string }>()
+	const [open, setOpen] = useState(false)
+	const { control, handleSubmit } = useForm<{ reason: string }>({
+		defaultValues: { reason: 'Nội dung trùng lặp' },
+	})
 	const send = useMutation({
 		mutationFn: ({ reason }: { reason: string }) =>
 			api.post(`${path}/reports`, { reason, commentId }),
-		onSuccess: () => dialog.current?.close(),
+		onSuccess: () => setOpen(false),
 	})
 	return (
-		<>
-			<button
-				className="cm-link"
-				type="button"
-				disabled={send.isSuccess}
-				onClick={() => dialog.current?.showModal()}
+		<Dialog open={open} onOpenChange={setOpen}>
+			<DialogTrigger asChild>
+				<Button
+					variant="platform"
+					className="cm-link"
+					type="button"
+					disabled={send.isSuccess}
+				>
+					<Flag className="icon-small" />
+					{send.isSuccess ? 'Đã báo cáo' : 'Báo cáo'}
+				</Button>
+			</DialogTrigger>
+			<DialogContent
+				className="workspace cm-dialog report-dialog"
+				aria-label="Báo cáo nội dung"
+				aria-labelledby={undefined}
+				aria-describedby={undefined}
+				onPointerDownOutside={(event) => event.preventDefault()}
 			>
-				<Flag className="icon-small" />
-				{send.isSuccess ? 'Đã báo cáo' : 'Báo cáo'}
-			</button>
-			<dialog ref={dialog} className="cm-dialog" aria-label="Báo cáo nội dung">
 				<form className="stack" onSubmit={handleSubmit((d) => send.mutate(d))}>
-					<h2>Báo cáo {commentId ? 'bình luận' : 'bài viết'}</h2>
+					<DialogTitle asChild>
+						<h2>Báo cáo {commentId ? 'bình luận' : 'bài viết'}</h2>
+					</DialogTitle>
 					<label>
 						Lý do *
-						<select {...register('reason')}>
-							<option>Nội dung trùng lặp</option>
-							<option>Quảng cáo, thư rác</option>
-							<option>Thông tin sai lệch</option>
-							<option>Quấy rối hoặc xúc phạm</option>
-						</select>
+						<FormSelect control={control} name="reason">
+							<SelectItem>Nội dung trùng lặp</SelectItem>
+							<SelectItem>Quảng cáo, thư rác</SelectItem>
+							<SelectItem>Thông tin sai lệch</SelectItem>
+							<SelectItem>Quấy rối hoặc xúc phạm</SelectItem>
+						</FormSelect>
 					</label>
 					{send.error && <p role="alert">{send.error.message}</p>}
 					<div className="cluster">
-						<button className="primary" type="submit" disabled={send.isPending}>
-							Gửi báo cáo
-						</button>
-						<button
-							type="button"
-							className="secondary"
-							onClick={() => dialog.current?.close()}
+						<Button
+							variant="platform"
+							className="primary"
+							type="submit"
+							disabled={send.isPending}
 						>
-							Hủy
-						</button>
+							Gửi báo cáo
+						</Button>
+						<DialogClose asChild>
+							<Button variant="platform" type="button" className="secondary">
+								Hủy
+							</Button>
+						</DialogClose>
 					</div>
 				</form>
-			</dialog>
-		</>
+			</DialogContent>
+		</Dialog>
 	)
 }

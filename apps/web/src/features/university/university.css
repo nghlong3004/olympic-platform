@@ -81,7 +81,7 @@
 .humg-spotlight a {
 	min-height: var(--oh-control-height);
 }
-.humg-filters select {
+.humg-filters [data-slot="select-trigger"] {
 	width: 100%;
 	font-weight: var(--oh-weight-body);
 }

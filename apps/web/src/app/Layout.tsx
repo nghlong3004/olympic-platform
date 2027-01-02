@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Outlet, useLocation } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
@@ -33,13 +34,14 @@ function ConnectionError() {
 			<p className="intro" role="alert">
 				Không thể kiểm tra phiên đăng nhập của bạn.
 			</p>
-			<button
+			<Button
+				variant="platform"
 				type="button"
 				className="primary"
 				onClick={() => refreshSession()}
 			>
 				Thử lại
-			</button>
+			</Button>
 		</div>
 	)
 }

@@ -1,3 +1,9 @@
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Button } from '@/components/ui/button'
 import { useQuestionBrowser } from '../lib/useQuestionBrowser'
 import { useState, Suspense } from 'react'
 import { ChevronDown, Copy, FileInput, Plus, Search, Inbox } from 'lucide-react'
@@ -80,7 +86,8 @@ export function Questions({
 	return (
 		<section className="stack question-bank">
 			<div className="cluster bank-actions">
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="primary"
 					onClick={() =>
@@ -92,12 +99,18 @@ export function Questions({
 				>
 					<Plus className="icon-default" />
 					Tạo câu hỏi
-				</button>
-				<button type="button" className="secondary" onClick={() => open(true)}>
+				</Button>
+				<Button
+					variant="platform"
+					type="button"
+					className="secondary"
+					onClick={() => open(true)}
+				>
 					<FileInput className="icon-default" />
 					Nhập từ PDF hoặc ảnh
-				</button>
-				<button
+				</Button>
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					onClick={() => {
@@ -109,7 +122,7 @@ export function Questions({
 				>
 					<Inbox className="icon-default" />
 					{pending ? 'Về kho' : `Chờ duyệt (${bank.pending ?? '…'})`}
-				</button>
+				</Button>
 			</div>
 			{reader && (
 				<Suspense fallback={<Skeleton />}>
@@ -225,28 +238,35 @@ function QuestionCard({
 							? ' · Đã dùng hoặc do sinh viên đóng góp'
 							: ''}
 				</small>
-				<details>
-					<summary>
+				<Collapsible>
+					<CollapsibleTrigger indicator={false}>
 						<ChevronDown className="icon-default" />
 						<span>{q.text}</span>
-					</summary>
-					{q.options.map((o) => (
-						<p key={o.code}>
-							{o.code}. {o.text}
+					</CollapsibleTrigger>
+					<CollapsibleContent forceMount>
+						{q.options.map((o) => (
+							<p key={o.code}>
+								{o.code}. {o.text}
+							</p>
+						))}
+						<p>
+							Đáp án {q.answer || q.rubric}{' '}
+							{q.kind === 'number' && ` ± ${q.tolerance}`}
 						</p>
-					))}
-					<p>
-						Đáp án {q.answer || q.rubric}{' '}
-						{q.kind === 'number' && ` ± ${q.tolerance}`}
-					</p>
-					<p>{q.solution}</p>
-				</details>
+						<p>{q.solution}</p>
+					</CollapsibleContent>
+				</Collapsible>
 			</div>
 			{!q.pending ? (
-				<button type="button" className="secondary" onClick={copy}>
+				<Button
+					variant="platform"
+					type="button"
+					className="secondary"
+					onClick={copy}
+				>
 					<Copy className="icon-small" />
 					Tạo bản sao
-				</button>
+				</Button>
 			) : declining ? (
 				<ReviewDecision
 					action="decline"
@@ -255,7 +275,8 @@ function QuestionCard({
 				/>
 			) : (
 				<div className="cluster">
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="primary"
 						disabled={command.isPending}
@@ -267,15 +288,16 @@ function QuestionCard({
 						}
 					>
 						Duyệt
-					</button>
-					<button
+					</Button>
+					<Button
+						variant="platform"
 						type="button"
 						className="danger"
 						disabled={command.isPending}
 						onClick={() => decline(true)}
 					>
 						Từ chối
-					</button>
+					</Button>
 				</div>
 			)}
 		</article>

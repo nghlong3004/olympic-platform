@@ -1,3 +1,5 @@
+import { Select, SelectItem } from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, ListRestart, Newspaper } from 'lucide-react'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -39,33 +41,34 @@ export function UniversityNews() {
 			<div className="cluster humg-filters">
 				<label>
 					Môn Olympic
-					<select
+					<Select
 						value={subject}
-						onChange={(e) => select('subject', e.target.value)}
+						onValueChange={(value) => select('subject', value)}
 					>
-						<option value="">Tất cả các môn</option>
+						<SelectItem value="">Tất cả các môn</SelectItem>
 						{subjects.map((value) => (
-							<option key={value}>{value}</option>
+							<SelectItem key={value}>{value}</SelectItem>
 						))}
-					</select>
+					</Select>
 				</label>
 				<label>
 					Năm đăng
-					<select value={year} onChange={(e) => select('year', e.target.value)}>
-						<option value="">Tất cả các năm</option>
+					<Select value={year} onValueChange={(value) => select('year', value)}>
+						<SelectItem value="">Tất cả các năm</SelectItem>
 						{years.map((value) => (
-							<option key={value}>{value}</option>
+							<SelectItem key={value}>{value}</SelectItem>
 						))}
-					</select>
+					</Select>
 				</label>
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					disabled={!year && !subject}
 					onClick={() => void navigate({ to: '/humg', resetScroll: false })}
 				>
 					<ListRestart className="icon-default" /> Xóa bộ lọc
-				</button>
+				</Button>
 				<small className="muted" role="status">
 					{filtered.length} bản tin
 				</small>

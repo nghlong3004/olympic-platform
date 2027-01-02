@@ -1,3 +1,12 @@
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Button } from '@/components/ui/button'
+import { FormSelect, SelectItem, Select } from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { useBlocker } from '@tanstack/react-router'
 import './questions.css'
 import { useState } from 'react'
@@ -23,6 +32,7 @@ export function QuestionForm({
 	const command = useCommand()
 	const [count, setCount] = useState(source?.options?.length || 4)
 	const {
+		control,
 		register,
 		watch,
 		handleSubmit,
@@ -115,7 +125,8 @@ export function QuestionForm({
 								Nháp {batch.index}/{batch.total}
 							</strong>
 							{batch.total > 1 && (
-								<button
+								<Button
+									variant="platform"
 									type="button"
 									className="secondary"
 									onClick={() => {
@@ -124,14 +135,18 @@ export function QuestionForm({
 									}}
 								>
 									Bỏ qua câu này
-								</button>
+								</Button>
 							)}
 						</div>
 						{batch.heading && (
-							<details className="import-notes">
-								<summary>Phần mở đầu của tài liệu</summary>
-								<p>{batch.heading}</p>
-							</details>
+							<Collapsible className="import-notes">
+								<CollapsibleTrigger>
+									Phần mở đầu của tài liệu
+								</CollapsibleTrigger>
+								<CollapsibleContent forceMount>
+									<p>{batch.heading}</p>
+								</CollapsibleContent>
+							</Collapsible>
 						)}
 						<p>
 							Đối chiếu nội dung với bản gốc, chọn dạng câu và điền đáp án trước
@@ -149,51 +164,53 @@ export function QuestionForm({
 				<div className="question-fields">
 					<label>
 						Môn
-						<select {...register('subject')}>
+						<FormSelect control={control} name="subject">
 							{Object.entries(subjects).map(([key, v]) => (
-								<option key={key} value={key}>
+								<SelectItem key={key} value={key}>
 									{v}
-								</option>
+								</SelectItem>
 							))}
-						</select>
+						</FormSelect>
 					</label>
 					<label>
 						Chuyên đề
-						<input required maxLength={100} {...register('topic')} />
+						<Input platform required maxLength={100} {...register('topic')} />
 					</label>
 					<label>
 						Dạng câu
-						<select
-							{...register('kind', { onChange: () => setValue('answer', '') })}
+						<FormSelect
+							control={control}
+							name="kind"
+							onValueChange={() => setValue('answer', '')}
 						>
 							{Object.entries(kinds).map(([key, v]) => (
-								<option key={key} value={key}>
+								<SelectItem key={key} value={key}>
 									{v}
-								</option>
+								</SelectItem>
 							))}
-						</select>
+						</FormSelect>
 					</label>
 				</div>
 				<label>
 					Nội dung
-					<textarea required maxLength={5000} {...register('text')} />
+					<Textarea platform required maxLength={5000} {...register('text')} />
 				</label>
 				{kind === 'choice' ? (
 					<>
 						<div className="cluster">
 							<label>
 								Số lựa chọn
-								<select
+								<Select
 									value={count}
-									onChange={(e) => {
-										setCount(Number(e.target.value))
+									onValueChange={(value) => {
+										setCount(Number(value))
 										setValue('answer', '')
 									}}
 								>
 									{[2, 3, 4, 5, 6].map((n) => (
-										<option key={n}>{n}</option>
+										<SelectItem key={n}>{n}</SelectItem>
 									))}
-								</select>
+								</Select>
 							</label>
 							<small>Đánh dấu một đáp án đúng.</small>
 						</div>
@@ -203,7 +220,8 @@ export function QuestionForm({
 								<div key={code} className="question-option">
 									<label>
 										{code}
-										<input
+										<Input
+											platform
 											aria-label={`Lựa chọn ${code}`}
 											required
 											maxLength={1000}
@@ -228,7 +246,8 @@ export function QuestionForm({
 					<div className="question-fields">
 						<label>
 							Đáp án số
-							<input
+							<Input
+								platform
 								required
 								maxLength={100}
 								inputMode="decimal"
@@ -237,7 +256,8 @@ export function QuestionForm({
 						</label>
 						<label>
 							Sai số
-							<input
+							<Input
+								platform
 								type="number"
 								min={0}
 								step="any"
@@ -249,15 +269,25 @@ export function QuestionForm({
 				) : (
 					<label>
 						Hướng dẫn chấm
-						<textarea required maxLength={5000} {...register('rubric')} />
+						<Textarea
+							platform
+							required
+							maxLength={5000}
+							{...register('rubric')}
+						/>
 					</label>
 				)}
 				<label>
-					Gợi ý<input maxLength={1000} {...register('hint')} />
+					Gợi ý<Input platform maxLength={1000} {...register('hint')} />
 				</label>
 				<label>
 					Lời giải
-					<textarea required maxLength={5000} {...register('solution')} />
+					<Textarea
+						platform
+						required
+						maxLength={5000}
+						{...register('solution')}
+					/>
 				</label>
 				{errors.root?.message && (
 					<p role="alert" className="error">
@@ -265,14 +295,16 @@ export function QuestionForm({
 					</p>
 				)}
 				<div className="cluster">
-					<button
+					<Button
+						variant="platform"
 						type="submit"
 						className="primary"
 						disabled={command.isPending}
 					>
 						{contribution ? 'Gửi duyệt' : 'Lưu câu hỏi'}
-					</button>
-					<button
+					</Button>
+					<Button
+						variant="platform"
 						type="button"
 						className="secondary"
 						disabled={command.isPending}
@@ -289,7 +321,7 @@ export function QuestionForm({
 						}}
 					>
 						{batch ? 'Dừng nhập' : 'Hủy'}
-					</button>
+					</Button>
 				</div>
 			</fieldset>
 		</form>

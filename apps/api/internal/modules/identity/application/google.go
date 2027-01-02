@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
@@ -48,12 +49,20 @@ func (s *Service) verifiedGoogle(ctx context.Context, credential, binding, ip st
 	if err != nil {
 		return domain.GoogleAccount{}, err
 	}
-	email, err := address(acct.Email)
-	if err != nil || !validText(acct.Subject, 1, 255) || !validText(acct.Nonce, 26, 64) {
-		return domain.GoogleAccount{}, domain.ErrGoogleCredential
+	acct, err = normalizeGoogleAccount(acct)
+	if err != nil {
+		return domain.GoogleAccount{}, err
 	}
 	if err = s.store.ConsumeGoogleNonce(ctx, s.digest("google", binding, acct.Nonce)); err != nil {
 		return domain.GoogleAccount{}, err
+	}
+	return acct, nil
+}
+
+func normalizeGoogleAccount(acct domain.GoogleAccount) (domain.GoogleAccount, error) {
+	email, err := address(acct.Email)
+	if err != nil || !validText(acct.Subject, 1, 255) || !validText(acct.Nonce, 26, 64) {
+		return domain.GoogleAccount{}, domain.ErrGoogleCredential
 	}
 	acct.Email = email
 	acct.Name = strings.Join(strings.Fields(norm.NFKC.String(acct.Name)), " ")
@@ -68,11 +77,54 @@ func (s *Service) GoogleLogin(ctx context.Context, credential, binding, ip strin
 	if err != nil {
 		return inport.Login{}, err
 	}
+	return s.loginGoogleAccount(ctx, acct)
+}
+
+func (s *Service) IssueGoogleAuthorization(ctx context.Context, transaction, ip string) error {
+	if s.google == nil {
+		return domain.ErrGoogleUnavailable
+	}
+	if err := s.store.Allow(ctx, s.digest("google-challenge", ip), 180); err != nil {
+		return err
+	}
+	return s.store.IssueGoogleNonce(ctx, s.digest("google-authorization", transaction))
+}
+
+func (s *Service) ConsumeGoogleAuthorization(ctx context.Context, transaction, ip string) error {
+	if s.google == nil {
+		return domain.ErrGoogleUnavailable
+	}
+	if err := s.store.Allow(ctx, s.digest("google-login", ip), 60); err != nil {
+		return err
+	}
+	return s.store.ConsumeGoogleNonce(ctx, s.digest("google-authorization", transaction))
+}
+
+func (s *Service) GoogleAuthorizationLogin(ctx context.Context, credential, nonce string) (inport.Login, error) {
+	if s.google == nil {
+		return inport.Login{}, domain.ErrGoogleUnavailable
+	}
+	if credential == "" || len(credential) > 7800 || !validText(nonce, 26, 64) {
+		return inport.Login{}, domain.ErrGoogleCredential
+	}
+	acct, err := s.google.Verify(ctx, credential)
+	if err != nil || subtle.ConstantTimeCompare([]byte(nonce), []byte(acct.Nonce)) != 1 {
+		return inport.Login{}, domain.ErrGoogleCredential
+	}
+	acct, err = normalizeGoogleAccount(acct)
+	if err != nil {
+		return inport.Login{}, err
+	}
+	return s.loginGoogleAccount(ctx, acct)
+}
+
+func (s *Service) loginGoogleAccount(ctx context.Context, acct domain.GoogleAccount) (inport.Login, error) {
 	// An external email can remain verified in Google even after changing owners.
 	// Only Gmail and Workspace addresses may create an account without a local OTP.
 	canCreate := strings.HasSuffix(acct.Email, "@gmail.com") || acct.HostedDomain != ""
 	var initial []byte
 	if canCreate {
+		var err error
 		initial, err = bcrypt.GenerateFromPassword([]byte(rand.Text()), bcrypt.DefaultCost)
 		if err != nil {
 			return inport.Login{}, err

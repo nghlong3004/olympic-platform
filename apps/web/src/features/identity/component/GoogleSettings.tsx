@@ -1,5 +1,12 @@
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import { useQuery } from '@tanstack/react-query'
-import { Link2, Link2Off } from 'lucide-react'
+import { Link2, Link2Off, Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -37,7 +44,8 @@ function Unlink({ done }: { done: () => void }) {
 			</p>
 			<label>
 				Mật khẩu HUMG Olympic
-				<input
+				<Input
+					platform
 					required
 					type="password"
 					autoComplete="current-password"
@@ -49,10 +57,15 @@ function Unlink({ done }: { done: () => void }) {
 				tạo mật khẩu trước.
 			</small>
 			{error && <p role="alert">{error}</p>}
-			<button className="secondary" type="submit" disabled={isSubmitting}>
+			<Button
+				variant="platform"
+				className="secondary"
+				type="submit"
+				disabled={isSubmitting}
+			>
 				<Link2Off className="icon-default" />
 				Gỡ liên kết Google
-			</button>
+			</Button>
 		</form>
 	)
 }
@@ -68,39 +81,45 @@ export function GoogleSettings({ user }: { user: User }) {
 	const linked = status.data?.linked
 	if (!id && !linked) return null
 	return (
-		<details
-			className="google-settings"
-			onToggle={(e) => toggle(e.currentTarget.open)}
-		>
-			<summary>
+		<Collapsible className="google-settings" open={open} onOpenChange={toggle}>
+			<CollapsibleTrigger indicator={false}>
 				<Link2 className="icon-default" />
 				{linked ? 'Đã liên kết Google' : 'Liên kết Google'}
-			</summary>
-			{open &&
-				(status.isError ? (
-					<>
-						<p role="alert">{status.error.message}</p>
-						<button type="button" onClick={() => status.refetch()}>
-							Thử lại
-						</button>
-					</>
-				) : linked ? (
-					<Unlink done={() => void status.refetch()} />
-				) : (
-					id &&
-					!status.isPending && (
+
+				<Plus aria-hidden="true" className="disclosure-plus" />
+				<Minus aria-hidden="true" className="disclosure-minus" />
+			</CollapsibleTrigger>
+			<CollapsibleContent>
+				{open &&
+					(status.isError ? (
 						<>
-							<p>
-								Chọn tài khoản Google có email <strong>{user.email}</strong> để
-								đăng nhập nhanh trong những lần sau.
-							</p>
-							<GoogleButton
-								clientId={id}
-								linked={() => void status.refetch()}
-							/>
+							<p role="alert">{status.error.message}</p>
+							<Button
+								variant="platform"
+								type="button"
+								onClick={() => status.refetch()}
+							>
+								Thử lại
+							</Button>
 						</>
-					)
-				))}
-		</details>
+					) : linked ? (
+						<Unlink done={() => void status.refetch()} />
+					) : (
+						id &&
+						!status.isPending && (
+							<>
+								<p>
+									Chọn tài khoản Google có email <strong>{user.email}</strong>{' '}
+									để đăng nhập nhanh trong những lần sau.
+								</p>
+								<GoogleButton
+									clientId={id}
+									linked={() => void status.refetch()}
+								/>
+							</>
+						)
+					))}
+			</CollapsibleContent>
+		</Collapsible>
 	)
 }

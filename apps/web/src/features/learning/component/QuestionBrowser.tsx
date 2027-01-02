@@ -1,9 +1,12 @@
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { useQuestionBrowser } from '../lib/useQuestionBrowser'
 type Browser = ReturnType<typeof useQuestionBrowser>
 export function BankSearch({ bank }: { bank: Browser }) {
 	return (
-		<input
+		<Input
+			platform
 			type="search"
 			aria-label="Tìm câu hỏi"
 			maxLength={300}
@@ -22,13 +25,14 @@ export function BankStatus({ bank }: { bank: Browser }) {
 		return (
 			<div role="alert">
 				Chưa tải được câu hỏi.{' '}
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					onClick={() => bank.query.refetch()}
 				>
 					Thử lại
-				</button>
+				</Button>
 			</div>
 		)
 	if (!bank.questions.length)
@@ -38,7 +42,8 @@ export function BankStatus({ bank }: { bank: Browser }) {
 export function BankMore({ bank }: { bank: Browser }) {
 	if (bank.loading || !bank.query.hasNextPage) return null
 	return (
-		<button
+		<Button
+			variant="platform"
 			className="secondary"
 			type="button"
 			disabled={bank.query.isFetching}
@@ -50,6 +55,6 @@ export function BankMore({ bank }: { bank: Browser }) {
 				bank.total - bank.questions.length,
 			)}{' '}
 			câu
-		</button>
+		</Button>
 	)
 }

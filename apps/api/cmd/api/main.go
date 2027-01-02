@@ -34,16 +34,17 @@ import (
 )
 
 type config struct {
-	Address        string `env:"HTTP_ADDR,notEmpty" envDefault:"127.0.0.1:8080"`
-	DatabaseURL    string `env:"DATABASE_URL,required,notEmpty"`
-	Origin         string `env:"WEB_ORIGIN" envDefault:"http://localhost:5173"`
-	JWTSecret      string `env:"JWT_SECRET"`
-	ClientID       string `env:"CLIENT_ID"`
-	GoogleClientID string `env:"GOOGLE_CLIENT_ID"`
-	SMTPAddr       string `env:"SMTP_ADDR" envDefault:"127.0.0.1:1025"`
-	SMTPFrom       string `env:"SMTP_FROM" envDefault:"no-reply@olympic.test"`
-	SMTPUser       string `env:"SMTP_USER"`
-	SMTPPassword   string `env:"SMTP_PASSWORD"`
+	Address            string `env:"HTTP_ADDR,notEmpty" envDefault:"127.0.0.1:8080"`
+	DatabaseURL        string `env:"DATABASE_URL,required,notEmpty"`
+	Origin             string `env:"WEB_ORIGIN" envDefault:"http://localhost:5173"`
+	JWTSecret          string `env:"JWT_SECRET"`
+	ClientID           string `env:"CLIENT_ID"`
+	GoogleClientID     string `env:"GOOGLE_CLIENT_ID"`
+	GoogleClientSecret string `env:"GOOGLE_CLIENT_SECRET"`
+	SMTPAddr           string `env:"SMTP_ADDR" envDefault:"127.0.0.1:1025"`
+	SMTPFrom           string `env:"SMTP_FROM" envDefault:"no-reply@olympic.test"`
+	SMTPUser           string `env:"SMTP_USER"`
+	SMTPPassword       string `env:"SMTP_PASSWORD"`
 }
 
 func (c config) googleID() (string, error) {
@@ -107,12 +108,16 @@ func run(ctx context.Context, log *slog.Logger) error {
 	store := postgres.Store{DB: pool, RoleChanged: awards.ReconcileLeader}
 	key := []byte(cfg.JWTSecret)
 	var provider outport.Google
+	var authorization httpadapter.GoogleAuthorization
 	googleID, err := cfg.googleID()
 	if err != nil {
 		return err
 	}
 	if googleID != "" {
 		provider = google.New(ctx, googleID)
+		if cfg.GoogleClientSecret != "" {
+			authorization = google.NewAuthorization(googleID, cfg.GoogleClientSecret, cfg.Origin+httpadapter.GoogleCallbackPath)
+		}
 	}
 	service, err := application.New(store, token.New(key), mailer, key, provider)
 	if err != nil {
@@ -124,7 +129,7 @@ func run(ctx context.Context, log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	mount(router, pool, httpadapter.Handler{Service: service, Origin: cfg.Origin, Secure: secure}, objects)
+	mount(router, pool, httpadapter.Handler{Service: service, Origin: cfg.Origin, Secure: secure, GoogleAuthorization: authorization}, objects)
 	maintenance, stopMaintenance := context.WithCancel(ctx)
 	defer stopMaintenance()
 	go func() {

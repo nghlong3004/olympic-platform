@@ -1,3 +1,8 @@
+import { Checkbox } from '@/components/ui/checkbox'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { FormSelect, SelectItem } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { Link } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import { Pencil, Plus, Users } from 'lucide-react'
@@ -42,12 +47,11 @@ export function Memberships({ user }: { user: User }) {
 						<p>Tên đội trưởng luôn hiển thị ở phần giới thiệu đội.</p>
 					)}
 					<label className="cluster">
-						<input
-							type="checkbox"
+						<Checkbox
 							checked={m.visible}
 							disabled={save.isPending}
-							onChange={() => save.mutate(m)}
-						/>
+							onCheckedChange={() => save.mutate(m)}
+						/>{' '}
 						Công khai tên tôi trong danh sách thành viên {m.name}
 					</label>
 				</div>
@@ -82,14 +86,15 @@ export function Teams({ user }: { user: User }) {
 		<div className="stack">
 			<div className="cm-between">
 				<h1>Quản lý đội tuyển</h1>
-				<button
+				<Button
+					variant="platform"
 					className="primary"
 					type="button"
 					onClick={() => setEditing(empty)}
 				>
 					<Plus className="icon-default" />
 					Tạo đội tuyển
-				</button>
+				</Button>
 			</div>
 			<p>
 				Xác nhận trường và phân quyền đội trưởng trong{' '}
@@ -110,14 +115,15 @@ export function Teams({ user }: { user: User }) {
 							Đội trưởng · {people.find((p) => p.id === team.captainId)?.name}
 						</small>
 					</div>
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="secondary"
 						onClick={() => setEditing(team)}
 					>
 						<Pencil className="icon-small" />
 						Chỉnh sửa
-					</button>
+					</Button>
 				</article>
 			))}
 		</div>
@@ -184,7 +190,8 @@ function Editor({
 		>
 			<h1>{team.id ? 'Chỉnh sửa đội tuyển' : 'Tạo đội tuyển'}</h1>
 			<label>
-				Tên đội *<input {...register('name', { validate: length(3, 100) })} />
+				Tên đội *
+				<Input platform {...register('name', { validate: length(3, 100) })} />
 			</label>
 			{errors.name && <p role="alert">{errors.name.message}</p>}
 			{team.id ? (
@@ -195,41 +202,45 @@ function Editor({
 				<>
 					<label>
 						Trường *
-						<select
-							{...register('school', {
-								required: 'Chọn trường.',
-								onChange: () => {
-									setValue('captainId', '')
-									setValue('memberIds', [])
-								},
-							})}
+						<FormSelect
+							control={control}
+							name="school"
+							rules={{ required: 'Chọn trường.' }}
+							onValueChange={() => {
+								setValue('captainId', '')
+								setValue('memberIds', [])
+							}}
 						>
-							<option value="">Chọn trường</option>
+							<SelectItem value="">Chọn trường</SelectItem>
 							{schools.map((s) => (
-								<option key={s}>{s}</option>
+								<SelectItem key={s}>{s}</SelectItem>
 							))}
-						</select>
+						</FormSelect>
 					</label>
 					{errors.school && <p role="alert">{errors.school.message}</p>}
 					<label>
 						Môn *
-						<select {...register('subject')}>
+						<FormSelect control={control} name="subject">
 							<Subjects />
-						</select>
+						</FormSelect>
 					</label>
 					<small>Trường và môn được giữ cố định sau khi tạo đội.</small>
 				</>
 			)}
 			<label>
 				Đội trưởng *
-				<select {...register('captainId', { required: 'Chọn đội trưởng.' })}>
-					<option value="">Chọn đội trưởng</option>
+				<FormSelect
+					control={control}
+					name="captainId"
+					rules={{ required: 'Chọn đội trưởng.' }}
+				>
+					<SelectItem value="">Chọn đội trưởng</SelectItem>
 					{leaders.map((p) => (
-						<option key={p.id} value={p.id}>
+						<SelectItem key={p.id} value={p.id}>
 							{p.name} · {p.id.slice(-8)}
-						</option>
+						</SelectItem>
 					))}
-				</select>
+				</FormSelect>
 			</label>
 			{errors.captainId && <p role="alert">{errors.captainId.message}</p>}
 			{(!schools.length || (school && !leaders.length)) && (
@@ -246,12 +257,11 @@ function Editor({
 				</p>
 				{candidates.map((p) => (
 					<label key={p.id} className="cluster">
-						<input
-							type="checkbox"
+						<Checkbox
 							checked={captain === p.id || members.value.includes(p.id)}
 							disabled={captain === p.id}
-							onChange={() => toggle(members, p.id)}
-						/>
+							onCheckedChange={() => toggle(members, p.id)}
+						/>{' '}
 						{p.name} · {p.id.slice(-8)}
 					</label>
 				))}
@@ -261,37 +271,41 @@ function Editor({
 				{!directory.sets.length && <p>Chưa có bộ đề.</p>}
 				{directory.sets.map((s) => (
 					<label key={s.id} className="cluster">
-						<input
-							type="checkbox"
+						<Checkbox
 							checked={sets.value.includes(s.id)}
-							onChange={() => toggle(sets, s.id)}
-						/>
+							onCheckedChange={() => toggle(sets, s.id)}
+						/>{' '}
 						{s.name}
 					</label>
 				))}
 			</fieldset>
 			<label>
 				Lý do thay đổi *
-				<textarea {...register('reason', { validate: length(1, 500) })} />
+				<Textarea
+					platform
+					{...register('reason', { validate: length(1, 500) })}
+				/>
 			</label>
 			{errors.reason && <p role="alert">{errors.reason.message}</p>}
 			{save.error && <p role="alert">{save.error.message}</p>}
 			<div className="cluster">
-				<button
+				<Button
+					variant="platform"
 					className="primary"
 					type="submit"
 					disabled={save.isPending || !leaders.length}
 				>
 					Lưu đội tuyển
-				</button>
-				<button
+				</Button>
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					disabled={save.isPending}
 					onClick={close}
 				>
 					Hủy
-				</button>
+				</Button>
 			</div>
 		</form>
 	)

@@ -1,3 +1,6 @@
+import { Select, SelectItem, FormSelect } from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import { useLogout } from '../hook/useSession'
 import { MyAvatar } from '@/components/ui/avatar'
 import { GoogleSettings } from '../component/GoogleSettings'
@@ -72,22 +75,23 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 	}
 	return (
 		<div className="roles">
-			<select
+			<Select
 				aria-label={`Vai trò của ${user.email}`}
 				value={next}
 				disabled={update.isPending}
-				onChange={(event) => {
+				onValueChange={(value) => {
 					update.reset()
-					setNext(event.target.value as User['role'])
+					setNext(value as User['role'])
 				}}
 			>
 				{Object.entries(roleNames).map(([key, name]) => (
-					<option key={key} value={key}>
+					<SelectItem key={key} value={key}>
 						{name}
-					</option>
+					</SelectItem>
 				))}
-			</select>
-			<input
+			</Select>
+			<Input
+				platform
 				aria-label={`Trường của ${user.email}`}
 				maxLength={120}
 				placeholder="Trường đã xác minh"
@@ -96,7 +100,8 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 				onChange={(e) => setSchool(e.target.value)}
 			/>
 			{(changedSchool || next !== user.role) && (
-				<input
+				<Input
+					platform
 					aria-label="Lý do cập nhật"
 					maxLength={500}
 					placeholder="Lý do cập nhật"
@@ -104,7 +109,8 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 					onChange={(e) => setReason(e.target.value)}
 				/>
 			)}
-			<button
+			<Button
+				variant="platform"
 				type="button"
 				onClick={confirmChange}
 				disabled={
@@ -115,7 +121,7 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 				}
 			>
 				{update.isPending ? 'Đang lưu…' : 'Lưu vai trò'}
-			</button>
+			</Button>
 			{update.isError && <p role="alert">{update.error.message}</p>}
 		</div>
 	)
@@ -127,7 +133,7 @@ function UserList({ id }: { id: string }) {
 		term: '',
 		role: Object.hasOwn(roleNames, initial) ? initial : '',
 	})
-	const { register, handleSubmit } = useForm({ defaultValues: filter })
+	const { control, register, handleSubmit } = useForm({ defaultValues: filter })
 	const list = useQuery({
 		queryKey: ['users', id, filter],
 		queryFn: () => auth.users(filter.term, filter.role),
@@ -148,33 +154,38 @@ function UserList({ id }: { id: string }) {
 					setFilter({ ...values, term: values.term.trim() }),
 				)}
 			>
-				<input
+				<Input
+					platform
 					{...register('term')}
 					type="search"
 					aria-label="Tìm người dùng"
 					maxLength={100}
 					placeholder="Tên, email hoặc trường"
 				/>
-				<select aria-label="Lọc theo vai trò" {...register('role')}>
-					<option value="">Tất cả vai trò</option>
+				<FormSelect aria-label="Lọc theo vai trò" control={control} name="role">
+					<SelectItem value="">Tất cả vai trò</SelectItem>
 					{Object.entries(roleNames).map(([k, v]) => (
-						<option value={k} key={k}>
+						<SelectItem value={k} key={k}>
 							{v}
-						</option>
+						</SelectItem>
 					))}
-				</select>
-				<button type="submit" className="primary">
+				</FormSelect>
+				<Button variant="platform" type="submit" className="primary">
 					Tìm kiếm
-				</button>
+				</Button>
 			</form>
 			{list.isPending ? (
 				<Skeleton shape="rows" />
 			) : list.isError ? (
 				<>
 					<p role="alert">{list.error.message}</p>
-					<button type="button" onClick={() => list.refetch()}>
+					<Button
+						variant="platform"
+						type="button"
+						onClick={() => list.refetch()}
+					>
 						Thử lại
-					</button>
+					</Button>
 				</>
 			) : list.data.users.length === 0 ? (
 				<p>Chưa có người dùng.</p>
@@ -229,19 +240,25 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 					<h1>Tài khoản của bạn</h1>
 					<p>{roleNames[session.role]}</p>
 				</div>
-				<Link from="/" className="secondary" href={`/users/${session.id}`}>
-					Xem hồ sơ
-					<ArrowRight className="icon-small" />
-				</Link>
+				<Button asChild variant="platform">
+					<Link from="/" className="secondary" href={`/users/${session.id}`}>
+						Xem hồ sơ
+						<ArrowRight className="icon-small" />
+					</Link>
+				</Button>
 			</div>
 			{profile.isPending ? (
 				<Skeleton shape="form" />
 			) : profile.isError ? (
 				<>
 					<p role="alert">{profile.error.message}</p>
-					<button type="button" onClick={() => profile.refetch()}>
+					<Button
+						variant="platform"
+						type="button"
+						onClick={() => profile.refetch()}
+					>
 						Thử lại
-					</button>
+					</Button>
 				</>
 			) : (
 				<>
@@ -255,31 +272,39 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 					</dl>
 					<div className="identity-actions">
 						{isAdmin && (
-							<Link className="primary" to="/manage/admin">
-								<Users className="icon-default" />
-								Quản lý người dùng
-							</Link>
+							<Button asChild variant="platform">
+								<Link className="primary" to="/manage/admin">
+									<Users className="icon-default" />
+									Quản lý người dùng
+								</Link>
+							</Button>
 						)}
 						{session.role === 'lecturer' && (
-							<Link className="primary" to="/manage/contests">
-								<BookOpen className="icon-default" />
-								Khu giảng dạy
-							</Link>
+							<Button asChild variant="platform">
+								<Link className="primary" to="/manage/contests">
+									<BookOpen className="icon-default" />
+									Khu giảng dạy
+								</Link>
+							</Button>
 						)}
 						{session.role === 'school_representative' && (
-							<Link className="primary" to="/manage/claims">
-								<ClipboardCheck className="icon-default" />
-								Duyệt thành tích
-							</Link>
+							<Button asChild variant="platform">
+								<Link className="primary" to="/manage/claims">
+									<ClipboardCheck className="icon-default" />
+									Duyệt thành tích
+								</Link>
+							</Button>
 						)}
-						<Link
-							from="/"
-							className={session.role === 'student' ? 'primary' : 'secondary'}
-							href={`/users/${session.id}?edit=1`}
-						>
-							<Pencil className="icon-small" />
-							Thiết lập hồ sơ
-						</Link>
+						<Button asChild variant="platform">
+							<Link
+								from="/"
+								className={session.role === 'student' ? 'primary' : 'secondary'}
+								href={`/users/${session.id}?edit=1`}
+							>
+								<Pencil className="icon-small" />
+								Thiết lập hồ sơ
+							</Link>
+						</Button>
 						{(session.role === 'student' || session.role === 'team_leader') && (
 							<Link to="/home">
 								Đến bảng tin
@@ -294,7 +319,8 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 				</>
 			)}
 			{logout.isError && <p role="alert">{messageFor(logout.error)}</p>}
-			<button
+			<Button
+				variant="platform"
 				className="danger-link"
 				type="button"
 				disabled={logout.isPending}
@@ -302,7 +328,7 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 			>
 				<LogOut className="icon-default" />{' '}
 				{logout.isPending ? 'Đang đăng xuất…' : 'Đăng xuất'}
-			</button>
+			</Button>
 		</>
 	)
 }

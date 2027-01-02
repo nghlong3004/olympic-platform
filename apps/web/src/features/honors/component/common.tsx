@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button'
+import { Select, SelectItem } from '@/components/ui/select'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -27,9 +29,13 @@ export function Resource<T>({
 			<section className="surface stack">
 				<p role="alert">{query.error.message}</p>
 				<div className="cluster">
-					<button type="button" onClick={() => query.refetch()}>
+					<Button
+						variant="platform"
+						type="button"
+						onClick={() => query.refetch()}
+					>
 						Thử lại
-					</button>
+					</Button>
 					<Link to="/">Trang chủ</Link>
 				</div>
 			</section>
@@ -53,14 +59,14 @@ export function Choice({
 	return (
 		<label>
 			{label}
-			<select value={value} onChange={(e) => onChange(e.target.value)}>
-				{all && <option value="">Tất cả</option>}
+			<Select value={value} onValueChange={(value) => onChange(value)}>
+				{all && <SelectItem value="">Tất cả</SelectItem>}
 				{values.map((v) => (
-					<option key={v} value={v}>
+					<SelectItem key={v} value={v}>
 						{subjects[v] ?? v}
-					</option>
+					</SelectItem>
 				))}
-			</select>
+			</Select>
 		</label>
 	)
 }

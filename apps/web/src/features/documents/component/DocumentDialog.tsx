@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { X } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -53,14 +54,15 @@ export function DocumentDialog({
 		>
 			<header>
 				<h2>{title}</h2>
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="icon-button"
 					aria-label="Đóng tài liệu"
 					onClick={close}
 				>
 					<X />
-				</button>
+				</Button>
 			</header>
 			<Workbench
 				file={file}

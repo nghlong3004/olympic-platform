@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Link, useBlocker } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -173,7 +174,8 @@ export function Workbench({ file: initial, onInsert, onDirty }: Props) {
 					{error && <p role="alert">{error}</p>}
 					{!initial && (
 						<>
-							<button
+							<Button
+								variant="platform"
 								type="button"
 								aria-label="Chọn tệp"
 								onClick={() => picker.current?.click()}
@@ -198,7 +200,7 @@ export function Workbench({ file: initial, onInsert, onDirty }: Props) {
 									Chọn tệp
 								</span>
 								<small>PDF, JPG, PNG, WebP · Tối đa 25 MB</small>
-							</button>
+							</Button>
 							<div className="reader-tips">
 								<div>
 									<ScanText />
@@ -229,13 +231,14 @@ export function Workbench({ file: initial, onInsert, onDirty }: Props) {
 				<section className="stack">
 					<Skeleton shape="preview" />
 					{!initial && (
-						<button
+						<Button
+							variant="platform"
 							type="button"
 							className="secondary"
 							onClick={() => choose(undefined)}
 						>
 							Hủy mở tệp
-						</button>
+						</Button>
 					)}
 				</section>
 			) : (
@@ -252,14 +255,15 @@ export function Workbench({ file: initial, onInsert, onDirty }: Props) {
 							</small>
 						</div>
 						{!initial && (
-							<button
+							<Button
+								variant="platform"
 								type="button"
 								className="secondary"
 								onClick={() => picker.current?.click()}
 							>
 								<FolderOpen className="icon-default" />
 								Đổi tệp
-							</button>
+							</Button>
 						)}
 					</header>
 					<Reader source={source} onInsert={onInsert} onDirty={changed} />
@@ -277,9 +281,11 @@ export function DocumentPage() {
 					<FilePlus2 className="icon-large" />
 					Đọc tài liệu
 				</h1>
-				<Link from="/" className="secondary" href="/practice?view=notes">
-					Kho tài liệu
-				</Link>
+				<Button asChild variant="platform">
+					<Link from="/" className="secondary" href="/practice?view=notes">
+						Kho tài liệu
+					</Link>
+				</Button>
 			</header>
 			<Workbench />
 		</div>

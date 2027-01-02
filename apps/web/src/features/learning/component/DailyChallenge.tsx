@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import type { DailyPractice } from '@/generated/model'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
@@ -27,18 +28,20 @@ function Challenge({ user }: { user: Viewer }) {
 									<h2>{q.text}</h2>
 								</div>
 								<div className="study-actions">
-									<Link
-										from="/"
-										className="primary cluster"
-										href={
-											user
-												? '/practice/run/daily'
-												: login('/practice/run/daily')
-										}
-									>
-										{completed ? 'Xem lại' : 'Giải ngay'}{' '}
-										<ArrowRight className="icon-default" />
-									</Link>
+									<Button asChild variant="platform">
+										<Link
+											from="/"
+											className="primary cluster"
+											href={
+												user
+													? '/practice/run/daily'
+													: login('/practice/run/daily')
+											}
+										>
+											{completed ? 'Xem lại' : 'Giải ngay'}{' '}
+											<ArrowRight className="icon-default" />
+										</Link>
+									</Button>
 									<small>{completed ? 'Đã hoàn thành' : '+20 XP'}</small>
 								</div>
 							</>
@@ -46,14 +49,16 @@ function Challenge({ user }: { user: Viewer }) {
 							<>
 								<h2>Khởi động cùng Olympic</h2>
 								<div className="study-actions">
-									<Link
-										className="primary"
-										to={user ? '/practice' : '/'}
-										hash={user ? undefined : 'kham-pha'}
-									>
-										{user ? 'Mở thư viện' : 'Thử giải một câu'}{' '}
-										<ArrowRight className="icon-default" />
-									</Link>
+									<Button asChild variant="platform">
+										<Link
+											className="primary"
+											to={user ? '/practice' : '/'}
+											hash={user ? undefined : 'kham-pha'}
+										>
+											{user ? 'Mở thư viện' : 'Thử giải một câu'}{' '}
+											<ArrowRight className="icon-default" />
+										</Link>
+									</Button>
 								</div>
 							</>
 						)}

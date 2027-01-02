@@ -10,6 +10,14 @@
     "includes": ["**", "!!src/generated"],
     "ignoreUnknown": false
   },
+  "overrides": [
+    {
+      "includes": ["public/mark.svg", "public/favicon.svg"],
+      "linter": {
+        "rules": {"a11y": {"noSvgWithoutTitle": "off"}}
+      }
+    }
+  ],
   "formatter": {
     "enabled": true,
     "useEditorconfig": true
@@ -18,6 +26,14 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": {
+            "inputComponents": ["Input", "Textarea", "Select", "UISelect", "FormSelect", "Checkbox", "FormCheckbox"]
+          }
+        }
+      },
       "correctness": {
         "useHookAtTopLevel": "error"
       },

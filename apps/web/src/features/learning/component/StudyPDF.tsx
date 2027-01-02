@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useMutation } from '@tanstack/react-query'
 import { Suspense } from 'react'
 import { Download, FileText } from 'lucide-react'
@@ -33,7 +34,8 @@ export function StudyPDF({
 	})
 	return (
 		<>
-			<button
+			<Button
+				variant="platform"
 				type="button"
 				className="secondary"
 				disabled={pdf.isPending}
@@ -45,7 +47,7 @@ export function StudyPDF({
 					<FileText className="icon-small" />
 				)}
 				{label}
-			</button>
+			</Button>
 			<a download href={path} aria-label={'Tải PDF ' + title}>
 				<Download className="icon-small" />
 				Tải PDF

@@ -1,3 +1,6 @@
+import { Select, SelectItem } from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { StudyPDF } from './StudyPDF'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Copy, Download, Lightbulb } from 'lucide-react'
@@ -42,36 +45,48 @@ function Prepare({
 			<h2>Chuẩn bị cho lớp</h2>
 			<label>
 				Bộ đề đi kèm
-				<select
+				<Select
 					value={selected?.id ?? ''}
-					onChange={(e) => choose(e.target.value)}
+					onValueChange={(value) => choose(value)}
 				>
-					<option value="">Chỉ gửi chuyên đề</option>
+					<SelectItem value="">Chỉ gửi chuyên đề</SelectItem>
 					{sets.map((s) => (
-						<option value={s.id} key={s.id}>
+						<SelectItem value={s.id} key={s.id}>
 							{s.name}
-						</option>
+						</SelectItem>
 					))}
-				</select>
+				</Select>
 			</label>
-			<button type="button" className="primary" onClick={copy}>
+			<Button
+				variant="platform"
+				type="button"
+				className="primary"
+				onClick={copy}
+			>
 				<Copy className="icon-small" />
 				Sao chép liên kết cho lớp
-			</button>
+			</Button>
 			{manual && (
 				<label>
 					Sao chép thủ công
-					<input readOnly value={url} onFocus={(e) => e.target.select()} />
+					<Input
+						platform
+						readOnly
+						value={url}
+						onFocus={(e) => e.target.select()}
+					/>
 				</label>
 			)}
 			<small>
 				Liên kết cho phép tự luyện và xem lời giải. Để phát trên lớp, dùng phiếu
 				không kèm đáp án.
 			</small>
-			<a download className="secondary" href={pdfPath(guide, true)}>
-				<Download className="icon-small" />
-				Tải phiếu không đáp án
-			</a>
+			<Button asChild variant="platform">
+				<a download className="secondary" href={pdfPath(guide, true)}>
+					<Download className="icon-small" />
+					Tải phiếu không đáp án
+				</a>
+			</Button>
 			<div className="guide-author">
 				<Link from="/" href={'/manage/contests?create=set&guide=' + guide.id}>
 					Soạn bộ đề theo chuyên đề <ArrowRight className="icon-small" />
@@ -98,14 +113,16 @@ function PracticeNext({
 }) {
 	if (!set)
 		return (
-			<Link
-				className="secondary"
-				from="/"
-				href={'/practice?subject=' + guide.subject}
-			>
-				Xem bộ đề {subjects[guide.subject]}
-				<ArrowRight className="icon-small" />
-			</Link>
+			<Button asChild variant="platform">
+				<Link
+					className="secondary"
+					from="/"
+					href={'/practice?subject=' + guide.subject}
+				>
+					Xem bộ đề {subjects[guide.subject]}
+					<ArrowRight className="icon-small" />
+				</Link>
+			</Button>
 		)
 	const { correct, total } = progress(set.questions)
 	const resume = student(user) && correct > 0 && correct < total
@@ -127,10 +144,12 @@ function PracticeNext({
 					</Link>
 				</h3>
 			</div>
-			<Link from="/" href={path} className="primary">
-				{resume ? 'Học tiếp' : student(user) ? 'Luyện từng câu' : 'Xem bộ đề'}
-				<ArrowRight className="icon-small" />
-			</Link>
+			<Button asChild variant="platform">
+				<Link from="/" href={path} className="primary">
+					{resume ? 'Học tiếp' : student(user) ? 'Luyện từng câu' : 'Xem bộ đề'}
+					<ArrowRight className="icon-small" />
+				</Link>
+			</Button>
 		</section>
 	)
 }
@@ -175,7 +194,8 @@ function Checkpoint({
 					<p>{question.question}</p>
 					<div className="guide-options">
 						{question.answers.map((a, i) => (
-							<button
+							<Button
+								variant="platform"
 								key={a}
 								type="button"
 								className="secondary"
@@ -193,12 +213,13 @@ function Checkpoint({
 								onClick={() => setAnswers([...answers, i])}
 							>
 								{'ABC'[i]}. {a}
-							</button>
+							</Button>
 						))}
 					</div>
 					{answer === undefined ? (
 						<>
-							<button
+							<Button
+								variant="platform"
 								type="button"
 								className="secondary"
 								aria-expanded={hint}
@@ -206,7 +227,7 @@ function Checkpoint({
 							>
 								<Lightbulb className="icon-small" />
 								{hint ? 'Ẩn' : 'Xem'} gợi ý
-							</button>
+							</Button>
 							{hint && <p>{question.hint}</p>}
 						</>
 					) : (
@@ -223,14 +244,15 @@ function Checkpoint({
 								</strong>{' '}
 								{question.solution}
 							</div>
-							<button
+							<Button
+								variant="platform"
 								className="primary"
 								type="button"
 								onClick={() => go(index + 1)}
 							>
 								{index === items.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'}
 								<ArrowRight className="icon-small" />
-							</button>
+							</Button>
 						</>
 					)}
 					<small>
@@ -257,9 +279,14 @@ function Checkpoint({
 								</div>
 							),
 					)}
-					<button className="secondary" type="button" onClick={() => go(0)}>
+					<Button
+						variant="platform"
+						className="secondary"
+						type="button"
+						onClick={() => go(0)}
+					>
 						Làm lại
-					</button>
+					</Button>
 				</>
 			)}
 			<small>
@@ -307,7 +334,8 @@ export function StudyGuide({
 				<p>{guide.goal}</p>
 				<div className="cluster">
 					{!teacher && (
-						<button
+						<Button
+							variant="platform"
 							type="button"
 							className="primary"
 							onClick={() => {
@@ -316,7 +344,7 @@ export function StudyGuide({
 							}}
 						>
 							Tự luyện
-						</button>
+						</Button>
 					)}
 					<StudyPDF path={pdfPath(guide)} title={guide.title} />
 				</div>

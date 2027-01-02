@@ -1,3 +1,5 @@
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
 import { useForm } from 'react-hook-form'
 import { useCommand } from '../lib/shared'
 type Props = {
@@ -38,28 +40,31 @@ export function ReviewDecision({ action, id, cancel }: Props) {
 		>
 			<label>
 				{label}
-				<textarea
+				<Textarea
+					platform
 					required
 					maxLength={action === 'decline' ? 2000 : 3000}
 					{...register('message')}
 				/>
 			</label>
 			<div className="cluster">
-				<button
+				<Button
+					variant="platform"
 					type="submit"
 					disabled={command.isPending || !watch('message').trim()}
 					className={action === 'decline' ? 'danger' : 'primary'}
 				>
 					{confirm}
-				</button>
-				<button
+				</Button>
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					disabled={command.isPending}
 					onClick={cancel}
 				>
 					Hủy
-				</button>
+				</Button>
 			</div>
 		</form>
 	)

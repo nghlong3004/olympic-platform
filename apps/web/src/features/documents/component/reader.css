@@ -172,11 +172,11 @@
 	gap: var(--oh-space-1);
 	margin: 0;
 }
-.reader-side :is(input, select, textarea, progress) {
+.reader-side :is(input, [data-slot="select-trigger"], textarea, progress) {
 	width: 100%;
 	min-width: 0;
 }
-.reader-side label > :is(input, select, textarea) {
+.reader-side label > :is(input, [data-slot="select-trigger"], textarea) {
 	margin: 0;
 }
 .reader-output textarea {

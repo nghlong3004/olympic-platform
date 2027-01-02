@@ -13,12 +13,12 @@
 	margin: 0;
 	min-width: 0;
 }
-.question-editor label > :is(input, select, textarea) {
+.question-editor label > :is(input, [data-slot="select-trigger"], textarea) {
 	margin: 0;
 	min-width: 0;
 }
 .question-editor input:not([type="radio"]),
-.question-editor select {
+.question-editor [data-slot="select-trigger"] {
 	width: 100%;
 }
 .question-options {
@@ -45,7 +45,7 @@
 	min-height: var(--oh-control-height);
 	align-content: center;
 }
-.question-card summary {
+.question-card [data-slot="collapsible-trigger"] {
 	font-weight: var(--oh-weight-action);
 	cursor: pointer;
 }
@@ -54,10 +54,10 @@
 }
 .import-notes p,
 .question-card p,
-.question-card summary {
+.question-card [data-slot="collapsible-trigger"] {
 	white-space: pre-wrap;
 }
-.question-card details[open] p {
+.question-card [data-slot="collapsible"][data-state="open"] p {
 	margin-top: var(--oh-space-2);
 }
 
@@ -74,7 +74,7 @@
 .question-card .badge {
 	margin-inline-end: var(--oh-space-2);
 }
-.question-card summary {
+.question-card [data-slot="collapsible-trigger"] {
 	display: flex;
 	align-items: baseline;
 	gap: var(--oh-space-2);
@@ -82,15 +82,12 @@
 	list-style: none;
 	min-height: var(--oh-control-height);
 }
-.question-card summary::-webkit-details-marker {
-	display: none;
-}
-.question-card summary svg {
+.question-card [data-slot="collapsible-trigger"] svg {
 	flex-shrink: 0;
 	align-self: flex-start;
 	margin-top: var(--oh-space-1);
 }
-.question-card details[open] summary svg {
+.question-card [data-slot="collapsible"][data-state="open"] [data-slot="collapsible-trigger"] svg {
 	transform: rotate(180deg);
 }
 .question-card > :is(button, .cluster) {
@@ -99,7 +96,7 @@
 .question-card .decision-form {
 	grid-column: 1 / -1;
 }
-.import-notes summary {
+.import-notes [data-slot="collapsible-trigger"] {
 	color: var(--oh-brand);
 	cursor: pointer;
 }
@@ -112,7 +109,7 @@
 		display: grid;
 		grid-template-columns: 1fr;
 	}
-	.workspace :is(.bank-actions, .bank-filter) > :is(button, select) {
+	.workspace :is(.bank-actions, .bank-filter) > :is(button, [data-slot="select-trigger"]) {
 		width: 100%;
 	}
 }

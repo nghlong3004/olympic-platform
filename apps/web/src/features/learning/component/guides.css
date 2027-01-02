@@ -127,7 +127,7 @@
 	gap: var(--oh-space-2);
 	margin: 0;
 }
-.guide-prep :is(select, input),
+.guide-prep :is([data-slot="select-trigger"], input),
 .workspace .guide-prep :is(.primary, .secondary) {
 	width: 100%;
 }
@@ -230,15 +230,15 @@
 	.workspace .guide-card .guide-links a {
 		gap: var(--oh-space-1);
 	}
-	.library .study-tools[data-view="notes"]:has(button) {
+	.library .study-tools[data-view="notes"]:has(button:not([data-slot="select-trigger"])) {
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
-	.library .study-tools[data-view="notes"] button {
+	.library .study-tools[data-view="notes"] button:not([data-slot="select-trigger"]) {
 		grid-column: 2;
 		grid-row: 2;
 		padding-inline: var(--oh-space-2);
 	}
-	.library .study-tools[data-view="notes"] select {
+	.library .study-tools[data-view="notes"] [data-slot="select-trigger"] {
 		grid-column: 1;
 	}
 	.library .study-tools[data-view="notes"] .study-search {

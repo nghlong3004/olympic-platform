@@ -8,6 +8,7 @@ const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
+				platform: '',
 				default: 'bg-primary text-primary-foreground hover:bg-primary/90',
 				destructive:
 					'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40',
@@ -54,7 +55,11 @@ function Button({
 			data-slot="button"
 			data-variant={variant}
 			data-size={size}
-			className={cn(buttonVariants({ variant, size, className }))}
+			className={
+				variant === 'platform'
+					? className
+					: cn(buttonVariants({ variant, size, className }))
+			}
 			{...props}
 		/>
 	)

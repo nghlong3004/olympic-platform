@@ -1,5 +1,13 @@
+import {
+	Accordion,
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
+} from '@/components/ui/accordion'
+import { Select, SelectItem } from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Check, Lightbulb } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Lightbulb, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/identity'
@@ -15,9 +23,7 @@ import { PreviewCarousel } from './PreviewCarousel'
 import { papers } from '@/features/materials'
 import { warmups } from './warmups'
 import { MathPrompt } from './MathPrompt'
-import { sampleRanking } from './examples'
-
-import './previews.css'
+import { sampleRanking, tips } from './examples'
 
 const subjects = [
 	['ALG', 'Đại số tuyến tính'],
@@ -32,25 +38,21 @@ function PracticeExample() {
 		<PreviewCarousel
 			title="Đề thi 2026"
 			nextLabel="Đổi câu"
-			delay={15000}
 			picker={(reset) => (
-				<fieldset className="subject-picker" aria-label="Chọn môn làm thử">
+				<Select
+					aria-label="Chọn môn làm thử"
+					value={subject}
+					onValueChange={(value) => {
+						setSubject(value as keyof typeof warmups)
+						reset()
+					}}
+				>
 					{subjects.map(([id, name]) => (
-						<button
-							type="button"
-							key={name}
-							aria-pressed={subject === id}
-							onClick={() => {
-								if (id !== subject) {
-									setSubject(id)
-									reset()
-								}
-							}}
-						>
+						<SelectItem key={id} value={id}>
 							{name}
-						</button>
+						</SelectItem>
 					))}
-				</fieldset>
+				</Select>
 			)}
 			slides={warmups[subject].map((problem) => {
 				const paper = papers.find(
@@ -67,16 +69,26 @@ function PracticeExample() {
 							<p className="example-prompt">{problem.question}</p>
 							<div className="example-options">
 								{problem.answers.map((value, i) => (
-									<button
+									<Button
+										variant="platform"
 										key={value}
+										aria-label={`${String.fromCharCode(65 + i)}. ${value}`}
 										type="button"
 										aria-pressed={answer === i}
 										onClick={() =>
 											setAnswers((prev) => ({ ...prev, [problem.question]: i }))
 										}
 									>
-										<span>{String.fromCharCode(65 + i)}.</span> {value}
-									</button>
+										<span>{String.fromCharCode(65 + i)}.</span>{' '}
+										{value.startsWith('2ⁿ') ? (
+											<span className="power">
+												2<sup>n{value === '2ⁿ⁻¹' ? '−1' : ''}</sup>
+												{value.endsWith(' 1') ? ' − 1' : ''}
+											</span>
+										) : (
+											value
+										)}
+									</Button>
 								))}
 							</div>
 							<p role="status" data-correct={correct}>
@@ -87,14 +99,15 @@ function PracticeExample() {
 											{problem.hint}
 										</>
 									) : (
-										<button
+										<Button
+											variant="platform"
 											type="button"
 											className="warmup-hint"
 											onClick={() => showHint(problem.question)}
 										>
 											<Lightbulb />
-											Xem gợi ý
-										</button>
+											Gợi ý
+										</Button>
 									)
 								) : correct ? (
 									<>
@@ -109,11 +122,12 @@ function PracticeExample() {
 							{paper && (
 								<a
 									className="sample-source"
+									aria-label={`Xem đề gốc Olympic Toán 2026, bài ${problem.source}`}
 									href={`${paper.path}#page=${problem.page}`}
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									Phỏng theo bài {problem.source} · Xem đề gốc <ArrowUpRight />
+									Phỏng theo đề 2026 · {problem.source} <ArrowUpRight />
 								</a>
 							)}
 						</>
@@ -124,85 +138,93 @@ function PracticeExample() {
 	)
 }
 
+const milestoneLabels: Record<string, string> = {
+	'12/03': 'Đăng ký đội tuyển',
+	'29/03': 'Tập trung',
+	'30/03': 'Khai mạc và thi',
+	'03/04': 'Trao giải',
+}
+
 function Competition() {
 	return (
 		<OlympiadSchedule>
-			{(index) => (
-				<PreviewCarousel
-					key={index}
-					title="Lịch trình"
-					nextLabel="Mốc tiếp theo"
-					initialIndex={index}
-					delay={5500}
-					slides={milestones.map(({ label, title, detail }) => ({
-						id: label,
-						label,
-						content: (
-							<>
-								<p className="example-prompt">{title}</p>
-								<p className="preview-body">{detail}</p>
-							</>
-						),
-					}))}
-				/>
+			{() => (
+				<Accordion type="single" collapsible className="agenda">
+					{milestones.map((m) => (
+						<AccordionItem key={m.label} value={m.label}>
+							<AccordionTrigger>
+								<span className="period">{m.period.replace(' – ', '–')}</span>
+								<span>{milestoneLabels[m.label] ?? m.title}</span>
+								<Plus />
+							</AccordionTrigger>
+							<AccordionContent>
+								<p>{m.detail}</p>
+							</AccordionContent>
+						</AccordionItem>
+					))}
+				</Accordion>
 			)}
 		</OlympiadSchedule>
 	)
 }
 
 function Ranking() {
+	const [selected, setSelected] = useState<keyof typeof warmups>('ALG')
 	return (
-		<PreviewCarousel
-			title="Theo môn"
-			nextLabel="Môn tiếp theo"
-			slides={subjects.map(([subject, name]) => ({
-				id: subject,
-				content: (active) => (
-					<Leaders subject={subject} name={name} active={active} />
-				),
-			}))}
-		/>
+		<>
+			<div className="subjects">
+				{subjects.map(([id, name]) => (
+					<Button
+						variant="platform"
+						type="button"
+						key={id}
+						aria-pressed={selected === id}
+						onClick={() => setSelected(id)}
+					>
+						{name}
+					</Button>
+				))}
+			</div>
+			<Leaders subject={selected} />
+		</>
 	)
 }
 
-function Leaders({
-	subject,
-	name,
-	active,
-}: {
-	subject: keyof typeof warmups
-	name: string
-	active: boolean
-}) {
+function Leaders({ subject }: { subject: keyof typeof warmups }) {
 	const session = useSession()
 	const query = useGetIndividualStandings(
 		{ size: 3, subject },
-		{ query: { enabled: session === null && active, staleTime: 60_000 } },
+		{ query: { enabled: session === null, staleTime: 60_000 } },
 	)
 	const leaders = query.data?.items
-	if (!active && !query.data) return null
 	if (query.isPending && session !== 'offline')
 		return <Skeleton shape="preview" />
 	if (query.isError)
 		return (
 			<p>
 				Chưa tải được bảng xếp hạng.{' '}
-				<button type="button" onClick={() => query.refetch()}>
+				<Button
+					variant="platform"
+					type="button"
+					onClick={() => query.refetch()}
+				>
 					Thử lại
-				</button>
+				</Button>
 			</p>
 		)
 	const rows = leaders?.length ? leaders : sampleRanking
 	return (
 		<>
 			<div className="ranking-subject">
-				<p className="example-prompt">{name}</p>
-				{!leaders?.length && <small>Rating minh họa</small>}
+				<small>{leaders?.length ? 'Rating' : 'Rating minh họa'}</small>
 			</div>
-			<ol>
+			<ol className="standings">
 				{rows.map(({ id, name, score }) => (
-					<li key={id}>
-						<span>#{rows.findIndex((r) => r.score === score) + 1}</span>{' '}
+					<li
+						key={id}
+						data-tie={rows.filter((r) => r.score === score).length > 1}
+					>
+						<span>#{rows.findIndex((r) => r.score === score) + 1}</span>
 						<span>{name}</span>
 						<b>{score}</b>
 					</li>
@@ -212,20 +234,24 @@ function Leaders({
 	)
 }
 
-const tips = [
-	{
-		title: 'Ghi lại cách bạn tìm ra lời giải',
-		body: 'Thử viết lại bước khó nhất bằng lời của mình. Khi chia sẻ lên bảng tin, hãy đính kèm bộ đề để bạn học cùng thử.',
-	},
-	{
-		title: 'Hỏi về một bước cụ thể',
-		body: 'Ghi rõ bạn đã thử cách nào và dừng ở đâu. Một câu hỏi cụ thể giúp người đọc dễ chỉ ra chỗ cần xem lại.',
-	},
-	{
-		title: 'So sánh hai cách giải',
-		body: 'Cùng một bài toán, cách nào tốn ít bước hơn? Hãy thử cả hai cách rồi kể lại khi nào bạn chọn từng cách.',
-	},
-]
+function Example({ tip }: { tip: (typeof tips)[number] }) {
+	return (
+		<div className="thread">
+			{[
+				['Minh', tip.title],
+				['Thảo', `${tip.body} ${tip.result}`],
+			].map(([name, text]) => (
+				<div key={name}>
+					<span aria-hidden="true">{name[0]}</span>
+					<div>
+						<strong>{name}</strong>
+						<p>{text}</p>
+					</div>
+				</div>
+			))}
+		</div>
+	)
+}
 
 function Community() {
 	const session = useSession()
@@ -239,9 +265,13 @@ function Community() {
 		return (
 			<p>
 				Chưa tải được bài viết.{' '}
-				<button type="button" onClick={() => query.refetch()}>
+				<Button
+					variant="platform"
+					type="button"
+					onClick={() => query.refetch()}
+				>
 					Thử lại
-				</button>
+				</Button>
 			</p>
 		)
 	const items: { id?: string; title: string; body: string }[] = posts?.length
@@ -249,11 +279,13 @@ function Community() {
 		: tips
 	return (
 		<PreviewCarousel
-			title={posts?.length ? 'Bài viết mới' : 'Gợi ý chia sẻ'}
+			title={posts?.length ? 'Bài viết mới' : 'Trao đổi minh họa'}
 			nextLabel="Nội dung tiếp theo"
-			slides={items.map((item) => ({
+			slides={items.map((item, i) => ({
 				id: item.id ?? item.title,
-				content: (
+				content: !posts?.length ? (
+					<Example tip={tips[i]} />
+				) : (
 					<div className="post-preview">
 						<p className="example-prompt">{item.title}</p>
 						<p className="preview-body">{item.body}</p>
@@ -278,11 +310,18 @@ function Awards() {
 				id: item.id,
 				content: (
 					<article className="award-preview">
-						<p className="award-year">
-							{item.date.slice(0, 4)} <span>{item.subject}</span>
+						{item.id === '9290' && (
+							<img
+								className="story-photo"
+								src="/humg/HUMG-2026-doi-tuyen.webp"
+								alt="Đội tuyển Olympic Toán HUMG tại Quy Nhơn năm 2026"
+							/>
+						)}
+						<p>
+							{item.id === '9290'
+								? 'Đội tuyển HUMG giành năm giải tại Olympic Toán sinh viên toàn quốc ở Quy Nhơn.'
+								: item.title}
 						</p>
-						<p className="example-prompt">{item.title}</p>
-						<p className="preview-body">{item.summary}</p>
 						<div className="news-links">
 							<Publication item={item} />
 							<Link to="/humg">Tất cả tin HUMG</Link>
@@ -295,103 +334,50 @@ function Awards() {
 }
 
 const chapters = [
-	{
-		label: 'Ôn luyện',
-		name: 'Thử sức với',
-		accent: 'đề thi thật',
-		detail:
-			'Chọn môn và giải một câu trắc nghiệm phỏng theo đề Olympic Toán sinh viên 2026.',
-		scene: 'alpine',
-		preview: PracticeExample,
-		to: '/practice',
-		action: 'Bắt đầu ôn luyện',
-	},
-	{
-		label: 'Cuộc thi',
-		name: 'Olympic Toán',
-		accent: 'sinh viên 2027',
-		detail: '',
-		scene: 'valley',
-		preview: Competition,
-		to: '/contests',
-		action: 'Xem lịch thi',
-	},
-	{
-		label: 'Xếp hạng',
-		name: 'Ai đang',
-		accent: 'dẫn đầu?',
-		detail:
-			'Xem điểm Rating theo môn. Những bạn bằng điểm cùng giữ một thứ hạng.',
-		scene: 'reflection',
-		preview: Ranking,
-		to: '/honors/ranking',
-		action: 'Xem bảng xếp hạng',
-	},
-	{
-		label: 'Cộng đồng',
-		name: 'Một bài,',
-		accent: 'nhiều cách giải',
-		detail: 'Hỏi về bước bạn còn vướng hoặc chia sẻ lời giải của mình.',
-		scene: 'boats',
-		preview: Community,
-		to: '/home',
-		action: 'Đến bảng tin',
-	},
-	{
-		label: 'Vinh danh',
-		name: 'Cột mốc',
-		accent: 'đáng nhớ',
-		detail: 'Nhìn lại những mùa Olympic của các đội tuyển HUMG.',
-		scene: 'cabin',
-		preview: Awards,
-		to: '/honors',
-		action: 'Xem vinh danh',
-	},
+	['Làm thử một câu', PracticeExample, '/practice', 'Ôn luyện', 'alpine'],
+	[
+		'Olympic Toán sinh viên 2027',
+		Competition,
+		'/contests',
+		'Lịch thi',
+		'valley',
+	],
+	[
+		'Dẫn đầu theo môn',
+		Ranking,
+		'/honors/ranking',
+		'Bảng xếp hạng',
+		'reflection',
+	],
+	['Cùng giải toán', Community, '/home', 'Đến bảng tin', 'boats'],
+	['Vinh danh', Awards, '/honors', 'Xem vinh danh', 'cabin'],
 ] as const
 
 export function FeatureExplorer() {
 	return (
-		<section
-			className="landing-explorer"
-			id="kham-pha"
-			aria-label="Khám phá tính năng"
-		>
-			<div className="trail-chapters">
-				{chapters.map(
-					({
-						label,
-						name,
-						accent,
-						detail,
-						scene,
-						preview: Preview,
-						to,
-						action,
-					}) => (
-						<section
-							className="trail-chapter"
-							aria-label={label}
-							key={to}
-							id={to.slice(1).replace('/', '-')}
-						>
-							<Landscape scene={scene} />
-							<div className="trail-copy">
-								<h2>
-									{name} <span>{accent}</span>
-								</h2>
-								{detail && <p>{detail}</p>}
-								<div className="feature-example">
-									<Preview />
-									<Link className="preview-action" to={to}>
-										{action}
-										<ArrowRight />
-									</Link>
-								</div>
-							</div>
-						</section>
-					),
-				)}
-			</div>
+		<section id="kham-pha" aria-label="Khám phá tính năng">
+			{chapters.map(([title, Preview, to, action, scene]) => (
+				<section
+					key={to}
+					id={to.slice(1).replace('/', '-')}
+					className="chapter"
+					aria-label={title}
+				>
+					<Landscape scene={scene} />
+					<div className="measure">
+						<h2>{title}</h2>
+						<div className="sample">
+							<Preview />
+						</div>
+						<Button asChild variant="platform">
+							<Link className="destination" to={to}>
+								{action}
+								<ArrowRight />
+							</Link>
+						</Button>
+					</div>
+				</section>
+			))}
 		</section>
 	)
 }

@@ -1,3 +1,5 @@
+import { Checkbox } from '@/components/ui/checkbox'
+import { Button } from '@/components/ui/button'
 import {
 	ArrowLeft,
 	ArrowRight,
@@ -137,11 +139,10 @@ function Schedule({
 							change={(v) => update('status', v)}
 						/>
 						<label>
-							<input
-								type="checkbox"
+							<Checkbox
 								checked={registered}
-								onChange={(e) =>
-									update('registered', e.target.checked ? '1' : '')
+								onCheckedChange={(checked) =>
+									update('registered', checked ? '1' : '')
 								}
 							/>{' '}
 							Đã đăng ký
@@ -224,13 +225,15 @@ function Schedule({
 							<Action c={c} now={now} user={user} />
 						</>
 					) : (
-						<Link
-							from="/"
-							className="secondary"
-							href={`/contests/${c.id}${searchStr}`}
-						>
-							Xem chi tiết <ArrowRight className="icon-default" />
-						</Link>
+						<Button asChild variant="platform">
+							<Link
+								from="/"
+								className="secondary"
+								href={`/contests/${c.id}${searchStr}`}
+							>
+								Xem chi tiết <ArrowRight className="icon-default" />
+							</Link>
+						</Button>
 					)}
 				</article>
 			))}
@@ -251,16 +254,20 @@ function Action({
 	const state = phase(c, now)
 	if (c.published || state === 'Đã nộp')
 		return (
-			<Link from="/" className="primary" href={`/results/${c.id}`}>
-				{c.published ? 'Xem kết quả' : 'Xem biên nhận'}
-			</Link>
+			<Button asChild variant="platform">
+				<Link from="/" className="primary" href={`/results/${c.id}`}>
+					{c.published ? 'Xem kết quả' : 'Xem biên nhận'}
+				</Link>
+			</Button>
 		)
 	if (state === 'Đã đóng') return <p>Đã hết giờ</p>
 	if (!user)
 		return (
-			<Link from="/" className="primary" href={login(`/contests/${c.id}`)}>
-				Đăng nhập để đăng ký
-			</Link>
+			<Button asChild variant="platform">
+				<Link from="/" className="primary" href={login(`/contests/${c.id}`)}>
+					Đăng nhập để đăng ký
+				</Link>
+			</Button>
 		)
 	if (!student(user)) return <p>Cuộc thi dành cho sinh viên.</p>
 	if (!c.eligible) return <p>Chỉ dành cho sinh viên {c.spec.school}.</p>
@@ -274,7 +281,8 @@ function Action({
 					<strong>Mở sau {countdown(Date.parse(c.spec.open) - now)}</strong>
 				)}
 				{state === 'Đang nhận đăng ký' && (
-					<button
+					<Button
+						variant="platform"
 						className={c.registered ? 'secondary' : 'primary'}
 						type="button"
 						disabled={command.isPending}
@@ -293,7 +301,7 @@ function Action({
 						}}
 					>
 						{c.registered ? 'Hủy đăng ký' : 'Đăng ký'}
-					</button>
+					</Button>
 				)}
 			</div>
 		)
@@ -305,12 +313,15 @@ function Action({
 	)
 	if (c.attempt)
 		return (
-			<Link from="/" className="primary" href={`/exam/${c.id}`}>
-				Tiếp tục làm bài · {time}
-			</Link>
+			<Button asChild variant="platform">
+				<Link from="/" className="primary" href={`/exam/${c.id}`}>
+					Tiếp tục làm bài · {time}
+				</Link>
+			</Button>
 		)
 	return (
-		<button
+		<Button
+			variant="platform"
 			className="primary"
 			disabled={command.isPending}
 			type="button"
@@ -326,7 +337,7 @@ function Action({
 			}}
 		>
 			Vào thi
-		</button>
+		</Button>
 	)
 }
 

@@ -43,6 +43,24 @@ func (e BrowserSessionTokenType) Valid() bool {
 	}
 }
 
+// Defines values for GoogleAuthorizationInputMode.
+const (
+	Login    GoogleAuthorizationInputMode = "login"
+	Register GoogleAuthorizationInputMode = "register"
+)
+
+// Valid indicates whether the value is a known member of the GoogleAuthorizationInputMode enum.
+func (e GoogleAuthorizationInputMode) Valid() bool {
+	switch e {
+	case Login:
+		return true
+	case Register:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Role.
 const (
 	Admin                Role = "admin"
@@ -154,6 +172,21 @@ const (
 func (e LoginWithGoogleParamsXCSRFProtection) Valid() bool {
 	switch e {
 	case LoginWithGoogleParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuthorizeGoogleParamsXCSRFProtection.
+const (
+	AuthorizeGoogleParamsXCSRFProtectionN1 AuthorizeGoogleParamsXCSRFProtection = "1"
+)
+
+// Valid indicates whether the value is a known member of the AuthorizeGoogleParamsXCSRFProtection enum.
+func (e AuthorizeGoogleParamsXCSRFProtection) Valid() bool {
+	switch e {
+	case AuthorizeGoogleParamsXCSRFProtectionN1:
 		return true
 	default:
 		return false
@@ -1149,6 +1182,21 @@ type FeedPost struct {
 	Title        string         `json:"title"`
 }
 
+// GoogleAuthorization defines model for GoogleAuthorization.
+type GoogleAuthorization struct {
+	AuthorizationUrl string `json:"authorizationUrl"`
+}
+
+// GoogleAuthorizationInput defines model for GoogleAuthorizationInput.
+type GoogleAuthorizationInput struct {
+	Mode     GoogleAuthorizationInputMode `json:"mode"`
+	ReturnTo *string                      `json:"returnTo,omitempty"`
+	Teach    *bool                        `json:"teach,omitempty"`
+}
+
+// GoogleAuthorizationInputMode defines model for GoogleAuthorizationInput.Mode.
+type GoogleAuthorizationInputMode string
+
 // GoogleChallenge defines model for GoogleChallenge.
 type GoogleChallenge struct {
 	Nonce string `json:"nonce"`
@@ -1376,6 +1424,9 @@ type LecturerRequest struct {
 // LoginProviders defines model for LoginProviders.
 type LoginProviders struct {
 	GoogleClientId string `json:"googleClientId"`
+
+	// GoogleRedirect Whether browser redirect sign-in is configured.
+	GoogleRedirect *bool `json:"googleRedirect,omitempty"`
 }
 
 // NewComment defines model for NewComment.
@@ -1835,6 +1886,22 @@ type LoginWithGoogleParams struct {
 
 // LoginWithGoogleParamsXCSRFProtection defines parameters for LoginWithGoogle.
 type LoginWithGoogleParamsXCSRFProtection string
+
+// AuthorizeGoogleParams defines parameters for AuthorizeGoogle.
+type AuthorizeGoogleParams struct {
+	Origin          Origin                               `json:"Origin"`
+	XCSRFProtection AuthorizeGoogleParamsXCSRFProtection `json:"X-CSRF-Protection"`
+}
+
+// AuthorizeGoogleParamsXCSRFProtection defines parameters for AuthorizeGoogle.
+type AuthorizeGoogleParamsXCSRFProtection string
+
+// CompleteGoogleAuthorizationParams defines parameters for CompleteGoogleAuthorization.
+type CompleteGoogleAuthorizationParams struct {
+	State *string `form:"state,omitempty" json:"state,omitempty"`
+	Code  *string `form:"code,omitempty" json:"code,omitempty"`
+	Error *string `form:"error,omitempty" json:"error,omitempty"`
+}
 
 // StartGoogleSignInJSONBody defines body for StartGoogleSignIn for application/json ContentType.
 type StartGoogleSignInJSONBody = map[string]any
@@ -2334,6 +2401,9 @@ type ForgotPasswordJSONRequestBody ForgotPasswordJSONBody
 // LoginWithGoogleJSONRequestBody defines body for LoginWithGoogle for application/json ContentType.
 type LoginWithGoogleJSONRequestBody = GoogleCredential
 
+// AuthorizeGoogleJSONRequestBody defines body for AuthorizeGoogle for application/json ContentType.
+type AuthorizeGoogleJSONRequestBody = GoogleAuthorizationInput
+
 // StartGoogleSignInJSONRequestBody defines body for StartGoogleSignIn for application/json ContentType.
 type StartGoogleSignInJSONRequestBody = StartGoogleSignInJSONBody
 
@@ -2462,6 +2532,12 @@ type ServerInterface interface {
 	// LoginWithGoogle Login With Google
 	// (POST /api/v1/auth/google)
 	LoginWithGoogle(c *gin.Context, params LoginWithGoogleParams)
+	// AuthorizeGoogle Authorize Google
+	// (POST /api/v1/auth/google/authorize)
+	AuthorizeGoogle(c *gin.Context, params AuthorizeGoogleParams)
+	// CompleteGoogleAuthorization Complete Google Authorization
+	// (GET /api/v1/auth/google/callback)
+	CompleteGoogleAuthorization(c *gin.Context, params CompleteGoogleAuthorizationParams)
 	// StartGoogleSignIn Start Google Sign In
 	// (POST /api/v1/auth/google/challenge)
 	StartGoogleSignIn(c *gin.Context, params StartGoogleSignInParams)
@@ -3097,6 +3173,114 @@ func (siw *ServerInterfaceWrapper) LoginWithGoogle(c *gin.Context) {
 	}
 
 	siw.Handler.LoginWithGoogle(c, params)
+}
+
+// AuthorizeGoogle operation middleware
+func (siw *ServerInterfaceWrapper) AuthorizeGoogle(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AuthorizeGoogleParams
+
+	headers := c.Request.Header
+
+	// ------------- Required header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin Origin
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for Origin, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: "uri"})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter Origin: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.Origin = Origin
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter Origin is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required header parameter "X-CSRF-Protection" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-CSRF-Protection")]; found {
+		var XCSRFProtection AuthorizeGoogleParamsXCSRFProtection
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for X-CSRF-Protection, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-CSRF-Protection", valueList[0], &XCSRFProtection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter X-CSRF-Protection: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.XCSRFProtection = XCSRFProtection
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Header parameter X-CSRF-Protection is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.AuthorizeGoogle(c, params)
+}
+
+// CompleteGoogleAuthorization operation middleware
+func (siw *ServerInterfaceWrapper) CompleteGoogleAuthorization(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params CompleteGoogleAuthorizationParams
+
+	// ------------- Optional query parameter "state" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "state", c.Request.URL.Query(), &params.State, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter state: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "code" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "code", c.Request.URL.Query(), &params.Code, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter code: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "error" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "error", c.Request.URL.Query(), &params.Error, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter error: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.CompleteGoogleAuthorization(c, params)
 }
 
 // StartGoogleSignIn operation middleware
@@ -6974,6 +7158,8 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/api/v1/memberships", wrapper.MyMemberships)
 	router.PATCH(options.BaseURL+"/api/v1/memberships/:id", wrapper.ShowMembership)
 	router.GET(options.BaseURL+"/api/v1/auth/providers", wrapper.GetLoginProviders)
+	router.POST(options.BaseURL+"/api/v1/auth/google/authorize", wrapper.AuthorizeGoogle)
+	router.GET(options.BaseURL+"/api/v1/auth/google/callback", wrapper.CompleteGoogleAuthorization)
 	router.POST(options.BaseURL+"/api/v1/auth/google/challenge", wrapper.StartGoogleSignIn)
 	router.POST(options.BaseURL+"/api/v1/auth/google", wrapper.LoginWithGoogle)
 	router.DELETE(options.BaseURL+"/api/v1/account/google", wrapper.UnlinkGoogleAccount)

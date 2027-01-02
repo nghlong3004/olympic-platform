@@ -1,3 +1,12 @@
+import { FormCheckbox } from '@/components/ui/checkbox'
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
 	BookOpen,
@@ -5,6 +14,8 @@ import {
 	Clock3,
 	GraduationCap,
 	ShieldCheck,
+	Minus,
+	Plus,
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -45,9 +56,13 @@ export function TeachingApplication({ session }: { session: User }) {
 		return (
 			<p role="alert">
 				{query.error.message}{' '}
-				<button type="button" onClick={() => query.refetch()}>
+				<Button
+					variant="platform"
+					type="button"
+					onClick={() => query.refetch()}
+				>
 					Thử lại
-				</button>
+				</Button>
 			</p>
 		)
 	if (last?.status === 'pending')
@@ -68,58 +83,70 @@ export function TeachingApplication({ session }: { session: User }) {
 			</section>
 		)
 	return (
-		<details
+		<Collapsible
 			className="lecture-application"
-			open={initial || last?.status === 'rejected'}
+			key={last?.status}
+			defaultOpen={initial || last?.status === 'rejected'}
 		>
-			<summary>
+			<CollapsibleTrigger indicator={false}>
 				<GraduationCap className="icon-large" />
 				Yêu cầu quyền giảng viên
-			</summary>
-			<form className="stack" onSubmit={handleSubmit((d) => apply.mutate(d))}>
-				{last?.status === 'rejected' && (
-					<p role="status">Cần bổ sung · {last.reason}</p>
-				)}
-				<p>
-					Quản trị viên sẽ đối chiếu đơn vị công tác và email {session.email}{' '}
-					trước khi cấp quyền tạo đề và quản lý lớp.
-				</p>
-				<label>
-					Trường hoặc cơ sở đào tạo
-					<input
-						defaultValue={last?.school ?? session.school}
-						required
-						maxLength={120}
-						{...register('school', {
-							validate: (v) => v.trim().length >= 2 || 'Nhập tên đơn vị.',
-						})}
-					/>
-				</label>
-				{errors.school && <p role="alert">{errors.school.message}</p>}
-				<label>
-					Khoa, bộ môn và thông tin giảng dạy
-					<textarea
-						defaultValue={last?.message}
-						required
-						rows={3}
-						maxLength={500}
-						placeholder="Ví dụ, giảng viên bộ môn Đại số, khoa Khoa học cơ bản"
-						{...register('message', {
-							validate: (v) =>
-								v.trim().length >= 10 || 'Mô tả ít nhất 10 ký tự.',
-						})}
-					/>
-				</label>
-				{errors.message && <p role="alert">{errors.message.message}</p>}
-				<small>
-					Chỉ gửi thông tin công tác. Không gửi mật khẩu hay giấy tờ tùy thân.
-				</small>
-				{apply.error && <p role="alert">{apply.error.message}</p>}
-				<button type="submit" className="primary" disabled={apply.isPending}>
-					{apply.isPending ? 'Đang gửi…' : 'Gửi yêu cầu'}
-				</button>
-			</form>
-		</details>
+				<Plus aria-hidden="true" className="disclosure-plus" />
+				<Minus aria-hidden="true" className="disclosure-minus" />
+			</CollapsibleTrigger>
+			<CollapsibleContent forceMount>
+				<form className="stack" onSubmit={handleSubmit((d) => apply.mutate(d))}>
+					{last?.status === 'rejected' && (
+						<p role="status">Cần bổ sung · {last.reason}</p>
+					)}
+					<p>
+						Quản trị viên sẽ đối chiếu đơn vị công tác và email {session.email}{' '}
+						trước khi cấp quyền tạo đề và quản lý lớp.
+					</p>
+					<label>
+						Trường hoặc cơ sở đào tạo
+						<Input
+							platform
+							defaultValue={last?.school ?? session.school}
+							required
+							maxLength={120}
+							{...register('school', {
+								validate: (v) => v.trim().length >= 2 || 'Nhập tên đơn vị.',
+							})}
+						/>
+					</label>
+					{errors.school && <p role="alert">{errors.school.message}</p>}
+					<label>
+						Khoa, bộ môn và thông tin giảng dạy
+						<Textarea
+							platform
+							defaultValue={last?.message}
+							required
+							rows={3}
+							maxLength={500}
+							placeholder="Ví dụ, giảng viên bộ môn Đại số, khoa Khoa học cơ bản"
+							{...register('message', {
+								validate: (v) =>
+									v.trim().length >= 10 || 'Mô tả ít nhất 10 ký tự.',
+							})}
+						/>
+					</label>
+					{errors.message && <p role="alert">{errors.message.message}</p>}
+					<small>
+						Chỉ gửi thông tin công tác. Không gửi mật khẩu hay giấy tờ tùy thân.
+					</small>
+					{apply.error && <p role="alert">{apply.error.message}</p>}
+					<Button
+						variant="platform"
+						type="submit"
+						className="primary"
+						disabled={apply.isPending}
+					>
+						{apply.isPending ? 'Đang gửi…' : 'Gửi yêu cầu'}
+					</Button>
+				</form>
+			</CollapsibleContent>
+		</Collapsible>
 	)
 }
 
@@ -131,7 +158,7 @@ function Decision({
 	viewer: string
 }) {
 	const cache = useQueryClient()
-	const { register, handleSubmit, watch } = useForm<LecturerDecision>({
+	const { control, register, handleSubmit, watch } = useForm<LecturerDecision>({
 		defaultValues: { approve: false, reason: '' },
 	})
 	const decide = useMutation({
@@ -170,14 +197,15 @@ function Decision({
 			>
 				<label>
 					Phản hồi cho người gửi
-					<input required maxLength={500} {...register('reason')} />
+					<Input platform required maxLength={500} {...register('reason')} />
 				</label>
 				<label>
-					<input type="checkbox" {...register('approve')} /> Đã đối chiếu email
+					<FormCheckbox control={control} name="approve" /> Đã đối chiếu email
 					và xác nhận người gửi là giảng viên của {entry.school}.
 				</label>
 				{decide.error && <p role="alert">{decide.error.message}</p>}
-				<button
+				<Button
+					variant="platform"
 					type="submit"
 					className={approve ? 'primary' : 'secondary'}
 					disabled={decide.isPending || !watch('reason').trim()}
@@ -190,7 +218,7 @@ function Decision({
 					) : (
 						'Yêu cầu bổ sung'
 					)}
-				</button>
+				</Button>
 			</form>
 		</article>
 	)
@@ -208,9 +236,13 @@ export function LecturerQueue({ session }: { session: User }) {
 			) : query.isError ? (
 				<p role="alert">
 					{query.error.message}{' '}
-					<button type="button" onClick={() => query.refetch()}>
+					<Button
+						variant="platform"
+						type="button"
+						onClick={() => query.refetch()}
+					>
 						Thử lại
-					</button>
+					</Button>
 				</p>
 			) : query.data.length ? (
 				query.data.map((e) => (

@@ -1,3 +1,4 @@
+import { Select, SelectItem } from '@/components/ui/select'
 import {
 	BookOpenCheck,
 	BookMarked,
@@ -64,17 +65,17 @@ export function ManagementNav({ user }: { user: User }) {
 					</Link>
 				))}
 			</nav>
-			<select
+			<Select
 				aria-label="Công cụ quản lý"
 				value={active}
-				onChange={(e) => void navigate({ href: e.target.value })}
+				onValueChange={(value) => void navigate({ href: value })}
 			>
 				{options.map(([href, label]) => (
-					<option key={href} value={href}>
+					<SelectItem key={href} value={href}>
 						{label}
-					</option>
+					</SelectItem>
 				))}
-			</select>
+			</Select>
 		</aside>
 	)
 }

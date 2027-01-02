@@ -24,6 +24,7 @@ import type {
   CommunityNotice,
   CommunitySidebar,
   CommunitySidebarParams,
+  CompleteGoogleAuthorizationParams,
   ContestDraft,
   ContestEnrollment,
   ContestList,
@@ -43,6 +44,8 @@ import type {
   GetIndividualStandingsParams,
   GetPracticeRoundParams,
   GetQuestionPageParams,
+  GoogleAuthorization,
+  GoogleAuthorizationInput,
   GoogleChallenge,
   GoogleCredential,
   GoogleLink,
@@ -2289,7 +2292,7 @@ export const useShowMembership = <TError = ErrorResponse,
     }
 
 /**
- * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * Returns Google sign-in capabilities. An empty client ID disables Google. Redirect sign-in is optional and account linking uses Google Identity Services.
  * @summary Get Login Providers
  */
 export const getLoginProviders = (
@@ -2338,7 +2341,7 @@ export type GetLoginProvidersQueryError = ErrorResponse
 
 
 /**
- * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * Returns Google sign-in capabilities. An empty client ID disables Google. Redirect sign-in is optional and account linking uses Google Identity Services.
  * @summary Get Login Providers
  */
 export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginProviders>>, TError = ErrorResponse>(
@@ -2352,7 +2355,7 @@ export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginP
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> }
 /**
- * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * Returns Google sign-in capabilities. An empty client ID disables Google. Redirect sign-in is optional and account linking uses Google Identity Services.
  * @summary Get Login Providers
  */
 export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginProviders>>, TError = ErrorResponse>(
@@ -2366,7 +2369,7 @@ export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginP
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> }
 /**
- * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * Returns Google sign-in capabilities. An empty client ID disables Google. Redirect sign-in is optional and account linking uses Google Identity Services.
  * @summary Get Login Providers
  */
 export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginProviders>>, TError = ErrorResponse>(
@@ -2374,7 +2377,7 @@ export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginP
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> }
 /**
- * Returns the public Google Identity Services web client ID, or an empty string if Google sign-in is disabled.
+ * Returns Google sign-in capabilities. An empty client ID disables Google. Redirect sign-in is optional and account linking uses Google Identity Services.
  * @summary Get Login Providers
  */
 export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginProviders>>, TError = ErrorResponse>(
@@ -2385,6 +2388,184 @@ export function useGetLoginProviders<TData = Awaited<ReturnType<typeof getLoginP
   const queryOptions = getGetLoginProvidersQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLoginProviders>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Creates a browser-bound, single-use OpenID Connect authorization request.
+ * @summary Authorize Google
+ */
+export const authorizeGoogle = (
+    googleAuthorizationInput: GoogleAuthorizationInput,
+ signal?: AbortSignal
+) => {
+
+
+      return request<GoogleAuthorization>(
+      {url: `/api/v1/auth/google/authorize`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: googleAuthorizationInput, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthorizeGoogleMutationKey = () => ['authorizeGoogle'] as const;
+
+export const getAuthorizeGoogleMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authorizeGoogle>>, TError,AuthorizeGoogleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authorizeGoogle>>, TError,AuthorizeGoogleMutationVariables, TContext> => {
+
+const mutationKey = getAuthorizeGoogleMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authorizeGoogle>>, AuthorizeGoogleMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authorizeGoogle(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthorizeGoogleMutationResult = NonNullable<Awaited<ReturnType<typeof authorizeGoogle>>>
+    export type AuthorizeGoogleMutationBody = GoogleAuthorizationInput
+    export type AuthorizeGoogleMutationError = ErrorResponse
+    export type AuthorizeGoogleMutationVariables = {data: GoogleAuthorizationInput}
+
+    /**
+ * Creates a browser-bound, single-use OpenID Connect authorization request.
+ * @summary Authorize Google
+ */
+export const useAuthorizeGoogle = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authorizeGoogle>>, TError,AuthorizeGoogleMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authorizeGoogle>>,
+        TError,
+        AuthorizeGoogleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthorizeGoogleMutationOptions(options), queryClient);
+    }
+
+/**
+ * Consumes the browser-bound transaction, exchanges the Google authorization code and redirects to a same-origin auth page. A successful exchange sets the normal session refresh cookie.
+ * @summary Complete Google Authorization
+ */
+export const completeGoogleAuthorization = (
+    params?: CompleteGoogleAuthorizationParams,
+ signal?: AbortSignal
+) => {
+
+
+      return request<unknown>(
+      {url: `/api/v1/auth/google/callback`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCompleteGoogleAuthorizationQueryKey = (params?: CompleteGoogleAuthorizationParams,) => {
+    const queryKey = [
+    `/api/v1/auth/google/callback`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof completeGoogleAuthorization>>, void>;
+    }
+
+
+export const getCompleteGoogleAuthorizationQueryOptions = <TData = Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError = void>(params?: CompleteGoogleAuthorizationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCompleteGoogleAuthorizationQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof completeGoogleAuthorization>>> = ({ signal }) => completeGoogleAuthorization(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError> }
+}
+
+export type CompleteGoogleAuthorizationQueryResult = NonNullable<Awaited<ReturnType<typeof completeGoogleAuthorization>>>
+export type CompleteGoogleAuthorizationQueryError = void
+
+
+/**
+ * Consumes the browser-bound transaction, exchanges the Google authorization code and redirects to a same-origin auth page. A successful exchange sets the normal session refresh cookie.
+ * @summary Complete Google Authorization
+ */
+export function useCompleteGoogleAuthorization<TData = Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError = void>(
+ params: undefined |  CompleteGoogleAuthorizationParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof completeGoogleAuthorization>>,
+          TError,
+          Awaited<ReturnType<typeof completeGoogleAuthorization>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError> }
+/**
+ * Consumes the browser-bound transaction, exchanges the Google authorization code and redirects to a same-origin auth page. A successful exchange sets the normal session refresh cookie.
+ * @summary Complete Google Authorization
+ */
+export function useCompleteGoogleAuthorization<TData = Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError = void>(
+ params?: CompleteGoogleAuthorizationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof completeGoogleAuthorization>>,
+          TError,
+          Awaited<ReturnType<typeof completeGoogleAuthorization>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError> }
+/**
+ * Consumes the browser-bound transaction, exchanges the Google authorization code and redirects to a same-origin auth page. A successful exchange sets the normal session refresh cookie.
+ * @summary Complete Google Authorization
+ */
+export function useCompleteGoogleAuthorization<TData = Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError = void>(
+ params?: CompleteGoogleAuthorizationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError> }
+/**
+ * Consumes the browser-bound transaction, exchanges the Google authorization code and redirects to a same-origin auth page. A successful exchange sets the normal session refresh cookie.
+ * @summary Complete Google Authorization
+ */
+export function useCompleteGoogleAuthorization<TData = Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError = void>(
+ params?: CompleteGoogleAuthorizationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError> } {
+
+  const queryOptions = getCompleteGoogleAuthorizationQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof completeGoogleAuthorization>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

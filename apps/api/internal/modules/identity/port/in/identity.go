@@ -17,6 +17,9 @@ type Identity interface {
 	GoogleClientID() string
 	GoogleChallenge(ctx context.Context, binding, ip string) (string, string, error)
 	GoogleLogin(ctx context.Context, credential, binding, ip string) (Login, error)
+	IssueGoogleAuthorization(ctx context.Context, transaction, ip string) error
+	ConsumeGoogleAuthorization(ctx context.Context, transaction, ip string) error
+	GoogleAuthorizationLogin(ctx context.Context, credential, nonce string) (Login, error)
 	GoogleLinked(ctx context.Context, access string) (bool, error)
 	LinkGoogle(ctx context.Context, access, credential, binding, ip string) error
 	UnlinkGoogle(ctx context.Context, access, password, ip string) error

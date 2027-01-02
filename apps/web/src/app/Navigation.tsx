@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { authModeFor, homeFor } from './routes'
 import { QuickActions } from './QuickActions'
 import { Link, useLocation } from '@tanstack/react-router'
@@ -123,14 +124,16 @@ function Notices() {
 	})
 	const count = notices.data?.filter((n) => !n.seen).length ?? 0
 	return (
-		<Link
-			className="icon-button notice-link"
-			to="/notifications"
-			aria-label={count ? `Thông báo, ${count} chưa đọc` : 'Thông báo'}
-		>
-			<Bell className="icon-nav" />
-			{count > 0 && <span>{count > 99 ? '99+' : count}</span>}
-		</Link>
+		<Button asChild variant="platform">
+			<Link
+				className="icon-button notice-link"
+				to="/notifications"
+				aria-label={count ? `Thông báo, ${count} chưa đọc` : 'Thông báo'}
+			>
+				<Bell className="icon-nav" />
+				{count > 0 && <span>{count > 99 ? '99+' : count}</span>}
+			</Link>
+		</Button>
 	)
 }
 function AppearanceToggle() {
@@ -141,14 +144,15 @@ function AppearanceToggle() {
 	}, [dark])
 	const Icon = dark ? Sun : Moon
 	return (
-		<button
+		<Button
+			variant="platform"
 			type="button"
 			className="icon-button appearance-toggle"
 			aria-label={dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
 			onClick={toggle}
 		>
 			<Icon className="icon-nav" aria-hidden="true" />
-		</button>
+		</Button>
 	)
 }
 
@@ -188,9 +192,14 @@ export function Navigation({ user }: { user: User | null }) {
 			}
 		>
 			<div className="bar">
-				<Link to={user ? homeFor(user.role) : '/'} className="brand">
+				<Link
+					to={user ? homeFor(user.role) : '/'}
+					className="brand"
+					aria-label="HUMG Olympic · Trang chủ"
+				>
 					<img src="/mark.svg" className="brand-mark" alt="" />
-					HUMG<span>Olympic</span>
+					<span className="brand-name">HUMG</span>
+					<span className="brand-accent">Olympic</span>
 				</Link>
 				{!exam && (
 					<nav aria-label="Điều hướng chính">

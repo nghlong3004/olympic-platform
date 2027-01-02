@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 import {
 	ArrowLeft,
@@ -74,13 +75,14 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 			) : query.isError ? (
 				<div className="surface cluster" role="alert">
 					Chưa tải được bảng xếp hạng.
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						className="secondary"
 						onClick={() => query.refetch()}
 					>
 						Thử lại
-					</button>
+					</Button>
 				</div>
 			) : (
 				data && (
@@ -96,14 +98,15 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 										: `Cách người ngay trên ${mine.gap} điểm`}
 								</span>
 								{mine.page !== page && (
-									<button
+									<Button
+										variant="platform"
 										type="button"
 										className="secondary"
 										onClick={() => go(mine.page)}
 									>
 										<LocateFixed className="icon-small" />
 										Vị trí của tôi
-									</button>
+									</Button>
 								)}
 							</aside>
 						)}
@@ -163,13 +166,19 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 							</EmptyState>
 						)}
 						{page > pages && page > 1 ? (
-							<button className="secondary" type="button" onClick={() => go(1)}>
+							<Button
+								variant="platform"
+								className="secondary"
+								type="button"
+								onClick={() => go(1)}
+							>
 								Về trang đầu
-							</button>
+							</Button>
 						) : (
 							pages > 1 && (
 								<nav className="cluster rank-pages" aria-label="Trang xếp hạng">
-									<button
+									<Button
+										variant="platform"
 										type="button"
 										className="secondary"
 										aria-label="Trang trước"
@@ -177,11 +186,12 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 										onClick={() => go(page - 1)}
 									>
 										<ArrowLeft className="icon-default" />
-									</button>
+									</Button>
 									<span aria-live="polite">
 										Trang {page} / {pages}
 									</span>
-									<button
+									<Button
+										variant="platform"
 										type="button"
 										className="secondary"
 										aria-label="Trang sau"
@@ -189,7 +199,7 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 										onClick={() => go(page + 1)}
 									>
 										<ArrowRight className="icon-default" />
-									</button>
+									</Button>
 								</nav>
 							)
 						)}

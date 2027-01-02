@@ -1,0 +1,36 @@
+[data-slot="collapsible-content"][data-state="closed"] {
+	display: none;
+}
+
+[data-slot="collapsible-trigger"],
+[data-slot="accordion-trigger"] {
+	min-height: var(--oh-control-height);
+	text-align: start;
+}
+
+.accordion-heading {
+	margin: 0;
+	font: inherit;
+}
+
+.disclosure-chevron,
+.disclosure-plus,
+.disclosure-minus {
+	width: 1em;
+	height: 1em;
+	flex: none;
+}
+
+.disclosure-plus,
+.disclosure-minus {
+	margin-inline-start: auto;
+}
+
+[data-slot="collapsible-trigger"][data-state="open"] .disclosure-chevron {
+	transform: rotate(180deg);
+}
+
+[data-slot="collapsible-trigger"][data-state="open"] .disclosure-plus,
+[data-slot="collapsible-trigger"][data-state="closed"] .disclosure-minus {
+	display: none;
+}

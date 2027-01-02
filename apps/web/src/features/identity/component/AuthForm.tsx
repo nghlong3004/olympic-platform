@@ -106,20 +106,22 @@ export function AuthForm({ mode }: { mode: Mode }) {
 			</p>
 			{signup && (
 				<div className="intent">
-					<button
+					<Button
+						variant="platform"
 						type="button"
 						aria-pressed={!teaching}
 						onClick={() => chooseRole(false)}
 					>
 						Sinh viên
-					</button>
-					<button
+					</Button>
+					<Button
+						variant="platform"
 						type="button"
 						aria-pressed={teaching}
 						onClick={() => chooseRole(true)}
 					>
 						Giảng viên
-					</button>
+					</Button>
 				</div>
 			)}
 			{(login || signup) && <GoogleEntry signup={signup} />}

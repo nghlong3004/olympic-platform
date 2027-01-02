@@ -1,5 +1,13 @@
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectItem } from '@/components/ui/select'
 import { OlympiadCard, Spotlight } from '@/features/university'
-import { Suspense } from 'react'
+import { Suspense, useRef } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Plus, Search } from 'lucide-react'
@@ -71,6 +79,18 @@ function Access({ user }: Viewer) {
 function Home({ user }: Viewer) {
 	const { param, filter } = useFilters()
 	const navigate = useNavigate({ from: '/' })
+	const searchForm = useRef<HTMLFormElement>(null)
+	function submitSearch(form: HTMLFormElement, course?: string) {
+		const fields = new FormData(form)
+		void navigate({
+			href: filter({
+				course: course ?? String(fields.get('course') || ''),
+				search: String(fields.get('search') || '').trim(),
+				page: '',
+			}),
+			resetScroll: false,
+		})
+	}
 	const feed = param('feed') || 'all'
 	const study = feed === 'study'
 	const selected = Object.hasOwn(subjects, param('course'))
@@ -100,9 +120,11 @@ function Home({ user }: Viewer) {
 						<small>{roleNames[user.role]}</small>
 						<h2>{user.displayName}</h2>
 						<div className="cm-between">
-							<Link to={homeFor(user.role)} className="primary">
-								Vào khu quản lý <ArrowRight className="icon-small" />
-							</Link>
+							<Button asChild variant="platform">
+								<Link to={homeFor(user.role)} className="primary">
+									Vào khu quản lý <ArrowRight className="icon-small" />
+								</Link>
+							</Button>
 						</div>
 					</section>
 				) : (
@@ -139,67 +161,67 @@ function Home({ user }: Viewer) {
 						saved: 'Đã lưu',
 					}}
 				/>
-				<details open={!!param('search') || !!selected || study}>
-					<summary className="cluster">
+				<Collapsible
+					key={String(!!param('search') || !!selected || study)}
+					defaultOpen={!!param('search') || !!selected || study}
+				>
+					<CollapsibleTrigger className="cluster">
 						<Search className="icon-small" />
 						Tìm và lọc bài viết
-					</summary>
-					<search>
-						<form
-							className="stack surface"
-							action="/home"
-							key={filter({})}
-							onSubmit={(event) => {
-								event.preventDefault()
-								const fields = new FormData(event.currentTarget)
-								void navigate({
-									href: filter({
-										course: String(fields.get('course') || ''),
-										search: String(fields.get('search') || '').trim(),
-										page: '',
-									}),
-									resetScroll: false,
-								})
-							}}
-						>
-							<input type="hidden" name="feed" value={feed} />
-							<label>
-								Từ khóa
-								<input
-									name="search"
-									type="search"
-									maxLength={120}
-									defaultValue={param('search')}
-								/>
-							</label>
-							<label>
-								{study ? 'Môn thảo luận' : 'Môn học'}
-								<select
-									name="course"
-									defaultValue={selected}
-									onChange={(e) => {
-										if (study) e.currentTarget.form?.requestSubmit()
-									}}
-								>
-									<option value="">Mọi môn</option>
-									<Subjects />
-								</select>
-							</label>
-							<div className="cluster">
-								<button className="primary" type="submit">
-									Tìm bài viết
-								</button>
-								<Link
-									from="/"
-									resetScroll={false}
-									href={filter({ course: '', search: '', page: '' })}
-								>
-									Xóa bộ lọc
-								</Link>
-							</div>
-						</form>
-					</search>
-				</details>
+					</CollapsibleTrigger>
+					<CollapsibleContent forceMount>
+						<search>
+							<form
+								className="stack surface"
+								action="/home"
+								key={filter({})}
+								ref={searchForm}
+								onSubmit={(event) => {
+									event.preventDefault()
+									submitSearch(event.currentTarget)
+								}}
+							>
+								<input type="hidden" name="feed" value={feed} />
+								<label>
+									Từ khóa
+									<Input
+										platform
+										name="search"
+										type="search"
+										maxLength={120}
+										defaultValue={param('search')}
+									/>
+								</label>
+								<label>
+									{study ? 'Môn thảo luận' : 'Môn học'}
+									<Select
+										name="course"
+										defaultValue={selected}
+										onValueChange={(course) => {
+											if (study && searchForm.current)
+												submitSearch(searchForm.current, course)
+										}}
+									>
+										<SelectItem value="">Mọi môn</SelectItem>
+										<Subjects />
+									</Select>
+								</label>
+								<div className="cluster">
+									<Button variant="platform" className="primary" type="submit">
+										Tìm bài viết
+									</Button>
+									<Link
+										from="/"
+										resetScroll={false}
+										href={filter({ course: '', search: '', page: '' })}
+									>
+										Xóa bộ lọc
+									</Link>
+								</div>
+							</form>
+						</search>
+					</CollapsibleContent>
+				</Collapsible>
 				{study && (
 					<div className="cm-between cm-study">
 						<p>
@@ -238,18 +260,18 @@ function Home({ user }: Viewer) {
 						<aside className="cm-leaders surface stack">
 							<div className="cm-between">
 								<h2>Dẫn đầu môn</h2>
-								<select
+								<Select
 									aria-label="Môn xếp hạng"
 									value={subject}
-									onChange={(e) =>
+									onValueChange={(value) =>
 										void navigate({
-											href: filter({ subject: e.target.value }),
+											href: filter({ subject: value }),
 											resetScroll: false,
 										})
 									}
 								>
 									<Subjects />
-								</select>
+								</Select>
 							</div>
 							{data.leaders.map((p) => (
 								<div className="cm-between" key={p.id}>

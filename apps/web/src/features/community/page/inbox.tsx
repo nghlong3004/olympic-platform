@@ -1,3 +1,6 @@
+import { FormCheckbox, Checkbox } from '@/components/ui/checkbox'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -32,10 +35,11 @@ export function Reports({ user }: { user: User }) {
 function Review({ report: r }: { report: PostReport }) {
 	const refresh = useRefresh()
 	const {
+		control,
 		register,
 		handleSubmit,
 		formState: { errors },
-	} = useForm<ReportDecision>()
+	} = useForm<ReportDecision>({ defaultValues: { hide: false } })
 	const save = useMutation({
 		mutationFn: (data: ReportDecision) => api.post(`/reports/${r.id}`, data),
 		onSuccess: refresh,
@@ -75,7 +79,8 @@ function Review({ report: r }: { report: PostReport }) {
 				<form className="stack" onSubmit={handleSubmit((d) => save.mutate(d))}>
 					<label>
 						Lý do xử lý *
-						<textarea
+						<Textarea
+							platform
 							rows={2}
 							{...register('reason', { validate: length(1, 500) })}
 						/>
@@ -86,13 +91,18 @@ function Review({ report: r }: { report: PostReport }) {
 						</p>
 					)}
 					<label className="cluster">
-						<input type="checkbox" {...register('hide')} />
-						Ẩn nội dung khỏi cộng đồng
+						<FormCheckbox control={control} name="hide" /> Ẩn nội dung khỏi cộng
+						đồng
 					</label>
 					<div>
-						<button className="primary" type="submit" disabled={save.isPending}>
+						<Button
+							variant="platform"
+							className="primary"
+							type="submit"
+							disabled={save.isPending}
+						>
 							Xác nhận quyết định
-						</button>
+						</Button>
 					</div>
 				</form>
 			)}
@@ -135,21 +145,21 @@ export function Notices() {
 			</header>
 			<div className="cm-between">
 				<label>
-					<input
-						type="checkbox"
+					<Checkbox
 						checked={unread}
-						onChange={(e) => filter(e.target.checked)}
+						onCheckedChange={(checked) => filter(checked)}
 					/>{' '}
 					Chỉ hiện chưa đọc
 				</label>
-				<button
+				<Button
+					variant="platform"
 					type="button"
 					className="secondary"
 					disabled={all.isPending || !query.data.some((n) => !n.seen)}
 					onClick={() => all.mutate()}
 				>
 					Đánh dấu tất cả đã đọc
-				</button>
+				</Button>
 			</div>
 			{(all.error || open.error) && (
 				<p role="alert">{(all.error || open.error)?.message}</p>
@@ -160,7 +170,8 @@ export function Notices() {
 			{query.data
 				.filter((n) => !unread || !n.seen)
 				.map((n) => (
-					<button
+					<Button
+						variant="platform"
 						className="surface cm-note"
 						data-unread={!n.seen}
 						type="button"
@@ -172,7 +183,7 @@ export function Notices() {
 							{n.seen ? 'Đã đọc' : 'Chưa đọc'} · {date(n.createdAt)}
 						</small>
 						{n.seen ? n.message : <strong>{n.message}</strong>}
-					</button>
+					</Button>
 				))}
 			{!query.data.length && (
 				<section className="surface stack">

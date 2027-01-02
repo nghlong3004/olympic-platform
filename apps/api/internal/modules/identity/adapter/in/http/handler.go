@@ -16,9 +16,10 @@ import (
 )
 
 type Handler struct {
-	Service inport.Identity
-	Origin  string
-	Secure  bool
+	Service             inport.Identity
+	Origin              string
+	Secure              bool
+	GoogleAuthorization GoogleAuthorization
 }
 
 type userDTO struct {
@@ -56,6 +57,8 @@ func (h Handler) Mount(r *gin.Engine) {
 	a := v1.Group("/auth")
 	a.GET("/providers", h.providers)
 	a.POST("/google/challenge", h.googleChallenge)
+	a.POST("/google/authorize", h.authorizeGoogle)
+	a.GET("/google/callback", h.completeGoogleAuthorization)
 	a.POST("/google", h.googleLogin)
 	v1.GET("/account/google", h.googleLinked)
 	v1.POST("/account/google", h.linkGoogle)
@@ -192,16 +195,23 @@ func (h Handler) send(c *gin.Context, sess inport.Login, err error) {
 		fail(c, err)
 		return
 	}
+	if !h.setRefreshCookie(c, sess) {
+		fail(c, domain.ErrSession)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"user": user(sess.User), "accessToken": sess.Access, "expiresIn": int(domain.AccessTTL.Seconds()), "tokenType": "Bearer"})
+}
+
+func (h Handler) setRefreshCookie(c *gin.Context, sess inport.Login) bool {
 	cookie := h.cookie()
 	cookie.Value = sess.Refresh
 	cookie.Expires = sess.ExpiresAt
 	cookie.MaxAge = int(sess.ExpiresAt.Unix() - time.Now().Unix())
 	if cookie.MaxAge <= 0 {
-		fail(c, domain.ErrSession)
-		return
+		return false
 	}
 	http.SetCookie(c.Writer, cookie)
-	c.JSON(http.StatusOK, gin.H{"user": user(sess.User), "accessToken": sess.Access, "expiresIn": int(domain.AccessTTL.Seconds()), "tokenType": "Bearer"})
+	return true
 }
 func (h Handler) verify(c *gin.Context) {
 	var req struct{ Email, OTP, Password string }
