@@ -626,7 +626,7 @@ test('mobile hero copy stays together above full photos and desktop aligns examp
 		)
 		await expect(previews.nth(index)).toHaveCSS('box-shadow', 'none')
 	}
-	await expect(previews.locator('.preview-carousel')).toHaveCount(1)
+	await expect(previews.locator('.preview-carousel')).toHaveCount(3)
 	const positions = await previews.evaluateAll((nodes) =>
 		nodes.map((node) => Math.round(node.getBoundingClientRect().left)),
 	)
