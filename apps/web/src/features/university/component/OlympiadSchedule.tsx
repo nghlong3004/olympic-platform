@@ -91,12 +91,10 @@ export function OlympiadSchedule({ timeline = false }: { timeline?: boolean }) {
 		>
 			{timeline ? (
 				<>
-					<p className="olympiad-overview">
-						{typeof phase === 'number'
-							? `Còn ${phase} ngày đến ngày tập trung`
-							: phase}
-						<span>Trường Đại học Quảng Nam</span>
-					</p>
+					<div className="olympiad-heading">
+						<h3>Olympic Toán sinh viên 2027</h3>
+						<p>Trường Đại học Quảng Nam</p>
+					</div>
 					<OlympiadTimeline
 						today={today}
 						initialIndex={milestoneIndex(today)}

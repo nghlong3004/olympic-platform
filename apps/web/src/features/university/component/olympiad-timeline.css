@@ -5,26 +5,6 @@
 	font-size: var(--oh-font-small);
 }
 
-.timeline-today {
-	display: flex;
-	align-items: center;
-	gap: var(--oh-space-2);
-	margin-block-end: var(--oh-space-3);
-	font-size: inherit;
-}
-
-.timeline-today::before,
-.timeline-now {
-	width: var(--oh-space-2);
-	height: var(--oh-space-2);
-	border-radius: 50%;
-	background: var(--timeline-accent);
-}
-
-.timeline-today::before {
-	content: "";
-}
-
 .timeline-milestones {
 	position: relative;
 	display: grid;
@@ -35,6 +15,7 @@
 	position: absolute;
 	inset-inline: calc(50% / var(--milestones)) 0;
 	top: calc(var(--timeline-date-row) + var(--timeline-marker) / 2 - 1px);
+	z-index: 1;
 	height: 2px;
 	background: color-mix(in srgb, var(--oh-text) 30%, transparent);
 	pointer-events: none;
@@ -46,13 +27,22 @@
 	background: var(--timeline-accent);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+	.timeline-elapsed {
+		transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+}
+
 .timeline-now {
 	position: absolute;
 	inset-inline-end: 0;
-	top: var(--oh-space-1);
-	width: var(--oh-space-1);
-	height: var(--oh-space-1);
-	translate: 50%;
+	top: 50%;
+	width: calc(var(--timeline-marker) + 2px);
+	height: calc(var(--timeline-marker) + 2px);
+	border-radius: 50%;
+	background: var(--timeline-accent);
+	box-shadow: 0 0 0 2px var(--oh-landing-ground);
+	translate: 50% -50%;
 }
 
 .landing .timeline-milestones .timeline-milestone {
@@ -118,7 +108,7 @@
 	overflow-wrap: anywhere;
 }
 
-.timeline-detail h3 {
+.timeline-detail h4 {
 	font-size: var(--oh-font-size);
 	font-weight: var(--oh-weight-action);
 	margin-block-end: var(--oh-space-1);

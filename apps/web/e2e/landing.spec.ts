@@ -180,9 +180,9 @@ test('desktop navigation stays in view across landing sections', async ({
 	page,
 }) => {
 	await page.goto('/')
-	const chapters = page.locator('.chapter, .questions, .closing')
+	const chapters = page.locator('.chapter, .questions')
 	const header = page.locator('.landing-header')
-	await expect(chapters).toHaveCount(7)
+	await expect(chapters).toHaveCount(6)
 	await expect(
 		page.locator('.trail-line, #trail-progress, .pennant, .summit-flag'),
 	).toHaveCount(0)
@@ -266,36 +266,48 @@ test('mobile sky changes from clouds above the title to twinkling stars alone', 
 	await expect(dawn).toHaveCSS('opacity', '1')
 })
 
-test('the summit fades out over the valley and returns on upward scroll', async ({
+test('photographs overlap each scene boundary with or without motion', async ({
 	page,
 }) => {
-	await page.goto('/')
-	const summit = page.locator('.landing-summit')
-	const valley = page.locator('#practice .landscape-photo')
-	await expect(page.locator('.sky-dawn')).toHaveCount(1)
-	await expect(summit).toHaveCSS('opacity', '1')
-	await expect(valley).toHaveCSS('opacity', '0')
-	await page.evaluate(() =>
-		window.scrollTo({ top: innerHeight * 0.4, behavior: 'instant' }),
-	)
-	for (const layer of [summit, valley]) {
-		await expect
-			.poll(() =>
-				layer.evaluate((el) => {
-					const opacity = Number(getComputedStyle(el).opacity)
-					return opacity > 0 && opacity < 1
-				}),
-			)
-			.toBe(true)
+	for (const [width, height, reducedMotion] of [
+		[390, 844, 'no-preference'],
+		[1440, 960, 'reduce'],
+	] as const) {
+		await page.setViewportSize({ width, height })
+		await page.emulateMedia({ reducedMotion })
+		await page.goto('/')
+		const scenes = page.locator('.landing-hero, .chapter, .questions')
+		await expect(scenes).toHaveCount(7)
+		for (const scene of (await scenes.all()).slice(1)) {
+			const photo = scene.locator('.landscape-photo')
+			await expect(photo).toHaveCSS('mask-image', /linear-gradient/)
+			await expect(photo).toHaveCSS('animation-name', 'none')
+			const bounds = await photo.evaluate((node) => {
+				const picture = node.getBoundingClientRect()
+				const section = node.closest('section')?.getBoundingClientRect()
+				const image = node.querySelector('img')?.getBoundingClientRect()
+				if (!section || !image) throw new Error('Missing scene or image')
+				return {
+					overlap: section.top - picture.top,
+					extendsPastEnd: picture.bottom - section.bottom,
+					fullWidth:
+						picture.left === section.left && picture.right === section.right,
+					imageFillsPicture:
+						image.width === picture.width && image.height === picture.height,
+				}
+			})
+			expect(bounds.overlap).toBeGreaterThan(0)
+			expect(bounds.extendsPastEnd).toBeGreaterThanOrEqual(0)
+			expect(bounds.fullWidth).toBe(true)
+			expect(bounds.imageFillsPicture).toBe(true)
+		}
+		const footer = await page.locator('.base-links').boundingBox()
+		const questionsPhoto = await page
+			.locator('.questions .landscape-photo')
+			.boundingBox()
+		if (!questionsPhoto || !footer) throw new Error('Missing FAQ transition')
+		expect(questionsPhoto.y + questionsPhoto.height).toBeGreaterThan(footer.y)
 	}
-	await page
-		.locator('#kham-pha')
-		.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
-	await expect(summit).toHaveCSS('opacity', '0')
-	await expect(valley).toHaveCSS('opacity', '1')
-	await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
-	await expect(summit).toHaveCSS('opacity', '1')
-	await expect(valley).toHaveCSS('opacity', '0')
 })
 
 test('the header, sky and cards switch together without waiting for color transitions', async ({
@@ -468,7 +480,7 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.goto('/')
 	const photos = page.locator('.landing picture img')
-	await expect(photos).toHaveCount(8)
+	await expect(photos).toHaveCount(7)
 	await expect(photos.first()).toHaveAttribute('fetchpriority', 'high')
 	await expect(photos.first()).toHaveAttribute('loading', 'eager')
 	await expect(photos.nth(1)).toHaveAttribute('loading', 'lazy')
@@ -491,7 +503,7 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 		expect(new URL(source).origin).toBe(new URL(page.url()).origin)
 		sources.add(source)
 	}
-	expect(sources.size).toBe(8)
+	expect(sources.size).toBe(7)
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await photos.first().scrollIntoViewIfNeeded()
 	await expect
@@ -511,7 +523,7 @@ test('the hero and chapters use distinct responsive mountain photos', async ({
 						img.complete && img.naturalWidth === 1920 && img.currentSrc,
 				),
 			)
-			.toMatch(/(night|stars)-1920/)
+			.toMatch(/night-1920/)
 	}
 })
 
@@ -548,9 +560,9 @@ test('mobile hero copy stays together above full photos and desktop aligns examp
 	await page.emulateMedia({ reducedMotion: 'reduce' })
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.goto('/')
-	const sections = page.locator('.landing-hero, .chapter, .questions, .closing')
+	const sections = page.locator('.landing-hero, .chapter, .questions')
 	const previews = page.locator('.sample')
-	await expect(sections).toHaveCount(8)
+	await expect(sections).toHaveCount(7)
 	const checkScenes = async () => {
 		const hero = sections.first()
 		const layout = await hero.evaluate((node) => {
@@ -603,19 +615,6 @@ test('mobile hero copy stays together above full photos and desktop aligns examp
 	for (const section of (await sections.all()).slice(1)) {
 		const photo = section.locator('picture img')
 		await expect(photo).toHaveCSS('object-fit', 'cover')
-		await expect
-			.poll(() =>
-				photo.evaluate((image) => ({
-					width: image.getBoundingClientRect().width,
-					height: image.getBoundingClientRect().height,
-				})),
-			)
-			.toEqual(
-				await section.evaluate((element) => ({
-					width: element.getBoundingClientRect().width,
-					height: element.getBoundingClientRect().height,
-				})),
-			)
 	}
 	for (const index of [0, 1, 2, 3, 4]) {
 		await expect(previews.nth(index)).toHaveCSS(
@@ -653,20 +652,23 @@ test('registration and footer keep guest destinations and mobile navigation clea
 	for (const width of [360, 390, 1440]) {
 		await page.setViewportSize({ width, height: width === 360 ? 640 : 844 })
 		await page.goto('/')
+		await expect(page.locator('h1')).toHaveCount(1)
+		await expect(
+			page.locator('#contests').getByRole('heading', { level: 2, name: 'Lịch thi' }),
+		).toBeVisible()
+		await expect(
+			page
+				.locator('#contests')
+				.getByRole('heading', { level: 3, name: 'Olympic Toán sinh viên 2027' }),
+		).toBeVisible()
+		await expect(page.locator('#dang-ky, .closing')).toHaveCount(0)
 		const links = page.locator('.landing-actions a')
-		await expect(links).toHaveText([
-			'Làm thử một câu',
-			'Tạo tài khoản',
-			'Tạo tài khoản',
-		])
+		await expect(links).toHaveText(['Làm thử một câu', 'Tạo tài khoản'])
 		expect(
 			await links.evaluateAll((nodes) =>
 				nodes.map((a) => a.getAttribute('href')),
 			),
-		).toEqual(['#kham-pha', '/register', '/register'])
-		await expect(page.locator('.closing h2')).toHaveText(
-			'Luyện đề và đăng ký dự thi',
-		)
+		).toEqual(['#kham-pha', '/register'])
 		const footer = page.locator('footer')
 		expect(
 			await footer
@@ -709,7 +711,10 @@ test('the national schedule changes at Vietnam midnight and stays separate from 
 	const event = page.getByRole('region', {
 		name: 'Lịch Olympic Toán sinh viên 2027',
 	})
-	await expect(event.getByText('Còn 1 ngày')).toBeVisible()
+	await expect(event.locator('.olympiad-overview, .timeline-today')).toHaveCount(
+		0,
+	)
+	await expect(event.getByRole('status')).toContainText('Còn 1 ngày')
 	await expect(
 		event.getByRole('link', { name: /Thông báo số 1/ }),
 	).toHaveAttribute('href', /www\.vms\.org\.vn\/post\/thong-bao-so-1-.*2027$/)
@@ -717,7 +722,7 @@ test('the national schedule changes at Vietnam midnight and stays separate from 
 		event.getByRole('link', { name: 'Thêm vào lịch' }),
 	).toHaveAttribute('download', 'Olympic-Toan-2027.ics')
 	await page.clock.fastForward(31000)
-	await expect(event.getByText('Đang diễn ra')).toBeVisible()
+	await expect(event.getByRole('status')).toContainText('Đang diễn ra')
 	await page.getByRole('link', { name: 'Lịch thi', exact: true }).click()
 	await expect(page).toHaveURL(/\/contests$/)
 	await expect(event.getByText('Đang diễn ra')).toBeVisible()
@@ -739,13 +744,21 @@ test('timeline selection keeps the elapsed progress and follows the keyboard', a
 }) => {
 	await page.clock.install({ time: new Date('2027-03-31T05:00:00Z') })
 	await page.goto('/')
+	const event = page.getByRole('region', {
+		name: 'Lịch Olympic Toán sinh viên 2027',
+	})
 	const timeline = page.getByRole('tablist', { name: 'Mốc lịch thi' })
 	const tabs = timeline.getByRole('tab')
 	const current = tabs.nth(2)
 	const next = tabs.nth(3)
 	const elapsed = page.locator('.timeline-elapsed')
 	await expect(tabs).toHaveCount(4)
-	await expect(page.getByText('Hôm nay · 31/03 (giờ Việt Nam)')).toBeVisible()
+	await expect(elapsed).toHaveAttribute('style', /width: 0%/)
+	await timeline.scrollIntoViewIfNeeded()
+	await expect(event.getByRole('status')).toContainText(
+		'Hôm nay 31/03 (giờ Việt Nam)',
+	)
+	await expect(page.locator('.timeline-now')).toHaveCount(1)
 	await expect(current).toHaveAttribute('aria-selected', 'true')
 	await expect(elapsed).toHaveAttribute('style', /width: 64\.2857/)
 	const progress = await elapsed.getAttribute('style')
@@ -756,6 +769,28 @@ test('timeline selection keeps the elapsed progress and follows the keyboard', a
 		'Tổng kết và trao giải',
 	)
 	await expect(elapsed).toHaveAttribute('style', progress ?? '')
+})
+
+test('timeline clamps before, during and after dates and respects reduced motion', async ({
+	page,
+}) => {
+	for (const [iso, expectedWidth, expectedStatus] of [
+		['2026-12-31T05:00:00Z', 'width: 0%', 'Còn 88 ngày'],
+		['2027-03-29T00:00:00+07:00', 'width: 28.5714', 'Đang diễn ra'],
+		['2027-04-04T00:00:00+07:00', 'width: 100%', 'Đã kết thúc'],
+	] as const) {
+		await page.emulateMedia({ reducedMotion: 'reduce' })
+		await page.clock.setFixedTime(new Date(iso))
+		await page.goto('/')
+		const event = page.getByRole('region', {
+			name: 'Lịch Olympic Toán sinh viên 2027',
+		})
+		const elapsed = page.locator('.timeline-elapsed')
+		await expect(elapsed).toHaveAttribute('style', new RegExp(expectedWidth))
+		await expect(elapsed).toHaveCSS('transition-duration', '0s')
+		await expect(page.locator('.timeline-now')).toHaveCount(1)
+		await expect(event.getByRole('status')).toContainText(expectedStatus)
+	}
 })
 
 test('ranking previews switch subjects without mixing standings', async ({

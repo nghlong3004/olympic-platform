@@ -17,9 +17,6 @@
 	.landing-journey #hoi-dap {
 		--mist: url("./atmosphere/ridge.webp");
 	}
-	.landing-journey #dang-ky {
-		--mist: url("./atmosphere/peak-day.webp");
-	}
 }
 @media (max-width: 800px) {
 	.landing-journey #practice {
@@ -39,9 +36,6 @@
 	}
 	.landing-journey #hoi-dap {
 		--mist: url("./atmosphere/ridge-phone.webp");
-	}
-	.landing-journey #dang-ky {
-		--mist: url("./atmosphere/peak-day-phone.webp");
 	}
 }
 @media (min-width: 801px) {
@@ -63,9 +57,6 @@
 	[data-theme="dark"] .landing-journey #hoi-dap {
 		--mist: url("./atmosphere/ridge-night.webp");
 	}
-	[data-theme="dark"] .landing-journey #dang-ky {
-		--mist: url("./atmosphere/peak-day-night.webp");
-	}
 }
 @media (max-width: 800px) {
 	[data-theme="dark"] .landing-journey #practice {
@@ -85,8 +76,5 @@
 	}
 	[data-theme="dark"] .landing-journey #hoi-dap {
 		--mist: url("./atmosphere/ridge-night-phone.webp");
-	}
-	[data-theme="dark"] .landing-journey #dang-ky {
-		--mist: url("./atmosphere/peak-day-night-phone.webp");
 	}
 }
