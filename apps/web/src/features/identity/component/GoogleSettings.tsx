@@ -1,19 +1,21 @@
+import { useQuery } from '@tanstack/react-query'
+import { useLocation, useRouter } from '@tanstack/react-router'
+import { Link2, Link2Off, Minus, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { useQuery } from '@tanstack/react-query'
-import { Link2, Link2Off, Minus, Plus } from 'lucide-react'
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
-import type { User, UnlinkGoogleBody } from '@/generated/model'
-import { auth } from '../api/auth'
+import type { UnlinkGoogleBody, User } from '@/generated/model'
+import { auth, googleAuthorizationMessage } from '../api/auth'
 import { useProviders } from '../hook/useProviders'
-import { GoogleButton } from './GoogleButton'
+import { GoogleRedirectButton } from './GoogleRedirectButton'
+import './google-settings.css'
 
 function Unlink({ done }: { done: () => void }) {
 	const {
@@ -76,10 +78,43 @@ export function GoogleSettings({ user }: { user: User }) {
 		queryKey: ['google-link', user.id],
 		queryFn: auth.googleLink,
 	})
+	const { pathname, searchStr } = useLocation()
+	const { history } = useRouter()
 	const [open, toggle] = useState(false)
-	const id = providers.data?.googleClientId
+	const [completing, setCompleting] = useState(false)
+	const [error, setError] = useState('')
+	const handled = useRef(false)
+	const { refetch } = status
+	useEffect(() => {
+		const params = new URLSearchParams(searchStr)
+		const result = params.get('googleResult')
+		if (!result || handled.current) return
+		handled.current = true
+		params.delete('googleResult')
+		history.replace(params.size ? `${pathname}?${params}` : pathname)
+		toggle(true)
+		if (result === 'google_link_pending') {
+			setCompleting(true)
+			void auth
+				.completeGoogleLink()
+				.then(async () => {
+					await refetch()
+					toast.success('Đã liên kết tài khoản Google.')
+				})
+				.catch((cause: Error) => setError(cause.message))
+				.finally(() => setCompleting(false))
+		} else {
+			const feedback =
+				result === 'google_cancelled'
+					? 'Bạn đã hủy liên kết Google.'
+					: googleAuthorizationMessage(result)
+			if (feedback) setError(feedback)
+		}
+	}, [history, pathname, refetch, searchStr])
+
+	const available = providers.data?.googleRedirect
 	const linked = status.data?.linked
-	if (!id && !linked) return null
+	if (!available && !linked && !error && !completing) return null
 	return (
 		<Collapsible className="google-settings" open={open} onOpenChange={toggle}>
 			<CollapsibleTrigger indicator={false}>
@@ -90,8 +125,11 @@ export function GoogleSettings({ user }: { user: User }) {
 				<Minus aria-hidden="true" className="disclosure-minus" />
 			</CollapsibleTrigger>
 			<CollapsibleContent>
+				{open && error && <p role="alert">{error}</p>}
 				{open &&
-					(status.isError ? (
+					(completing ? (
+						<p role="status">Đang xác minh liên kết Google…</p>
+					) : status.isError ? (
 						<>
 							<p role="alert">{status.error.message}</p>
 							<Button
@@ -105,16 +143,20 @@ export function GoogleSettings({ user }: { user: User }) {
 					) : linked ? (
 						<Unlink done={() => void status.refetch()} />
 					) : (
-						id &&
+						available &&
 						!status.isPending && (
 							<>
 								<p>
 									Chọn tài khoản Google có email <strong>{user.email}</strong>{' '}
 									để đăng nhập nhanh trong những lần sau.
 								</p>
-								<GoogleButton
-									clientId={id}
-									linked={() => void status.refetch()}
+								<GoogleRedirectButton
+									label="Liên kết tài khoản Google"
+									start={async (signal) => {
+										setError('')
+										return (await auth.authorizeGoogleLink(signal))
+											.authorizationUrl
+									}}
 								/>
 							</>
 						)

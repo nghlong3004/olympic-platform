@@ -137,11 +137,12 @@ func TestIdentityFlow(t *testing.T) {
 		return fmt.Sprintf(`{"email":"user@example.test","otp":%q,"password":"original-password"}`, code)
 	}
 	call(401, "auth/me", "", "", "")
-	if call(200, "auth/providers", "", "", "").Body.String() != `{"googleClientId":""}` {
+	if call(200, "auth/providers", "", "", "").Body.String() != `{"googleRedirect":false}` {
 		t.Fatal("Google unexpectedly enabled")
 	}
-	call(503, "auth/google/challenge", "{}", "", "")
-	call(503, "auth/google", `{"credential":"x"}`, "", "")
+	call(503, "auth/google/authorize", `{"mode":"login"}`, "", "")
+	call(503, "account/google/authorize", "{}", "", "")
+	call(404, "auth/google", `{"credential":"x"}`, "", "")
 	call(401, "account/google", "", "", "")
 	call(202, "auth/forgot-password", email, "", "")
 	if mail.count != 0 {

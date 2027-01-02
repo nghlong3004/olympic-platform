@@ -854,8 +854,7 @@ paths:
     get:
       operationId: getLoginProviders
       security: []
-      description: Returns Google sign-in capabilities. An empty client ID disables Google. Redirect sign-in is optional and
-        account linking uses Google Identity Services.
+      description: Reports whether the server-side Google redirect flow is configured.
       responses:
         "200":
           description: Available login options
@@ -894,8 +893,9 @@ paths:
     get:
       operationId: completeGoogleAuthorization
       security: []
-      description: Consumes the browser-bound transaction, exchanges the Google authorization code and redirects to a
-        same-origin auth page. A successful exchange sets the normal session refresh cookie.
+      description: Consumes the browser-bound transaction, redirects to a same-origin page. Sign-in and registration exchange
+        the code here and set the normal session refresh cookie. Linking resumes from the account page in the
+        originating authenticated session.
       parameters:
         - in: query
           name: state
@@ -911,7 +911,7 @@ paths:
             type: string
       responses:
         "303":
-          description: Same-origin auth page with an optional application result code
+          description: Same-origin auth or account page with an optional application result code
           headers:
             Location:
               schema:
@@ -920,56 +920,6 @@ paths:
               schema:
                 type: string
       summary: Complete Google Authorization
-  /api/v1/auth/google/challenge:
-    post:
-      operationId: startGoogleSignIn
-      security: []
-      description: Issues a short-lived one-use nonce bound to this browser by an HttpOnly SameSite cookie.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-      responses:
-        "200":
-          description: Challenge for Google Identity Services
-          headers:
-            Set-Cookie:
-              schema:
-                type: string
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GoogleChallenge"
-        default:
-          $ref: "#/components/responses/Error"
-      parameters:
-        - $ref: "#/components/parameters/Origin"
-        - $ref: "#/components/parameters/CSRF"
-      summary: Start Google Sign In
-  /api/v1/auth/google:
-    post:
-      operationId: loginWithGoogle
-      security: []
-      description: Exchanges a Google ID token and challenge cookie for a normal session. A new account is a student. Existing
-        email accounts must explicitly link Google first.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/GoogleCredential"
-      responses:
-        "200":
-          $ref: "#/components/responses/Session"
-        default:
-          $ref: "#/components/responses/Error"
-      parameters:
-        - $ref: "#/components/parameters/Origin"
-        - $ref: "#/components/parameters/CSRF"
-      summary: Login With Google
   /api/v1/account/google:
     get:
       operationId: getGoogleLink
@@ -986,27 +936,6 @@ paths:
       security:
         - bearer: []
       summary: Get Google Link
-    post:
-      operationId: linkGoogleAccount
-      description: Link a fresh Google identity to a signed-in account with the same verified email address. A subject can be
-        linked to one account only.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/GoogleCredential"
-      responses:
-        "204":
-          description: Account linked
-        default:
-          $ref: "#/components/responses/Error"
-      security:
-        - bearer: []
-      parameters:
-        - $ref: "#/components/parameters/Origin"
-        - $ref: "#/components/parameters/CSRF"
-      summary: Link Google Account
     delete:
       operationId: unlinkGoogleAccount
       description: Require the current local password to avoid locking the user out. Revoke other sessions.
@@ -1027,6 +956,55 @@ paths:
         - $ref: "#/components/parameters/Origin"
         - $ref: "#/components/parameters/CSRF"
       summary: Unlink Google Account
+  /api/v1/account/google/authorize:
+    post:
+      operationId: authorizeGoogleLink
+      description: Starts a separate browser-bound linking transaction in the current authenticated session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        "200":
+          description: Google authorization destination and HttpOnly transaction cookie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoogleAuthorization"
+        default:
+          $ref: "#/components/responses/Error"
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+        - $ref: "#/components/parameters/CSRF"
+      summary: Authorize Google Link
+  /api/v1/account/google/complete:
+    post:
+      operationId: completeGoogleLink
+      description: Consumes the callback continuation in the originating authenticated session and links the verified matching
+        email. Never creates a session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        "204":
+          description: Account linked
+        default:
+          $ref: "#/components/responses/Error"
+      security:
+        - bearer: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+        - $ref: "#/components/parameters/CSRF"
+      summary: Complete Google Link
   /api/v1/honors:
     get:
       operationId: listHonors
@@ -2902,13 +2880,11 @@ components:
     LoginProviders:
       type: object
       required:
-        - googleClientId
+        - googleRedirect
       properties:
-        googleClientId:
-          type: string
         googleRedirect:
           type: boolean
-          description: Whether browser redirect sign-in is configured.
+          description: Whether Google redirect sign-in and linking are configured.
     GoogleAuthorizationInput:
       type: object
       additionalProperties: false
@@ -2933,24 +2909,6 @@ components:
         authorizationUrl:
           type: string
           format: uri
-    GoogleChallenge:
-      type: object
-      required:
-        - nonce
-      properties:
-        nonce:
-          type: string
-    GoogleCredential:
-      type: object
-      additionalProperties: false
-      required:
-        - credential
-      properties:
-        credential:
-          type: string
-          minLength: 1
-          maxLength: 7800
-          writeOnly: true
     GoogleLink:
       type: object
       required:

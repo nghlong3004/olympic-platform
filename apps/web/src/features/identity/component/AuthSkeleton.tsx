@@ -1,10 +1,10 @@
-import type { Mode } from '../schema/auth'
 import { useProviders } from '../hook/useProviders'
-import './google.css'
+import type { Mode } from '../schema/auth'
+import './google-redirect.css'
 
 function ProviderSlot() {
 	const providers = useProviders()
-	if (!providers.isPending && !providers.data?.googleClientId) return null
+	if (!providers.isPending && !providers.data?.googleRedirect) return null
 	return (
 		<>
 			<div className="google-placeholder" />

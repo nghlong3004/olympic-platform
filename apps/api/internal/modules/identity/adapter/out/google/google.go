@@ -25,8 +25,6 @@ func withKeys(clientID string, keys oidc.KeySet) *Provider {
 	return &Provider{clientID: clientID, verifier: oidc.NewVerifier("https://accounts.google.com", keys, &oidc.Config{ClientID: clientID, SupportedSigningAlgs: []string{oidc.RS256}})}
 }
 
-func (p *Provider) ClientID() string { return p.clientID }
-
 func (p *Provider) Verify(ctx context.Context, raw string) (domain.GoogleAccount, error) {
 	token, err := p.verifier.Verify(ctx, raw)
 	if err != nil || len(token.Audience) != 1 || token.Subject == "" || token.Nonce == "" || token.IssuedAt.IsZero() || token.IssuedAt.After(time.Now().Add(time.Minute)) {

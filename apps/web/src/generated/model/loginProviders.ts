@@ -1,6 +1,5 @@
 
 export interface LoginProviders {
-  googleClientId: string;
-  /** Whether browser redirect sign-in is configured. */
-  googleRedirect?: boolean;
+  /** Whether Google redirect sign-in and linking are configured. */
+  googleRedirect: boolean;
 }

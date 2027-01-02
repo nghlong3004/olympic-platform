@@ -1,0 +1,20 @@
+.google-settings {
+	border-top: 1px solid var(--oh-line);
+}
+.google-settings [data-slot="collapsible-trigger"] {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	gap: var(--oh-space-2);
+	color: var(--oh-brand);
+	font-weight: var(--oh-weight-action);
+	cursor: pointer;
+	min-height: var(--oh-control-height);
+	padding-block-start: var(--oh-space-3);
+}
+.google-settings > [data-slot="collapsible-content"] {
+	margin-top: var(--oh-space-3);
+}
+.google-settings input {
+	margin-top: var(--oh-space-2);
+}

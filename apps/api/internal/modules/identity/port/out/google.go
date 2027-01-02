@@ -6,7 +6,6 @@ import (
 )
 
 type Google interface {
-	ClientID() string
 	Verify(context.Context, string) (domain.GoogleAccount, error)
 }
 

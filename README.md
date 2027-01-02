@@ -78,12 +78,12 @@ Open `http://localhost:5173` and register. Read the OTP in [Mailpit](http://127.
 
 ### Enable Google sign-in
 
-1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients) configure consent and create a **Web application** OAuth Client ID. Add exact **Authorized JavaScript origins** including `http://localhost` and `http://localhost:5173` locally for account linking and the client-ID-only sign-in option. Add test users in Testing mode.
-2. Set `CLIENT_ID` (fallback `GOOGLE_CLIENT_ID`) to the public ID ending in `.apps.googleusercontent.com` in Compose `.env` or the API process environment. With only this ID, login and registration use the Google Identity Services button.
-3. To enable the locally rendered redirect button, add `http://localhost:5173/api/v1/auth/google/callback` under **Authorized redirect URIs**. For another deployment, append `/api/v1/auth/google/callback` to the exact API `WEB_ORIGIN` exposed by the frontend proxy. Set `GOOGLE_CLIENT_SECRET` for the same OAuth client in the API environment only, then restart the API. Open `/login` or `/register`.
-4. New Gmail or Google Workspace users receive student access. Existing users sign in with a password and open **Tài khoản → Liên kết Google** with matching email. Verify other addresses via web OTP before linking.
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure consent and create a **Web application** OAuth client. Add test users while the OAuth app is in Testing mode.
+2. Under **Authorized redirect URIs**, add `http://localhost:5173/api/v1/auth/google/callback` for the local preview. For another deployment, append `/api/v1/auth/google/callback` to the exact `WEB_ORIGIN` served by the frontend proxy.
+3. Set `CLIENT_ID` (fallback `GOOGLE_CLIENT_ID`) and the matching `GOOGLE_CLIENT_SECRET` in Compose `.env` or in the API process environment. Keep the secret server-side. Recreate the Compose API with `./scripts/local.sh api` or restart a native API process with the new environment. If either value is missing, login and registration use email and password.
+4. New Gmail or Google Workspace users receive student access. Existing users sign in with a password and open **Tài khoản → Liên kết Google** to link a Google account with the same verified email. Account linking returns to that signed-in session.
 
-Leave both variables empty for email-only sign-in without Google requests. See [Google instructions](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) and [API verification](docs/api/API.md#authentication-and-authorization).
+See the [Google OpenID Connect guide](https://developers.google.com/identity/openid-connect/openid-connect) and [API verification](docs/api/API.md#authentication-and-authorization).
 
 ### Web checks
 

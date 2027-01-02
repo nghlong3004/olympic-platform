@@ -13,7 +13,6 @@ type authorizationVerifier struct {
 	nonce string
 }
 
-func (v authorizationVerifier) ClientID() string { return "fixture" }
 func (v authorizationVerifier) Verify(_ context.Context, _ string) (domain.GoogleAccount, error) {
 	return domain.GoogleAccount{Nonce: v.nonce, Subject: "fixture-subject", Email: "fixture@gmail.com"}, nil
 }

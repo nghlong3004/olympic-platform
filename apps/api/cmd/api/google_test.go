@@ -4,23 +4,41 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/google/uuid"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+
+	"github.com/google/uuid"
 	httpadapter "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/in/http"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/postgres"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/adapter/out/token"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/application"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/domain"
 	"olympic.humg.edu.vn/olympic-platform/apps/api/internal/platform/httpserver"
-	"strings"
-	"testing"
 )
 
-type fakeGoogle struct{ account domain.GoogleAccount }
+type fakeGoogle struct {
+	account         domain.GoogleAccount
+	state, verifier string
+	exchanges       int
+}
 
-func (g *fakeGoogle) ClientID() string { return "123-local.apps.googleusercontent.com" }
+func (g *fakeGoogle) URL(state, nonce, verifier string) string {
+	g.state, g.account.Nonce, g.verifier = state, nonce, verifier
+	return "https://accounts.google.com/o/oauth2/v2/auth"
+}
+
+func (g *fakeGoogle) Exchange(_ context.Context, code, verifier string) (string, error) {
+	g.exchanges++
+	if code != "test-code" || verifier != g.verifier {
+		return "", domain.ErrGoogleCredential
+	}
+	return "test-credential", nil
+}
+
 func (g *fakeGoogle) Verify(_ context.Context, raw string) (domain.GoogleAccount, error) {
 	if raw != "test-credential" {
 		return domain.GoogleAccount{}, domain.ErrGoogleCredential
@@ -28,22 +46,21 @@ func (g *fakeGoogle) Verify(_ context.Context, raw string) (domain.GoogleAccount
 	return g.account, nil
 }
 
-func TestGoogleSignIn(t *testing.T) {
+func TestGoogleRedirectIntegration(t *testing.T) {
 	ctx := t.Context()
 	db := testDB(t)
 	store := postgres.Store{DB: db}
 	key := []byte(uuid.NewString())
-	provider := &fakeGoogle{domain.GoogleAccount{Subject: "1001", Email: "teacher@example.edu", HostedDomain: "example.edu", Name: "Cô Mai"}}
+	provider := &fakeGoogle{account: domain.GoogleAccount{Subject: "1001", Email: "teacher@example.edu", HostedDomain: "example.edu", Name: "Cô Mai"}}
 	mail := &testMailbox{}
 	service, err := application.New(store, token.New(key), mail, key, provider)
 	if err != nil {
 		t.Fatal(err)
 	}
-	origin := "https://olympic.example.test"
+	const origin = "https://olympic.example.test"
 	r := httpserver.New(slog.New(slog.DiscardHandler), db.Ping)
-	httpadapter.Handler{Service: service, Origin: origin, Secure: true}.Mount(r)
-	var binding *http.Cookie
-	call := func(want int, method, path, body, access string) *httptest.ResponseRecorder {
+	httpadapter.Handler{Service: service, Origin: origin, Secure: true, GoogleAuthorization: provider}.Mount(r)
+	call := func(want int, method, path, body, access string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
 		t.Helper()
 		req := httptest.NewRequest(method, "/api/v1/"+path, strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
@@ -52,84 +69,86 @@ func TestGoogleSignIn(t *testing.T) {
 		if access != "" {
 			req.Header.Set("Authorization", "Bearer "+access)
 		}
-		if binding != nil {
-			req.AddCookie(binding)
+		for _, cookie := range cookies {
+			req.AddCookie(cookie)
 		}
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, req)
 		if w.Code != want {
-			t.Fatalf("%s %s got %d, want %d", method, path, w.Code, want)
+			t.Fatalf("%s returned %d, want %d", method, w.Code, want)
 		}
 		return w
 	}
-	challenge := func() {
+	cookie := func(w *httptest.ResponseRecorder, name string) *http.Cookie {
 		t.Helper()
-		resp := call(200, "POST", "auth/google/challenge", "{}", "")
-		var challenge struct{ Nonce string }
-		if err := json.Unmarshal(resp.Body.Bytes(), &challenge); err != nil || challenge.Nonce == "" {
-			t.Fatal("no nonce")
+		for _, c := range w.Result().Cookies() {
+			if c.Name == name && c.MaxAge >= 0 {
+				return c
+			}
 		}
-		if len(resp.Result().Cookies()) != 1 {
-			t.Fatal("missing cookie")
+		t.Fatalf("missing %s cookie", name)
+		return nil
+	}
+	start := func(path, body, access string) *http.Cookie {
+		t.Helper()
+		return cookie(call(200, "POST", path, body, access), "__Host-google_authorization")
+	}
+	callback := func(binding *http.Cookie, result string, query url.Values) *httptest.ResponseRecorder {
+		t.Helper()
+		query.Set("state", provider.state)
+		w := call(303, "GET", "auth/google/callback?"+query.Encode(), "", "", binding)
+		if w.Header().Get("Location") != result {
+			t.Fatal("unexpected callback result")
 		}
-		binding = resp.Result().Cookies()[0]
-		if !binding.HttpOnly || !binding.Secure || binding.SameSite != http.SameSiteStrictMode || binding.Path != "/" || !strings.HasPrefix(binding.Name, "__Host-") {
-			t.Fatal("weak binding cookie")
-		}
-		provider.account.Nonce = challenge.Nonce
+		return w
 	}
-	const credential = `{"credential":"test-credential"}`
-	if !strings.Contains(call(200, "GET", "auth/providers", "", "").Body.String(), provider.ClientID()) {
-		t.Fatal("missing web client id")
-	}
-	challenge()
-	call(422, "POST", "auth/google", `{"credential":"bad"}`, "")
-	call(422, "POST", "auth/google", `{"credential":"test-credential","role":"admin"}`, "")
-	original := binding.Value
-	binding.Value = "another-browser-cookie-testing"
-	call(422, "POST", "auth/google", credential, "")
-	binding.Value = original
-	if _, err = db.Exec(ctx, `UPDATE identity_google_challenges SET expires_at=now()-interval '1 second'`); err != nil {
-		t.Fatal(err)
-	}
-	call(422, "POST", "auth/google", credential, "")
-	challenge()
+	code := func() url.Values { return url.Values{"code": {"test-code"}} }
 	type session struct {
 		AccessToken string
 		User        struct{ ID, Role, School string }
 	}
-	login := func() session {
+	login := func(expected string) session {
 		t.Helper()
-		w := call(200, "POST", "auth/google", credential, "")
+		binding := start("auth/google/authorize", `{"mode":"login"}`, "")
+		w := callback(binding, expected, code())
+		if expected != "/login" {
+			return session{}
+		}
+		refresh := cookie(w, "__Host-refresh_token")
 		var out session
-		if json.Unmarshal(w.Body.Bytes(), &out) != nil || out.AccessToken == "" || len(w.Result().Cookies()) != 1 || strings.Contains(w.Body.String(), credential) {
-			t.Fatal("missing or unsafe session")
+		w = call(200, "POST", "auth/refresh", "{}", "", refresh)
+		if json.Unmarshal(w.Body.Bytes(), &out) != nil || out.AccessToken == "" {
+			t.Fatal("missing session")
 		}
 		return out
 	}
-	first := login()
+
+	providers := call(200, "GET", "auth/providers", "", "")
+	if strings.TrimSpace(providers.Body.String()) != `{"googleRedirect":true}` {
+		t.Fatal("unexpected public provider capability")
+	}
+	call(404, "POST", "auth/google/challenge", "{}", "")
+	call(404, "POST", "auth/google", "{}", "")
+	call(405, "POST", "account/google", "{}", "")
+	call(422, "POST", "auth/google/authorize", `{"mode":"link"}`, "")
+	call(401, "POST", "account/google/authorize", "{}", "")
+
+	first := login("/login")
 	if first.User.Role != "student" || first.User.School != "" {
 		t.Fatal("unverified permissions")
 	}
-	call(422, "POST", "auth/google", credential, "")
 	if _, err := db.Exec(ctx, `UPDATE identity_users SET role='lecturer',school='HUMG' WHERE id=$1`, first.User.ID); err != nil {
 		t.Fatal(err)
 	}
-	challenge()
-	again := login()
+	again := login("/login")
 	if first.User.ID != again.User.ID || again.User.Role != "lecturer" || again.User.School != "HUMG" {
 		t.Fatal("login changed account or permissions")
 	}
-	call(401, "GET", "account/google", "", "")
 	provider.account.Subject = "1002"
-	challenge()
-	call(409, "POST", "auth/google", credential, "")
-	provider.account.Email = "another@example.org"
-	provider.account.HostedDomain = ""
-	challenge()
-	call(422, "POST", "auth/google", credential, "")
-	challenge()
-	call(403, "POST", "account/google", credential, again.AccessToken)
+	login("/login?googleResult=google_link_required")
+	provider.account.Email, provider.account.HostedDomain = "another@example.org", ""
+	login("/login?googleResult=google_verify_email")
+
 	const password = "local-password-123"
 	if err := service.Forgot(ctx, "teacher@example.edu", "local"); err != nil {
 		t.Fatal(err)
@@ -141,49 +160,51 @@ func TestGoogleSignIn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	provider.account.Subject = "1001"
-	provider.account.Email = "teacher@example.edu"
-	provider.account.HostedDomain = "example.edu"
-	challenge()
-	other := login()
+	provider.account.Subject, provider.account.Email, provider.account.HostedDomain = "1001", "teacher@example.edu", "example.edu"
+	other := login("/login")
 	call(422, "DELETE", "account/google", `{"password":"wrongpassword"}`, current.Access)
 	call(204, "DELETE", "account/google", `{"password":"local-password-123"}`, current.Access)
 	if _, err := service.Me(ctx, other.AccessToken); !errors.Is(err, domain.ErrSession) {
 		t.Fatal("old Google session still active")
 	}
-	if !strings.Contains(call(200, "GET", "account/google", "", current.Access).Body.String(), `"linked":false`) {
-		t.Fatal("did not unlink")
+	login("/login?googleResult=google_link_required")
+
+	link := func() *http.Cookie {
+		t.Helper()
+		binding := start("account/google/authorize", "{}", current.Access)
+		exchanges := provider.exchanges
+		w := callback(binding, "/account?googleResult=google_link_pending", code())
+		if provider.exchanges != exchanges || len(w.Result().Cookies()) != 2 {
+			t.Fatal("link callback exchanged before same-origin session verification")
+		}
+		next := cookie(w, "__Host-google_link")
+		if !next.Secure || !next.HttpOnly || next.SameSite != http.SameSiteStrictMode {
+			t.Fatal("weak continuation binding")
+		}
+		return next
 	}
-	challenge()
-	call(409, "POST", "auth/google", credential, "")
-	challenge()
-	call(204, "POST", "account/google", credential, current.Access)
-	challenge()
-	if login().User.ID != first.User.ID {
-		t.Fatal("link created another account")
-	}
-	provider.account.Email = "second@gmail.com"
-	provider.account.HostedDomain = ""
-	provider.account.Subject = "2000"
-	challenge()
-	second := login()
-	if second.User.ID == first.User.ID || second.User.Role != "student" {
-		t.Fatal("duplicate name resolved to existing user")
-	}
-	// Two valid submissions of a single callback cannot each mint a session.
-	challenge()
-	statuses := make(chan error, 2)
-	for range 2 {
-		go func() {
-			_, err := service.GoogleLogin(ctx, "test-credential", binding.Value, "google-test")
-			statuses <- err
-		}()
-	}
-	a, b := <-statuses, <-statuses
-	if !(a == nil && errors.Is(b, domain.ErrGoogleCredential) || b == nil && errors.Is(a, domain.ErrGoogleCredential)) {
-		t.Fatalf("concurrent Google login errors %v and %v", a, b)
-	}
-	if err := store.Prune(ctx); err != nil {
+	cancellation := start("account/google/authorize", "{}", current.Access)
+	callback(cancellation, "/account?googleResult=google_cancelled", url.Values{"error": {"access_denied"}})
+	next := link()
+	call(401, "POST", "account/google/complete", "{}", "", next)
+	secondSession, err := service.Login(ctx, "teacher@example.edu", password, "local")
+	if err != nil {
 		t.Fatal(err)
+	}
+	call(422, "POST", "account/google/complete", "{}", secondSession.Access, next)
+	provider.account.Email = "another@example.org"
+	call(403, "POST", "account/google/complete", "{}", current.Access, next)
+	provider.account.Email = "teacher@example.edu"
+	next = link()
+	completed := call(204, "POST", "account/google/complete", "{}", current.Access, next)
+	if cookies := completed.Result().Cookies(); len(cookies) != 1 || cookies[0].Name != "__Host-google_link" || cookies[0].MaxAge >= 0 {
+		t.Fatal("link completion created a session or did not clear continuation")
+	}
+	call(422, "POST", "account/google/complete", "{}", current.Access, next)
+	if !strings.Contains(call(200, "GET", "account/google", "", current.Access).Body.String(), `"linked":true`) {
+		t.Fatal("did not link")
+	}
+	if login("/login").User.ID != first.User.ID {
+		t.Fatal("link changed the account")
 	}
 }

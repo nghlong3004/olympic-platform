@@ -19,8 +19,10 @@ import type {
   AcceptedResponse,
   AdminOverview,
   AssignRoleBody,
+  AuthorizeGoogleLinkBody,
   CommunityNotice,
   CommunitySidebar,
+  CompleteGoogleLinkBody,
   ContestDraft,
   ContestEnrollment,
   ContestList,
@@ -38,8 +40,6 @@ import type {
   ForgotPasswordBody,
   GoogleAuthorization,
   GoogleAuthorizationInput,
-  GoogleChallenge,
-  GoogleCredential,
   GoogleLink,
   HonorAward,
   HonorClaim,
@@ -86,7 +86,6 @@ import type {
   SessionResponse,
   SetList,
   StandingPage,
-  StartGoogleSignInBody,
   SubmissionAppeal,
   TeamChange,
   TeamDirectory,
@@ -156,15 +155,13 @@ export const getMyMembershipsResponseMock = (overrideResponse?: OwnMembership[])
 
 export const getShowMembershipResponseMock = (overrideResponse: Partial<Extract<PostReceipt, object>> = {}): PostReceipt => ({id: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getGetLoginProvidersResponseMock = (overrideResponse: Partial<Extract<LoginProviders, object>> = {}): LoginProviders => ({googleClientId: faker.string.alpha({length: {min: 10, max: 20}}), googleRedirect: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
+export const getGetLoginProvidersResponseMock = (overrideResponse: Partial<Extract<LoginProviders, object>> = {}): LoginProviders => ({googleRedirect: faker.datatype.boolean(), ...overrideResponse})
 
 export const getAuthorizeGoogleResponseMock = (overrideResponse: Partial<Extract<GoogleAuthorization, object>> = {}): GoogleAuthorization => ({authorizationUrl: faker.internet.url(), ...overrideResponse})
 
-export const getStartGoogleSignInResponseMock = (overrideResponse: Partial<Extract<GoogleChallenge, object>> = {}): GoogleChallenge => ({nonce: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
-
-export const getLoginWithGoogleResponseMock = (overrideResponse: Partial<Extract<SessionResponse, object>> = {}): SessionResponse => ({accessToken: faker.string.alpha({length: {min: 10, max: 20}}), tokenType: "Bearer", expiresIn: 900, user: {id: faker.string.uuid(), email: faker.internet.email(), displayName: faker.string.alpha({length: {min: 10, max: 20}}), school: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), role: faker.helpers.arrayElement(Object.values(Role))}, ...overrideResponse})
-
 export const getGetGoogleLinkResponseMock = (overrideResponse: Partial<Extract<GoogleLink, object>> = {}): GoogleLink => ({linked: faker.datatype.boolean(), ...overrideResponse})
+
+export const getAuthorizeGoogleLinkResponseMock = (overrideResponse: Partial<Extract<GoogleAuthorization, object>> = {}): GoogleAuthorization => ({authorizationUrl: faker.internet.url(), ...overrideResponse})
 
 export const getListHonorsResponseMock = (overrideResponse?: HonorAward[]): HonorAward[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), event: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), year: faker.number.int(), organizer: faker.string.alpha({length: {min: 10, max: 20}}), category: faker.string.alpha({length: {min: 10, max: 20}}), level: faker.string.alpha({length: {min: 10, max: 20}}), ownerId: faker.string.alpha({length: {min: 10, max: 20}}), ownerName: faker.string.alpha({length: {min: 10, max: 20}}), teamId: faker.string.alpha({length: {min: 10, max: 20}}), school: faker.string.alpha({length: {min: 10, max: 20}}), prize: faker.string.alpha({length: {min: 10, max: 20}}), memberIds: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), members: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({avatar: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}})})), consent: faker.string.alpha({length: {min: 10, max: 20}}), postId: faker.string.alpha({length: {min: 10, max: 20}})})))
 
@@ -668,30 +665,6 @@ export const getCompleteGoogleAuthorizationMockHandler = (overrideResponse?: unk
   }, options)
 }
 
-export const getStartGoogleSignInMockHandler = (overrideResponse?: GoogleChallenge | ((info: Parameters<HttpResponseResolver<PathParams, StartGoogleSignInBody>>[0]) => Promise<GoogleChallenge> | GoogleChallenge), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, StartGoogleSignInBody>('*/api/v1/auth/google/challenge', async (info: Parameters<HttpResponseResolver<PathParams, StartGoogleSignInBody>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStartGoogleSignInResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getLoginWithGoogleMockHandler = (overrideResponse?: SessionResponse | ((info: Parameters<HttpResponseResolver<PathParams, GoogleCredential>>[0]) => Promise<SessionResponse> | SessionResponse), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, GoogleCredential>('*/api/v1/auth/google', async (info: Parameters<HttpResponseResolver<PathParams, GoogleCredential>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getLoginWithGoogleResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
 export const getGetGoogleLinkMockHandler = (overrideResponse?: GoogleLink | ((info: Parameters<HttpResponseResolver>[0]) => Promise<GoogleLink> | GoogleLink), options?: RequestHandlerOptions) => {
   return http.get('*/api/v1/account/google', async (info: Parameters<HttpResponseResolver>[0]) => {
 
@@ -704,8 +677,8 @@ export const getGetGoogleLinkMockHandler = (overrideResponse?: GoogleLink | ((in
   }, options)
 }
 
-export const getLinkGoogleAccountMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, GoogleCredential>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, GoogleCredential>('*/api/v1/account/google', async (info: Parameters<HttpResponseResolver<PathParams, GoogleCredential>>[0]) => {
+export const getUnlinkGoogleAccountMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, UnlinkGoogleBody>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete<PathParams, UnlinkGoogleBody>('*/api/v1/account/google', async (info: Parameters<HttpResponseResolver<PathParams, UnlinkGoogleBody>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -714,8 +687,20 @@ export const getLinkGoogleAccountMockHandler = (overrideResponse?: void | ((info
   }, options)
 }
 
-export const getUnlinkGoogleAccountMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, UnlinkGoogleBody>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<PathParams, UnlinkGoogleBody>('*/api/v1/account/google', async (info: Parameters<HttpResponseResolver<PathParams, UnlinkGoogleBody>>[0]) => {
+export const getAuthorizeGoogleLinkMockHandler = (overrideResponse?: GoogleAuthorization | ((info: Parameters<HttpResponseResolver<PathParams, AuthorizeGoogleLinkBody>>[0]) => Promise<GoogleAuthorization> | GoogleAuthorization), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, AuthorizeGoogleLinkBody>('*/api/v1/account/google/authorize', async (info: Parameters<HttpResponseResolver<PathParams, AuthorizeGoogleLinkBody>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getAuthorizeGoogleLinkResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getCompleteGoogleLinkMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, CompleteGoogleLinkBody>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, CompleteGoogleLinkBody>('*/api/v1/account/google/complete', async (info: Parameters<HttpResponseResolver<PathParams, CompleteGoogleLinkBody>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -1295,11 +1280,10 @@ export const getOlympicPlatformAPIMock = () => [
   getGetLoginProvidersMockHandler(),
   getAuthorizeGoogleMockHandler(),
   getCompleteGoogleAuthorizationMockHandler(),
-  getStartGoogleSignInMockHandler(),
-  getLoginWithGoogleMockHandler(),
   getGetGoogleLinkMockHandler(),
-  getLinkGoogleAccountMockHandler(),
   getUnlinkGoogleAccountMockHandler(),
+  getAuthorizeGoogleLinkMockHandler(),
+  getCompleteGoogleLinkMockHandler(),
   getListHonorsMockHandler(),
   getGetHonorMockHandler(),
   getRespondHonorTagMockHandler(),

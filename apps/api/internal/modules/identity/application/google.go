@@ -12,53 +12,6 @@ import (
 	inport "olympic.humg.edu.vn/olympic-platform/apps/api/internal/modules/identity/port/in"
 )
 
-func (s *Service) GoogleClientID() string {
-	if s.google == nil {
-		return ""
-	}
-	return s.google.ClientID()
-}
-
-func (s *Service) GoogleChallenge(ctx context.Context, binding, ip string) (string, string, error) {
-	if s.google == nil {
-		return "", "", domain.ErrGoogleUnavailable
-	}
-	if err := s.store.Allow(ctx, s.digest("google-challenge", ip), 180); err != nil {
-		return "", "", err
-	}
-	// A browser may open several tabs. Each challenge has its own one-use nonce.
-	if len(binding) < 26 || len(binding) > 64 {
-		binding = rand.Text()
-	}
-	nonce := rand.Text()
-	err := s.store.IssueGoogleNonce(ctx, s.digest("google", binding, nonce))
-	return nonce, binding, err
-}
-
-func (s *Service) verifiedGoogle(ctx context.Context, credential, binding, ip string) (domain.GoogleAccount, error) {
-	if s.google == nil {
-		return domain.GoogleAccount{}, domain.ErrGoogleUnavailable
-	}
-	if credential == "" || len(credential) > 7800 || len(binding) < 26 || len(binding) > 64 {
-		return domain.GoogleAccount{}, domain.ErrGoogleCredential
-	}
-	if err := s.store.Allow(ctx, s.digest("google-login", ip), 60); err != nil {
-		return domain.GoogleAccount{}, err
-	}
-	acct, err := s.google.Verify(ctx, credential)
-	if err != nil {
-		return domain.GoogleAccount{}, err
-	}
-	acct, err = normalizeGoogleAccount(acct)
-	if err != nil {
-		return domain.GoogleAccount{}, err
-	}
-	if err = s.store.ConsumeGoogleNonce(ctx, s.digest("google", binding, acct.Nonce)); err != nil {
-		return domain.GoogleAccount{}, err
-	}
-	return acct, nil
-}
-
 func normalizeGoogleAccount(acct domain.GoogleAccount) (domain.GoogleAccount, error) {
 	email, err := address(acct.Email)
 	if err != nil || !validText(acct.Subject, 1, 255) || !validText(acct.Nonce, 26, 64) {
@@ -70,14 +23,6 @@ func normalizeGoogleAccount(acct domain.GoogleAccount) (domain.GoogleAccount, er
 		acct.Name = "Thành viên " + rand.Text()[:8]
 	}
 	return acct, nil
-}
-
-func (s *Service) GoogleLogin(ctx context.Context, credential, binding, ip string) (inport.Login, error) {
-	acct, err := s.verifiedGoogle(ctx, credential, binding, ip)
-	if err != nil {
-		return inport.Login{}, err
-	}
-	return s.loginGoogleAccount(ctx, acct)
 }
 
 func (s *Service) IssueGoogleAuthorization(ctx context.Context, transaction, ip string) error {
@@ -101,21 +46,29 @@ func (s *Service) ConsumeGoogleAuthorization(ctx context.Context, transaction, i
 }
 
 func (s *Service) GoogleAuthorizationLogin(ctx context.Context, credential, nonce string) (inport.Login, error) {
-	if s.google == nil {
-		return inport.Login{}, domain.ErrGoogleUnavailable
-	}
-	if credential == "" || len(credential) > 7800 || !validText(nonce, 26, 64) {
-		return inport.Login{}, domain.ErrGoogleCredential
-	}
-	acct, err := s.google.Verify(ctx, credential)
-	if err != nil || subtle.ConstantTimeCompare([]byte(nonce), []byte(acct.Nonce)) != 1 {
-		return inport.Login{}, domain.ErrGoogleCredential
-	}
-	acct, err = normalizeGoogleAccount(acct)
+	acct, err := s.verifyGoogleAuthorization(ctx, credential, nonce)
 	if err != nil {
 		return inport.Login{}, err
 	}
 	return s.loginGoogleAccount(ctx, acct)
+}
+
+func (s *Service) verifyGoogleAuthorization(ctx context.Context, credential, nonce string) (domain.GoogleAccount, error) {
+	if s.google == nil {
+		return domain.GoogleAccount{}, domain.ErrGoogleUnavailable
+	}
+	if credential == "" || len(credential) > 7800 || !validText(nonce, 26, 64) {
+		return domain.GoogleAccount{}, domain.ErrGoogleCredential
+	}
+	acct, err := s.google.Verify(ctx, credential)
+	if err != nil || subtle.ConstantTimeCompare([]byte(nonce), []byte(acct.Nonce)) != 1 {
+		return domain.GoogleAccount{}, domain.ErrGoogleCredential
+	}
+	acct, err = normalizeGoogleAccount(acct)
+	if err != nil {
+		return domain.GoogleAccount{}, err
+	}
+	return acct, nil
 }
 
 func (s *Service) loginGoogleAccount(ctx context.Context, acct domain.GoogleAccount) (inport.Login, error) {
@@ -145,15 +98,19 @@ func (s *Service) GoogleLinked(ctx context.Context, access string) (bool, error)
 	return s.store.GoogleLinked(ctx, user.ID)
 }
 
-func (s *Service) LinkGoogle(ctx context.Context, access, credential, binding, ip string) error {
+func (s *Service) GoogleLinkSession(ctx context.Context, access string) (domain.Session, error) {
 	sess, err := s.tokens.ReadAccess(access)
 	if err != nil {
-		return err
+		return domain.Session{}, err
 	}
-	if _, err = s.store.Current(ctx, sess); err != nil {
-		return err
+	if _, err := s.store.Current(ctx, sess); err != nil {
+		return domain.Session{}, err
 	}
-	acct, err := s.verifiedGoogle(ctx, credential, binding, ip)
+	return sess, nil
+}
+
+func (s *Service) GoogleAuthorizationLink(ctx context.Context, sess domain.Session, credential, nonce string) error {
+	acct, err := s.verifyGoogleAuthorization(ctx, credential, nonce)
 	if err != nil {
 		return err
 	}
