@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom'
 
 const items = JSON.parse(
 	readFileSync(
-		new URL('../src/features/university/data/humg.json', import.meta.url),
+		new URL('../public/data/humg.json', import.meta.url),
 		'utf8',
 	),
 )

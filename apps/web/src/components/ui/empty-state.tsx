@@ -11,7 +11,7 @@ export function EmptyState({
 	action?: ReactNode
 }) {
 	return (
-		<div className="surface empty-state">
+		<div className="surface empty-state grid justify-items-center text-center content-center gap-3 py-8 [&>svg]:text-brand">
 			<Icon aria-hidden="true" className="icon-large" />
 			<p>{children}</p>
 			{action}

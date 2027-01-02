@@ -1,47 +1,4 @@
 @reference "../index.css";
-.management-shell {
-	display: grid;
-	grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
-	align-items: start;
-	gap: var(--oh-layout-gap);
-}
-.management-nav {
-	display: grid;
-	gap: var(--oh-space-3);
-	position: sticky;
-	top: calc(var(--oh-header-height) + var(--oh-space-4));
-	padding: var(--oh-space-3);
-}
-.management-nav > span {
-	font-weight: var(--oh-weight-heading);
-	padding: var(--oh-space-3);
-	border-bottom: var(--oh-border-width) solid var(--oh-line);
-	color: var(--oh-ocean-accent);
-}
-.management-nav nav {
-	display: grid;
-	gap: var(--oh-space-1);
-}
-.management-nav a {
-	justify-content: start;
-	text-align: start;
-	color: var(--oh-muted);
-	font-weight: var(--oh-weight-medium);
-	border-radius: var(--oh-radius-control);
-	padding: var(--oh-space-2) var(--oh-space-3);
-}
-.management-nav a[aria-current],
-.management-nav a:hover {
-	color: var(--oh-brand);
-	background: var(--oh-soft);
-	text-decoration: none;
-}
-.management-nav [data-slot="select-trigger"] {
-	display: none;
-}
-.management-main {
-	min-width: 0;
-}
 .teach-summary {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -98,43 +55,7 @@
 	display: block;
 	margin-top: var(--oh-space-1-5);
 }
-@variant max-lg {
-	.management-shell {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.management-nav {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		position: static;
-		gap: var(--oh-space-2);
-	}
-	.management-nav nav {
-		display: none;
-	}
-	.management-nav > span {
-		padding: 0 var(--oh-space-2);
-		border: none;
-	}
-	.management-shell .management-nav [data-slot="select-trigger"] {
-		display: block;
-		flex: 1;
-		min-width: 0;
-	}
-}
 @variant max-md {
-	.management-nav > span {
-		display: none;
-	}
-	.management-nav.surface {
-		padding: 0;
-		background: none;
-		border: none;
-		box-shadow: none;
-	}
-	.management-shell .management-nav [data-slot="select-trigger"] {
-		width: 100%;
-	}
 	.teach-summary {
 		gap: var(--oh-space-2);
 	}
@@ -248,10 +169,6 @@
 		grid-column: 3;
 		grid-row: 1 / span 2;
 	}
-}
-.management-nav a[aria-current] {
-	font-weight: var(--oh-weight-action);
-	box-shadow: inset 3px 0 currentColor;
 }
 .management-shell .management-nav [data-slot="select-trigger"] {
 	background-color: var(--oh-coast-tint);

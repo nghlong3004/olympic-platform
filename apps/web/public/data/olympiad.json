@@ -1,0 +1,46 @@
+{
+  "uid": "olympic-toan-sinh-vien-2027@olympic.humg.edu.vn",
+  "summary": "Olympic Toán học sinh viên 2027",
+  "title": "Olympic Toán học sinh viên toàn quốc 2027",
+  "shortTitle": "Olympic Toán sinh viên 2027",
+  "cardTitle": "Olympic Toán 2027",
+  "organizer": "Hội Toán học Việt Nam",
+  "location": "Trường Đại học Quảng Nam",
+  "cardLocation": "29/03 · Quảng Nam",
+  "dateRange": "29/03 – 03/04/2027",
+  "downloadName": "Olympic-Toan-2027.ics",
+  "notice": "https://www.vms.org.vn/post/thong-bao-so-1-olympic-toan-hoc-sinh-vien-va-hoc-sinh-nam-2027",
+  "noticeLabel": "Thông báo số 1 · Hội Toán học Việt Nam",
+  "firstDay": "2027-03-29",
+  "endExclusive": "2027-04-04",
+  "milestones": [
+    {
+      "date": "2027-01-01",
+      "shortTitle": "Đăng ký đội tuyển",
+      "until": "2027-03-13",
+      "title": "Hạn đăng ký đội tuyển",
+      "detail": "Từ 01/01 đến hết 12/03, các trường gửi danh sách sinh viên theo môn và bảng thi."
+    },
+    {
+      "date": "2027-03-29",
+      "shortTitle": "Tập trung",
+      "until": "2027-03-30",
+      "title": "Tập trung tại Quảng Nam",
+      "detail": "Các đoàn đến Trường Đại học Quảng Nam và làm thủ tục đăng ký tại điểm thi."
+    },
+    {
+      "date": "2027-03-30",
+      "shortTitle": "Khai mạc và thi",
+      "until": "2027-04-03",
+      "title": "Khai mạc kỳ thi",
+      "detail": "Chương trình từ 30/03 đến 02/04 gồm lễ khai mạc, các buổi thi, chấm bài và xét giải."
+    },
+    {
+      "date": "2027-04-03",
+      "shortTitle": "Trao giải",
+      "until": "2027-04-04",
+      "title": "Tổng kết và trao giải",
+      "detail": "Các đội tuyển dự lễ tổng kết và nhận giải tại Trường Đại học Quảng Nam vào thứ Bảy, 03/04."
+    }
+  ]
+}

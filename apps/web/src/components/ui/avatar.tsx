@@ -11,9 +11,12 @@ export function Avatar({ value = '', name }: { value?: string; name: string }) {
 			? value
 			: null
 	return (
-		<span className="portrait" aria-hidden="true">
+		<span
+			className="portrait inline-grid place-items-center rounded-full flex-none overflow-hidden size-8 bg-accent text-brand font-heading"
+			aria-hidden="true"
+		>
 			{src ? (
-				<img src={src} loading="lazy" alt="" />
+				<img src={src} loading="lazy" alt="" className="size-full object-cover" />
 			) : Object.hasOwn(presets, value) ? (
 				presets[value as keyof typeof presets]
 			) : (

@@ -76,7 +76,7 @@ export function AvatarPicker({
 			<div className="cluster">
 				{['', ...Object.keys(presets)].map((id, i) => (
 					<Button
-						variant="platform"
+						variant="unstyled"
 						className="avatar-option"
 						type="button"
 						key={id}
@@ -94,7 +94,7 @@ export function AvatarPicker({
 					<Avatar value={value} name={name} />
 				)}
 			</div>
-			<label className="secondary upload-label">
+			<label className="secondary upload-label inline-flex w-fit max-w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border bg-transparent px-4 py-2.5 min-h-(--oh-control-height) text-sm font-action leading-action text-foreground hover:bg-accent">
 				<Camera className="icon-default" />
 				Chọn ảnh cá nhân
 				<input
@@ -158,9 +158,7 @@ export function AvatarPicker({
 									onChange={(e) => moveY(e.target.valueAsNumber)}
 								/>
 							</label>
-							<Button
-								variant="platform"
-								className="secondary"
+							<Button variant="secondary"
 								type="button"
 								onClick={() => {
 									const data = canvas.current?.toDataURL('image/jpeg', 0.87)
@@ -176,7 +174,7 @@ export function AvatarPicker({
 							</Button>
 						</>
 					)}
-					<Button variant="platform" type="button" onClick={cancel}>
+					<Button variant="ghost" size="plain" type="button" onClick={cancel}>
 						Bỏ cắt ảnh
 					</Button>
 				</div>

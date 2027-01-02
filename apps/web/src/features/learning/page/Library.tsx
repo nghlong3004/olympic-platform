@@ -118,16 +118,14 @@ export function Library({
 							Khu giảng dạy
 						</Link>
 					)}
-					<Button asChild variant="platform">
-						<Link className="secondary" to="/documents">
+					<Button asChild variant="secondary">
+						<Link to="/documents">
 							<ScanText className="icon-small" />
 							Đọc PDF và ảnh
 						</Link>
 					</Button>
 					{!notes && student(user) && !form && (
-						<Button
-							variant="platform"
-							className="secondary"
+						<Button variant="secondary"
 							type="button"
 							onClick={() => show(true)}
 						>
@@ -170,7 +168,7 @@ export function Library({
 					<div className="study-search">
 						<Search className="icon-default" />
 						<Input
-							platform
+							
 							type="search"
 							aria-label="Tìm kiếm"
 							placeholder={
@@ -202,10 +200,8 @@ export function Library({
 					/>
 				)}
 				{student(user) && !mistakes && (
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary"
 						aria-pressed={saved}
 						onClick={() => history.replace(url({ saved: saved ? '' : '1' }))}
 					>
@@ -226,9 +222,7 @@ export function Library({
 								? retry.length + ' câu sai'
 								: shown.length + ' bộ đề'}
 					</small>
-					<Button
-						variant="platform"
-						className="secondary"
+					<Button variant="secondary"
 						type="button"
 						onClick={() =>
 							history.replace(url({ q: '', topic: '', subject: '', saved: '' }))
@@ -292,10 +286,9 @@ export function Library({
 									{q.text}
 								</div>
 							))}
-							<Button asChild variant="platform">
+							<Button asChild variant="default">
 								<Link
 									from="/"
-									className="primary"
 									href={'/practice/run/mistakes?' + retryParams}
 								>
 									Luyện lại {retry.length} câu
@@ -392,14 +385,13 @@ function SetRow({ set: s, user }: { set: PracticeSummary; user: Viewer }) {
 					</div>
 				)}
 				<div className="cluster">
-					<Button asChild variant="platform">
-						<Link from="/" href={'/sets/' + s.id} className="secondary">
+					<Button asChild variant="secondary">
+						<Link from="/" href={'/sets/' + s.id}>
 							Xem bộ đề <ArrowRight className="icon-small" />
 						</Link>
 					</Button>
 					{student(user) && (
-						<Button
-							variant="platform"
+						<Button variant="icon" size="icon"
 							type="button"
 							className="icon-button"
 							disabled={save.isPending}
@@ -462,10 +454,9 @@ function Roadmap({
 					<p>Lưu bộ đề rồi chọn “Chỉ bộ đề đã lưu” để tạo lộ trình riêng.</p>
 				)}
 				{!user ? (
-					<Button asChild variant="platform">
+					<Button asChild variant="default">
 						<Link
 							from="/"
-							className="primary"
 							href={login(location.pathname + location.search)}
 						>
 							Đăng nhập để theo dõi
@@ -474,8 +465,8 @@ function Roadmap({
 				) : (
 					student(user) &&
 					(resume ? (
-						<Button asChild variant="platform">
-							<Link from="/" className="primary" href={resume}>
+						<Button asChild variant="default">
+							<Link from="/" href={resume}>
 								{correct ? 'Học tiếp' : 'Bắt đầu học'}{' '}
 								<ArrowRight className="icon-small" />
 							</Link>
@@ -623,10 +614,9 @@ function Notes({
 										Đọc bài <ArrowRight className="icon-small" />
 									</Link>
 									{p.set.id && (
-										<Button asChild variant="platform">
+										<Button asChild variant="secondary">
 											<Link
 												from="/"
-												className="secondary"
 												href={`/sets/${p.set.id}?from=${p.id}`}
 											>
 												<BookOpen className="icon-small" />
@@ -647,7 +637,7 @@ function Notes({
 						<div className="cluster">
 							{page > 0 && (
 								<Button
-									variant="platform"
+									variant="ghost" size="plain"
 									type="button"
 									onClick={() => move(page - 1)}
 								>
@@ -656,7 +646,7 @@ function Notes({
 							)}
 							{items.length === 20 && (
 								<Button
-									variant="platform"
+									variant="ghost" size="plain"
 									type="button"
 									onClick={() => move(page + 1)}
 								>

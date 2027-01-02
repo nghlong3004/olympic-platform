@@ -91,7 +91,6 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 				))}
 			</Select>
 			<Input
-				platform
 				aria-label={`Trường của ${user.email}`}
 				maxLength={120}
 				placeholder="Trường đã xác minh"
@@ -101,7 +100,6 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 			/>
 			{(changedSchool || next !== user.role) && (
 				<Input
-					platform
 					aria-label="Lý do cập nhật"
 					maxLength={500}
 					placeholder="Lý do cập nhật"
@@ -110,7 +108,8 @@ function RoleEditor({ user, viewerId }: { user: User; viewerId: string }) {
 				/>
 			)}
 			<Button
-				variant="platform"
+				variant="ghost"
+				size="plain"
 				type="button"
 				onClick={confirmChange}
 				disabled={
@@ -155,7 +154,6 @@ function UserList({ id }: { id: string }) {
 				)}
 			>
 				<Input
-					platform
 					{...register('term')}
 					type="search"
 					aria-label="Tìm người dùng"
@@ -170,7 +168,7 @@ function UserList({ id }: { id: string }) {
 						</SelectItem>
 					))}
 				</FormSelect>
-				<Button variant="platform" type="submit" className="primary">
+				<Button type="submit">
 					Tìm kiếm
 				</Button>
 			</form>
@@ -180,7 +178,8 @@ function UserList({ id }: { id: string }) {
 				<>
 					<p role="alert">{list.error.message}</p>
 					<Button
-						variant="platform"
+						variant="ghost"
+						size="plain"
 						type="button"
 						onClick={() => list.refetch()}
 					>
@@ -234,14 +233,14 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 
 	return (
 		<>
-			<div className="account-header">
+			<div className="account-header flex flex-wrap items-center gap-4">
 				<MyAvatar user={session} />
-				<div>
+				<div className="flex-[1_1_12rem]">
 					<h1>Tài khoản của bạn</h1>
 					<p>{roleNames[session.role]}</p>
 				</div>
-				<Button asChild variant="platform">
-					<Link from="/" className="secondary" href={`/users/${session.id}`}>
+				<Button asChild variant="secondary">
+					<Link from="/" className="bg-surface" href={`/users/${session.id}`}>
 						Xem hồ sơ
 						<ArrowRight className="icon-small" />
 					</Link>
@@ -253,7 +252,8 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 				<>
 					<p role="alert">{profile.error.message}</p>
 					<Button
-						variant="platform"
+						variant="ghost"
+						size="plain"
 						type="button"
 						onClick={() => profile.refetch()}
 					>
@@ -262,43 +262,46 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 				</>
 			) : (
 				<>
-					<dl>
-						<dt>Tên hiển thị</dt>
+					<dl className="m-0 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 max-md:grid-cols-1 max-md:gap-0">
+						<dt className="m-0 self-center">Tên hiển thị</dt>
 						<dd>{profile.data.displayName}</dd>
-						<dt>Email</dt>
+						<dt className="m-0 self-center max-md:mt-3">Email</dt>
 						<dd>{profile.data.email}</dd>
-						<dt>Trường đã xác minh</dt>
+						<dt className="m-0 self-center max-md:mt-3">Trường đã xác minh</dt>
 						<dd>{profile.data.school || 'Chưa xác minh'}</dd>
 					</dl>
-					<div className="identity-actions">
+					<div className="identity-actions flex flex-wrap gap-2">
 						{isAdmin && (
-							<Button asChild variant="platform">
-								<Link className="primary" to="/manage/admin">
+							<Button asChild>
+								<Link to="/manage/admin">
 									<Users className="icon-default" />
 									Quản lý người dùng
 								</Link>
 							</Button>
 						)}
 						{session.role === 'lecturer' && (
-							<Button asChild variant="platform">
-								<Link className="primary" to="/manage/contests">
+							<Button asChild>
+								<Link to="/manage/contests">
 									<BookOpen className="icon-default" />
 									Khu giảng dạy
 								</Link>
 							</Button>
 						)}
 						{session.role === 'school_representative' && (
-							<Button asChild variant="platform">
-								<Link className="primary" to="/manage/claims">
+							<Button asChild>
+								<Link to="/manage/claims">
 									<ClipboardCheck className="icon-default" />
 									Duyệt thành tích
 								</Link>
 							</Button>
 						)}
-						<Button asChild variant="platform">
+						<Button
+							asChild
+							variant={session.role === 'student' ? 'default' : 'secondary'}
+						>
 							<Link
 								from="/"
-								className={session.role === 'student' ? 'primary' : 'secondary'}
+								className={session.role === 'student' ? undefined : 'bg-surface'}
 								href={`/users/${session.id}?edit=1`}
 							>
 								<Pencil className="icon-small" />
@@ -320,8 +323,9 @@ export function Account({ session, admin }: { session: User; admin: boolean }) {
 			)}
 			{logout.isError && <p role="alert">{messageFor(logout.error)}</p>}
 			<Button
-				variant="platform"
-				className="danger-link"
+				variant="ghost"
+				size="plain"
+				className="danger-link justify-self-start text-danger"
 				type="button"
 				disabled={logout.isPending}
 				onClick={() => logout.mutate()}

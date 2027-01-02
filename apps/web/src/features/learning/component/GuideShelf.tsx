@@ -16,8 +16,7 @@ export function SaveGuide({
 }) {
 	const saved = bookmarks.has(guide)
 	return (
-		<Button
-			variant="platform"
+		<Button variant="icon" size="icon"
 			type="button"
 			className="icon-button"
 			aria-label={(saved ? 'Bỏ lưu ' : 'Lưu ') + guide.title}

@@ -43,10 +43,8 @@ export function Evidence({ value }: { value: string }) {
 	}
 	return (
 		<div className="cluster">
-			<Button
-				variant="platform"
+			<Button variant="secondary"
 				type="button"
-				className="secondary"
 				onClick={open}
 			>
 				<Eye className="icon-default" />

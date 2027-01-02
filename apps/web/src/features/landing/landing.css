@@ -30,13 +30,6 @@
 	letter-spacing: -0.035em;
 }
 
-.landing-header:not([data-scrolled]) {
-	box-shadow: none;
-}
-.landing-header:not([data-scrolled])::before {
-	background: var(--oh-header-bg);
-	backdrop-filter: none;
-}
 .landing .landing-actions .landing-cta {
 	background: var(--oh-landing-blue);
 	color: var(--oh-landing-ground);
@@ -519,26 +512,6 @@
 	height: 100%;
 	object-fit: cover;
 }
-.site-header.landing-header {
-	position: sticky;
-	top: 0;
-}
-.landing-header .brand-mark {
-	background: transparent;
-}
-@media (max-width: 47.999rem) {
-	.landing-header[data-retreat]:not(:has(:focus-visible)) {
-		pointer-events: none;
-		box-shadow: none;
-	}
-	.landing-header[data-retreat]:not(:has(:focus-visible)) .bar > :not(nav),
-	.landing-header[data-retreat]:not(:has(:focus-visible))::before {
-		visibility: hidden;
-	}
-	.landing-header .bar nav {
-		pointer-events: auto;
-	}
-}
 @media (min-width: 48rem) {
 	.landing :is(a, button) {
 		scroll-margin-top: calc(var(--oh-header-height) + var(--oh-space-4));
@@ -579,8 +552,5 @@
 @media (prefers-reduced-motion: no-preference) {
 	html:has(.landing) {
 		scroll-behavior: smooth;
-	}
-	.landing-header {
-		transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
 }

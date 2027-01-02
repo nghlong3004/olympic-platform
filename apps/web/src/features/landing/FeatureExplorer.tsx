@@ -5,24 +5,70 @@ import { ArrowRight, ArrowUpRight, Check, Lightbulb } from 'lucide-react'
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSession } from '@/features/identity'
-import { useGetIndividualStandings, useListPosts } from '@/generated/olympic'
-import { news, Publication, OlympiadSchedule } from '@/features/university'
+import {
+	useGetIndividualStandings,
+	useListHonors,
+	useListPosts,
+} from '@/generated/olympic'
+import {
+	OlympiadSchedule,
+	Publication,
+	useUniversityNews,
+} from '@/features/university'
 import { Landscape } from './Landscape'
 import { PreviewCarousel } from './PreviewCarousel'
 import { papers } from '@/features/materials'
-import { warmups } from './warmups'
+import { type WarmupSubject, useWarmups } from './warmups'
 import { MathPrompt } from './MathPrompt'
-import { sampleRanking, tips } from './examples'
 
 const subjects = [
 	['ALG', 'Đại số tuyến tính'],
 	['CAL', 'Giải tích'],
 ] as const
 
+const subjectLabels: Record<string, string> = {
+	ALG: 'Đại số tuyến tính',
+	CAL: 'Giải tích',
+	ENG: 'Tiếng Anh',
+}
+
 function PracticeExample() {
-	const [subject, setSubject] = useState<keyof typeof warmups>('ALG')
+	const [subject, setSubject] = useState<WarmupSubject>('ALG')
 	const [hint, showHint] = useState('')
 	const [answers, setAnswers] = useState<Record<string, number>>({})
+	const query = useWarmups()
+
+	if (query.isPending) return <Skeleton shape="preview" />
+	if (query.isError) {
+		return (
+			<div className="landing-state" role="alert">
+				<p>Chưa tải được bộ câu hỏi làm thử.</p>
+				<Button
+					variant="ghost"
+					size="plain"
+					type="button"
+					onClick={() => void query.refetch()}
+				>
+					Thử lại
+				</Button>
+			</div>
+		)
+	}
+
+	const items = query.data[subject]
+	if (!items.length) {
+		return (
+			<div className="landing-state">
+				<p>
+					Chưa có câu hỏi làm thử cho môn {subjectLabels[subject] ?? subject}.
+				</p>
+				<Link className="state-link" to="/practice">
+					Mở mục ôn luyện <ArrowRight aria-hidden="true" />
+				</Link>
+			</div>
+		)
+	}
+
 	return (
 		<PreviewCarousel
 			title="Đề thi 2026"
@@ -32,7 +78,7 @@ function PracticeExample() {
 					aria-label="Chọn môn làm thử"
 					value={subject}
 					onValueChange={(value) => {
-						setSubject(value as keyof typeof warmups)
+						setSubject(value as WarmupSubject)
 						reset()
 					}}
 				>
@@ -43,7 +89,7 @@ function PracticeExample() {
 					))}
 				</Select>
 			)}
-			slides={warmups[subject].map((problem) => {
+			slides={items.map((problem) => {
 				const paper = papers.find(
 					(p) => p.subject === subject && p.group === problem.source[0],
 				)
@@ -63,7 +109,7 @@ function PracticeExample() {
 							<div className="example-options">
 								{problem.answers.map((value, i) => (
 									<Button
-										variant="platform"
+										variant="unstyled"
 										key={value}
 										aria-label={`${String.fromCharCode(65 + i)}. ${value}`}
 										type="button"
@@ -95,7 +141,7 @@ function PracticeExample() {
 										</>
 									) : (
 										<Button
-											variant="platform"
+											variant="unstyled"
 											type="button"
 											className="warmup-hint"
 											onClick={() => showHint(problem.question)}
@@ -137,14 +183,74 @@ function Competition() {
 	return <OlympiadSchedule timeline />
 }
 
+function Community() {
+	const session = useSession()
+	const ready = session === null || session === 'offline'
+	const query = useListPosts(undefined, {
+		query: { enabled: ready, retry: false },
+	})
+	const posts = query.data?.filter((post) => !post.hidden).slice(0, 5) ?? []
+	if (!ready || query.isPending) return <Skeleton shape="preview" />
+	if (query.isError)
+		return (
+			<div className="landing-state" role="alert">
+				<p>Chưa tải được bài viết từ bảng tin.</p>
+				<Button
+					variant="ghost"
+					size="plain"
+					type="button"
+					onClick={() => query.refetch()}
+				>
+					Thử lại
+				</Button>
+			</div>
+		)
+	if (!posts.length)
+		return (
+			<div className="landing-state">
+				<p>
+					Chưa có bài viết nào trên bảng tin. Mở bảng tin để bắt đầu thảo luận
+					và trao đổi lời giải.
+				</p>
+				<Link className="state-link" to="/home">
+					Mở bảng tin <ArrowRight aria-hidden="true" />
+				</Link>
+			</div>
+		)
+	return (
+		<PreviewCarousel
+			title="Bài viết mới"
+			nextLabel="Nội dung tiếp theo"
+			slides={posts.map((item) => ({
+				id: item.id,
+				content: (
+					<div className="post-preview">
+						<small className="preview-meta">
+							{item.author.name}
+							{item.subject
+								? ` · ${subjectLabels[item.subject] ?? item.subject}`
+								: ''}
+						</small>
+						<p className="example-prompt">{item.title}</p>
+						<p className="preview-body">{item.body}</p>
+						<Link to="/posts/$id" params={{ id: item.id }}>
+							Đọc bài <ArrowUpRight />
+						</Link>
+					</div>
+				),
+			}))}
+		/>
+	)
+}
+
 function Ranking() {
-	const [selected, setSelected] = useState<keyof typeof warmups>('ALG')
+	const [selected, setSelected] = useState<WarmupSubject>('ALG')
 	return (
 		<>
 			<div className="subjects">
 				{subjects.map(([id, name]) => (
 					<Button
-						variant="platform"
+						variant="unstyled"
 						type="button"
 						key={id}
 						aria-pressed={selected === id}
@@ -159,42 +265,58 @@ function Ranking() {
 	)
 }
 
-function Leaders({ subject }: { subject: keyof typeof warmups }) {
+function Leaders({ subject }: { subject: WarmupSubject }) {
 	const session = useSession()
+	const ready = session === null || session === 'offline'
 	const query = useGetIndividualStandings(
 		{ size: 3, subject },
-		{ query: { enabled: session === null, staleTime: 60_000 } },
+		{ query: { enabled: ready, staleTime: 60_000, retry: false } },
 	)
-	const leaders = query.data?.items
-	if (query.isPending && session !== 'offline')
-		return <Skeleton shape="preview" />
+	const leaders = query.data?.items ?? []
+	if (!ready || query.isPending) return <Skeleton shape="preview" />
 	if (query.isError)
 		return (
-			<p>
-				Chưa tải được bảng xếp hạng.{' '}
+			<div className="landing-state" role="alert">
+				<p>Chưa tải được bảng xếp hạng.</p>
 				<Button
-					variant="platform"
+					variant="ghost"
+					size="plain"
 					type="button"
 					onClick={() => query.refetch()}
 				>
 					Thử lại
 				</Button>
-			</p>
+			</div>
 		)
-	const rows = leaders?.length ? leaders : sampleRanking
+	if (!leaders.length)
+		return (
+			<div className="landing-state">
+				<p>
+					Chưa có dữ liệu xếp hạng cho môn {subjectLabels[subject] ?? subject}.
+				</p>
+				<Link className="state-link" to="/honors/ranking">
+					Xem bảng xếp hạng <ArrowRight aria-hidden="true" />
+				</Link>
+			</div>
+		)
 	return (
 		<>
 			<div className="ranking-subject">
-				<small>{leaders?.length ? 'Rating' : 'Rating minh họa'}</small>
+				<small>Điểm xếp hạng · {subjectLabels[subject] ?? subject}</small>
 			</div>
 			<ol className="standings">
-				{rows.map(({ id, name, score }) => (
+				{leaders.map(({ id, name, school, score, rank }) => (
 					<li
 						key={id}
-						data-tie={rows.filter((r) => r.score === score).length > 1}
+						data-tie={leaders.filter((r) => r.score === score).length > 1}
 					>
-						<span>#{rows.findIndex((r) => r.score === score) + 1}</span>
-						<span>{name}</span>
+						<span>#{rank}</span>
+						<span>
+							{name}
+							{school ? (
+								<small className="standing-school"> · {school}</small>
+							) : null}
+						</span>
 						<b>{score}</b>
 					</li>
 				))}
@@ -203,107 +325,135 @@ function Leaders({ subject }: { subject: keyof typeof warmups }) {
 	)
 }
 
-function Example({ tip }: { tip: (typeof tips)[number] }) {
-	return (
-		<div className="thread">
-			{[
-				['Minh', tip.title],
-				['Thảo', `${tip.body} ${tip.result}`],
-			].map(([name, text]) => (
-				<div key={name}>
-					<span aria-hidden="true">{name[0]}</span>
-					<div>
-						<strong>{name}</strong>
-						<p>{text}</p>
-					</div>
-				</div>
-			))}
-		</div>
-	)
-}
-
-function Community() {
-	const session = useSession()
-	const query = useListPosts(undefined, {
-		query: { enabled: session === null },
-	})
-	const posts = query.data?.filter((post) => !post.hidden).slice(0, 5)
-	if (query.isPending && session !== 'offline')
-		return <Skeleton shape="preview" />
-	if (query.isError)
-		return (
-			<p>
-				Chưa tải được bài viết.{' '}
-				<Button
-					variant="platform"
-					type="button"
-					onClick={() => query.refetch()}
-				>
-					Thử lại
-				</Button>
-			</p>
-		)
-	const items: { id?: string; title: string; body: string }[] = posts?.length
-		? posts
-		: tips
-	return (
-		<PreviewCarousel
-			title={posts?.length ? 'Bài viết mới' : 'Trao đổi minh họa'}
-			nextLabel="Nội dung tiếp theo"
-			slides={items.map((item, i) => ({
-				id: item.id ?? item.title,
-				content: !posts?.length ? (
-					<Example tip={tips[i]} />
-				) : (
-					<div className="post-preview">
-						<p className="example-prompt">{item.title}</p>
-						<p className="preview-body">{item.body}</p>
-						{item.id && (
-							<Link to="/posts/$id" params={{ id: item.id }}>
-								Đọc bài <ArrowUpRight />
-							</Link>
-						)}
-					</div>
-				),
-			}))}
-		/>
-	)
-}
-
 function Awards() {
+	const session = useSession()
+	const ready = session === null || session === 'offline'
+	const query = useListHonors({
+		query: { enabled: ready, staleTime: 60_000, retry: false },
+	})
+	const newsQuery = useUniversityNews()
+	const awards = query.data?.slice(0, 5) ?? []
+	const latestNews = newsQuery.data?.[0]
+
 	return (
-		<PreviewCarousel
-			title="Tin từ HUMG"
-			nextLabel="Tiếp theo"
-			slides={news.map((item) => ({
-				id: item.id,
-				content: (
-					<article className="award-preview">
-						{item.id === '9290' && (
+		<div className="honors-stack">
+			{!ready || query.isPending ? (
+				<Skeleton shape="preview" />
+			) : query.isError ? (
+				<div className="landing-state" role="alert">
+					<p>Chưa tải được danh sách thành tích.</p>
+					<Button
+						variant="ghost"
+						size="plain"
+						type="button"
+						onClick={() => query.refetch()}
+					>
+						Thử lại
+					</Button>
+				</div>
+			) : awards.length ? (
+				<PreviewCarousel
+					title="Thành tích đã xác thực"
+					nextLabel="Thành tích tiếp theo"
+					slides={awards.map((award) => ({
+						id: award.id,
+						content: (
+							<article className="award-record">
+								<small className="preview-meta">
+									Giải {award.prize} · {award.level} · {award.year}
+								</small>
+								<h3>{award.ownerName}</h3>
+								<p className="example-prompt">
+									{award.event} · {award.school}
+								</p>
+								<p className="preview-body">
+									{subjectLabels[award.subject] ?? award.subject} ·{' '}
+									{award.category} · {award.organizer}
+								</p>
+								<Link from="/" href={`/honors/${award.id}`}>
+									Xem thành tích <ArrowUpRight />
+								</Link>
+							</article>
+						),
+					}))}
+				/>
+			) : (
+				<div className="landing-state">
+					<p>Chưa có thành tích sinh viên được xác thực trên hệ thống.</p>
+					<Link className="state-link" to="/honors">
+						Mở trang vinh danh <ArrowRight aria-hidden="true" />
+					</Link>
+				</div>
+			)}
+
+			<aside className="school-news-card" aria-label="Tin từ HUMG">
+				<div className="school-news-head">
+					<small>Tin từ HUMG</small>
+					<Link to="/humg">
+						Tất cả tin HUMG <ArrowRight aria-hidden="true" />
+					</Link>
+				</div>
+				{newsQuery.isPending ? (
+					<Skeleton shape="preview" />
+				) : newsQuery.isError ? (
+					<div className="landing-state" role="alert">
+						<p>Chưa tải được tin từ HUMG.</p>
+						<Button
+							variant="ghost"
+							size="plain"
+							type="button"
+							onClick={() => void newsQuery.refetch()}
+						>
+							Thử lại
+						</Button>
+					</div>
+				) : latestNews ? (
+					<div className="school-news-body">
+						{latestNews.id === '9290' && (
 							<img
 								className="story-photo"
 								src="/humg/HUMG-2026-doi-tuyen.webp"
 								alt="Đội tuyển Olympic Toán HUMG tại Quy Nhơn năm 2026"
+								loading="lazy"
 							/>
 						)}
-						<p>
-							{item.id === '9290'
-								? 'Đội tuyển HUMG giành năm giải tại Olympic Toán sinh viên toàn quốc ở Quy Nhơn.'
-								: item.title}
-						</p>
-						<div className="news-links">
-							<Publication item={item} />
+						<div>
+							<p>
+								{latestNews.id === '9290'
+									? 'Đội tuyển HUMG giành năm giải tại Olympic Toán sinh viên toàn quốc ở Quy Nhơn.'
+									: latestNews.title}
+							</p>
+							<div className="news-links">
+								<Publication item={latestNews} />
+							</div>
 						</div>
-					</article>
-				),
-			}))}
-		/>
+					</div>
+				) : (
+					<div className="landing-state">
+						<p>Chưa có tin mới từ HUMG.</p>
+					</div>
+				)}
+			</aside>
+		</div>
 	)
 }
 
 const chapters = [
-	['Làm thử một câu', PracticeExample, '/practice', 'Ôn luyện', 'alpine'],
-	['', Competition, '/contests', 'Lịch thi', 'valley'],
+	[
+		'Thử câu hỏi từ đề Olympic Toán 2026',
+		PracticeExample,
+		'/practice',
+		'Ôn luyện',
+		'alpine',
+	],
+	[
+		'Lịch Olympic Toán học sinh viên toàn quốc và các kỳ thi thử',
+		Competition,
+		'/contests',
+		'Lịch thi',
+		'valley',
+	],
+	['Hỏi đáp và trao đổi lời giải', Community, '/home', 'Bảng tin', 'boats'],
 	[
 		'Dẫn đầu theo môn',
 		Ranking,
@@ -311,8 +461,13 @@ const chapters = [
 		'Bảng xếp hạng',
 		'reflection',
 	],
-	['Cùng giải toán', Community, '/home', 'Bảng tin', 'boats'],
-	['', Awards, '/honors', 'Vinh danh', 'cabin'],
+	[
+		'Thành tích sinh viên và tin đội tuyển HUMG',
+		Awards,
+		'/honors',
+		'Vinh danh',
+		'cabin',
+	],
 ] as const
 
 export function FeatureExplorer() {

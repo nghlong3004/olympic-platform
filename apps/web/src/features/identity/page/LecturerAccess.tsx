@@ -57,7 +57,8 @@ export function TeachingApplication({ session }: { session: User }) {
 			<p role="alert">
 				{query.error.message}{' '}
 				<Button
-					variant="platform"
+					variant="ghost"
+					size="plain"
 					type="button"
 					onClick={() => query.refetch()}
 				>
@@ -84,15 +85,24 @@ export function TeachingApplication({ session }: { session: User }) {
 		)
 	return (
 		<Collapsible
-			className="lecture-application"
+			className="lecture-application border-t border-border"
 			key={last?.status}
 			defaultOpen={initial || last?.status === 'rejected'}
 		>
-			<CollapsibleTrigger indicator={false}>
+			<CollapsibleTrigger
+				indicator={false}
+				className="flex w-full cursor-pointer items-center gap-2 py-4 font-action text-brand"
+			>
 				<GraduationCap className="icon-large" />
 				Yêu cầu quyền giảng viên
-				<Plus aria-hidden="true" className="disclosure-plus" />
-				<Minus aria-hidden="true" className="disclosure-minus" />
+				<Plus
+					aria-hidden="true"
+					className="disclosure-plus size-[1em] flex-none ms-auto group-data-[state=open]:hidden"
+				/>
+				<Minus
+					aria-hidden="true"
+					className="disclosure-minus size-[1em] flex-none ms-auto group-data-[state=closed]:hidden"
+				/>
 			</CollapsibleTrigger>
 			<CollapsibleContent forceMount>
 				<form className="stack" onSubmit={handleSubmit((d) => apply.mutate(d))}>
@@ -106,7 +116,6 @@ export function TeachingApplication({ session }: { session: User }) {
 					<label>
 						Trường hoặc cơ sở đào tạo
 						<Input
-							platform
 							defaultValue={last?.school ?? session.school}
 							required
 							maxLength={120}
@@ -119,7 +128,7 @@ export function TeachingApplication({ session }: { session: User }) {
 					<label>
 						Khoa, bộ môn và thông tin giảng dạy
 						<Textarea
-							platform
+							className="mt-2 block"
 							defaultValue={last?.message}
 							required
 							rows={3}
@@ -137,9 +146,7 @@ export function TeachingApplication({ session }: { session: User }) {
 					</small>
 					{apply.error && <p role="alert">{apply.error.message}</p>}
 					<Button
-						variant="platform"
 						type="submit"
-						className="primary"
 						disabled={apply.isPending}
 					>
 						{apply.isPending ? 'Đang gửi…' : 'Gửi yêu cầu'}
@@ -197,7 +204,7 @@ function Decision({
 			>
 				<label>
 					Phản hồi cho người gửi
-					<Input platform required maxLength={500} {...register('reason')} />
+					<Input required maxLength={500} {...register('reason')} />
 				</label>
 				<label>
 					<FormCheckbox control={control} name="approve" /> Đã đối chiếu email
@@ -205,9 +212,8 @@ function Decision({
 				</label>
 				{decide.error && <p role="alert">{decide.error.message}</p>}
 				<Button
-					variant="platform"
+					variant={approve ? 'default' : 'secondary'}
 					type="submit"
-					className={approve ? 'primary' : 'secondary'}
 					disabled={decide.isPending || !watch('reason').trim()}
 				>
 					{approve ? (
@@ -237,7 +243,8 @@ export function LecturerQueue({ session }: { session: User }) {
 				<p role="alert">
 					{query.error.message}{' '}
 					<Button
-						variant="platform"
+						variant="ghost"
+						size="plain"
 						type="button"
 						onClick={() => query.refetch()}
 					>

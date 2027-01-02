@@ -54,8 +54,7 @@ export function DocumentDialog({
 		>
 			<header>
 				<h2>{title}</h2>
-				<Button
-					variant="platform"
+				<Button variant="icon" size="icon"
 					type="button"
 					className="icon-button"
 					aria-label="Đóng tài liệu"

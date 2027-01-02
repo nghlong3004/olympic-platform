@@ -29,10 +29,8 @@ export function Load<T>({
 		return (
 			<div className="surface stack" role="alert">
 				{query.error.message}
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					onClick={() => query.refetch()}
 				>
 					Thử lại
@@ -105,7 +103,7 @@ export function Answer({
 				<label>
 					Đáp án số
 					<Input
-						platform
+						
 						disabled={disabled}
 						inputMode="decimal"
 						maxLength={100}
@@ -121,7 +119,7 @@ export function Answer({
 				<label>
 					Trình bày lời giải
 					<Textarea
-						platform
+						
 						disabled={disabled}
 						maxLength={5000}
 						rows={8}

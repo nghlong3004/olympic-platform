@@ -22,12 +22,12 @@ const questions = [
 	{
 		title: 'Khách xem được gì?',
 		answer:
-			'Bạn có thể đọc bảng tin, xem bộ đề, lịch thi và thành tích. Để làm bài luyện hoặc đăng ký thi, bạn cần đăng nhập.',
+			'Bạn có thể đọc bảng tin, xem tài liệu ôn tập, bộ đề, lịch thi và thành tích. Để làm bài luyện lưu điểm hoặc đăng ký kỳ thi trên hệ thống, bạn cần đăng nhập.',
 	},
 	{
 		title: 'Đăng ký dự thi thế nào?',
 		answer:
-			'Đăng nhập bằng tài khoản sinh viên, mở mục Cuộc thi và chọn kỳ thi đang nhận đăng ký. Kiểm tra điều kiện dự thi, chọn “Đăng ký” rồi xác nhận thể lệ.',
+			'Kỳ thi thử và vòng tuyển trên hệ thống đăng ký trực tiếp tại mục Cuộc thi sau khi đăng nhập. Riêng Olympic Toán học sinh viên toàn quốc do Hội Toán học Việt Nam tổ chức sẽ đăng ký theo đội tuyển nhà trường.',
 	},
 	{
 		title: 'Khi nào có điểm thi?',
@@ -47,7 +47,7 @@ const questions = [
 	{
 		title: 'Cần giữ kín thông tin gì?',
 		answer:
-			'Khách có thể đọc bảng tin. Bạn nên kiểm tra nội dung trước khi đăng và giữ kín mật khẩu, mã xác thực cùng thông tin liên hệ cá nhân.',
+			'Bài viết trên bảng tin hiển thị công khai, nên hãy kiểm tra trước khi đăng. Luôn giữ kín mật khẩu, mã xác thực và thông tin liên hệ cá nhân.',
 	},
 ]
 
@@ -64,13 +64,13 @@ function Introduction() {
 				</h1>
 				<p>Luyện đề và thi thử cùng sinh viên Trường Đại học Mỏ – Địa chất.</p>
 				<div className="landing-actions">
-					<Button asChild variant="platform">
+					<Button asChild variant="unstyled">
 						<a className="landing-cta" href="#kham-pha">
 							<GlareHover />
 							Làm thử một câu <ArrowDown />
 						</a>
 					</Button>
-					<Button asChild variant="platform">
+					<Button asChild variant="unstyled">
 						<Link to="/register">
 							<GlareHover />
 							Tạo tài khoản <ArrowRight />
@@ -137,25 +137,28 @@ export function LandingPage() {
 							<img src="/mark.svg" width="48" height="48" alt="" />
 							HUMG Olympic
 						</h3>
-						<a href="https://humg.edu.vn/">
+						<a
+							href="https://humg.edu.vn/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
 							Trường Đại học Mỏ – Địa chất <ArrowUpRight />
 						</a>
 						<p>18 Phố Viên, Đông Ngạc, Hà Nội</p>
-						<Link to="/humg">Tin HUMG</Link>
 					</div>
-					<div>
-						<h3>Khám phá</h3>
-
+					<div className="foot-column">
+						<h3>Tài nguyên</h3>
 						<Link from="/" href="/practice?view=notes">
 							Tài liệu ôn tập
 						</Link>
 						<Link to="/teams">Đội tuyển</Link>
+						<Link to="/humg">Tin HUMG</Link>
 					</div>
-					<div>
-						<h3>Hỗ trợ</h3>
+					<div className="foot-column">
+						<h3>Tài khoản</h3>
+						<Link to="/register">Tạo tài khoản</Link>
 						<Link to="/login">Đăng nhập</Link>
 						<Link to="/forgot-password">Quên mật khẩu</Link>
-						<a href="#hoi-dap">Hỏi đáp</a>
 					</div>
 				</div>
 				<div className="measure legal">

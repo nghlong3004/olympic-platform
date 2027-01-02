@@ -30,7 +30,7 @@ export function Resource<T>({
 				<p role="alert">{query.error.message}</p>
 				<div className="cluster">
 					<Button
-						variant="platform"
+						variant="ghost" size="plain"
 						type="button"
 						onClick={() => query.refetch()}
 					>

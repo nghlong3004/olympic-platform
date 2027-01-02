@@ -4,31 +4,31 @@ import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-	"inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-(length:--oh-focus-width) focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-(--oh-opacity-disabled) aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	"inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-sm font-action leading-action whitespace-nowrap transition-[color,background-color,border-color,transform] outline-none focus-visible:outline-(length:--oh-focus-width) focus-visible:outline-ring focus-visible:outline-offset-(length:--oh-focus-offset) disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-(--oh-opacity-disabled) aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0",
 	{
 		variants: {
 			variant: {
-				platform: '',
-				default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+				default:
+					'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground hover:no-underline disabled:bg-accent disabled:text-muted-foreground motion-safe:active:not-disabled:scale-[0.98]',
 				destructive:
-					'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40',
+					'bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground hover:no-underline motion-safe:active:not-disabled:scale-[0.98]',
 				outline:
-					'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+					'border border-border bg-surface text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground hover:no-underline',
 				secondary:
-					'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+					'border border-border bg-transparent [a&]:bg-surface text-foreground hover:bg-accent hover:no-underline aria-pressed:bg-accent aria-pressed:text-brand aria-pressed:border-brand motion-safe:active:not-disabled:scale-[0.98]',
 				ghost:
-					'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
-				link: 'text-primary underline-offset-4 hover:underline',
+					'bg-transparent text-brand hover:text-brand-hover disabled:text-muted-foreground',
+				icon: 'bg-transparent text-muted-foreground hover:bg-accent hover:text-brand-hover',
+				link: 'text-brand underline-offset-4 hover:text-brand-hover hover:underline',
+				unstyled: '',
 			},
 			size: {
-				default: 'h-9 px-4 py-2 has-[>svg]:px-3',
-				xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-				sm: 'h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5',
-				lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
-				icon: 'size-9',
-				'icon-xs': "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-				'icon-sm': 'size-8',
-				'icon-lg': 'size-10',
+				default: 'w-fit max-w-full min-h-(--oh-control-height) px-4 py-2.5',
+				lg: 'w-full min-h-(--oh-control-large) px-4 py-2.5',
+				plain: 'min-h-(--oh-control-height) p-0',
+				sm: 'min-h-(--oh-control-height) gap-1.5 px-3 py-2 text-small',
+				xs: "min-h-8 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
+				icon: 'size-(--oh-control-height) p-0',
 			},
 		},
 		defaultVariants: {
@@ -56,7 +56,7 @@ function Button({
 			data-variant={variant}
 			data-size={size}
 			className={
-				variant === 'platform'
+				variant === 'unstyled'
 					? className
 					: cn(buttonVariants({ variant, size, className }))
 			}

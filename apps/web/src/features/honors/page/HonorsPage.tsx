@@ -97,9 +97,8 @@ function Gallery({
 				<h2>Thành tích đã xác thực</h2>
 				{(!user || user.role === 'student' || user.role === 'team_leader') && (
 					<div className="cluster">
-						<Button asChild variant="platform">
+						<Button asChild variant="default">
 							<Link
-								className="primary"
 								from="/"
 								href={user ? '/claims' : '/login?returnTo=/claims'}
 							>
@@ -146,10 +145,8 @@ function Gallery({
 						value={type}
 						onChange={set('type')}
 					/>
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary"
 						onClick={reset}
 					>
 						<ListRestart className="icon-default" /> Xóa lọc
@@ -172,8 +169,8 @@ function Share({
 		)
 	return (
 		user?.id === a.ownerId && (
-			<Button asChild variant="platform">
-				<Link from="/" className="primary" href={'/posts/new?award=' + a.id}>
+			<Button asChild variant="default">
+				<Link from="/" href={'/posts/new?award=' + a.id}>
 					{a.teamId ? 'Tạo bài chung' : 'Chia sẻ thành tích'}
 				</Link>
 			</Button>
@@ -217,18 +214,16 @@ function Detail({
 					<p>Bạn đã nhận Honor. Bạn có muốn công khai thành tích trên hồ sơ?</p>
 					<div className="cluster">
 						<Button
-							variant="platform"
+							variant="ghost" size="plain"
 							type="button"
 							disabled={tag.isPending}
 							onClick={() => tag.mutate(true)}
 						>
 							Hiện trên hồ sơ
 						</Button>
-						<Button
-							variant="platform"
+						<Button variant="secondary"
 							type="button"
 							disabled={tag.isPending}
-							className="secondary"
 							onClick={() => tag.mutate(false)}
 						>
 							Từ chối gắn thẻ
@@ -295,10 +290,9 @@ function Teams({ path, user, items }: Props & { items: HonorTeam[] }) {
 								{sets
 									.filter((s) => t.setIds.includes(s.id))
 									.map((s) => (
-										<Button asChild variant="platform" key={s.id}>
+										<Button asChild variant="secondary" key={s.id}>
 											<Link
 												from="/"
-												className="secondary"
 												href={'/sets/' + s.id}
 											>
 												{s.name}
@@ -391,10 +385,9 @@ function Standings({ user }: Pick<Props, 'user'>) {
 	return (
 		<>
 			<div className="cluster honor-switch">
-				<Button asChild variant="platform">
+				<Button asChild variant="secondary">
 					<Link
 						activeOptions={{ exact: true }}
-						className="secondary"
 						aria-current={!teams ? 'page' : undefined}
 						to="/honors/ranking"
 					>
@@ -402,11 +395,10 @@ function Standings({ user }: Pick<Props, 'user'>) {
 						Cá nhân
 					</Link>
 				</Button>
-				<Button asChild variant="platform">
+				<Button asChild variant="secondary">
 					<Link
 						activeOptions={{ exact: true }}
 						from="/"
-						className="secondary"
 						aria-current={teams ? 'page' : undefined}
 						href="/honors/ranking?group=teams"
 					>

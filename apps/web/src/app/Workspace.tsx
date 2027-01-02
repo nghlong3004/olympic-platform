@@ -105,9 +105,15 @@ export function Workspace({ route }: { route: WorkspaceRoute }) {
 		pattern === '/posts/new' ||
 		pattern === '/practice/run/$id'
 	return (
-		<div className={managed ? 'management-shell' : 'stack'}>
+		<div
+			className={
+				managed
+					? 'management-shell grid grid-cols-[minmax(12rem,16rem)_minmax(0,1fr)] items-start gap-(--oh-layout-gap) max-lg:grid-cols-1'
+					: 'stack'
+			}
+		>
 			{managed && <ManagementNav user={user} />}
-			<div className="management-main stack">
+			<div className="management-main stack min-w-0">
 				<Suspense fallback={<PageSkeleton path={path} />}>
 					<Content
 						key={restart ? path + searchStr : path}

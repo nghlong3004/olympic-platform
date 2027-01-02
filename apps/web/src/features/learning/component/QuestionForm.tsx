@@ -125,10 +125,8 @@ export function QuestionForm({
 								Nháp {batch.index}/{batch.total}
 							</strong>
 							{batch.total > 1 && (
-								<Button
-									variant="platform"
+								<Button variant="secondary"
 									type="button"
-									className="secondary"
 									onClick={() => {
 										if (!dirty || confirm('Bỏ câu này cùng phần vừa sửa?'))
 											batch.skip()
@@ -174,7 +172,7 @@ export function QuestionForm({
 					</label>
 					<label>
 						Chuyên đề
-						<Input platform required maxLength={100} {...register('topic')} />
+						<Input  required maxLength={100} {...register('topic')} />
 					</label>
 					<label>
 						Dạng câu
@@ -193,7 +191,7 @@ export function QuestionForm({
 				</div>
 				<label>
 					Nội dung
-					<Textarea platform required maxLength={5000} {...register('text')} />
+					<Textarea  required maxLength={5000} {...register('text')} />
 				</label>
 				{kind === 'choice' ? (
 					<>
@@ -221,7 +219,7 @@ export function QuestionForm({
 									<label>
 										{code}
 										<Input
-											platform
+											
 											aria-label={`Lựa chọn ${code}`}
 											required
 											maxLength={1000}
@@ -247,7 +245,7 @@ export function QuestionForm({
 						<label>
 							Đáp án số
 							<Input
-								platform
+								
 								required
 								maxLength={100}
 								inputMode="decimal"
@@ -257,7 +255,7 @@ export function QuestionForm({
 						<label>
 							Sai số
 							<Input
-								platform
+								
 								type="number"
 								min={0}
 								step="any"
@@ -270,7 +268,7 @@ export function QuestionForm({
 					<label>
 						Hướng dẫn chấm
 						<Textarea
-							platform
+							
 							required
 							maxLength={5000}
 							{...register('rubric')}
@@ -278,12 +276,12 @@ export function QuestionForm({
 					</label>
 				)}
 				<label>
-					Gợi ý<Input platform maxLength={1000} {...register('hint')} />
+					Gợi ý<Input  maxLength={1000} {...register('hint')} />
 				</label>
 				<label>
 					Lời giải
 					<Textarea
-						platform
+						
 						required
 						maxLength={5000}
 						{...register('solution')}
@@ -295,18 +293,14 @@ export function QuestionForm({
 					</p>
 				)}
 				<div className="cluster">
-					<Button
-						variant="platform"
+					<Button variant="default"
 						type="submit"
-						className="primary"
 						disabled={command.isPending}
 					>
 						{contribution ? 'Gửi duyệt' : 'Lưu câu hỏi'}
 					</Button>
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary"
 						disabled={command.isPending}
 						onClick={() => {
 							if (batch) {

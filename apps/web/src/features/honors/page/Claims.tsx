@@ -117,23 +117,19 @@ function Review({ claim: c, user }: { claim: HonorClaim; user: User }) {
 				<>
 					<label>
 						Lý do
-						<Textarea platform maxLength={900} {...register('reason')} />
+						<Textarea  maxLength={900} {...register('reason')} />
 					</label>
 					<div className="cluster">
 						{c.status === 'pending' ? (
 							<>
-								<Button
-									variant="platform"
-									className="primary"
+								<Button variant="default"
 									disabled={!read || mutation.isPending}
 									type="button"
 									onClick={() => act('verified')}
 								>
 									Chấp thuận
 								</Button>
-								<Button
-									variant="platform"
-									className="danger"
+								<Button variant="destructive"
 									disabled={mutation.isPending}
 									type="button"
 									onClick={() => act('rejected')}
@@ -142,9 +138,7 @@ function Review({ claim: c, user }: { claim: HonorClaim; user: User }) {
 								</Button>
 							</>
 						) : (
-							<Button
-								variant="platform"
-								className="danger"
+							<Button variant="destructive"
 								type="button"
 								disabled={mutation.isPending}
 								onClick={() => act('revoked')}
@@ -349,13 +343,13 @@ function Form({
 					).map(([k, label]) => (
 						<label key={k}>
 							{label}
-							<Input platform required maxLength={160} {...register(k)} />
+							<Input  required maxLength={160} {...register(k)} />
 						</label>
 					))}
 					<label>
 						Năm
 						<Input
-							platform
+							
 							type="number"
 							required
 							min={1900}
@@ -431,15 +425,13 @@ function Form({
 				<label>
 					Hoặc liên kết HTTPS
 					<Input
-						platform
+						
 						type="url"
 						placeholder="https://"
 						{...register('evidence')}
 					/>
 				</label>
-				<Button
-					variant="platform"
-					className="primary"
+				<Button variant="default"
 					type="submit"
 					disabled={formState.isSubmitting}
 				>
@@ -463,18 +455,14 @@ function Form({
 						))}
 					<Evidence value={preview.evidence} />
 					<div className="cluster">
-						<Button
-							variant="platform"
-							className="primary"
+						<Button variant="default"
 							type="button"
 							disabled={mutation.isPending}
 							onClick={() => mutation.mutate(preview)}
 						>
 							Gửi xét duyệt
 						</Button>
-						<Button
-							variant="platform"
-							className="secondary"
+						<Button variant="secondary"
 							type="button"
 							onClick={() => set(undefined)}
 						>
@@ -503,15 +491,14 @@ export function Claims({ user, manage }: { user: User; manage: boolean }) {
 			<h1>{manage ? 'Duyệt thành tích' : 'Hồ sơ thành tích'}</h1>
 			{!manage && (
 				<div className="cluster">
-					<Button asChild variant="platform">
-						<Link className={sent ? 'secondary' : 'primary'} to="/claims">
+					<Button asChild variant={sent ? 'secondary' : 'default'}>
+						<Link to="/claims">
 							Khai báo
 						</Link>
 					</Button>
-					<Button asChild variant="platform">
+					<Button asChild variant={sent ? 'default' : 'secondary'}>
 						<Link
 							from="/"
-							className={sent ? 'primary' : 'secondary'}
 							href="/claims?sent=all"
 						>
 							Đã gửi

@@ -2,7 +2,7 @@ import { Tabs } from 'radix-ui'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import {
 	eventPhase,
-	milestones,
+	type OlympiadScheduleData,
 	timelineDate,
 	timelineProgress,
 } from '../data/olympiad'
@@ -17,17 +17,20 @@ function shouldRevealImmediately() {
 }
 
 export function OlympiadTimeline({
+	schedule,
 	today,
 	initialIndex,
 }: {
+	schedule: OlympiadScheduleData
 	today: number
 	initialIndex: number
 }) {
 	const [selection, setSelection] = useState<string>()
 	const [entered, setEntered] = useState(shouldRevealImmediately)
 	const rootRef = useRef<HTMLDivElement>(null)
-	const { fraction } = timelineProgress(today)
-	const phase = eventPhase(today)
+	const { milestones } = schedule
+	const { fraction } = timelineProgress(schedule, today)
+	const phase = eventPhase(schedule, today)
 	const progress = entered ? fraction : 0
 	const statusText =
 		typeof phase === 'number'
@@ -54,11 +57,17 @@ export function OlympiadTimeline({
 		return () => observer.disconnect()
 	}, [entered])
 
+	if (!milestones.length) return null
+
+	const activeMilestone =
+		milestones.find((item) => item.date === selection)?.date ??
+		milestones[Math.min(initialIndex, milestones.length - 1)].date
+
 	return (
 		<Tabs.Root
 			ref={rootRef}
 			className="exam-timeline"
-			value={selection ?? milestones[initialIndex].date}
+			value={activeMilestone}
 			onValueChange={setSelection}
 			style={{ '--milestones': milestones.length } as CSSProperties}
 		>

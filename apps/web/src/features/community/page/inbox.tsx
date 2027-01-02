@@ -80,7 +80,7 @@ function Review({ report: r }: { report: PostReport }) {
 					<label>
 						Lý do xử lý *
 						<Textarea
-							platform
+							
 							rows={2}
 							{...register('reason', { validate: length(1, 500) })}
 						/>
@@ -95,9 +95,7 @@ function Review({ report: r }: { report: PostReport }) {
 						đồng
 					</label>
 					<div>
-						<Button
-							variant="platform"
-							className="primary"
+						<Button variant="default"
 							type="submit"
 							disabled={save.isPending}
 						>
@@ -151,10 +149,8 @@ export function Notices() {
 					/>{' '}
 					Chỉ hiện chưa đọc
 				</label>
-				<Button
-					variant="platform"
+				<Button variant="secondary"
 					type="button"
-					className="secondary"
 					disabled={all.isPending || !query.data.some((n) => !n.seen)}
 					onClick={() => all.mutate()}
 				>
@@ -171,7 +167,7 @@ export function Notices() {
 				.filter((n) => !unread || !n.seen)
 				.map((n) => (
 					<Button
-						variant="platform"
+						variant="unstyled"
 						className="surface cm-note"
 						data-unread={!n.seen}
 						type="button"

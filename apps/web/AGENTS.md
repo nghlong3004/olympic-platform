@@ -10,9 +10,17 @@ Apply the shared rules in [the root guide](../../AGENTS.md). Read [the design sy
 - Keep access tokens in memory. Let the browser handle refresh cookies.
 - Keep the prototype's role switching, time skipping, and full answer data out of production.
 
+## Styling and UI primitives
+
+- Reuse design tokens from `src/styles/tokens.css` (`--oh-*` variables mapped through `@theme inline`). Preserve light and dark palettes, bundled Be Vietnam Pro typography, 44 px minimum touch targets, and 16 px minimum mobile input text.
+- Write Tailwind v4 utilities first for routine layout, typography, spacing, responsive breakpoints (`max-md`, `max-lg`, `compact-nav`), focus, and hover states.
+- Reuse existing shadcn/ui primitives (`src/components/ui/`) and shared components before creating new ones. Use `cva` with `VariantProps` for reusable multi-axis variants and `cn()` for class composition; keep simple controls without `cva`.
+- Avoid styling bypass props (such as `variant="platform"` or `platform`), competing unlayered element resets outside `@layer base`, arbitrary overrides, blanket `@apply`, and repeated per-page control styles.
+- Reserve scoped CSS files for justified effects or complex behavior: atmospheric artwork, multi-stop gradients, reduced-motion-gated `@keyframes`, container queries, and specialized third-party widget overrides. Remove redundant CSS as consumers migrate.
+
 ## Verification
 
-From `apps/web`, run `pnpm lint`, `pnpm test` and `pnpm build`. For browser flows, see the root README for `pnpm test:e2e` prerequisites and test data isolation.
+From `apps/web`, run `pnpm lint`, `pnpm test`, and `pnpm build`. For UI or styling changes, verify before/after visual and computed-style parity at 390 px and 1,440 px in both light and dark themes, checking horizontal overflow, Vietnamese typography, keyboard `:focus-visible` navigation, reduced motion, and interactive control states (disclosing any MSW-simulated states). For full browser flows, see the root README for `pnpm test:e2e` prerequisites and test data isolation.
 
 ## Contract changes
 

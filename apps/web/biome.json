@@ -7,7 +7,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!src/generated"],
+    "includes": ["**", "!!src/generated", "!!src/mocks/mockServiceWorker.js"],
     "ignoreUnknown": false
   },
   "overrides": [

@@ -131,10 +131,8 @@ function Result({ board: b, id }: { board: ExamBoard; id: string }) {
 							<p>
 								Cần ôn · {[...new Set(wrong.map((q) => q.topic))].join(', ')}
 							</p>
-							<Button
-								variant="platform"
+							<Button variant="default"
 								type="button"
-								className="primary"
 								onClick={() => start(true)}
 							>
 								Luyện lại câu sai ({wrong.length})
@@ -209,20 +207,16 @@ function Retry({
 				</div>
 			)}
 			<div className="cluster">
-				<Button
-					variant="platform"
+				<Button variant="default"
 					type="button"
-					className="primary"
 					disabled={!answer.trim() || (numeric && !validNumber(answer))}
 					onClick={() => check(true)}
 				>
 					Kiểm tra
 				</Button>
 				{index + 1 < questions.length && (
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary"
 						onClick={() => {
 							write('')
 							check(false)
@@ -232,7 +226,7 @@ function Retry({
 						Câu tiếp
 					</Button>
 				)}
-				<Button variant="platform" type="button" onClick={exit}>
+				<Button variant="ghost" size="plain" type="button" onClick={exit}>
 					Về kết quả
 				</Button>
 			</div>
@@ -288,13 +282,11 @@ function AppealForm({ board, id }: { board: ExamBoard; id: string }) {
 			</FormSelect>
 			<label>
 				Lý do
-				<Textarea platform required maxLength={3000} {...register('reason')} />
+				<Textarea  required maxLength={3000} {...register('reason')} />
 			</label>
-			<Button
-				variant="platform"
+			<Button variant="secondary"
 				type="submit"
 				disabled={command.isPending}
-				className="secondary"
 			>
 				Gửi khiếu nại
 			</Button>
@@ -351,18 +343,14 @@ function AppealCard({
 			) : (
 				<div className="cluster">
 					{admin && !a.referral && (
-						<Button
-							variant="platform"
+						<Button variant="secondary"
 							type="button"
-							className="secondary"
 							onClick={() => choose('refer')}
 						>
 							Chuyển giảng viên xem lại
 						</Button>
 					)}
-					<Button
-						variant="platform"
-						className="primary"
+					<Button variant="default"
 						type="button"
 						onClick={() => choose('respond')}
 					>
@@ -393,9 +381,7 @@ function Grading({ board: b, id }: { board: ExamBoard; id: string }) {
 					{b.entries.length} bài · {pending} chờ chấm
 				</h2>
 				<p>Đóng đề lúc {format(b.close)}</p>
-				<Button
-					variant="platform"
-					className="primary"
+				<Button variant="default"
 					type="button"
 					disabled={blocked || command.isPending}
 					onClick={() => {
@@ -490,7 +476,7 @@ function GradeForm({
 					<label>
 						Điểm câu {b.questions.indexOf(q) + 1} (tối đa {q.points})
 						<Input
-							platform
+							
 							type="number"
 							required
 							step=".01"
@@ -502,7 +488,7 @@ function GradeForm({
 					<label>
 						Nhận xét khi trừ điểm
 						<Textarea
-							platform
+							
 							maxLength={5000}
 							required={(watch(`marks.${i}.score`) ?? 0) < (q.points ?? 0)}
 							{...register(`marks.${i}.comment`)}
@@ -519,9 +505,7 @@ function GradeForm({
 					))}
 				</FormSelect>
 			</label>
-			<Button
-				variant="platform"
-				className="primary"
+			<Button variant="default"
 				type="submit"
 				disabled={command.isPending}
 			>

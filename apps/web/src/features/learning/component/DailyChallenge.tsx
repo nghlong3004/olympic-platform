@@ -28,10 +28,9 @@ function Challenge({ user }: { user: Viewer }) {
 									<h2>{q.text}</h2>
 								</div>
 								<div className="study-actions">
-									<Button asChild variant="platform">
+									<Button asChild variant="default">
 										<Link
-											from="/"
-											className="primary cluster"
+											from="/" className="cluster"
 											href={
 												user
 													? '/practice/run/daily'
@@ -49,9 +48,8 @@ function Challenge({ user }: { user: Viewer }) {
 							<>
 								<h2>Khởi động cùng Olympic</h2>
 								<div className="study-actions">
-									<Button asChild variant="platform">
+									<Button asChild variant="default">
 										<Link
-											className="primary"
 											to={user ? '/practice' : '/'}
 											hash={user ? undefined : 'kham-pha'}
 										>

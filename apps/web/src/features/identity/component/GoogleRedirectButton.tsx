@@ -68,7 +68,7 @@ export function GoogleRedirectButton({
 	return (
 		<div className="google-redirect">
 			<Button
-				variant="platform"
+				variant="unstyled"
 				type="button"
 				className="google-redirect-button"
 				aria-disabled={pending}

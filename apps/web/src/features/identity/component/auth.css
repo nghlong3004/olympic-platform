@@ -1,33 +1,17 @@
-@reference "../../../index.css";
-
 main.standalone:has(.auth-scene) {
 	padding: 0;
 	place-items: stretch;
 }
 .auth-scene {
 	container: auth / inline-size;
-	position: relative;
-	display: grid;
-	isolation: isolate;
-	overflow: clip;
 	color: var(--oh-landing-ink);
 	background: var(--oh-landing-sky);
 }
 .auth-wrap {
-	margin-inline: auto;
 	width: min(100%, var(--oh-layout-width));
-	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(20rem, var(--oh-panel-width));
 	padding: var(--oh-page-padding) var(--oh-layout-inset);
 	gap: var(--oh-space-12);
-	align-items: center;
-}
-.auth-terrain {
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-
-	pointer-events: none;
 }
 .auth-terrain .summit-art {
 	position: absolute;
@@ -42,34 +26,19 @@ main.standalone:has(.auth-scene) {
 	object-position: 64% center;
 }
 .auth-story {
-	align-self: start;
 	padding-block-start: clamp(var(--oh-space-6), 7vh, 6rem);
 }
 .auth-story strong {
-	display: block;
 	font-size: clamp(3.5rem, 5.7vw, 5.75rem);
 	letter-spacing: var(--oh-landing-tracking);
-	line-height: 1.07;
-}
-.auth-story p {
-	margin-bottom: var(--oh-space-4);
-	color: var(--oh-ocean-accent);
-	text-transform: uppercase;
-	letter-spacing: 0.1em;
-	font-size: var(--oh-font-small);
-	font-weight: var(--oh-weight-action);
 }
 .auth-story strong span {
 	color: var(--oh-landing-blue);
 }
 .auth-form.panel {
-	background: var(--oh-surface);
-	border-color: var(--oh-line);
 	border-radius: var(--oh-landing-radius);
 	box-shadow: var(--oh-shadow-auth);
 	padding: var(--oh-panel-padding);
-	align-self: center;
-	min-width: 0;
 }
 .auth-form h1 {
 	font-size: var(--oh-font-title);
@@ -134,27 +103,6 @@ main.standalone:has(.auth-scene) {
 	font-weight: var(--oh-weight-action);
 	text-align: center;
 	padding-inline-start: calc(var(--oh-space-3-5) + var(--oh-tracking-code));
-}
-.intent {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--oh-space-1);
-	padding: var(--oh-space-1);
-	background: var(--oh-bg);
-	border-radius: var(--oh-radius-inset);
-	margin-bottom: var(--oh-space-4);
-}
-.intent button {
-	color: var(--oh-muted);
-	border-radius: var(--oh-radius-control);
-}
-.intent button[aria-pressed="true"] {
-	background: var(--oh-surface);
-	color: var(--oh-brand);
-	box-shadow: var(--oh-shadow-panel);
-}
-.auth-form .actions button {
-	font-size: var(--oh-font-small);
 }
 .auth-form .intro strong {
 	color: var(--oh-text);

@@ -75,10 +75,8 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 			) : query.isError ? (
 				<div className="surface cluster" role="alert">
 					Chưa tải được bảng xếp hạng.
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary"
 						onClick={() => query.refetch()}
 					>
 						Thử lại
@@ -98,10 +96,8 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 										: `Cách người ngay trên ${mine.gap} điểm`}
 								</span>
 								{mine.page !== page && (
-									<Button
-										variant="platform"
+									<Button variant="secondary"
 										type="button"
-										className="secondary"
 										onClick={() => go(mine.page)}
 									>
 										<LocateFixed className="icon-small" />
@@ -166,9 +162,7 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 							</EmptyState>
 						)}
 						{page > pages && page > 1 ? (
-							<Button
-								variant="platform"
-								className="secondary"
+							<Button variant="secondary"
 								type="button"
 								onClick={() => go(1)}
 							>
@@ -177,10 +171,8 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 						) : (
 							pages > 1 && (
 								<nav className="cluster rank-pages" aria-label="Trang xếp hạng">
-									<Button
-										variant="platform"
+									<Button variant="secondary"
 										type="button"
-										className="secondary"
 										aria-label="Trang trước"
 										disabled={page === 1}
 										onClick={() => go(page - 1)}
@@ -190,10 +182,8 @@ export function Ranking({ user }: Pick<Props, 'user'>) {
 									<span aria-live="polite">
 										Trang {page} / {pages}
 									</span>
-									<Button
-										variant="platform"
+									<Button variant="secondary"
 										type="button"
-										className="secondary"
 										aria-label="Trang sau"
 										disabled={page >= pages}
 										onClick={() => go(page + 1)}

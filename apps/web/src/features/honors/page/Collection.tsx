@@ -58,19 +58,15 @@ export function Collection({
 					{eq.badges.length}/5 huy hiệu
 				</div>
 				<div className="cluster">
-					<Button
-						variant="platform"
+					<Button variant="default"
 						type="button"
-						className="primary"
 						disabled={save.isPending}
 						onClick={() => save.mutate()}
 					>
 						Lưu thay đổi
 					</Button>
-					<Button
-						variant="platform"
+					<Button variant="secondary"
 						type="button"
-						className="secondary"
 						onClick={() => set(data.equipped)}
 					>
 						Hủy
@@ -79,11 +75,9 @@ export function Collection({
 			</section>
 			<div className="cluster">
 				{['Danh hiệu', 'Huy hiệu', 'Khung ảnh'].map((k) => (
-					<Button
-						variant="platform"
+					<Button variant={tab === k ? 'default' : 'secondary'}
 						type="button"
 						key={k}
-						className={tab === k ? 'primary' : 'secondary'}
 						aria-pressed={tab === k}
 						onClick={() => setTab(k)}
 					>
@@ -111,10 +105,8 @@ export function Collection({
 									max={i.goal}
 								/>
 								{Math.min(i.progress, i.goal)}/{i.goal}
-								<Button
-									variant="platform"
+								<Button variant={equipped ? 'default' : 'secondary'}
 									type="button"
-									className={equipped ? 'primary' : 'secondary'}
 									aria-pressed={equipped}
 									disabled={locked}
 									onClick={() => toggle(i)}

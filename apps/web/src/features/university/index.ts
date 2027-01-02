@@ -1,5 +1,16 @@
 import { lazy } from 'react'
-export { default as news } from './data/humg.json'
+export {
+	fetchUniversityNews,
+	universityNewsQueryKey,
+	useUniversityNews,
+	type UniversityNewsItem,
+} from './data/news'
+export {
+	fetchOlympiadSchedule,
+	olympiadQueryKey,
+	useOlympiadSchedule,
+	type OlympiadScheduleData,
+} from './data/olympiad'
 export { Spotlight, Publication, UniversityDigest } from './component/Spotlight'
 export const UniversityNews = lazy(async () => ({
 	default: (await import('./page/UniversityNews')).UniversityNews,

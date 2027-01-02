@@ -245,7 +245,7 @@ function Article({
 				{(!user || student(user)) && !p.hidden && (
 					<>
 						<Button
-							variant="platform"
+							variant="ghost" size="plain"
 							type="button"
 							aria-pressed={p.liked}
 							disabled={react.isPending}
@@ -255,7 +255,7 @@ function Article({
 							{p.kind === 'Vinh danh' ? 'Chúc mừng' : 'Thích'} · {p.likes}
 						</Button>
 						<Button
-							variant="platform"
+							variant="ghost" size="plain"
 							type="button"
 							aria-pressed={p.saved}
 							disabled={react.isPending}
@@ -277,7 +277,7 @@ function Article({
 					<MessageCircle className="icon-default" />
 					Bình luận · {p.commentCount}
 				</Link>
-				<Button variant="platform" type="button" onClick={share}>
+				<Button variant="ghost" size="plain" type="button" onClick={share}>
 					<Share2 className="icon-default" />
 					Chia sẻ
 				</Button>
@@ -287,7 +287,7 @@ function Article({
 			</div>
 			{copy && (
 				<Input
-					platform
+					
 					readOnly
 					aria-label="Liên kết bài viết"
 					value={copy}
@@ -334,7 +334,7 @@ function Comments({ post: p, user }: Props) {
 				<form className="stack" onSubmit={handleSubmit((d) => add.mutate(d))}>
 					<label htmlFor="comment">Bình luận của bạn *</label>
 					<Textarea
-						platform
+						
 						{...field}
 						ref={(node) => {
 							field.ref(node)
@@ -353,10 +353,8 @@ function Comments({ post: p, user }: Props) {
 						</p>
 					)}
 					<div>
-						<Button
-							variant="platform"
+						<Button variant="default"
 							type="submit"
-							className="primary"
 							disabled={add.isPending}
 						>
 							Gửi bình luận
@@ -387,7 +385,7 @@ function Comments({ post: p, user }: Props) {
 					<div>
 						{user?.id === c.author.id ? (
 							<Button
-								variant="platform"
+								variant="unstyled"
 								className="cm-link"
 								type="button"
 								disabled={remove.isPending}
@@ -428,7 +426,7 @@ function Report({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
 				<Button
-					variant="platform"
+					variant="unstyled"
 					className="cm-link"
 					type="button"
 					disabled={send.isSuccess}
@@ -438,7 +436,7 @@ function Report({
 				</Button>
 			</DialogTrigger>
 			<DialogContent
-				className="workspace cm-dialog report-dialog"
+				className="workspace cm-dialog report-dialog max-w-[min(var(--oh-dialog-width),calc(100%-2*var(--oh-space-4)))]"
 				aria-label="Báo cáo nội dung"
 				aria-labelledby={undefined}
 				aria-describedby={undefined}
@@ -459,16 +457,14 @@ function Report({
 					</label>
 					{send.error && <p role="alert">{send.error.message}</p>}
 					<div className="cluster">
-						<Button
-							variant="platform"
-							className="primary"
+						<Button variant="default"
 							type="submit"
 							disabled={send.isPending}
 						>
 							Gửi báo cáo
 						</Button>
 						<DialogClose asChild>
-							<Button variant="platform" type="button" className="secondary">
+							<Button variant="secondary" type="button">
 								Hủy
 							</Button>
 						</DialogClose>

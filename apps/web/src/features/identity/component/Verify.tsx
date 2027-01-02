@@ -105,6 +105,7 @@ export function Verify({
 					<div>
 						<label htmlFor="otp">Mã xác thực</label>
 						<Input
+							fieldSize="lg"
 							placeholder="000000"
 							onPaste={(e) => {
 								const code = e.clipboardData
@@ -136,7 +137,12 @@ export function Verify({
 						<p role="status">Đã gửi lại yêu cầu. Hãy kiểm tra hộp thư.</p>
 					)}
 					{error && <p role="alert">{error}</p>}
-					<Button className="primary" type="submit" disabled={expired}>
+					<Button
+						size="lg"
+						className="shadow-action whitespace-normal"
+						type="submit"
+						disabled={expired}
+					>
 						{isSubmitting
 							? 'Đang xác thực…'
 							: reset
@@ -144,11 +150,19 @@ export function Verify({
 								: 'Xác thực và đăng nhập'}
 					</Button>
 					<div className="actions">
-						<Button variant="platform" type="button" onClick={onBack}>
+						<Button
+							variant="ghost"
+							size="plain"
+							className="text-small"
+							type="button"
+							onClick={onBack}
+						>
 							<ArrowLeft className="icon-default" /> Đổi email
 						</Button>
 						<Button
-							variant="platform"
+							variant="ghost"
+							size="plain"
+							className="text-small"
 							type="button"
 							disabled={waiting > 0}
 							onClick={resend}

@@ -34,10 +34,8 @@ export function StudyPDF({
 	})
 	return (
 		<>
-			<Button
-				variant="platform"
+			<Button variant="secondary"
 				type="button"
-				className="secondary"
 				disabled={pdf.isPending}
 				onClick={() => pdf.mutate()}
 			>
