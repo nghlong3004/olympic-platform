@@ -86,17 +86,15 @@ function Finish() {
 	return (
 		<section id="dang-ky" className="closing">
 			<Landscape scene="stars" />
-			<h2>Luyện đề và đăng ký dự thi</h2>
-			<div className="landing-actions">
-				<Button asChild variant="platform">
-					<Link className="landing-cta" to="/register">
-						<GlareHover />
-						Tạo tài khoản <ArrowRight />
-					</Link>
-				</Button>
-				<Button asChild variant="platform">
-					<Link to="/contests">Xem lịch thi</Link>
-				</Button>
+			<div className="measure">
+				<h2>Luyện đề và đăng ký dự thi</h2>
+				<div className="landing-actions">
+					<Button asChild variant="platform">
+						<Link className="landing-cta" to="/register">
+							Tạo tài khoản <ArrowRight />
+						</Link>
+					</Button>
+				</div>
 			</div>
 		</section>
 	)
@@ -166,8 +164,7 @@ export function LandingPage() {
 					</div>
 					<div>
 						<h3>Khám phá</h3>
-						<Link to="/home">Bảng tin</Link>
-						<Link to="/practice">Thư viện bộ đề</Link>
+
 						<Link from="/" href="/practice?view=notes">
 							Tài liệu ôn tập
 						</Link>

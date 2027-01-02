@@ -5,68 +5,6 @@
 	font-variant-numeric: tabular-nums;
 	container-type: inline-size;
 }
-.olympiad-overview {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--oh-space-3);
-	flex-wrap: wrap;
-}
-.olympiad-phase {
-	display: flex;
-	align-items: baseline;
-	gap: 0.28em;
-	line-height: 1.2;
-	font-weight: var(--oh-weight-action);
-	font-size: var(--oh-font-section);
-}
-.olympiad-phase b {
-	font-size: 2rem;
-	line-height: 1;
-	letter-spacing: -0.055em;
-	color: var(--oh-brand);
-}
-.landing .olympiad-phase b {
-	font-size: clamp(3rem, 14cqi, 4.5rem);
-	color: var(--oh-landing-ink);
-	font-weight: 600;
-}
-.olympiad-target,
-.olympiad-venue p {
-	font-size: var(--oh-font-small);
-	color: var(--oh-muted);
-}
-.olympiad-venue strong {
-	font-size: var(--oh-font-section);
-}
-@container (width < 26rem) {
-	.olympiad-overview {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-	}
-	.olympiad-phase {
-		font-size: var(--oh-font-small);
-	}
-	.olympiad-venue strong {
-		font-size: var(--oh-font-small);
-	}
-	.olympiad-venue p,
-	.olympiad-target {
-		font-size: 0.8125rem;
-	}
-}
-@container (width < 19rem) {
-	.olympiad-links span {
-		display: none;
-	}
-	.olympiad-venue strong {
-		font-size: 0.8125rem;
-	}
-	.olympiad-overview {
-		grid-template-columns: auto 1fr;
-	}
-}
-
 .olympiad-schedule [data-slot="collapsible-trigger"] {
 	cursor: pointer;
 	padding-block: 0.625rem;

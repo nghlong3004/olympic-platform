@@ -4,7 +4,8 @@ import {
 	CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { Button } from '@/components/ui/button'
-import { type ReactNode, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { OlympiadTimeline } from './OlympiadTimeline'
 import { ArrowRight, ArrowUpRight, CalendarPlus } from 'lucide-react'
 import {
 	eventCalendar,
@@ -12,6 +13,7 @@ import {
 	milestoneIndex,
 	milestones,
 	notice,
+	timeUntilVietnamMidnight,
 } from '../data/olympiad'
 import { Link } from '@tanstack/react-router'
 import news from '../data/humg.json'
@@ -29,10 +31,7 @@ function useOlympiad() {
 			const now = Date.now()
 			update(now)
 			clearTimeout(timer)
-			timer = window.setTimeout(
-				sync,
-				86_400_000 - ((now + 7 * 3_600_000) % 86_400_000),
-			)
+			timer = window.setTimeout(sync, timeUntilVietnamMidnight(now))
 		}
 		sync()
 		document.addEventListener('visibilitychange', sync)
@@ -83,40 +82,25 @@ export function OlympiadBanner() {
 	)
 }
 
-export function OlympiadSchedule({
-	children,
-}: {
-	children?: (index: number) => ReactNode
-}) {
+export function OlympiadSchedule({ timeline = false }: { timeline?: boolean }) {
 	const { today, phase } = useOlympiad()
 	return (
 		<section
-			className={children ? 'olympiad-schedule' : 'olympiad-schedule surface'}
+			className={timeline ? 'olympiad-schedule' : 'olympiad-schedule surface'}
 			aria-label="Lịch Olympic Toán sinh viên 2027"
 		>
-			{children ? (
+			{timeline ? (
 				<>
-					<div className="olympiad-overview">
-						<div>
-							<p className="olympiad-phase">
-								{typeof phase === 'number' ? (
-									<>
-										Còn <b>{phase}</b> ngày
-									</>
-								) : (
-									phase
-								)}
-							</p>
-							{typeof phase === 'number' && (
-								<p className="olympiad-target">đến ngày tập trung</p>
-							)}
-						</div>
-						<div className="olympiad-venue">
-							<strong>29/03 – 03/04/2027</strong>
-							<p>Trường Đại học Quảng Nam</p>
-						</div>
-					</div>
-					{children(milestoneIndex(today))}
+					<p className="olympiad-overview">
+						{typeof phase === 'number'
+							? `Còn ${phase} ngày đến ngày tập trung`
+							: phase}
+						<span>Trường Đại học Quảng Nam</span>
+					</p>
+					<OlympiadTimeline
+						today={today}
+						initialIndex={milestoneIndex(today)}
+					/>
 				</>
 			) : (
 				<>
@@ -155,7 +139,7 @@ export function OlympiadSchedule({
 				{phase !== 'Đã kết thúc' && (
 					<Button asChild variant="platform">
 						<a
-							className={children ? undefined : 'primary'}
+							className={timeline ? undefined : 'primary'}
 							href={eventCalendar(today)}
 							download="Olympic-Toan-2027.ics"
 						>

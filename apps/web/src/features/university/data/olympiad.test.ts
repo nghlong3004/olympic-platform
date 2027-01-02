@@ -1,5 +1,11 @@
 import { it, expect } from 'vitest'
-import { eventPhase, eventCalendar, milestoneIndex, notice } from './olympiad'
+import {
+	eventPhase,
+	eventCalendar,
+	milestoneIndex,
+	notice,
+	timelineProgress,
+} from './olympiad'
 
 it('counts down to the first student day and includes the April 3 closing ceremony in Vietnam', () => {
 	expect(eventPhase(Date.parse('2027-01-01T12:30:00+07:00'))).toBe(87)
@@ -32,5 +38,25 @@ it('opens on the next relevant milestone at midnight in Vietnam', () => {
 		expect(milestoneIndex(Date.parse(`2027-${date}T00:00:00+07:00`))).toBe(
 			index,
 		)
+	}
+})
+
+it('interpolates the calendar day across adjacent milestone columns in Vietnam', () => {
+	for (const [iso, columns, inRange] of [
+		['2026-12-31T16:59:59Z', 0, false],
+		['2026-12-31T17:00:00Z', 0, true],
+		['2027-02-14T12:00:00+07:00', 44 / 87, true],
+		['2027-03-12T23:30:00+07:00', 70 / 87, true],
+		['2027-03-20T00:00:00+07:00', 78 / 87, true],
+		['2027-03-29T00:00:00+07:00', 1, true],
+		['2027-03-30T00:00:00+07:00', 2, true],
+		['2027-04-02T12:00:00+07:00', 2.75, true],
+		['2027-04-03T16:59:59Z', 3, true],
+		['2027-04-03T17:00:00Z', 3.5, false],
+		['2027-04-20T12:00:00+07:00', 3.5, false],
+	] as const) {
+		const result = timelineProgress(Date.parse(iso))
+		expect(result.fraction, iso).toBeCloseTo(columns / 3.5)
+		expect(result.inRange, iso).toBe(inRange)
 	}
 })

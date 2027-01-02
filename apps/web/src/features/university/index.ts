@@ -9,4 +9,3 @@ export {
 	OlympiadCard,
 	OlympiadBanner,
 } from './component/OlympiadSchedule'
-export { milestones } from './data/olympiad'
